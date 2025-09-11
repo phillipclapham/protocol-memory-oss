@@ -1,0 +1,52 @@
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Dependencies (when we add them)
+node_modules/
+.pnp
+.pnp.js
+
+# Environment Variables (when we add them)
+.env
+.env.local
+.env.*.local
+
+# Build Output (when we have a build process)
+dist/
+build/
+out/
+.next/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing (when we add tests)
+coverage/
+.nyc_output
+
+# Temporary Files
+*.tmp
+.temp/
+
+# Backups
+*.backup
+*.bak
+
+# Future Supabase
+supabase/.branches
+supabase/.temp
+
+# Local Development
+local-test.html
+dev-notes.md
