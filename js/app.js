@@ -161,7 +161,7 @@ class App {
         }
     }
     
-    // Generate continuation prompt (for future use)
+    // Generate continuation prompt for progressive context loading
     generateContinuation() {
         try {
             const prompt = this.promptEngine.generateContinuation();
@@ -169,10 +169,16 @@ class App {
             if (textarea) {
                 textarea.value = prompt;
             }
-            this.updateStatus('Continuation prompt generated');
+            
+            // Status emphasizes ADDING to conversation
+            if (prompt.includes('No changes detected and no custom instructions')) {
+                this.updateStatus('No new information to add - continue with existing context');
+            } else {
+                this.updateStatus('Continuation ready - adds new information to conversation');
+            }
         } catch (error) {
             console.error('Generate continuation error:', error);
-            this.updateStatus('Error: ' + error.message);
+            this.updateStatus('Error generating continuation: ' + error.message);
         }
     }
     

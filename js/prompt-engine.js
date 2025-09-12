@@ -29,39 +29,63 @@ class PromptEngine {
         return prompt;
     }
     
-    // Generate continuation prompt with only changes
+    // Generate continuation prompt for progressive context loading
     generateContinuation() {
-        // Load previous metadata if not available
+        // NO ERROR CHECKING - continuation always works
+        // Users may generate in different sessions
+        
+        // Load previous metadata if available
         if (!this.conversationMetadata) {
             const stored = localStorage.getItem('lastPromptMetadata');
             if (stored) {
                 this.conversationMetadata = JSON.parse(stored);
-            } else {
-                throw new Error('No initial prompt found. Generate initial prompt first.');
             }
         }
         
         // Update data from forms first
         window.ProtocolMemory.updateFromForms();
         
-        const customInstructions = document.getElementById('custom-instructions')?.value || '';
+        // Build continuation prompt emphasizing ADDING to conversation
+        let prompt = "# Continuation Prompt\n\n";
+        prompt += "*Adding to our existing conversation. The AI already has your base context.*\n\n";
         
-        const prompt = `# Protocol Memory - Continuation
-
-This is ADDITIONAL CONTEXT for our conversation started at ${new Date(this.conversationMetadata.timestamp).toLocaleString()}.
-
-## What Was Already Provided:
-- Base context (${this.conversationMetadata.tokenCount} tokens)
-- Sections: ${this.conversationMetadata.includedSections.join(', ')}
-
-## New/Updated Context:
-${this.getChangedSections()}
-
-## Additional Instructions:
-${customInstructions || 'None'}
-
-Please integrate this new context into our ongoing conversation. Update any changed information and continue from where we left off.`;
-
+        // 1. Handle base changes or treat all as new if no metadata
+        const changes = this.conversationMetadata ? this.getChangedSections() : this.getAllSectionsFormatted();
+        const hasMetadata = !!this.conversationMetadata;
+        
+        if (changes && changes.trim() !== 'No significant changes detected.') {
+            prompt += "## New Information Being Added\n";
+            prompt += hasMetadata 
+                ? "*These values changed since the initial prompt:*\n\n"
+                : "*Adding all current context to the conversation:*\n\n";
+            prompt += changes + "\n\n";
+        }
+        
+        // 2. Future: Custom contexts would go here
+        // prompt += "## Additional Contexts\n";
+        // This is where work/creative/etc contexts will be added
+        
+        // 3. Custom instructions
+        const customInstructions = document.getElementById('custom-instructions')?.value;
+        if (customInstructions && customInstructions.trim()) {
+            prompt += "## Additional Instructions for This Continuation\n";
+            prompt += customInstructions + "\n\n";
+        }
+        
+        // If nothing to send
+        if ((!changes || changes.trim() === 'No significant changes detected.') && !customInstructions?.trim()) {
+            prompt += "*No changes detected and no custom instructions provided. The conversation can continue with the existing context.*\n";
+        }
+        
+        // Always update metadata for next continuation
+        this.conversationMetadata = {
+            timestamp: Date.now(),
+            includedSections: Object.keys(this.data.base),
+            tokenCount: prompt.length, // Simple estimate
+            sentState: JSON.parse(JSON.stringify(this.data.base)) // Deep copy
+        };
+        localStorage.setItem('lastPromptMetadata', JSON.stringify(this.conversationMetadata));
+        
         // Save data
         window.ProtocolMemory.save();
         
@@ -123,6 +147,26 @@ ${customInstructions}
 
 ` : ''}---
 *Please acknowledge this context and adapt your responses accordingly. If you need to update any of this information based on our conversation, provide the updates in a JSON code block.*`;
+    }
+    
+    // Return all sections formatted when no metadata exists
+    getAllSectionsFormatted() {
+        const sections = ['profile', 'preferences', 'operations', 'active', 'inbox', 'communicationBus', 'networkStatus'];
+        const changes = [];
+        
+        sections.forEach(sectionName => {
+            const currentSection = this.data.base[sectionName];
+            if (currentSection) {
+                changes.push(this.formatSectionChanges(sectionName, currentSection, {}));
+            }
+        });
+        
+        return changes.length > 0 ? changes.join('\n\n') : 'No content available.';
+    }
+    
+    // Return all section names (helper method)
+    getAllSections() {
+        return ['profile', 'preferences', 'operations', 'active', 'inbox', 'communicationBus', 'networkStatus'];
     }
     
     // Compare current state to what was sent and return only changes
