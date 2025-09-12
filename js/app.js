@@ -59,6 +59,9 @@ class App {
         // Set up auto-save
         this.setupAutoSave();
         
+        // Initialize mobile navigation active state
+        this.initializeMobileNav();
+        
         this.updateStatus('Ready');
     }
     
@@ -115,6 +118,16 @@ class App {
                 }
             });
         });
+        
+        // Mobile bottom navigation event listeners
+        document.querySelectorAll('.nav-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const mode = e.target.getAttribute('data-mode');
+                if (mode) {
+                    this.switchMode(mode);
+                }
+            });
+        });
     }
     
     // Set up auto-save functionality
@@ -144,6 +157,15 @@ class App {
                 });
             }
         });
+    }
+    
+    // Initialize mobile navigation active state
+    initializeMobileNav() {
+        // Set the initial active state for mobile navigation
+        const activeButton = document.querySelector(`.nav-button[data-mode="${this.currentMode}"]`);
+        if (activeButton) {
+            activeButton.classList.add('active');
+        }
     }
     
     // Generate initial prompt
@@ -287,6 +309,14 @@ class App {
             if (modeRadio) {
                 modeRadio.checked = true;
             }
+            
+            // Update mobile navigation active states
+            document.querySelectorAll('.nav-button').forEach(button => {
+                button.classList.remove('active');
+                if (button.getAttribute('data-mode') === mode) {
+                    button.classList.add('active');
+                }
+            });
             
             // Auto-select first tab in the mode
             const firstTabRadio = document.getElementById(`tab-${modeConfig.defaultTab}`);
