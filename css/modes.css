@@ -4,38 +4,90 @@
     margin-bottom: 40px;
 }
 
-.tab-nav {
-    display: flex;
-    border-bottom: 2px solid black;
-    margin-bottom: 0;
-}
-
 .tab-container input[type="radio"] {
     display: none;
 }
 
-.tab-nav label {
-    padding: 12px 24px;
-    cursor: pointer;
-    background: white;
+/* Mode-level navigation */
+.mode-container {
     border: 2px solid black;
-    border-bottom: none;
-    margin-right: -2px;
-    font-weight: 500;
+}
+
+.mode-nav {
+    display: flex;
+    gap: 2px;
+    background: black;
+    padding: 2px;
+}
+
+.mode-btn {
+    flex: 1;
+    padding: 15px 30px;
+    font-size: 18px;
+    font-weight: 700;
+    background: white;
+    border: none;
+    cursor: pointer;
+    text-align: center;
     transition: all 0.1s ease;
 }
 
-.tab-nav label:hover {
+.mode-btn:hover {
+    background: #f0f0f0;
+}
+
+/* Active mode styles */
+#mode-configure:checked ~ .mode-container .mode-btn[for="mode-configure"],
+#mode-operate:checked ~ .mode-container .mode-btn[for="mode-operate"],
+#mode-relate:checked ~ .mode-container .mode-btn[for="mode-relate"] {
+    background: black;
+    color: white;
+}
+
+/* Sub-tab navigation */
+.sub-nav {
+    background: white;
+    border-top: 2px solid black;
+}
+
+.sub-tabs {
+    display: none;
+    border-bottom: 2px solid black;
+    padding-bottom: 0;
+}
+
+.sub-tabs label {
+    display: inline-block;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    background: white;
+    border: 1px solid #ccc;
+    border-bottom: none;
+    margin-right: -1px;
+    cursor: pointer;
+    transition: all 0.1s ease;
+}
+
+.sub-tabs label:hover {
     background: #f5f5f5;
 }
 
-#tab-profile:checked ~ .tab-nav label[for="tab-profile"],
-#tab-preferences:checked ~ .tab-nav label[for="tab-preferences"],
-#tab-operations:checked ~ .tab-nav label[for="tab-operations"],
-#tab-active:checked ~ .tab-nav label[for="tab-active"],
-#tab-inbox:checked ~ .tab-nav label[for="tab-inbox"],
-#tab-bus:checked ~ .tab-nav label[for="tab-bus"],
-#tab-status:checked ~ .tab-nav label[for="tab-status"] {
+/* Show appropriate sub-tabs based on active mode */
+#mode-configure:checked ~ .mode-container .configure-tabs,
+#mode-operate:checked ~ .mode-container .operate-tabs,
+#mode-relate:checked ~ .mode-container .relate-tabs {
+    display: flex;
+}
+
+/* Active sub-tab styles */
+#tab-profile:checked ~ .mode-container .sub-tabs label[for="tab-profile"],
+#tab-preferences:checked ~ .mode-container .sub-tabs label[for="tab-preferences"],
+#tab-operations:checked ~ .mode-container .sub-tabs label[for="tab-operations"],
+#tab-active:checked ~ .mode-container .sub-tabs label[for="tab-active"],
+#tab-inbox:checked ~ .mode-container .sub-tabs label[for="tab-inbox"],
+#tab-bus:checked ~ .mode-container .sub-tabs label[for="tab-bus"],
+#tab-status:checked ~ .mode-container .sub-tabs label[for="tab-status"] {
     background: black;
     color: white;
     position: relative;
@@ -48,6 +100,7 @@
     border-top: none;
     padding: 30px;
     background: white;
+    margin-top: -2px;
 }
 
 .tab-content {

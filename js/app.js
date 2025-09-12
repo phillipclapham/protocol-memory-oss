@@ -7,6 +7,26 @@ class App {
         this.promptEngine = new window.PromptEngine(this.storage.data);
         this.parser = new window.ResponseParser();
         
+        // Mode management
+        this.modes = {
+            configure: {
+                name: 'Configure',
+                tabs: ['profile', 'preferences', 'operations'],
+                defaultTab: 'profile'
+            },
+            operate: {
+                name: 'Operate',
+                tabs: ['active', 'inbox', 'bus'],
+                defaultTab: 'active'
+            },
+            relate: {
+                name: 'Relate',
+                tabs: ['status'],
+                defaultTab: 'status'
+            }
+        };
+        this.currentMode = 'configure';
+        
         // Bind methods to preserve context
         this.generatePrompt = this.generatePrompt.bind(this);
         this.generateContinuation = this.generateContinuation.bind(this);
@@ -14,6 +34,7 @@ class App {
         this.exportContext = this.exportContext.bind(this);
         this.importContext = this.importContext.bind(this);
         this.parseResponse = this.parseResponse.bind(this);
+        this.switchMode = this.switchMode.bind(this);
         
         this.init();
     }
@@ -84,6 +105,16 @@ class App {
         if (parseBtn) {
             parseBtn.addEventListener('click', this.parseResponse);
         }
+        
+        // Mode switching event listeners
+        document.querySelectorAll('input[name="modes"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    const mode = e.target.id.replace('mode-', '');
+                    this.switchMode(mode);
+                }
+            });
+        });
     }
     
     // Set up auto-save functionality
@@ -215,6 +246,22 @@ class App {
         } catch (error) {
             console.error('Parse response error:', error);
             this.updateStatus('Parse failed: ' + error.message);
+        }
+    }
+    
+    // Switch to a different mode and auto-select appropriate tab
+    switchMode(mode) {
+        this.currentMode = mode;
+        const modeConfig = this.modes[mode];
+        
+        if (modeConfig) {
+            // Auto-select first tab in the mode
+            const firstTabRadio = document.getElementById(`tab-${modeConfig.defaultTab}`);
+            if (firstTabRadio) {
+                firstTabRadio.checked = true;
+            }
+            
+            this.updateStatus(`Switched to ${modeConfig.name} mode`);
         }
     }
     

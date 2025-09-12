@@ -12,6 +12,12 @@
     <h1>Protocol Memory</h1>
     
     <div class="tab-container">
+        <!-- Mode radio inputs -->
+        <input type="radio" id="mode-configure" name="modes" checked>
+        <input type="radio" id="mode-operate" name="modes">
+        <input type="radio" id="mode-relate" name="modes">
+        
+        <!-- Tab radio inputs (keep all existing) -->
         <input type="radio" id="tab-profile" name="tabs" checked>
         <input type="radio" id="tab-preferences" name="tabs">
         <input type="radio" id="tab-operations" name="tabs">
@@ -20,14 +26,36 @@
         <input type="radio" id="tab-bus" name="tabs">
         <input type="radio" id="tab-status" name="tabs">
         
-        <div class="tab-nav">
-            <label for="tab-profile">Profile</label>
-            <label for="tab-preferences">Preferences</label>
-            <label for="tab-operations">Operations</label>
-            <label for="tab-active">Active</label>
-            <label for="tab-inbox">Inbox</label>
-            <label for="tab-bus">Bus</label>
-            <label for="tab-status">Status</label>
+        <!-- Hierarchical navigation structure -->
+        <div class="mode-container">
+            <!-- Mode Level Navigation -->
+            <div class="mode-nav">
+                <label for="mode-configure" class="mode-btn">CONFIGURE</label>
+                <label for="mode-operate" class="mode-btn">OPERATE</label>
+                <label for="mode-relate" class="mode-btn">RELATE</label>
+            </div>
+            
+            <!-- Sub-tab Navigation (context-aware) -->
+            <div class="sub-nav">
+                <!-- Configure sub-tabs (Profile, Preferences, Operations) -->
+                <div class="sub-tabs configure-tabs">
+                    <label for="tab-profile">Profile</label>
+                    <label for="tab-preferences">Preferences</label>
+                    <label for="tab-operations">Operations</label>
+                </div>
+                
+                <!-- Operate sub-tabs (Active, Inbox, Bus) -->
+                <div class="sub-tabs operate-tabs">
+                    <label for="tab-active">Active</label>
+                    <label for="tab-inbox">Inbox</label>
+                    <label for="tab-bus">Bus</label>
+                </div>
+                
+                <!-- Relate sub-tabs (Status) -->
+                <div class="sub-tabs relate-tabs">
+                    <label for="tab-status">Status</label>
+                </div>
+            </div>
         </div>
         
         <div class="tab-panels">
