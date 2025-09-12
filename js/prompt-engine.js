@@ -128,16 +128,22 @@ class PromptEngine {
         const data = this.data.base;
         const customInstructions = document.getElementById('custom-instructions')?.value || '';
         
-        return `# Protocol Memory Context
-
-## Profile
-- **Identity**: ${data.profile.identity || 'Not specified'}
-- **Current Role**: ${data.profile.currentRole || 'Not specified'}
-- **Philosophy**: ${data.profile.philosophy || 'Not specified'}
-- **Communication Preferences**: ${data.profile.communicationPreferences || 'Not specified'}
-- **Current Focus**: ${data.profile.currentFocus || 'Not specified'}
-
-## Preferences
+        let prompt = '# Protocol Memory Context\n\n';
+        
+        // Profile section - only include fields with values
+        const profileFields = [];
+        if (data.profile.identity?.trim()) profileFields.push(`- **Identity**: ${data.profile.identity}`);
+        if (data.profile.currentRole?.trim()) profileFields.push(`- **Current Role**: ${data.profile.currentRole}`);
+        if (data.profile.philosophy?.trim()) profileFields.push(`- **Philosophy**: ${data.profile.philosophy}`);
+        if (data.profile.communicationPreferences?.trim()) profileFields.push(`- **Communication Preferences**: ${data.profile.communicationPreferences}`);
+        if (data.profile.currentFocus?.trim()) profileFields.push(`- **Current Focus**: ${data.profile.currentFocus}`);
+        
+        if (profileFields.length > 0) {
+            prompt += '## Profile\n' + profileFields.join('\n') + '\n\n';
+        }
+        
+        // Preferences section - always include as these have defaults
+        prompt += `## Preferences
 - **Analytical Method**: ${data.preferences.analyticalMethod}
 - **Voice**: ${data.preferences.voice}
 - **Information Density**: ${data.preferences.informationDensity}
@@ -145,39 +151,73 @@ class PromptEngine {
 - **Be Critical**: ${data.preferences.beCritical}
 - **Challenge Ideas**: ${data.preferences.challengeIdeas}
 
-## Operations
+`;
+        
+        // Operations section - always include as these have defaults  
+        prompt += `## Operations
 - **Commands**: ${data.operations.commands.join(', ')}
 - **Context Window Monitoring**: ${data.operations.contextWindowMonitoring}
 - **Meta Communication**: ${data.operations.metaCommunication}
 
-## Active Context
-- **Projects**: ${data.active.projects || 'None active'}
-- **Recent History**: ${data.active.recentHistory || 'No recent history'}
+`;
+        
+        // Active Context section - only include fields with values
+        const activeFields = [];
+        if (data.active.projects?.trim()) activeFields.push(`- **Projects**: ${data.active.projects}`);
+        if (data.active.recentHistory?.trim()) activeFields.push(`- **Recent History**: ${data.active.recentHistory}`);
+        
+        if (activeFields.length > 0) {
+            prompt += '## Active Context\n' + activeFields.join('\n') + '\n\n';
+        }
+        
+        // Inbox section - only include fields with values
+        const inboxFields = [];
+        if (data.inbox.today?.trim()) inboxFields.push(`- **Today**: ${data.inbox.today}`);
+        if (data.inbox.thisWeek?.trim()) inboxFields.push(`- **This Week**: ${data.inbox.thisWeek}`);
+        if (data.inbox.backlog?.trim()) inboxFields.push(`- **Backlog**: ${data.inbox.backlog}`);
+        
+        if (inboxFields.length > 0) {
+            prompt += '## Inbox\n' + inboxFields.join('\n') + '\n\n';
+        }
+        
+        // Communication Bus - only if has entries
+        if (data.communicationBus.entries?.trim()) {
+            prompt += `## Communication Bus
+- **Entries**: ${data.communicationBus.entries}
 
-## Inbox
-- **Today**: ${data.inbox.today || 'No tasks'}
-- **This Week**: ${data.inbox.thisWeek || 'No tasks'}
-- **Backlog**: ${data.inbox.backlog || 'No tasks'}
-
-## Communication Bus
-- **Entries**: ${data.communicationBus.entries || 'No notes'}
-
-## Network Status
-- **Energy**: ${data.networkStatus.energy}
-- **Energy Trend**: ${data.networkStatus.energyTrend}
-- **Location**: ${data.networkStatus.location || 'Not specified'}
-- **Available**: ${data.networkStatus.available || 'Not specified'}
-- **Focus**: ${data.networkStatus.focus || 'Not specified'}
-
-## Metadata
+`;
+        }
+        
+        // Network Status section - only include fields with values (energy/trend always have defaults)
+        const statusFields = [];
+        statusFields.push(`- **Energy**: ${data.networkStatus.energy}`);
+        statusFields.push(`- **Energy Trend**: ${data.networkStatus.energyTrend}`);
+        if (data.networkStatus.location?.trim()) statusFields.push(`- **Location**: ${data.networkStatus.location}`);
+        if (data.networkStatus.available?.trim()) statusFields.push(`- **Available**: ${data.networkStatus.available}`);
+        if (data.networkStatus.focus?.trim()) statusFields.push(`- **Focus**: ${data.networkStatus.focus}`);
+        
+        if (statusFields.length > 0) {
+            prompt += '## Network Status\n' + statusFields.join('\n') + '\n\n';
+        }
+        
+        // Metadata section - always include
+        prompt += `## Metadata
 - **Version**: ${this.data.metadata.version}
 - **Last Updated**: ${this.data.metadata.lastUpdated || 'Never'}
 
-${customInstructions ? `## Additional Instructions
+`;
+        
+        // Custom instructions if provided
+        if (customInstructions?.trim()) {
+            prompt += `## Additional Instructions
 ${customInstructions}
 
-` : ''}---
-*Please acknowledge this context and adapt your responses accordingly. If you need to update any of this information based on our conversation, provide the updates in a JSON code block.*`;
+`;
+        }
+        
+        prompt += '---\n*Please acknowledge this context and adapt your responses accordingly. If you need to update any of this information based on our conversation, provide the updates in a JSON code block.*';
+        
+        return prompt;
     }
     
     // Return all sections formatted when no metadata exists
@@ -256,8 +296,9 @@ ${customInstructions}
                 if (JSON.stringify(current[key]) !== JSON.stringify(sent[key])) {
                     if (Array.isArray(current[key])) {
                         changes.push(`- **${this.capitalize(key)}**: ${current[key].join(', ')}`);
-                    } else {
-                        changes.push(`- **${this.capitalize(key)}**: ${current[key] || 'Not specified'}`);
+                    } else if (current[key]?.trim()) {
+                        // Only include fields that have actual values
+                        changes.push(`- **${this.capitalize(key)}**: ${current[key]}`);
                     }
                 }
             });
