@@ -10,7 +10,8 @@
 
 /* Mode-level navigation */
 .mode-container {
-    border: 2px solid black;
+    border: 3px solid black;
+    margin-bottom: 20px;
 }
 
 .mode-nav {
@@ -22,14 +23,15 @@
 
 .mode-btn {
     flex: 1;
-    padding: 15px 30px;
-    font-size: 18px;
-    font-weight: 700;
+    padding: 20px 30px;
+    font-size: 20px;
+    font-weight: 800;
     background: white;
     border: none;
     cursor: pointer;
     text-align: center;
     transition: all 0.1s ease;
+    letter-spacing: 1px;
 }
 
 .mode-btn:hover {
@@ -46,31 +48,35 @@
 
 /* Sub-tab navigation */
 .sub-nav {
-    background: white;
+    background: #f8f8f8;
     border-top: 2px solid black;
+    padding: 8px 15px;
 }
 
 .sub-tabs {
     display: none;
-    border-bottom: 2px solid black;
+    border-bottom: 1px solid #ddd;
     padding-bottom: 0;
+    gap: 0;
 }
 
 .sub-tabs label {
     display: inline-block;
-    padding: 8px 16px;
-    font-size: 14px;
+    padding: 6px 12px;
+    font-size: 13px;
     font-weight: 500;
-    background: white;
-    border: 1px solid #ccc;
+    background: #f8f8f8;
+    border: 1px solid #bbb;
     border-bottom: none;
     margin-right: -1px;
     cursor: pointer;
     transition: all 0.1s ease;
+    color: #333;
 }
 
 .sub-tabs label:hover {
-    background: #f5f5f5;
+    background: #e8e8e8;
+    color: #000;
 }
 
 /* Show appropriate sub-tabs based on active mode */
@@ -78,6 +84,18 @@
 #mode-operate:checked ~ .mode-container .operate-tabs,
 #mode-relate:checked ~ .mode-container .relate-tabs {
     display: flex;
+    animation: fadeIn 0.2s ease-in;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(-5px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
 }
 
 /* Active sub-tab styles */
@@ -88,19 +106,19 @@
 #tab-inbox:checked ~ .mode-container .sub-tabs label[for="tab-inbox"],
 #tab-bus:checked ~ .mode-container .sub-tabs label[for="tab-bus"],
 #tab-status:checked ~ .mode-container .sub-tabs label[for="tab-status"] {
-    background: black;
+    background: #333;
     color: white;
     position: relative;
-    bottom: -2px;
+    bottom: -1px;
     z-index: 1;
+    border-color: #333;
+    font-weight: 600;
 }
 
 .tab-panels {
-    border: 2px solid black;
-    border-top: none;
+    border: 3px solid black;
     padding: 30px;
     background: white;
-    margin-top: -2px;
 }
 
 .tab-content {

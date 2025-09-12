@@ -255,6 +255,12 @@ class App {
         const modeConfig = this.modes[mode];
         
         if (modeConfig) {
+            // Check the mode radio button
+            const modeRadio = document.getElementById(`mode-${mode}`);
+            if (modeRadio) {
+                modeRadio.checked = true;
+            }
+            
             // Auto-select first tab in the mode
             const firstTabRadio = document.getElementById(`tab-${modeConfig.defaultTab}`);
             if (firstTabRadio) {
