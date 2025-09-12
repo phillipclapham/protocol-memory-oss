@@ -52,6 +52,18 @@ textarea:focus {
     box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
 }
 
+/* Better focus management for touch devices */
+input[type="text"]:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid black;
+    outline-offset: 2px;
+}
+
+/* Remove tap highlight on all touch elements */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
 textarea {
     min-height: 120px;
     resize: vertical;
@@ -99,16 +111,20 @@ button {
     transition: all 0.1s ease;
 }
 
-button:hover {
-    background: white;
-    color: black;
-    box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
-    transform: translate(-2px, -2px);
-}
-
+/* Touch feedback for all devices */
 button:active {
     box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
     transform: translate(-1px, -1px);
+}
+
+/* Hover only for devices with hover capability */
+@media (hover: hover) {
+    button:hover {
+        background: white;
+        color: black;
+        box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+        transform: translate(-2px, -2px);
+    }
 }
 
 .output-section {

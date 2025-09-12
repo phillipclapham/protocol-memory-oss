@@ -128,6 +128,9 @@ class App {
                 }
             });
         });
+        
+        // Dead-simple swipe gesture detection
+        this.setupSwipeGestures();
     }
     
     // Set up auto-save functionality
@@ -166,6 +169,49 @@ class App {
         if (activeButton) {
             activeButton.classList.add('active');
         }
+    }
+    
+    // Dead-simple swipe gesture detection
+    setupSwipeGestures() {
+        let touchStartX = null;
+        let touchStartY = null;
+        
+        document.addEventListener('touchstart', (e) => {
+            const touch = e.touches[0];
+            touchStartX = touch.clientX;
+            touchStartY = touch.clientY;
+        }, { passive: true });
+        
+        document.addEventListener('touchend', (e) => {
+            if (touchStartX === null || touchStartY === null) return;
+            
+            const touch = e.changedTouches[0];
+            const touchEndX = touch.clientX;
+            const touchEndY = touch.clientY;
+            
+            const deltaX = touchStartX - touchEndX;
+            const deltaY = Math.abs(touchStartY - touchEndY);
+            
+            // Simple threshold: >50px horizontal, <30px vertical = swipe
+            if (Math.abs(deltaX) > 50 && deltaY < 30) {
+                const modes = ['configure', 'operate', 'relate'];
+                const currentIndex = modes.indexOf(this.currentMode);
+                
+                if (deltaX > 0) {
+                    // Left swipe: next mode
+                    const nextIndex = (currentIndex + 1) % modes.length;
+                    this.switchMode(modes[nextIndex]);
+                } else {
+                    // Right swipe: previous mode
+                    const prevIndex = (currentIndex - 1 + modes.length) % modes.length;
+                    this.switchMode(modes[prevIndex]);
+                }
+            }
+            
+            // Reset touch tracking
+            touchStartX = null;
+            touchStartY = null;
+        }, { passive: true });
     }
     
     // Generate initial prompt
