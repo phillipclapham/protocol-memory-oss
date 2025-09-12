@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocol Memory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Courier New', monospace;
+            background: white;
+            color: black;
+            padding: 30px;
+            max-width: 960px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        h1 {
+            font-size: 28px;
+            font-weight: normal;
+            margin-bottom: 30px;
+            letter-spacing: -1px;
+        }
+        
+        .tab-container {
+            margin-bottom: 40px;
+        }
+        
+        .tab-nav {
+            display: flex;
+            border-bottom: 2px solid black;
+            margin-bottom: 0;
+        }
+        
+        .tab-container input[type="radio"] {
+            display: none;
+        }
+        
+        .tab-nav label {
+            padding: 12px 24px;
+            cursor: pointer;
+            background: white;
+            border: 2px solid black;
+            border-bottom: none;
+            margin-right: -2px;
+            font-weight: 500;
+            transition: all 0.1s ease;
+        }
+        
+        .tab-nav label:hover {
+            background: #f5f5f5;
+        }
+        
+        #tab-profile:checked ~ .tab-nav label[for="tab-profile"],
+        #tab-preferences:checked ~ .tab-nav label[for="tab-preferences"],
+        #tab-operations:checked ~ .tab-nav label[for="tab-operations"],
+        #tab-active:checked ~ .tab-nav label[for="tab-active"] {
+            background: black;
+            color: white;
+            position: relative;
+            bottom: -2px;
+            z-index: 1;
+        }
+        
+        .tab-panels {
+            border: 2px solid black;
+            border-top: none;
+            padding: 30px;
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        #tab-profile:checked ~ .tab-panels #profile-content,
+        #tab-preferences:checked ~ .tab-panels #preferences-content,
+        #tab-operations:checked ~ .tab-panels #operations-content,
+        #tab-active:checked ~ .tab-panels #active-content {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        label.field-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid black;
+            font-family: inherit;
+            font-size: 14px;
+            transition: all 0.1s ease;
+        }
+        
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+        }
+        
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        input[type="checkbox"] {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            margin-top: 8px;
+        }
+        
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .actions {
+            margin: 40px 0;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 24px;
+            background: black;
+            color: white;
+            border: 2px solid black;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.1s ease;
+        }
+        
+        button:hover {
+            background: white;
+            color: black;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+            transform: translate(-2px, -2px);
+        }
+        
+        button:active {
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            transform: translate(-1px, -1px);
+        }
+        
+        .output-section {
+            margin-top: 40px;
+            padding-top: 40px;
+            border-top: 2px solid black;
+        }
+        
+        .output-section h2 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        #generated-prompt,
+        #ai-response {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            border: 2px solid black;
+            font-family: inherit;
+            font-size: 13px;
+            background: #fafafa;
+            margin-bottom: 12px;
+        }
+        
+        #generated-prompt:focus,
+        #ai-response:focus {
+            outline: none;
+            background: white;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+        }
+        
+        #status {
+            margin-top: 40px;
+            padding: 16px;
+            background: black;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <h1>Protocol Memory</h1>
+    
+    <div class="tab-container">
+        <input type="radio" id="tab-profile" name="tabs" checked>
+        <input type="radio" id="tab-preferences" name="tabs">
+        <input type="radio" id="tab-operations" name="tabs">
+        <input type="radio" id="tab-active" name="tabs">
+        
+        <div class="tab-nav">
+            <label for="tab-profile">Profile</label>
+            <label for="tab-preferences">Preferences</label>
+            <label for="tab-operations">Operations</label>
+            <label for="tab-active">Active</label>
+        </div>
+        
+        <div class="tab-panels">
+            <div id="profile-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="identity">Identity</label>
+                    <textarea id="identity" data-section="profile" data-field="identity" placeholder="Who you are, core values, background"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="currentRole">Current Role</label>
+                    <input type="text" id="currentRole" data-section="profile" data-field="currentRole" placeholder="Your current professional role">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="philosophy">Philosophy</label>
+                    <textarea id="philosophy" data-section="profile" data-field="philosophy" placeholder="Your approach to work and problem-solving"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="communicationPreferences">Communication Preferences</label>
+                    <textarea id="communicationPreferences" data-section="profile" data-field="communicationPreferences" placeholder="How you prefer to communicate and receive information"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="currentFocus">Current Focus</label>
+                    <textarea id="currentFocus" data-section="profile" data-field="currentFocus" placeholder="What you're currently working on or thinking about"></textarea>
+                </div>
+            </div>
+            
+            <div id="preferences-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="analyticalMethod">Analytical Method</label>
+                    <input type="text" id="analyticalMethod" data-section="preferences" data-field="analyticalMethod" placeholder="e.g., read_the_room_creative">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="voice">Voice</label>
+                    <input type="text" id="voice" data-section="preferences" data-field="voice" placeholder="e.g., irreverent straight talk">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="informationDensity">Information Density</label>
+                    <input type="text" id="informationDensity" data-section="preferences" data-field="informationDensity" placeholder="high, medium, or low">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label">Communication Style</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="useProfanity" data-section="preferences" data-field="useProfanity"> Use Profanity</label>
+                        <label><input type="checkbox" id="beCritical" data-section="preferences" data-field="beCritical"> Be Critical</label>
+                        <label><input type="checkbox" id="challengeIdeas" data-section="preferences" data-field="challengeIdeas"> Challenge Ideas</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="operations-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="commands">Commands (comma-separated)</label>
+                    <input type="text" id="commands" data-section="operations" data-field="commands" placeholder="!quick, !first, !creative, !deeper, !breakthrough">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label">Operational Settings</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" id="contextWindowMonitoring" data-section="operations" data-field="contextWindowMonitoring"> Context Window Monitoring</label>
+                        <label><input type="checkbox" id="metaCommunication" data-section="operations" data-field="metaCommunication"> Meta Communication</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="active-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="projects">Active Projects</label>
+                    <textarea id="projects" data-section="active" data-field="projects" placeholder="Current projects and their status"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="recentHistory">Recent History</label>
+                    <textarea id="recentHistory" data-section="active" data-field="recentHistory" placeholder="Recent conversations and decisions"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="actions">
+        <button id="generate-prompt">Generate Prompt</button>
+        <button id="export-context">Export Context</button>
+        <button id="import-context">Import Context</button>
+        <input type="file" id="import-file" class="hidden" accept=".json">
+    </div>
+    
+    <div class="output-section">
+        <h2>Generated Prompt</h2>
+        <textarea id="generated-prompt" readonly placeholder="Generated prompt will appear here..."></textarea>
+        <button id="copy-prompt">Copy to Clipboard</button>
+    </div>
+    
+    <div class="output-section">
+        <h2>AI Response</h2>
+        <textarea id="ai-response" placeholder="Paste AI response here..."></textarea>
+        <button id="parse-response">Parse Response</button>
+    </div>
+    
+    <div id="status">Status: Ready</div>
+    
+    <script>
+        // Data structure
+        let protocolMemory = {
+            base: {
+                profile: {
+                    identity: "",
+                    currentRole: "",
+                    philosophy: "",
+                    communicationPreferences: "",
+                    currentFocus: ""
+                },
+                preferences: {
+                    analyticalMethod: "read_the_room_creative",
+                    voice: "irreverent straight talk",
+                    informationDensity: "high",
+                    useProfanity: true,
+                    beCritical: true,
+                    challengeIdeas: true
+                },
+                operations: {
+                    commands: ["!quick", "!first", "!creative", "!deeper", "!breakthrough"],
+                    contextWindowMonitoring: true,
+                    metaCommunication: true
+                },
+                active: {
+                    projects: "",
+                    recentHistory: ""
+                }
+            },
+            metadata: {
+                version: "0.1",
+                lastUpdated: null,
+                exportCount: 0
+            }
+        };
+        
+        // Status update function
+        function updateStatus(message) {
+            document.getElementById('status').textContent = `Status: ${message}`;
+        }
+        
+        // Load data from localStorage
+        function loadData() {
+            try {
+                const stored = localStorage.getItem('protocolMemory');
+                if (stored) {
+                    const parsed = JSON.parse(stored);
+                    // Deep merge to preserve structure
+                    protocolMemory = deepMerge(protocolMemory, parsed);
+                    updateStatus('Loaded from localStorage');
+                }
+            } catch (e) {
+                console.error('Failed to load from localStorage:', e);
+                updateStatus('Failed to load saved data');
+            }
+        }
+        
+        // Deep merge helper
+        function deepMerge(target, source) {
+            const output = Object.assign({}, target);
+            if (isObject(target) && isObject(source)) {
+                Object.keys(source).forEach(key => {
+                    if (isObject(source[key])) {
+                        if (!(key in target))
+                            Object.assign(output, { [key]: source[key] });
+                        else
+                            output[key] = deepMerge(target[key], source[key]);
+                    } else {
+                        Object.assign(output, { [key]: source[key] });
+                    }
+                });
+            }
+            return output;
+        }
+        
+        function isObject(item) {
+            return item && typeof item === 'object' && !Array.isArray(item);
+        }
+        
+        // Save data to localStorage
+        function saveData() {
+            try {
+                protocolMemory.metadata.lastUpdated = new Date().toISOString();
+                localStorage.setItem('protocolMemory', JSON.stringify(protocolMemory));
+                updateStatus('Saved');
+            } catch (e) {
+                console.error('Failed to save to localStorage:', e);
+                updateStatus('Failed to save');
+            }
+        }
+        
+        // Populate form fields from data
+        function populateForms() {
+            // Text inputs and textareas
+            document.querySelectorAll('input[type="text"], textarea').forEach(input => {
+                const section = input.dataset.section;
+                const field = input.dataset.field;
+                if (section && field) {
+                    const value = protocolMemory.base[section][field];
+                    if (Array.isArray(value)) {
+                        input.value = value.join(', ');
+                    } else {
+                        input.value = value || '';
+                    }
+                }
+            });
+            
+            // Checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                const section = checkbox.dataset.section;
+                const field = checkbox.dataset.field;
+                if (section && field) {
+                    checkbox.checked = protocolMemory.base[section][field] || false;
+                }
+            });
+        }
+        
+        // Update data from form inputs
+        function updateDataFromForms() {
+            // Text inputs and textareas
+            document.querySelectorAll('input[type="text"], textarea').forEach(input => {
+                const section = input.dataset.section;
+                const field = input.dataset.field;
+                if (section && field) {
+                    if (field === 'commands') {
+                        // Special handling for commands array
+                        protocolMemory.base[section][field] = input.value
+                            .split(',')
+                            .map(cmd => cmd.trim())
+                            .filter(cmd => cmd);
+                    } else {
+                        protocolMemory.base[section][field] = input.value;
+                    }
+                }
+            });
+            
+            // Checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                const section = checkbox.dataset.section;
+                const field = checkbox.dataset.field;
+                if (section && field) {
+                    protocolMemory.base[section][field] = checkbox.checked;
+                }
+            });
+        }
+        
+        // Generate prompt
+        function generatePrompt() {
+            updateDataFromForms();
+            
+            const prompt = `# Protocol Memory Context
+
+## Profile
+- **Identity**: ${protocolMemory.base.profile.identity || 'Not specified'}
+- **Current Role**: ${protocolMemory.base.profile.currentRole || 'Not specified'}
+- **Philosophy**: ${protocolMemory.base.profile.philosophy || 'Not specified'}
+- **Communication Preferences**: ${protocolMemory.base.profile.communicationPreferences || 'Not specified'}
+- **Current Focus**: ${protocolMemory.base.profile.currentFocus || 'Not specified'}
+
+## Preferences
+- **Analytical Method**: ${protocolMemory.base.preferences.analyticalMethod}
+- **Voice**: ${protocolMemory.base.preferences.voice}
+- **Information Density**: ${protocolMemory.base.preferences.informationDensity}
+- **Use Profanity**: ${protocolMemory.base.preferences.useProfanity}
+- **Be Critical**: ${protocolMemory.base.preferences.beCritical}
+- **Challenge Ideas**: ${protocolMemory.base.preferences.challengeIdeas}
+
+## Operations
+- **Commands**: ${protocolMemory.base.operations.commands.join(', ')}
+- **Context Window Monitoring**: ${protocolMemory.base.operations.contextWindowMonitoring}
+- **Meta Communication**: ${protocolMemory.base.operations.metaCommunication}
+
+## Active Context
+- **Projects**: ${protocolMemory.base.active.projects || 'None active'}
+- **Recent History**: ${protocolMemory.base.active.recentHistory || 'No recent history'}
+
+## Metadata
+- **Version**: ${protocolMemory.metadata.version}
+- **Last Updated**: ${protocolMemory.metadata.lastUpdated || 'Never'}
+
+---
+*Please acknowledge this context and adapt your responses accordingly. If you need to update any of this information based on our conversation, provide the updates in a JSON code block.*`;
+            
+            document.getElementById('generated-prompt').value = prompt;
+            saveData();
+            updateStatus('Prompt generated');
+        }
+        
+        // Copy to clipboard
+        async function copyToClipboard() {
+            const promptText = document.getElementById('generated-prompt').value;
+            if (!promptText) {
+                updateStatus('Nothing to copy');
+                return;
+            }
+            
+            try {
+                await navigator.clipboard.writeText(promptText);
+                updateStatus('Copied to clipboard');
+            } catch (err) {
+                // Fallback for older browsers
+                const textarea = document.getElementById('generated-prompt');
+                textarea.select();
+                document.execCommand('copy');
+                updateStatus('Copied to clipboard (fallback)');
+            }
+        }
+        
+        // Export context
+        function exportContext() {
+            updateDataFromForms();
+            protocolMemory.metadata.exportCount++;
+            saveData();
+            
+            const dataStr = JSON.stringify(protocolMemory, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `protocol-memory-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            updateStatus(`Exported (count: ${protocolMemory.metadata.exportCount})`);
+        }
+        
+        // Import context
+        function importContext(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    
+                    if (confirm('Replace current data with imported data? (Cancel to merge)')) {
+                        protocolMemory = imported;
+                    } else {
+                        protocolMemory = deepMerge(protocolMemory, imported);
+                    }
+                    
+                    populateForms();
+                    saveData();
+                    updateStatus('Import successful');
+                } catch (err) {
+                    console.error('Import failed:', err);
+                    updateStatus('Import failed - invalid JSON');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Reset file input
+            event.target.value = '';
+        }
+        
+        // Parse AI response
+        function parseResponse() {
+            const responseText = document.getElementById('ai-response').value;
+            if (!responseText) {
+                updateStatus('No response to parse');
+                return;
+            }
+            
+            try {
+                // Try to find JSON in the response
+                const jsonMatch = responseText.match(/```json\s*([\s\S]*?)```/) || 
+                                  responseText.match(/```\s*([\s\S]*?)```/) ||
+                                  responseText.match(/(\{[\s\S]*\})/);
+                
+                if (!jsonMatch) {
+                    updateStatus('No JSON found in response');
+                    return;
+                }
+                
+                const jsonStr = jsonMatch[1] || jsonMatch[0];
+                const updates = JSON.parse(jsonStr);
+                
+                // Merge updates into protocolMemory
+                protocolMemory = deepMerge(protocolMemory, updates);
+                
+                populateForms();
+                saveData();
+                updateStatus('Response parsed and applied');
+            } catch (err) {
+                console.error('Parse failed:', err);
+                updateStatus('Failed to parse response');
+            }
+        }
+        
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            populateForms();
+            
+            // Auto-save on input change
+            document.querySelectorAll('input, textarea').forEach(input => {
+                input.addEventListener('change', () => {
+                    updateDataFromForms();
+                    saveData();
+                });
+                
+                // Also save on input for text fields
+                if (input.type === 'text' || input.tagName === 'TEXTAREA') {
+                    let timeout;
+                    input.addEventListener('input', () => {
+                        clearTimeout(timeout);
+                        timeout = setTimeout(() => {
+                            updateDataFromForms();
+                            saveData();
+                        }, 500);
+                    });
+                }
+            });
+            
+            // Button events
+            document.getElementById('generate-prompt').addEventListener('click', generatePrompt);
+            document.getElementById('copy-prompt').addEventListener('click', copyToClipboard);
+            document.getElementById('export-context').addEventListener('click', exportContext);
+            document.getElementById('import-context').addEventListener('click', () => {
+                document.getElementById('import-file').click();
+            });
+            document.getElementById('import-file').addEventListener('change', importContext);
+            document.getElementById('parse-response').addEventListener('click', parseResponse);
+        });
+    </script>
+</body>
+</html>
