@@ -1,0 +1,160 @@
+/* Base Styles - Typography, Layout, Forms, Buttons */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Courier New', monospace;
+    background: white;
+    color: black;
+    padding: 30px;
+    max-width: 960px;
+    margin: 0 auto;
+    line-height: 1.6;
+}
+
+h1 {
+    font-size: 28px;
+    font-weight: normal;
+    margin-bottom: 30px;
+    letter-spacing: -1px;
+}
+
+.form-group {
+    margin-bottom: 24px;
+}
+
+label.field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input[type="text"],
+textarea {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid black;
+    font-family: inherit;
+    font-size: 14px;
+    transition: all 0.1s ease;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+    outline: none;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+}
+
+textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+input[type="checkbox"] {
+    margin-right: 8px;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 8px;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.actions {
+    margin: 40px 0;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 12px 24px;
+    background: black;
+    color: white;
+    border: 2px solid black;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    transition: all 0.1s ease;
+}
+
+button:hover {
+    background: white;
+    color: black;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+    transform: translate(-2px, -2px);
+}
+
+button:active {
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+    transform: translate(-1px, -1px);
+}
+
+.output-section {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 2px solid black;
+}
+
+.output-section h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+#generated-prompt,
+#ai-response {
+    width: 100%;
+    min-height: 200px;
+    padding: 16px;
+    border: 2px solid black;
+    font-family: inherit;
+    font-size: 13px;
+    background: #fafafa;
+    margin-bottom: 12px;
+}
+
+#generated-prompt:focus,
+#ai-response:focus {
+    outline: none;
+    background: white;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.2);
+}
+
+#status {
+    margin-top: 40px;
+    padding: 16px;
+    background: black;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.hidden {
+    display: none;
+}

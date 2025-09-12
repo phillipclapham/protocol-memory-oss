@@ -1,0 +1,65 @@
+/* Mode/Tab Navigation Styles */
+
+.tab-container {
+    margin-bottom: 40px;
+}
+
+.tab-nav {
+    display: flex;
+    border-bottom: 2px solid black;
+    margin-bottom: 0;
+}
+
+.tab-container input[type="radio"] {
+    display: none;
+}
+
+.tab-nav label {
+    padding: 12px 24px;
+    cursor: pointer;
+    background: white;
+    border: 2px solid black;
+    border-bottom: none;
+    margin-right: -2px;
+    font-weight: 500;
+    transition: all 0.1s ease;
+}
+
+.tab-nav label:hover {
+    background: #f5f5f5;
+}
+
+#tab-profile:checked ~ .tab-nav label[for="tab-profile"],
+#tab-preferences:checked ~ .tab-nav label[for="tab-preferences"],
+#tab-operations:checked ~ .tab-nav label[for="tab-operations"],
+#tab-active:checked ~ .tab-nav label[for="tab-active"],
+#tab-inbox:checked ~ .tab-nav label[for="tab-inbox"],
+#tab-bus:checked ~ .tab-nav label[for="tab-bus"],
+#tab-status:checked ~ .tab-nav label[for="tab-status"] {
+    background: black;
+    color: white;
+    position: relative;
+    bottom: -2px;
+    z-index: 1;
+}
+
+.tab-panels {
+    border: 2px solid black;
+    border-top: none;
+    padding: 30px;
+    background: white;
+}
+
+.tab-content {
+    display: none;
+}
+
+#tab-profile:checked ~ .tab-panels #profile-content,
+#tab-preferences:checked ~ .tab-panels #preferences-content,
+#tab-operations:checked ~ .tab-panels #operations-content,
+#tab-active:checked ~ .tab-panels #active-content,
+#tab-inbox:checked ~ .tab-panels #inbox-content,
+#tab-bus:checked ~ .tab-panels #bus-content,
+#tab-status:checked ~ .tab-panels #status-content {
+    display: block;
+}

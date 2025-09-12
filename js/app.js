@@ -1,0 +1,257 @@
+// Protocol Memory - Main Application Controller
+
+class App {
+    constructor() {
+        // Initialize modules
+        this.storage = window.ProtocolMemory;
+        this.promptEngine = new window.PromptEngine(this.storage.data);
+        this.parser = new window.ResponseParser();
+        
+        // Bind methods to preserve context
+        this.generatePrompt = this.generatePrompt.bind(this);
+        this.generateContinuation = this.generateContinuation.bind(this);
+        this.copyPrompt = this.copyPrompt.bind(this);
+        this.exportContext = this.exportContext.bind(this);
+        this.importContext = this.importContext.bind(this);
+        this.parseResponse = this.parseResponse.bind(this);
+        
+        this.init();
+    }
+    
+    // Initialize the application
+    init() {
+        // Load data first
+        const loaded = this.storage.load();
+        if (loaded) {
+            this.updateStatus('Loaded from localStorage');
+        }
+        
+        // Update prompt engine with current data
+        this.promptEngine.data = this.storage.data;
+        
+        // Populate forms
+        this.storage.populateForms();
+        
+        // Set up event listeners
+        this.bindEvents();
+        
+        // Set up auto-save
+        this.setupAutoSave();
+        
+        this.updateStatus('Ready');
+    }
+    
+    // Bind all event listeners
+    bindEvents() {
+        // Button events
+        const generateBtn = document.getElementById('generate-prompt');
+        if (generateBtn) {
+            generateBtn.addEventListener('click', this.generatePrompt);
+        }
+        
+        // Add continuation button if it exists (for future implementation)
+        const generateContinuationBtn = document.getElementById('generate-continuation');
+        if (generateContinuationBtn) {
+            generateContinuationBtn.addEventListener('click', this.generateContinuation);
+        }
+        
+        const copyBtn = document.getElementById('copy-prompt');
+        if (copyBtn) {
+            copyBtn.addEventListener('click', this.copyPrompt);
+        }
+        
+        const exportBtn = document.getElementById('export-context');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', this.exportContext);
+        }
+        
+        const importBtn = document.getElementById('import-context');
+        if (importBtn) {
+            importBtn.addEventListener('click', () => {
+                const fileInput = document.getElementById('import-file');
+                if (fileInput) {
+                    fileInput.click();
+                }
+            });
+        }
+        
+        const importFile = document.getElementById('import-file');
+        if (importFile) {
+            importFile.addEventListener('change', this.importContext);
+        }
+        
+        const parseBtn = document.getElementById('parse-response');
+        if (parseBtn) {
+            parseBtn.addEventListener('click', this.parseResponse);
+        }
+    }
+    
+    // Set up auto-save functionality
+    setupAutoSave() {
+        document.querySelectorAll('input, textarea').forEach(input => {
+            // Immediate save on change (for checkboxes, selects, etc.)
+            input.addEventListener('change', () => {
+                this.storage.updateFromForms();
+                const saved = this.storage.save();
+                if (saved) {
+                    this.updateStatus('Saved');
+                }
+            });
+            
+            // Debounced save on input for text fields
+            if (input.type === 'text' || input.tagName === 'TEXTAREA') {
+                let timeout;
+                input.addEventListener('input', () => {
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => {
+                        this.storage.updateFromForms();
+                        const saved = this.storage.save();
+                        if (saved) {
+                            this.updateStatus('Saved');
+                        }
+                    }, 500);
+                });
+            }
+        });
+    }
+    
+    // Generate initial prompt
+    generatePrompt() {
+        try {
+            const prompt = this.promptEngine.generateInitial();
+            const textarea = document.getElementById('generated-prompt');
+            if (textarea) {
+                textarea.value = prompt;
+            }
+            this.updateStatus('Prompt generated');
+        } catch (error) {
+            console.error('Generate prompt error:', error);
+            this.updateStatus('Error generating prompt: ' + error.message);
+        }
+    }
+    
+    // Generate continuation prompt (for future use)
+    generateContinuation() {
+        try {
+            const prompt = this.promptEngine.generateContinuation();
+            const textarea = document.getElementById('generated-prompt');
+            if (textarea) {
+                textarea.value = prompt;
+            }
+            this.updateStatus('Continuation prompt generated');
+        } catch (error) {
+            console.error('Generate continuation error:', error);
+            this.updateStatus('Error: ' + error.message);
+        }
+    }
+    
+    // Copy prompt to clipboard
+    async copyPrompt() {
+        try {
+            const promptText = document.getElementById('generated-prompt')?.value;
+            const message = await this.promptEngine.copyToClipboard(promptText);
+            this.updateStatus(message);
+        } catch (error) {
+            console.error('Copy error:', error);
+            this.updateStatus('Error: ' + error.message);
+        }
+    }
+    
+    // Export context
+    exportContext() {
+        try {
+            const exportCount = this.storage.export();
+            this.updateStatus(`Exported (count: ${exportCount})`);
+        } catch (error) {
+            console.error('Export error:', error);
+            this.updateStatus('Export failed: ' + error.message);
+        }
+    }
+    
+    // Import context
+    importContext(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const replace = confirm('Replace current data with imported data? (Cancel to merge)');
+                const success = this.storage.import(e.target.result, replace);
+                
+                if (success) {
+                    // Update prompt engine with new data
+                    this.promptEngine.data = this.storage.data;
+                    this.updateStatus('Import successful');
+                } else {
+                    this.updateStatus('Import failed');
+                }
+            } catch (err) {
+                console.error('Import failed:', err);
+                this.updateStatus('Import failed - invalid JSON');
+            }
+        };
+        reader.readAsText(file);
+        
+        // Reset file input
+        event.target.value = '';
+    }
+    
+    // Parse AI response
+    parseResponse() {
+        try {
+            const responseText = document.getElementById('ai-response')?.value;
+            if (!responseText) {
+                this.updateStatus('No response to parse');
+                return;
+            }
+            
+            const updates = this.parser.parseAndApply(responseText, this.storage);
+            
+            // Update prompt engine with new data
+            this.promptEngine.data = this.storage.data;
+            
+            this.updateStatus('Response parsed and applied');
+        } catch (error) {
+            console.error('Parse response error:', error);
+            this.updateStatus('Parse failed: ' + error.message);
+        }
+    }
+    
+    // Update status message
+    updateStatus(message) {
+        const statusElement = document.getElementById('status');
+        if (statusElement) {
+            statusElement.textContent = `Status: ${message}`;
+            
+            // Clear status after 3 seconds for non-error messages
+            if (!message.toLowerCase().includes('error') && !message.toLowerCase().includes('failed')) {
+                setTimeout(() => {
+                    statusElement.textContent = '';
+                }, 3000);
+            }
+        }
+    }
+    
+    // Get current application state (for debugging)
+    getState() {
+        return {
+            data: this.storage.data,
+            conversationMetadata: this.promptEngine.conversationMetadata,
+            modules: {
+                storage: !!this.storage,
+                promptEngine: !!this.promptEngine,
+                parser: !!this.parser
+            }
+        };
+    }
+}
+
+// Start the app when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        window.ProtocolMemoryApp = new App();
+    });
+} else {
+    window.ProtocolMemoryApp = new App();
+}
