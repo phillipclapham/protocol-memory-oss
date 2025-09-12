@@ -151,9 +151,18 @@ class App {
         try {
             const prompt = this.promptEngine.generateInitial();
             const textarea = document.getElementById('generated-prompt');
+            const tokenInfo = document.getElementById('token-info');
+            
             if (textarea) {
                 textarea.value = prompt;
             }
+            
+            if (tokenInfo && this.promptEngine.lastGeneratedInfo) {
+                const info = this.promptEngine.lastGeneratedInfo;
+                tokenInfo.innerHTML = `<strong>Initial Prompt</strong> • ${info.tokenCount.toLocaleString()} tokens`;
+                tokenInfo.className = 'token-info initial';
+            }
+            
             this.updateStatus('Prompt generated');
         } catch (error) {
             console.error('Generate prompt error:', error);
@@ -166,8 +175,20 @@ class App {
         try {
             const prompt = this.promptEngine.generateContinuation();
             const textarea = document.getElementById('generated-prompt');
+            const tokenInfo = document.getElementById('token-info');
+            
             if (textarea) {
                 textarea.value = prompt;
+            }
+            
+            if (tokenInfo && this.promptEngine.lastGeneratedInfo) {
+                const info = this.promptEngine.lastGeneratedInfo;
+                if (info.savings > 0) {
+                    tokenInfo.innerHTML = `<strong>Continuation</strong> • ${info.tokenCount.toLocaleString()} tokens • <span class="savings">${info.savings}% savings (${info.tokensSaved.toLocaleString()} tokens not resent)</span>`;
+                } else {
+                    tokenInfo.innerHTML = `<strong>Continuation</strong> • ${info.tokenCount.toLocaleString()} tokens`;
+                }
+                tokenInfo.className = 'token-info continuation';
             }
             
             // Status emphasizes ADDING to conversation

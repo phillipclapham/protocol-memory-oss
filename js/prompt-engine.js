@@ -4,6 +4,12 @@ class PromptEngine {
     constructor(data) {
         this.data = data;
         this.conversationMetadata = null;
+        this.lastGeneratedInfo = null;
+    }
+    
+    // Simple token estimation (rough: 4 chars = 1 token)
+    estimateTokenCount(text) {
+        return Math.ceil(text.length / 4);
     }
     
     // Generate initial prompt with full context
@@ -12,13 +18,22 @@ class PromptEngine {
         window.ProtocolMemory.updateFromForms();
         
         const prompt = this.buildFullPrompt();
+        const tokenCount = this.estimateTokenCount(prompt);
         
         // Save metadata for continuation
         this.conversationMetadata = {
             timestamp: Date.now(),
             includedSections: Object.keys(this.data.base),
-            tokenCount: prompt.length, // Simple estimate for now
+            tokenCount: tokenCount,
             sentState: JSON.parse(JSON.stringify(this.data.base)) // Deep copy
+        };
+        
+        // Store info for UI display
+        this.lastGeneratedInfo = {
+            type: 'initial',
+            tokenCount: tokenCount,
+            savings: 0,
+            originalTokenCount: 0
         };
         
         localStorage.setItem('lastPromptMetadata', JSON.stringify(this.conversationMetadata));
@@ -77,11 +92,27 @@ class PromptEngine {
             prompt += "*No changes detected and no custom instructions provided. The conversation can continue with the existing context.*\n";
         }
         
+        // Calculate token counts and savings
+        const tokenCount = this.estimateTokenCount(prompt);
+        const originalTokenCount = this.conversationMetadata?.tokenCount || 0;
+        const savings = originalTokenCount > 0 ? 
+            Math.round(((originalTokenCount - tokenCount) / originalTokenCount) * 100) : 0;
+        const tokensSaved = originalTokenCount > 0 ? originalTokenCount - tokenCount : 0;
+        
+        // Store info for UI display
+        this.lastGeneratedInfo = {
+            type: 'continuation',
+            tokenCount: tokenCount,
+            savings: Math.max(0, savings),
+            originalTokenCount: originalTokenCount,
+            tokensSaved: Math.max(0, tokensSaved)
+        };
+        
         // Always update metadata for next continuation
         this.conversationMetadata = {
             timestamp: Date.now(),
             includedSections: Object.keys(this.data.base),
-            tokenCount: prompt.length, // Simple estimate
+            tokenCount: tokenCount,
             sentState: JSON.parse(JSON.stringify(this.data.base)) // Deep copy
         };
         localStorage.setItem('lastPromptMetadata', JSON.stringify(this.conversationMetadata));

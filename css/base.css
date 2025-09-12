@@ -125,6 +125,36 @@ button:active {
     letter-spacing: 0.5px;
 }
 
+.prompt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.token-info {
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.token-info.initial {
+    color: #666;
+    background: #f0f0f0;
+}
+
+.token-info.continuation {
+    color: #2d5a3d;
+    background: #e8f5e8;
+}
+
+.savings {
+    color: #2d5a3d;
+    font-weight: bold;
+}
+
 #generated-prompt,
 #ai-response {
     width: 100%;
