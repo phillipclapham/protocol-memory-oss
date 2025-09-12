@@ -60,7 +60,10 @@
         #tab-profile:checked ~ .tab-nav label[for="tab-profile"],
         #tab-preferences:checked ~ .tab-nav label[for="tab-preferences"],
         #tab-operations:checked ~ .tab-nav label[for="tab-operations"],
-        #tab-active:checked ~ .tab-nav label[for="tab-active"] {
+        #tab-active:checked ~ .tab-nav label[for="tab-active"],
+        #tab-inbox:checked ~ .tab-nav label[for="tab-inbox"],
+        #tab-bus:checked ~ .tab-nav label[for="tab-bus"],
+        #tab-status:checked ~ .tab-nav label[for="tab-status"] {
             background: black;
             color: white;
             position: relative;
@@ -82,7 +85,10 @@
         #tab-profile:checked ~ .tab-panels #profile-content,
         #tab-preferences:checked ~ .tab-panels #preferences-content,
         #tab-operations:checked ~ .tab-panels #operations-content,
-        #tab-active:checked ~ .tab-panels #active-content {
+        #tab-active:checked ~ .tab-panels #active-content,
+        #tab-inbox:checked ~ .tab-panels #inbox-content,
+        #tab-bus:checked ~ .tab-panels #bus-content,
+        #tab-status:checked ~ .tab-panels #status-content {
             display: block;
         }
         
@@ -231,12 +237,18 @@
         <input type="radio" id="tab-preferences" name="tabs">
         <input type="radio" id="tab-operations" name="tabs">
         <input type="radio" id="tab-active" name="tabs">
+        <input type="radio" id="tab-inbox" name="tabs">
+        <input type="radio" id="tab-bus" name="tabs">
+        <input type="radio" id="tab-status" name="tabs">
         
         <div class="tab-nav">
             <label for="tab-profile">Profile</label>
             <label for="tab-preferences">Preferences</label>
             <label for="tab-operations">Operations</label>
             <label for="tab-active">Active</label>
+            <label for="tab-inbox">Inbox</label>
+            <label for="tab-bus">Bus</label>
+            <label for="tab-status">Status</label>
         </div>
         
         <div class="tab-panels">
@@ -319,6 +331,57 @@
                     <textarea id="recentHistory" data-section="active" data-field="recentHistory" placeholder="Recent conversations and decisions"></textarea>
                 </div>
             </div>
+            
+            <div id="inbox-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="today">Today</label>
+                    <textarea id="today" data-section="inbox" data-field="today" placeholder="Tasks for today"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="thisWeek">This Week</label>
+                    <textarea id="thisWeek" data-section="inbox" data-field="thisWeek" placeholder="Tasks for this week"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="backlog">Backlog</label>
+                    <textarea id="backlog" data-section="inbox" data-field="backlog" placeholder="Everything else"></textarea>
+                </div>
+            </div>
+            
+            <div id="bus-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="entries">Communication Bus</label>
+                    <textarea id="entries" data-section="communicationBus" data-field="entries" placeholder="Notes between sessions (timestamp them yourself)" style="min-height: 200px;"></textarea>
+                </div>
+            </div>
+            
+            <div id="status-content" class="tab-content">
+                <div class="form-group">
+                    <label class="field-label" for="energy">Energy (l/m/h format)</label>
+                    <input type="text" id="energy" data-section="networkStatus" data-field="energy" placeholder="lml">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="energyTrend">Energy Trend</label>
+                    <input type="text" id="energyTrend" data-section="networkStatus" data-field="energyTrend" placeholder="→→→">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="location">Location</label>
+                    <input type="text" id="location" data-section="networkStatus" data-field="location" placeholder="Where you are">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="available">Available</label>
+                    <input type="text" id="available" data-section="networkStatus" data-field="available" placeholder="Your availability status">
+                </div>
+                
+                <div class="form-group">
+                    <label class="field-label" for="focus">Focus</label>
+                    <input type="text" id="focus" data-section="networkStatus" data-field="focus" placeholder="Current focus or attention state">
+                </div>
+            </div>
         </div>
     </div>
     
@@ -370,6 +433,21 @@
                 active: {
                     projects: "",
                     recentHistory: ""
+                },
+                inbox: {
+                    today: "",
+                    thisWeek: "",
+                    backlog: ""
+                },
+                communicationBus: {
+                    entries: ""
+                },
+                networkStatus: {
+                    energy: "lml",
+                    energyTrend: "→→→",
+                    location: "",
+                    available: "",
+                    focus: ""
                 }
             },
             metadata: {
@@ -518,6 +596,21 @@
 ## Active Context
 - **Projects**: ${protocolMemory.base.active.projects || 'None active'}
 - **Recent History**: ${protocolMemory.base.active.recentHistory || 'No recent history'}
+
+## Inbox
+- **Today**: ${protocolMemory.base.inbox.today || 'No tasks'}
+- **This Week**: ${protocolMemory.base.inbox.thisWeek || 'No tasks'}
+- **Backlog**: ${protocolMemory.base.inbox.backlog || 'No tasks'}
+
+## Communication Bus
+- **Entries**: ${protocolMemory.base.communicationBus.entries || 'No notes'}
+
+## Network Status
+- **Energy**: ${protocolMemory.base.networkStatus.energy}
+- **Energy Trend**: ${protocolMemory.base.networkStatus.energyTrend}
+- **Location**: ${protocolMemory.base.networkStatus.location || 'Not specified'}
+- **Available**: ${protocolMemory.base.networkStatus.available || 'Not specified'}
+- **Focus**: ${protocolMemory.base.networkStatus.focus || 'Not specified'}
 
 ## Metadata
 - **Version**: ${protocolMemory.metadata.version}
