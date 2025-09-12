@@ -192,8 +192,14 @@
         </div>
     </div>
     
+    <div class="form-group custom-instructions-group">
+        <label class="field-label" for="custom-instructions">Custom Instructions</label>
+        <textarea id="custom-instructions" placeholder="Additional instructions for this conversation..."></textarea>
+    </div>
+    
     <div class="actions">
         <button id="generate-prompt">Generate Prompt</button>
+        <button id="generate-continuation">Generate Continuation</button>
         <button id="export-context">Export Context</button>
         <button id="import-context">Import Context</button>
         <input type="file" id="import-file" class="hidden" accept=".json">
