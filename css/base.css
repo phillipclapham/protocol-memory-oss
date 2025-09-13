@@ -1,5 +1,7 @@
 /* Base Styles - Typography, Layout, Forms, Buttons */
 
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&family=Syne:wght@400..800&display=swap");
+
 * {
   margin: 0;
   padding: 0;
@@ -7,23 +9,27 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
-    sans-serif;
   background: #fafafa;
   color: #111;
   padding: 32px;
   max-width: 960px;
   margin: 0 auto;
   line-height: 1.6;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-optical-sizing: auto;
   font-weight: 400;
+  font-style: normal;
 }
 
 h1 {
   font-size: 32px;
-  font-weight: 700;
   margin-bottom: 32px;
   letter-spacing: -0.6px;
   color: #111;
+  font-family: "Syne", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 700;
+  font-style: normal;
 }
 
 .form-group {
@@ -46,11 +52,14 @@ textarea {
   padding: 14px 16px;
   border: 1px solid #d1d5db;
   border-radius: 3px;
-  font-family: "SF Mono", "Monaco", "Inconsolata", "Courier New", monospace;
   font-size: 14px;
   background: white;
   transition: all 0.15s ease;
   color: #111;
+  font-family: "Source Code Pro", monospace;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
 }
 
 input[type="text"]:focus,
@@ -162,11 +171,13 @@ button:active {
 
 .token-info {
   font-size: 12px;
-  font-weight: 500;
-  font-family: "SF Mono", "Monaco", "Inconsolata", "Courier New", monospace;
   padding: 6px 10px;
   border-radius: 4px;
   border: 1px solid;
+  font-family: "Source Code Pro", monospace;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-style: normal;
 }
 
 .token-info.initial {
@@ -193,12 +204,15 @@ button:active {
   padding: 16px;
   border: 1px solid #d1d5db;
   border-radius: 3px;
-  font-family: "SF Mono", "Monaco", "Inconsolata", "Courier New", monospace;
   font-size: 13px;
   background: white;
   margin-bottom: 12px;
   color: #111;
   line-height: 1.5;
+  font-family: "Source Code Pro", monospace;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
 }
 
 #generated-prompt:focus,
@@ -214,11 +228,13 @@ button:active {
   background: #111;
   color: white;
   font-size: 13px;
-  font-weight: 500;
   border-radius: 3px;
-  font-family: "SF Mono", "Monaco", "Inconsolata", "Courier New", monospace;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  font-family: "Source Code Pro", monospace;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  font-style: normal;
 }
 
 .hidden {
