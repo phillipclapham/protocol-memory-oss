@@ -5,6 +5,17 @@
   display: none; /* Hidden on desktop */
 }
 
+/* Smallest Mobile Devices (under 350px) */
+@media (max-width: 375px) {
+  body {
+    padding: 10px 10px 80px 10px; /* Extra tight padding for very small screens */
+  }
+  .sub-tabs {
+    flex-direction: column; /* Stack tabs vertically */
+    gap: 8px;
+  }
+}
+
 /* Small Mobile Devices (320px - 480px) */
 @media (max-width: 480px) {
   body {
