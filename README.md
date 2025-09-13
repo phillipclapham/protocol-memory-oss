@@ -1,61 +1,101 @@
-# Protocol Memory Web App
+# [!Protocol_Memory] Web App
 
-**Current Version**: v0.1 (Deployed)  
-**Status**: Working, needs architecture refactor  
-**Live At**: [protocolmemory.com](https://protocolmemory.com)
+*The missing layer between humans and AI*
 
-## Current State
+**Live at**: [protocolmemory.com](https://protocolmemory.com)
+**Version**: v0.2 (Foundation Sprint in progress)
+**Status**: Production app with active development
 
-- ✅ Single 766-line HTML file with all functionality
-- ✅ All 7 tabs working (Profile, Preferences, Operations, Active, Inbox, Bus, Status)
-- ✅ LocalStorage persistence with auto-save
-- ✅ Export/import for manual sync
-- ✅ Prompt generation and response parsing
-- ✅ Deployed via Cloudflare Pages
+## What This Is
 
-## Today's Mission: Architecture Refactor
+[!Protocol_Memory] is the world's first AI workspace operating system - a complete memory protocol that maintains continuous relationships with AI across all conversations. It's not just memory, it's the missing layer that makes AI interactions truly continuous.
 
-We're transforming from a monolithic HTML file to a clean modular architecture before adding new features.
+### Core Innovation
 
-### Why Refactor Now?
+**Progressive Context Loading** - Add contexts without resending your entire base memory
 
-- Single file approaching complexity limit
-- Need to add continuation prompts (killer feature)
-- Need mobile responsive design  
-- Need to prepare for Supabase integration
-- Need maintainable structure for AI Memory feature
+- 80% token savings when switching between work/creative/personal contexts
+- This is THE feature that makes Protocol Memory worth at least $15/month
+- Changes "I need to explain myself again" to "Add my work context"
 
-### Planned Architecture
+### The [!Command] Syntax
+
+Protocol Memory uses its own command language to avoid conflicts with other AI systems:
+
+```
+[!quick] - Just the answer, no analysis
+[!first] - Strip to fundamental truths
+[!creative] - Break patterns, go wild
+[!deeper] - Recursive comprehensive analysis
+[!breakthrough] - Escape conventional thinking
+```
+
+## Current Implementation
+
+### ✅ Working Features
+
+- All 7 core memory tabs (Profile, Preferences, Operations, Active, Inbox, Bus, Status)
+- Three-mode UI (Configure, Operate, Relate)
+- localStorage persistence with auto-save
+- Export/import for manual device sync
+- Continuation prompts with token savings display
+- Mobile responsive design
+- Live deployment via Cloudflare Pages
+
+### 🚧 In Development (Foundation Sprint)
+
+- Supabase backend for cross-device sync
+- Authentication with magic links
+- Custom contexts system
+- AI workspace memory
+- Payment integration
+
+## Technical Stack
+
+- **Frontend**: Vanilla HTML/CSS/JavaScript (brutalist design)
+- **Storage**: localStorage (current) → Supabase (upcoming)
+- **Deployment**: Cloudflare Pages (automatic from GitHub)
+- **Philosophy**: The prompt IS the product
+
+## Project Structure
 
 ```
 /protocol-memory-app/
-├── index.html          # Shell only
-├── css/               # Separated styles
-├── js/                # Modular JavaScript
-│   └── modes/         # Mode-specific logic
-└── project_memory/    # Claude Code context
+├── index.html              # Main application
+├── css/                    # Modular styles
+│   ├── base.css           # Core styles
+│   ├── modes.css          # Three-mode UI
+│   └── responsive.css     # Mobile optimization
+├── js/                     # Modular JavaScript
+│   ├── app.js             # Main orchestrator
+│   ├── storage.js         # Data persistence
+│   ├── prompt-engine.js   # Prompt generation
+│   ├── parser.js          # Response parsing
+│   └── modes/             # Mode-specific logic
+└── project_memory/         # Development documentation
+    ├── projectbrief.md    # Core vision & specs
+    ├── README.md          # Current development status
+    └── next_steps.md      # Active session tracking
 ```
 
-## Quick Start for Claude Code
+## Quick Start
 
-1. **Read First**: `/project_memory/CLAUDE_CODE_HANDOFF.md` - Step-by-step tasks
-2. **Full Plan**: `/project_memory/INTEGRATED_BUILD_PLAN.md` - Complete details
-3. **Current Focus**: `/project_memory/next_steps.md` - Updated priorities
-
-## Key Decisions
-
-- **Three Modes**: Configure, Operate, Relate (not 7 tabs)
-- **Continuation Prompts**: Add context without resending everything
-- **Mobile First**: Bottom nav, responsive design
-- **Local First**: Supabase is sync, not primary storage
-
-## Development Workflow
+### Run Locally
 
 ```bash
-# Test locally
+# Clone the repo
+git clone [repo-url]
+
+# Open in browser (no build needed)
 open index.html
 
-# Commit changes
+# That's it - pure HTML/CSS/JS
+```
+
+### Deploy Changes
+
+```bash
+# Commit to main branch
 git add .
 git commit -m "type: description"
 git push
@@ -63,17 +103,33 @@ git push
 # Auto-deploys to Cloudflare Pages
 ```
 
+## Development Protocol
+
+This project uses **session-based development** with Claude Code:
+
+- 30-45 minute focused sessions
+- Perfect documentation handoffs
+- Continuous context via project_memory
+- See `/project_memory/SESSION_PROTOCOL.md` for details
+
 ## The Vision
 
-Protocol Memory is becoming the world's first healthy human-AI relationship protocol. Every feature must answer: "Does this make the relationship healthier?"
+Protocol Memory is becoming the complete workspace OS between humans and AI. Every feature must answer: "Does this improve the human-AI workspace?"
 
-## Success Metrics for Today
+### Business Model
 
-- ✅ Clean modular architecture
-- ✅ Continuation prompts working
-- ✅ Mobile responsive
-- ✅ Nothing broken from v0.1
+- **Target**: 230 users × $35/month = $8,050 MRR = Freedom
+- **Pricing**: $15 Starter, $35 Professional, $60 Team
+- **Innovation**: Contexts as capabilities, not just information
+
+## Links & Resources
+
+- **Live App**: [protocolmemory.com](https://protocolmemory.com)
+- **Documentation**: See `/project_memory/` for development docs
+- **Protocol Memory System**: `/Users/phillipclapham/Documents/Protocol-Memory/`
 
 ---
 
-*The prompt IS the product. The relationship IS the value.*
+*The missing layer between humans and AI*
+*Your AI workspace, everywhere*
+*Never explain yourself twice*

@@ -19,7 +19,7 @@ let protocolMemory = {
             challengeIdeas: true
         },
         operations: {
-            commands: ["!quick", "!first", "!creative", "!deeper", "!breakthrough"],
+            commands: ["[!quick]", "[!first]", "[!creative]", "[!deeper]", "[!breakthrough]"],
             contextWindowMonitoring: true,
             metaCommunication: true
         },
