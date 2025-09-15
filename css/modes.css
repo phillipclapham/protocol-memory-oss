@@ -10,11 +10,9 @@
 
 /* Mode-level navigation */
 .mode-container {
-  border: 1px solid #d1d5db;
   border-radius: 6px;
   margin-bottom: 24px;
   overflow: hidden;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .mode-nav {
@@ -22,6 +20,9 @@
   gap: 1px;
   background: #f9fafb;
   padding: 2px;
+  border: 1px solid #d1d5db;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
 }
 
 .mode-btn {
@@ -35,7 +36,7 @@
   text-align: center;
   transition: all 0.15s ease;
   letter-spacing: 0.4px;
-  color: #6b7280;
+  color: #555;
   border-radius: 4px;
 }
 
@@ -56,8 +57,7 @@
 /* Sub-tab navigation */
 .sub-nav {
   background: #f9fafb;
-  border-top: 1px solid #e5e7eb;
-  padding: 12px 20px;
+  padding: 15px 10px;
 }
 
 .sub-tabs {
@@ -78,7 +78,7 @@
   margin-right: 4px;
   cursor: pointer;
   transition: all 0.15s ease;
-  color: #6b7280;
+  color: #555;
 }
 
 .sub-tabs label:hover {

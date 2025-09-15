@@ -138,11 +138,12 @@
     flex: 1;
     padding: 20px 10px;
     background: white;
-    color: black;
+    color: #555;
     border: none;
-    font-family: "SF Mono", "Monaco", "Inconsolata", "Courier New", monospace;
-    font-size: 16px;
-    font-weight: 800;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 700;
+    font-style: normal;
     text-transform: uppercase;
     letter-spacing: 1px;
     cursor: pointer;
