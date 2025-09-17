@@ -58,10 +58,13 @@ class App {
         
         // Set up auto-save
         this.setupAutoSave();
-        
+
         // Initialize mobile navigation active state
         this.initializeMobileNav();
-        
+
+        // Initialize task management
+        this.initTaskManagement();
+
         this.updateStatus('Ready');
     }
     
@@ -406,12 +409,103 @@ class App {
         }
     }
     
+    // Task Management Functions
+    addTask() {
+        const taskId = `task_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        const taskObj = {
+            id: taskId,
+            text: '',
+            completed: false,
+            created: new Date().toISOString()
+        };
+
+        // Initialize tasks array if it doesn't exist
+        if (!this.storage.data.base.workspace.tasks) {
+            this.storage.data.base.workspace.tasks = [];
+        }
+
+        // Add to storage
+        this.storage.data.base.workspace.tasks.push(taskObj);
+
+        // Render in UI
+        this.renderTasks();
+
+        // Focus new task input
+        setTimeout(() => {
+            const newInput = document.querySelector(`[data-task-id="${taskId}"] input[type="text"]`);
+            if (newInput) newInput.focus();
+        }, 50);
+
+        // Save data
+        this.storage.save();
+        this.updateStatus('Task added');
+    }
+
+    removeTask(taskId) {
+        const tasks = this.storage.data.base.workspace.tasks || [];
+        const index = tasks.findIndex(t => t.id === taskId);
+        if (index > -1) {
+            tasks.splice(index, 1);
+            this.renderTasks();
+            this.storage.save();
+            this.updateStatus('Task removed');
+        }
+    }
+
+    updateTask(taskId, field, value) {
+        const tasks = this.storage.data.base.workspace.tasks || [];
+        const task = tasks.find(t => t.id === taskId);
+        if (task) {
+            task[field] = value;
+            this.storage.save();
+
+            // Re-render if completion status changed to update styling
+            if (field === 'completed') {
+                this.renderTasks();
+            }
+        }
+    }
+
+    renderTasks() {
+        const container = document.getElementById('tasks-container');
+        if (!container) return;
+
+        const tasks = this.storage.data.base.workspace.tasks || [];
+
+        if (tasks.length === 0) {
+            container.innerHTML = '<div class="no-tasks">No tasks yet. Click "Add Task" to create one.</div>';
+            return;
+        }
+
+        container.innerHTML = tasks.map(task => `
+            <div class="task-item ${task.completed ? 'completed' : ''}" data-task-id="${task.id}">
+                <input type="checkbox"
+                       ${task.completed ? 'checked' : ''}
+                       onchange="window.ProtocolMemoryApp.updateTask('${task.id}', 'completed', this.checked)" />
+                <input type="text"
+                       value="${task.text.replace(/"/g, '&quot;')}"
+                       placeholder="Task description..."
+                       onchange="window.ProtocolMemoryApp.updateTask('${task.id}', 'text', this.value)"
+                       ${task.completed ? 'readonly' : ''} />
+                <button type="button" onclick="window.ProtocolMemoryApp.removeTask('${task.id}')" class="remove-task" title="Remove task">×</button>
+            </div>
+        `).join('');
+    }
+
+    initTaskManagement() {
+        const addButton = document.getElementById('add-task');
+        if (addButton) {
+            addButton.addEventListener('click', () => this.addTask());
+        }
+        this.renderTasks();
+    }
+
     // Update status message
     updateStatus(message) {
         const statusElement = document.getElementById('status');
         if (statusElement) {
             statusElement.textContent = `Status: ${message}`;
-            
+
             // Clear status after 3 seconds for non-error messages
             if (!message.toLowerCase().includes('error') && !message.toLowerCase().includes('failed')) {
                 setTimeout(() => {

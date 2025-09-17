@@ -137,6 +137,7 @@ class PromptEngine {
         if (data.identity.philosophy?.trim()) identityFields.push(`- **Philosophy**: ${data.identity.philosophy}`);
         if (data.identity.communicationPreferences?.trim()) identityFields.push(`- **Communication Preferences**: ${data.identity.communicationPreferences}`);
         if (data.identity.currentFocus?.trim()) identityFields.push(`- **Current Focus**: ${data.identity.currentFocus}`);
+        if (data.identity.activeInterests?.trim()) identityFields.push(`- **Active Interests**: ${data.identity.activeInterests}`);
 
         if (identityFields.length > 0) {
             prompt += '## Identity\n' + identityFields.join('\n') + '\n\n';
@@ -153,22 +154,31 @@ class PromptEngine {
 
 `;
 
-        // Operations section - always include as these have defaults
-        prompt += `## Operations
-- **Commands**: ${data.operations.commands.join(', ')}
-- **Context Window Monitoring**: ${data.operations.contextWindowMonitoring}
-- **Meta Communication**: ${data.operations.metaCommunication}
+        // Settings section - only include if fields have values
+        const settingsFields = [];
+        if (data.settings.contextWindowMonitoring) settingsFields.push('- **Context Window Monitoring**: Enabled');
+        if (data.settings.metaCommunication) settingsFields.push('- **Meta Communication**: Enabled');
+        if (settingsFields.length > 0) {
+            prompt += `## Settings\n${settingsFields.join('\n')}\n\n`;
+        }
 
-`;
-
-        // Current Work section - only include fields with values
+        // Workspace section - only include fields with values
         const workFields = [];
-        if (data.current_work.active_projects?.trim()) workFields.push(`- **Active Projects**: ${data.current_work.active_projects}`);
-        if (data.current_work.recent_decisions?.trim()) workFields.push(`- **Recent Decisions**: ${data.current_work.recent_decisions}`);
-        if (data.current_work.next_actions?.trim()) workFields.push(`- **Next Actions**: ${data.current_work.next_actions}`);
+        if (data.workspace.activeProjects?.trim()) workFields.push(`- **Active Projects**: ${data.workspace.activeProjects}`);
+        if (data.workspace.decisions?.trim()) workFields.push(`- **Recent Decisions**: ${data.workspace.decisions}`);
+
+        // Add tasks if any exist
+        const activeTasks = data.workspace.tasks?.filter(t => !t.completed) || [];
+        const completedTasks = data.workspace.tasks?.filter(t => t.completed) || [];
+        if (activeTasks.length > 0) {
+            workFields.push(`- **Active Tasks**: ${activeTasks.map(t => t.text).join(', ')}`);
+        }
+        if (completedTasks.length > 0) {
+            workFields.push(`- **Recently Completed**: ${completedTasks.slice(-3).map(t => t.text).join(', ')}`);
+        }
 
         if (workFields.length > 0) {
-            prompt += '## Current Work\n' + workFields.join('\n') + '\n\n';
+            prompt += '## Current Workspace\n' + workFields.join('\n') + '\n\n';
         }
 
         // Session Notes - only if has entries
@@ -179,17 +189,17 @@ class PromptEngine {
 `;
         }
 
-        // Energy State section - only include fields with values
-        const energyFields = [];
-        if (data.energy_state.physical) energyFields.push(`- **Physical**: ${data.energy_state.physical.toUpperCase()}`);
-        if (data.energy_state.mental) energyFields.push(`- **Mental**: ${data.energy_state.mental.toUpperCase()}`);
-        if (data.energy_state.social) energyFields.push(`- **Social**: ${data.energy_state.social.toUpperCase()}`);
-        if (data.energy_state.location?.trim()) energyFields.push(`- **Location**: ${data.energy_state.location}`);
-        if (data.energy_state.available?.trim()) energyFields.push(`- **Available**: ${data.energy_state.available}`);
-        if (data.energy_state.focus?.trim()) energyFields.push(`- **Focus**: ${data.energy_state.focus}`);
+        // Current State section - only include fields with values
+        const stateFields = [];
+        if (data.current_state.physical) stateFields.push(`- **Physical**: ${data.current_state.physical.toUpperCase()}`);
+        if (data.current_state.mental) stateFields.push(`- **Mental**: ${data.current_state.mental.toUpperCase()}`);
+        if (data.current_state.social) stateFields.push(`- **Social**: ${data.current_state.social.toUpperCase()}`);
+        if (data.current_state.location?.trim()) stateFields.push(`- **Location**: ${data.current_state.location}`);
+        if (data.current_state.availability?.trim()) stateFields.push(`- **Availability**: ${data.current_state.availability}`);
+        if (data.current_state.focus?.trim()) stateFields.push(`- **Focus**: ${data.current_state.focus}`);
 
-        if (energyFields.length > 0) {
-            prompt += '## Energy State\n' + energyFields.join('\n') + '\n\n';
+        if (stateFields.length > 0) {
+            prompt += '## Current State\n' + stateFields.join('\n') + '\n\n';
         }
 
         // Relationship section - only include fields with values
@@ -223,7 +233,7 @@ ${customInstructions}
     
     // Return all sections formatted when no metadata exists
     getAllSectionsFormatted() {
-        const sections = ['identity', 'thinking_style', 'operations', 'current_work', 'session_notes', 'energy_state', 'relationship'];
+        const sections = ['identity', 'thinking_style', 'settings', 'workspace', 'session_notes', 'current_state', 'relationship'];
         const changes = [];
 
         sections.forEach(sectionName => {
@@ -238,7 +248,7 @@ ${customInstructions}
 
     // Return all section names (helper method)
     getAllSections() {
-        return ['identity', 'thinking_style', 'operations', 'current_work', 'session_notes', 'energy_state', 'relationship'];
+        return ['identity', 'thinking_style', 'settings', 'workspace', 'session_notes', 'current_state', 'relationship'];
     }
     
     // Compare current state to what was sent and return only changes
