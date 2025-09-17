@@ -119,7 +119,7 @@ class ProtocolStorageManager {
                             .from('protocol_memory')
                             .select('*')
                             .eq('user_id', userId)
-                            .single();
+                            .maybeSingle();
 
                         // PGRST116 means no rows found - that's OK for new users
                         if (error && error.code !== 'PGRST116') {
