@@ -181,12 +181,14 @@ class PromptEngine {
             prompt += '## Current Workspace\n' + workFields.join('\n') + '\n\n';
         }
 
-        // Session Notes - only if has entries
-        if (data.session_notes.entries?.trim()) {
-            prompt += `## Session Notes
-- **Entries**: ${data.session_notes.entries}
-
-`;
+        // Session Notes - only if has notes
+        if (data.session_notes.notes && data.session_notes.notes.length > 0) {
+            prompt += `## Session Notes\n`;
+            data.session_notes.notes.forEach(note => {
+                const timestamp = new Date(note.timestamp).toLocaleDateString();
+                prompt += `- **${timestamp}**: ${note.text}\n`;
+            });
+            prompt += `\n`;
         }
 
         // Current State section - only include fields with values
@@ -274,10 +276,14 @@ ${customInstructions}
         });
         
         // Always include session notes if they exist (they're meant for continuation)
-        if (current.session_notes.entries && current.session_notes.entries.trim()) {
+        if (current.session_notes.notes && current.session_notes.notes.length > 0) {
             // Only add if not already included in changes
             if (!changes.some(change => change.includes('Session Notes'))) {
-                changes.push(this.formatSection('Session Notes Updates', current.session_notes.entries));
+                const notesText = current.session_notes.notes.map(note => {
+                    const timestamp = new Date(note.timestamp).toLocaleDateString();
+                    return `${timestamp}: ${note.text}`;
+                }).join('\n');
+                changes.push(this.formatSection('Session Notes Updates', notesText));
             }
         }
         

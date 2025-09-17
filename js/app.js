@@ -65,6 +65,9 @@ class App {
         // Initialize task management
         this.initTaskManagement();
 
+        // Initialize notes management
+        this.initNotesManagement();
+
         this.updateStatus('Ready');
     }
     
@@ -498,6 +501,91 @@ class App {
             addButton.addEventListener('click', () => this.addTask());
         }
         this.renderTasks();
+    }
+
+    // Note Management Functions
+    addNote() {
+        const noteId = `note_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        const noteObj = {
+            id: noteId,
+            timestamp: new Date().toISOString(),
+            text: ''
+        };
+
+        // Ensure notes array exists
+        if (!this.storage.data.base.session_notes.notes) {
+            this.storage.data.base.session_notes.notes = [];
+        }
+
+        // Add to data
+        this.storage.data.base.session_notes.notes.push(noteObj);
+        this.storage.save();
+        this.updateStatus('Note added');
+
+        // Render in UI
+        this.renderNotes();
+
+        // Focus new note input
+        setTimeout(() => {
+            const newInput = document.querySelector(`[data-note-id="${noteId}"] input[type="text"]`);
+            if (newInput) newInput.focus();
+        }, 50);
+
+        this.promptEngine.updatePrompt();
+    }
+
+    removeNote(noteId) {
+        const notes = this.storage.data.base.session_notes.notes || [];
+        const index = notes.findIndex(n => n.id === noteId);
+        if (index > -1) {
+            notes.splice(index, 1);
+            this.renderNotes();
+            this.storage.save();
+            this.updateStatus('Note removed');
+            this.promptEngine.updatePrompt();
+        }
+    }
+
+    updateNote(noteId, field, value) {
+        const notes = this.storage.data.base.session_notes.notes || [];
+        const note = notes.find(n => n.id === noteId);
+        if (note) {
+            note[field] = value;
+            this.storage.save();
+        }
+    }
+
+    renderNotes() {
+        const container = document.getElementById('notes-container');
+        if (!container) return;
+
+        const notes = this.storage.data.base.session_notes.notes || [];
+
+        container.innerHTML = notes.map(note => {
+            const timestamp = new Date(note.timestamp);
+            const formattedTime = timestamp.toLocaleDateString() + ' ' +
+                                timestamp.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+            return `
+            <div class="note-item" data-note-id="${note.id}">
+                <div class="note-timestamp">${formattedTime}</div>
+                <input type="text"
+                       value="${note.text}"
+                       placeholder="Enter note..."
+                       onchange="window.ProtocolMemoryApp.updateNote('${note.id}', 'text', this.value)"
+                       onblur="window.ProtocolMemoryApp.promptEngine.updatePrompt()" />
+                <button type="button" onclick="window.ProtocolMemoryApp.removeNote('${note.id}')" class="remove-note" title="Remove note">×</button>
+            </div>
+        `;
+        }).join('');
+    }
+
+    initNotesManagement() {
+        const addButton = document.getElementById('add-note');
+        if (addButton) {
+            addButton.addEventListener('click', () => this.addNote());
+        }
+        this.renderNotes();
     }
 
     // Update status message

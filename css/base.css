@@ -402,6 +402,95 @@ button:active {
   border-color: #353635;
 }
 
+/* Notes List Styling (similar to tasks) */
+.notes-list {
+  margin-bottom: 1rem;
+}
+
+.note-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem;
+  background: #f9fafb;
+  border-radius: 3px;
+  border: 1px solid #d1d5db;
+  flex-wrap: wrap;
+}
+
+.note-timestamp {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: #666;
+  font-family: "Source Code Pro", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+  background: #e5e7eb;
+  padding: 2px 6px;
+  border-radius: 2px;
+  margin-right: 0.25rem;
+  line-height: 1.2;
+}
+
+.note-item input[type="text"] {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.25rem;
+  margin: 0;
+  font-family: "Source Code Pro", monospace;
+  font-size: 14px;
+  min-width: 200px;
+}
+
+.note-item input[type="text"]:focus {
+  outline: none;
+  background: white;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px #353635;
+}
+
+.note-item .remove-note {
+  background: #dc3545;
+  color: white;
+  border: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.note-item .remove-note:hover {
+  background: #c82333;
+}
+
+.add-note-btn {
+  background: #111;
+  color: white;
+  border: 1px solid #111;
+  padding: 0.5rem 1rem;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  transition: all 0.15s ease;
+}
+
+.add-note-btn:hover {
+  background: #353635;
+  border-color: #353635;
+}
+
 /* Commands Reference Styling */
 .commands-reference {
   padding: 1rem 0;

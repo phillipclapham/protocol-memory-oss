@@ -38,7 +38,7 @@ let protocolMemory = {
             ]
         },
         session_notes: {
-            entries: ""
+            notes: []
         },
         current_state: {
             physical: "m",
@@ -163,6 +163,28 @@ function migrateOldStructure(data) {
             entries: migrated.base.communicationBus.entries || ""
         };
         delete migrated.base.communicationBus;
+    }
+
+    // Migrate session_notes.entries (string) -> session_notes.notes (array)
+    if (migrated.base.session_notes && migrated.base.session_notes.entries && !migrated.base.session_notes.notes) {
+        const entries = migrated.base.session_notes.entries.trim();
+        migrated.base.session_notes.notes = [];
+
+        if (entries) {
+            // Split by lines and create notes with timestamps
+            const lines = entries.split('\n').filter(line => line.trim());
+            lines.forEach((line, index) => {
+                const noteId = `note_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`;
+                migrated.base.session_notes.notes.push({
+                    id: noteId,
+                    timestamp: new Date().toISOString(), // Current time as migration timestamp
+                    text: line.trim()
+                });
+            });
+        }
+
+        // Remove old entries field
+        delete migrated.base.session_notes.entries;
     }
 
     // Migrate networkStatus -> energy_state

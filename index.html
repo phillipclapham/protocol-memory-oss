@@ -259,14 +259,11 @@
 
         <div id="session-notes-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="entries">Session Notes</label>
-            <textarea
-              id="entries"
-              data-section="session_notes"
-              data-field="entries"
-              placeholder="Notes between sessions (timestamp them yourself)"
-              style="min-height: 200px"
-            ></textarea>
+            <label class="field-label">Session Notes</label>
+            <div id="notes-container" class="notes-list">
+              <!-- Notes will be rendered here dynamically -->
+            </div>
+            <button type="button" id="add-note" class="add-note-btn">+ Add Note</button>
           </div>
         </div>
 
