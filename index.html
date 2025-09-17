@@ -18,14 +18,14 @@
       <input type="radio" id="mode-operate" name="modes" />
       <input type="radio" id="mode-relate" name="modes" />
 
-      <!-- Tab radio inputs (keep all existing) -->
-      <input type="radio" id="tab-profile" name="tabs" checked />
-      <input type="radio" id="tab-preferences" name="tabs" />
+      <!-- Tab radio inputs (updated for 5-section structure) -->
+      <input type="radio" id="tab-identity" name="tabs" checked />
+      <input type="radio" id="tab-thinking-style" name="tabs" />
       <input type="radio" id="tab-operations" name="tabs" />
-      <input type="radio" id="tab-active" name="tabs" />
-      <input type="radio" id="tab-inbox" name="tabs" />
-      <input type="radio" id="tab-bus" name="tabs" />
-      <input type="radio" id="tab-status" name="tabs" />
+      <input type="radio" id="tab-current-work" name="tabs" />
+      <input type="radio" id="tab-session-notes" name="tabs" />
+      <input type="radio" id="tab-energy-state" name="tabs" />
+      <input type="radio" id="tab-relationship" name="tabs" />
 
       <!-- Hierarchical navigation structure -->
       <div class="mode-container">
@@ -38,34 +38,34 @@
 
         <!-- Sub-tab Navigation (context-aware) -->
         <div class="sub-nav">
-          <!-- Configure sub-tabs (Profile, Preferences, Operations) -->
+          <!-- Configure sub-tabs (Identity, Thinking Style, Commands) -->
           <div class="sub-tabs configure-tabs">
-            <label for="tab-profile">Profile</label>
-            <label for="tab-preferences">Preferences</label>
-            <label for="tab-operations">Operations</label>
+            <label for="tab-identity">Identity</label>
+            <label for="tab-thinking-style">Thinking Style</label>
+            <label for="tab-operations">Commands</label>
           </div>
 
-          <!-- Operate sub-tabs (Active, Inbox, Bus) -->
+          <!-- Operate sub-tabs (Current Work, Session Notes) -->
           <div class="sub-tabs operate-tabs">
-            <label for="tab-active">Active</label>
-            <label for="tab-inbox">Inbox</label>
-            <label for="tab-bus">Bus</label>
+            <label for="tab-current-work">Current Work</label>
+            <label for="tab-session-notes">Session Notes</label>
           </div>
 
-          <!-- Relate sub-tabs (Status) -->
+          <!-- Relate sub-tabs (Energy State, Relationship) -->
           <div class="sub-tabs relate-tabs">
-            <label for="tab-status">Status</label>
+            <label for="tab-energy-state">Energy State</label>
+            <label for="tab-relationship">Relationship</label>
           </div>
         </div>
       </div>
 
       <div class="tab-panels">
-        <div id="profile-content" class="tab-content">
+        <div id="identity-content" class="tab-content">
           <div class="form-group">
             <label class="field-label" for="identity">Identity</label>
             <textarea
               id="identity"
-              data-section="profile"
+              data-section="identity"
               data-field="identity"
               placeholder="Who you are, core values, background"
             ></textarea>
@@ -76,7 +76,7 @@
             <input
               type="text"
               id="currentRole"
-              data-section="profile"
+              data-section="identity"
               data-field="currentRole"
               placeholder="Your current professional role"
             />
@@ -86,7 +86,7 @@
             <label class="field-label" for="philosophy">Philosophy</label>
             <textarea
               id="philosophy"
-              data-section="profile"
+              data-section="identity"
               data-field="philosophy"
               placeholder="Your approach to work and problem-solving"
             ></textarea>
@@ -98,7 +98,7 @@
             >
             <textarea
               id="communicationPreferences"
-              data-section="profile"
+              data-section="identity"
               data-field="communicationPreferences"
               placeholder="How you prefer to communicate and receive information"
             ></textarea>
@@ -108,49 +108,59 @@
             <label class="field-label" for="currentFocus">Current Focus</label>
             <textarea
               id="currentFocus"
-              data-section="profile"
+              data-section="identity"
               data-field="currentFocus"
               placeholder="What you're currently working on or thinking about"
             ></textarea>
           </div>
         </div>
 
-        <div id="preferences-content" class="tab-content">
+        <div id="thinking-style-content" class="tab-content">
           <div class="form-group">
             <label class="field-label" for="analyticalMethod"
               >Analytical Method</label
             >
-            <input
-              type="text"
+            <select
               id="analyticalMethod"
-              data-section="preferences"
+              data-section="thinking_style"
               data-field="analyticalMethod"
-              placeholder="e.g., read_the_room_creative"
-            />
+            >
+              <option value="quick">Quick - Just the answer</option>
+              <option value="read_the_room">Contextually adapt to what's needed</option>
+              <option value="read_the_room_creative">Context-aware with creative bias</option>
+              <option value="read_the_room_analytical">Context-aware with analytical precision</option>
+              <option value="maximum_chaos">Full lateral/creative thinking</option>
+            </select>
           </div>
 
           <div class="form-group">
             <label class="field-label" for="voice">Voice</label>
-            <input
-              type="text"
+            <select
               id="voice"
-              data-section="preferences"
+              data-section="thinking_style"
               data-field="voice"
-              placeholder="e.g., irreverent straight talk"
-            />
+            >
+              <option value="professional">Professional clarity</option>
+              <option value="casual">Casual friendly</option>
+              <option value="irreverent">Irreverent straight talk</option>
+              <option value="academic">Academic precision</option>
+              <option value="creative">Creative flair</option>
+            </select>
           </div>
 
           <div class="form-group">
             <label class="field-label" for="informationDensity"
               >Information Density</label
             >
-            <input
-              type="text"
+            <select
               id="informationDensity"
-              data-section="preferences"
+              data-section="thinking_style"
               data-field="informationDensity"
-              placeholder="high, medium, or low"
-            />
+            >
+              <option value="low">Low - Simple and clear</option>
+              <option value="medium">Medium - Balanced</option>
+              <option value="high">High - Dense and technical</option>
+            </select>
           </div>
 
           <div class="form-group">
@@ -160,7 +170,7 @@
                 ><input
                   type="checkbox"
                   id="useProfanity"
-                  data-section="preferences"
+                  data-section="thinking_style"
                   data-field="useProfanity"
                 />
                 Use Profanity</label
@@ -169,7 +179,7 @@
                 ><input
                   type="checkbox"
                   id="beCritical"
-                  data-section="preferences"
+                  data-section="thinking_style"
                   data-field="beCritical"
                 />
                 Be Critical</label
@@ -178,7 +188,7 @@
                 ><input
                   type="checkbox"
                   id="challengeIdeas"
-                  data-section="preferences"
+                  data-section="thinking_style"
                   data-field="challengeIdeas"
                 />
                 Challenge Ideas</label
@@ -226,68 +236,47 @@
           </div>
         </div>
 
-        <div id="active-content" class="tab-content">
+        <div id="current-work-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="projects">Active Projects</label>
+            <label class="field-label" for="active_projects">Active Projects</label>
             <textarea
-              id="projects"
-              data-section="active"
-              data-field="projects"
+              id="active_projects"
+              data-section="current_work"
+              data-field="active_projects"
               placeholder="Current projects and their status"
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="recentHistory"
-              >Recent History</label
+            <label class="field-label" for="recent_decisions"
+              >Recent Decisions</label
             >
             <textarea
-              id="recentHistory"
-              data-section="active"
-              data-field="recentHistory"
+              id="recent_decisions"
+              data-section="current_work"
+              data-field="recent_decisions"
               placeholder="Recent conversations and decisions"
             ></textarea>
           </div>
-        </div>
-
-        <div id="inbox-content" class="tab-content">
-          <div class="form-group">
-            <label class="field-label" for="today">Today</label>
-            <textarea
-              id="today"
-              data-section="inbox"
-              data-field="today"
-              placeholder="Tasks for today"
-            ></textarea>
-          </div>
 
           <div class="form-group">
-            <label class="field-label" for="thisWeek">This Week</label>
+            <label class="field-label" for="next_actions">Next Actions</label>
             <textarea
-              id="thisWeek"
-              data-section="inbox"
-              data-field="thisWeek"
-              placeholder="Tasks for this week"
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label" for="backlog">Backlog</label>
-            <textarea
-              id="backlog"
-              data-section="inbox"
-              data-field="backlog"
-              placeholder="Everything else"
+              id="next_actions"
+              data-section="current_work"
+              data-field="next_actions"
+              placeholder="Today, this week, and backlog items"
+              style="min-height: 150px"
             ></textarea>
           </div>
         </div>
 
-        <div id="bus-content" class="tab-content">
+        <div id="session-notes-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="entries">Communication Bus</label>
+            <label class="field-label" for="entries">Session Notes</label>
             <textarea
               id="entries"
-              data-section="communicationBus"
+              data-section="session_notes"
               data-field="entries"
               placeholder="Notes between sessions (timestamp them yourself)"
               style="min-height: 200px"
@@ -295,29 +284,35 @@
           </div>
         </div>
 
-        <div id="status-content" class="tab-content">
+        <div id="energy-state-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="energy"
-              >Energy (l/m/h format)</label
-            >
-            <input
-              type="text"
-              id="energy"
-              data-section="networkStatus"
-              data-field="energy"
-              placeholder="lml"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="field-label" for="energyTrend">Energy Trend</label>
-            <input
-              type="text"
-              id="energyTrend"
-              data-section="networkStatus"
-              data-field="energyTrend"
-              placeholder="→→→"
-            />
+            <label class="field-label">Energy Levels</label>
+            <div class="energy-selector">
+              <div class="energy-dimension">
+                <label>Physical</label>
+                <div class="energy-buttons">
+                  <button type="button" class="energy-btn" data-dim="physical" data-level="l">Low</button>
+                  <button type="button" class="energy-btn" data-dim="physical" data-level="m">Medium</button>
+                  <button type="button" class="energy-btn" data-dim="physical" data-level="h">High</button>
+                </div>
+              </div>
+              <div class="energy-dimension">
+                <label>Mental</label>
+                <div class="energy-buttons">
+                  <button type="button" class="energy-btn" data-dim="mental" data-level="l">Low</button>
+                  <button type="button" class="energy-btn" data-dim="mental" data-level="m">Medium</button>
+                  <button type="button" class="energy-btn" data-dim="mental" data-level="h">High</button>
+                </div>
+              </div>
+              <div class="energy-dimension">
+                <label>Social</label>
+                <div class="energy-buttons">
+                  <button type="button" class="energy-btn" data-dim="social" data-level="l">Low</button>
+                  <button type="button" class="energy-btn" data-dim="social" data-level="m">Medium</button>
+                  <button type="button" class="energy-btn" data-dim="social" data-level="h">High</button>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="form-group">
@@ -325,7 +320,7 @@
             <input
               type="text"
               id="location"
-              data-section="networkStatus"
+              data-section="energy_state"
               data-field="location"
               placeholder="Where you are"
             />
@@ -336,7 +331,7 @@
             <input
               type="text"
               id="available"
-              data-section="networkStatus"
+              data-section="energy_state"
               data-field="available"
               placeholder="Your availability status"
             />
@@ -347,10 +342,32 @@
             <input
               type="text"
               id="focus"
-              data-section="networkStatus"
+              data-section="energy_state"
               data-field="focus"
               placeholder="Current focus or attention state"
             />
+          </div>
+        </div>
+
+        <div id="relationship-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label" for="ai_perspective">AI's Perspective</label>
+            <textarea
+              id="ai_perspective"
+              data-section="relationship"
+              data-field="ai_perspective"
+              placeholder="How the AI sees your collaboration and working relationship"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="collaboration_notes">Collaboration Notes</label>
+            <textarea
+              id="collaboration_notes"
+              data-section="relationship"
+              data-field="collaboration_notes"
+              placeholder="Notes on working styles, preferences, and effective patterns"
+            ></textarea>
           </div>
         </div>
       </div>

@@ -11,18 +11,18 @@ class App {
         this.modes = {
             configure: {
                 name: 'Configure',
-                tabs: ['profile', 'preferences', 'operations'],
-                defaultTab: 'profile'
+                tabs: ['identity', 'thinking-style', 'operations'],
+                defaultTab: 'identity'
             },
             operate: {
                 name: 'Operate',
-                tabs: ['active', 'inbox', 'bus'],
-                defaultTab: 'active'
+                tabs: ['current-work', 'session-notes'],
+                defaultTab: 'current-work'
             },
             relate: {
                 name: 'Relate',
-                tabs: ['status'],
-                defaultTab: 'status'
+                tabs: ['energy-state', 'relationship'],
+                defaultTab: 'energy-state'
             }
         };
         this.currentMode = 'configure';
@@ -118,6 +118,16 @@ class App {
                 }
             });
         });
+
+        // Tab switching event listeners
+        document.querySelectorAll('input[name="tabs"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    const tabId = e.target.id;
+                    this.updateStatus(`Switched to ${tabId.replace('tab-', '').replace('-', ' ')} tab`);
+                }
+            });
+        });
         
         // Mobile bottom navigation event listeners
         document.querySelectorAll('.nav-button').forEach(button => {
@@ -135,7 +145,8 @@ class App {
     
     // Set up auto-save functionality
     setupAutoSave() {
-        document.querySelectorAll('input, textarea').forEach(input => {
+        // Handle regular inputs, textareas, and selects (including custom instructions)
+        document.querySelectorAll('input, textarea, select').forEach(input => {
             // Immediate save on change (for checkboxes, selects, etc.)
             input.addEventListener('change', () => {
                 this.storage.updateFromForms();
@@ -144,7 +155,7 @@ class App {
                     this.updateStatus('Saved');
                 }
             });
-            
+
             // Debounced save on input for text fields
             if (input.type === 'text' || input.tagName === 'TEXTAREA') {
                 let timeout;
@@ -159,6 +170,27 @@ class App {
                     }, 500);
                 });
             }
+        });
+
+        // Handle energy buttons
+        document.querySelectorAll('.energy-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from siblings in same dimension
+                const dim = btn.dataset.dim;
+                document.querySelectorAll(`.energy-btn[data-dim="${dim}"]`).forEach(sibling => {
+                    sibling.classList.remove('active');
+                });
+
+                // Add active class to clicked button
+                btn.classList.add('active');
+
+                // Save immediately
+                this.storage.updateFromForms();
+                const saved = this.storage.save();
+                if (saved) {
+                    this.updateStatus('Saved');
+                }
+            });
         });
     }
     

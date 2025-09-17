@@ -127,77 +127,78 @@ class PromptEngine {
     buildFullPrompt() {
         const data = this.data.base;
         const customInstructions = document.getElementById('custom-instructions')?.value || '';
-        
+
         let prompt = '# Protocol Memory Context\n\n';
-        
-        // Profile section - only include fields with values
-        const profileFields = [];
-        if (data.profile.identity?.trim()) profileFields.push(`- **Identity**: ${data.profile.identity}`);
-        if (data.profile.currentRole?.trim()) profileFields.push(`- **Current Role**: ${data.profile.currentRole}`);
-        if (data.profile.philosophy?.trim()) profileFields.push(`- **Philosophy**: ${data.profile.philosophy}`);
-        if (data.profile.communicationPreferences?.trim()) profileFields.push(`- **Communication Preferences**: ${data.profile.communicationPreferences}`);
-        if (data.profile.currentFocus?.trim()) profileFields.push(`- **Current Focus**: ${data.profile.currentFocus}`);
-        
-        if (profileFields.length > 0) {
-            prompt += '## Profile\n' + profileFields.join('\n') + '\n\n';
+
+        // Identity section - only include fields with values
+        const identityFields = [];
+        if (data.identity.identity?.trim()) identityFields.push(`- **Identity**: ${data.identity.identity}`);
+        if (data.identity.currentRole?.trim()) identityFields.push(`- **Current Role**: ${data.identity.currentRole}`);
+        if (data.identity.philosophy?.trim()) identityFields.push(`- **Philosophy**: ${data.identity.philosophy}`);
+        if (data.identity.communicationPreferences?.trim()) identityFields.push(`- **Communication Preferences**: ${data.identity.communicationPreferences}`);
+        if (data.identity.currentFocus?.trim()) identityFields.push(`- **Current Focus**: ${data.identity.currentFocus}`);
+
+        if (identityFields.length > 0) {
+            prompt += '## Identity\n' + identityFields.join('\n') + '\n\n';
         }
-        
-        // Preferences section - always include as these have defaults
-        prompt += `## Preferences
-- **Analytical Method**: ${data.preferences.analyticalMethod}
-- **Voice**: ${data.preferences.voice}
-- **Information Density**: ${data.preferences.informationDensity}
-- **Use Profanity**: ${data.preferences.useProfanity}
-- **Be Critical**: ${data.preferences.beCritical}
-- **Challenge Ideas**: ${data.preferences.challengeIdeas}
+
+        // Thinking Style section - always include as these have defaults
+        prompt += `## Thinking Style
+- **Analytical Method**: ${data.thinking_style.analyticalMethod}
+- **Voice**: ${data.thinking_style.voice}
+- **Information Density**: ${data.thinking_style.informationDensity}
+- **Use Profanity**: ${data.thinking_style.useProfanity}
+- **Be Critical**: ${data.thinking_style.beCritical}
+- **Challenge Ideas**: ${data.thinking_style.challengeIdeas}
 
 `;
-        
-        // Operations section - always include as these have defaults  
+
+        // Operations section - always include as these have defaults
         prompt += `## Operations
 - **Commands**: ${data.operations.commands.join(', ')}
 - **Context Window Monitoring**: ${data.operations.contextWindowMonitoring}
 - **Meta Communication**: ${data.operations.metaCommunication}
 
 `;
-        
-        // Active Context section - only include fields with values
-        const activeFields = [];
-        if (data.active.projects?.trim()) activeFields.push(`- **Projects**: ${data.active.projects}`);
-        if (data.active.recentHistory?.trim()) activeFields.push(`- **Recent History**: ${data.active.recentHistory}`);
-        
-        if (activeFields.length > 0) {
-            prompt += '## Active Context\n' + activeFields.join('\n') + '\n\n';
+
+        // Current Work section - only include fields with values
+        const workFields = [];
+        if (data.current_work.active_projects?.trim()) workFields.push(`- **Active Projects**: ${data.current_work.active_projects}`);
+        if (data.current_work.recent_decisions?.trim()) workFields.push(`- **Recent Decisions**: ${data.current_work.recent_decisions}`);
+        if (data.current_work.next_actions?.trim()) workFields.push(`- **Next Actions**: ${data.current_work.next_actions}`);
+
+        if (workFields.length > 0) {
+            prompt += '## Current Work\n' + workFields.join('\n') + '\n\n';
         }
-        
-        // Inbox section - only include fields with values
-        const inboxFields = [];
-        if (data.inbox.today?.trim()) inboxFields.push(`- **Today**: ${data.inbox.today}`);
-        if (data.inbox.thisWeek?.trim()) inboxFields.push(`- **This Week**: ${data.inbox.thisWeek}`);
-        if (data.inbox.backlog?.trim()) inboxFields.push(`- **Backlog**: ${data.inbox.backlog}`);
-        
-        if (inboxFields.length > 0) {
-            prompt += '## Inbox\n' + inboxFields.join('\n') + '\n\n';
-        }
-        
-        // Communication Bus - only if has entries
-        if (data.communicationBus.entries?.trim()) {
-            prompt += `## Communication Bus
-- **Entries**: ${data.communicationBus.entries}
+
+        // Session Notes - only if has entries
+        if (data.session_notes.entries?.trim()) {
+            prompt += `## Session Notes
+- **Entries**: ${data.session_notes.entries}
 
 `;
         }
-        
-        // Network Status section - only include fields with values (energy/trend always have defaults)
-        const statusFields = [];
-        statusFields.push(`- **Energy**: ${data.networkStatus.energy}`);
-        statusFields.push(`- **Energy Trend**: ${data.networkStatus.energyTrend}`);
-        if (data.networkStatus.location?.trim()) statusFields.push(`- **Location**: ${data.networkStatus.location}`);
-        if (data.networkStatus.available?.trim()) statusFields.push(`- **Available**: ${data.networkStatus.available}`);
-        if (data.networkStatus.focus?.trim()) statusFields.push(`- **Focus**: ${data.networkStatus.focus}`);
-        
-        if (statusFields.length > 0) {
-            prompt += '## Network Status\n' + statusFields.join('\n') + '\n\n';
+
+        // Energy State section - only include fields with values
+        const energyFields = [];
+        if (data.energy_state.physical) energyFields.push(`- **Physical**: ${data.energy_state.physical.toUpperCase()}`);
+        if (data.energy_state.mental) energyFields.push(`- **Mental**: ${data.energy_state.mental.toUpperCase()}`);
+        if (data.energy_state.social) energyFields.push(`- **Social**: ${data.energy_state.social.toUpperCase()}`);
+        if (data.energy_state.location?.trim()) energyFields.push(`- **Location**: ${data.energy_state.location}`);
+        if (data.energy_state.available?.trim()) energyFields.push(`- **Available**: ${data.energy_state.available}`);
+        if (data.energy_state.focus?.trim()) energyFields.push(`- **Focus**: ${data.energy_state.focus}`);
+
+        if (energyFields.length > 0) {
+            prompt += '## Energy State\n' + energyFields.join('\n') + '\n\n';
+        }
+
+        // Relationship section - only include fields with values
+        const relationshipFields = [];
+        if (data.relationship.ai_perspective?.trim()) relationshipFields.push(`- **AI Perspective**: ${data.relationship.ai_perspective}`);
+        if (data.relationship.collaboration_notes?.trim()) relationshipFields.push(`- **Collaboration Notes**: ${data.relationship.collaboration_notes}`);
+
+        if (relationshipFields.length > 0) {
+            prompt += '## Relationship\n' + relationshipFields.join('\n') + '\n\n';
         }
         
         // Metadata section - always include
@@ -222,22 +223,22 @@ ${customInstructions}
     
     // Return all sections formatted when no metadata exists
     getAllSectionsFormatted() {
-        const sections = ['profile', 'preferences', 'operations', 'active', 'inbox', 'communicationBus', 'networkStatus'];
+        const sections = ['identity', 'thinking_style', 'operations', 'current_work', 'session_notes', 'energy_state', 'relationship'];
         const changes = [];
-        
+
         sections.forEach(sectionName => {
             const currentSection = this.data.base[sectionName];
             if (currentSection) {
                 changes.push(this.formatSectionChanges(sectionName, currentSection, {}));
             }
         });
-        
+
         return changes.length > 0 ? changes.join('\n\n') : 'No content available.';
     }
-    
+
     // Return all section names (helper method)
     getAllSections() {
-        return ['profile', 'preferences', 'operations', 'active', 'inbox', 'communicationBus', 'networkStatus'];
+        return ['identity', 'thinking_style', 'operations', 'current_work', 'session_notes', 'energy_state', 'relationship'];
     }
     
     // Compare current state to what was sent and return only changes
@@ -262,11 +263,11 @@ ${customInstructions}
             }
         });
         
-        // Always include bus entries if they exist (they're meant for continuation)
-        if (current.communicationBus.entries && current.communicationBus.entries.trim()) {
+        // Always include session notes if they exist (they're meant for continuation)
+        if (current.session_notes.entries && current.session_notes.entries.trim()) {
             // Only add if not already included in changes
-            if (!changes.some(change => change.includes('Communication Bus'))) {
-                changes.push(this.formatSection('Communication Bus Updates', current.communicationBus.entries));
+            if (!changes.some(change => change.includes('Session Notes'))) {
+                changes.push(this.formatSection('Session Notes Updates', current.session_notes.entries));
             }
         }
         

@@ -3,17 +3,17 @@
 // Protocol Memory data structure
 let protocolMemory = {
     base: {
-        profile: {
+        identity: {
             identity: "",
             currentRole: "",
             philosophy: "",
             communicationPreferences: "",
             currentFocus: ""
         },
-        preferences: {
+        thinking_style: {
             analyticalMethod: "read_the_room_creative",
-            voice: "irreverent straight talk",
-            informationDensity: "high",
+            voice: "professional",
+            informationDensity: "medium",
             useProfanity: true,
             beCritical: true,
             challengeIdeas: true
@@ -23,32 +23,121 @@ let protocolMemory = {
             contextWindowMonitoring: true,
             metaCommunication: true
         },
-        active: {
-            projects: "",
-            recentHistory: ""
+        current_work: {
+            active_projects: "",
+            recent_decisions: "",
+            next_actions: ""
         },
-        inbox: {
-            today: "",
-            thisWeek: "",
-            backlog: ""
-        },
-        communicationBus: {
+        session_notes: {
             entries: ""
         },
-        networkStatus: {
-            energy: "lml",
-            energyTrend: "→→→",
+        energy_state: {
+            physical: "m",
+            mental: "m",
+            social: "m",
             location: "",
             available: "",
             focus: ""
+        },
+        relationship: {
+            ai_perspective: "",
+            collaboration_notes: ""
         }
     },
+    customInstructions: "",
     metadata: {
-        version: "0.1",
+        version: "0.2",
         lastUpdated: null,
         exportCount: 0
     }
 };
+
+// Migration function for backwards compatibility
+function migrateOldStructure(data) {
+    // Clone data to avoid modifying original
+    const migrated = JSON.parse(JSON.stringify(data));
+
+    if (!migrated.base) return migrated;
+
+    // Migrate profile -> identity
+    if (migrated.base.profile && !migrated.base.identity) {
+        migrated.base.identity = migrated.base.profile;
+        delete migrated.base.profile;
+    }
+
+    // Migrate preferences -> thinking_style
+    if (migrated.base.preferences && !migrated.base.thinking_style) {
+        migrated.base.thinking_style = migrated.base.preferences;
+        delete migrated.base.preferences;
+    }
+
+    // Migrate active -> current_work and merge inbox
+    if (migrated.base.active && !migrated.base.current_work) {
+        migrated.base.current_work = {
+            active_projects: migrated.base.active.projects || "",
+            recent_decisions: migrated.base.active.recentHistory || "",
+            next_actions: ""
+        };
+        delete migrated.base.active;
+    }
+
+    // Merge inbox into current_work.next_actions
+    if (migrated.base.inbox) {
+        if (!migrated.base.current_work) {
+            migrated.base.current_work = { active_projects: "", recent_decisions: "", next_actions: "" };
+        }
+        const inboxData = [
+            migrated.base.inbox.today ? `Today: ${migrated.base.inbox.today}` : "",
+            migrated.base.inbox.thisWeek ? `This Week: ${migrated.base.inbox.thisWeek}` : "",
+            migrated.base.inbox.backlog ? `Backlog: ${migrated.base.inbox.backlog}` : ""
+        ].filter(item => item).join("\n\n");
+
+        migrated.base.current_work.next_actions = inboxData;
+        delete migrated.base.inbox;
+    }
+
+    // Migrate communicationBus -> session_notes
+    if (migrated.base.communicationBus && !migrated.base.session_notes) {
+        migrated.base.session_notes = {
+            entries: migrated.base.communicationBus.entries || ""
+        };
+        delete migrated.base.communicationBus;
+    }
+
+    // Migrate networkStatus -> energy_state
+    if (migrated.base.networkStatus && !migrated.base.energy_state) {
+        const oldEnergy = migrated.base.networkStatus.energy || "mmm";
+        migrated.base.energy_state = {
+            physical: oldEnergy[0] || "m",
+            mental: oldEnergy[1] || "m",
+            social: oldEnergy[2] || "m",
+            location: migrated.base.networkStatus.location || "",
+            available: migrated.base.networkStatus.available || "",
+            focus: migrated.base.networkStatus.focus || ""
+        };
+        delete migrated.base.networkStatus;
+    }
+
+    // Add relationship section if missing
+    if (!migrated.base.relationship) {
+        migrated.base.relationship = {
+            ai_perspective: "",
+            collaboration_notes: ""
+        };
+    }
+
+    // Add customInstructions if missing
+    if (!migrated.customInstructions) {
+        migrated.customInstructions = "";
+    }
+
+    // Update version
+    if (migrated.metadata) {
+        migrated.metadata.version = "0.2";
+    }
+
+    return migrated;
+}
 
 // Storage Manager
 const ProtocolMemory = {
@@ -60,8 +149,10 @@ const ProtocolMemory = {
             const stored = localStorage.getItem('protocolMemory');
             if (stored) {
                 const parsed = JSON.parse(stored);
+                // Migrate old structure if needed
+                const migrated = migrateOldStructure(parsed);
                 // Deep merge to preserve structure
-                this.data = this.deepMerge(this.data, parsed);
+                this.data = this.deepMerge(this.data, migrated);
                 return true;
             }
             return false;
@@ -101,7 +192,16 @@ const ProtocolMemory = {
                 }
             }
         });
-        
+
+        // Select dropdowns
+        document.querySelectorAll('select').forEach(select => {
+            const section = select.dataset.section;
+            const field = select.dataset.field;
+            if (section && field) {
+                this.data.base[section][field] = select.value;
+            }
+        });
+
         // Checkboxes
         document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             const section = checkbox.dataset.section;
@@ -110,6 +210,25 @@ const ProtocolMemory = {
                 this.data.base[section][field] = checkbox.checked;
             }
         });
+
+        // Energy buttons - collect active energy states
+        const energyState = {};
+        document.querySelectorAll('.energy-btn.active').forEach(btn => {
+            const dim = btn.dataset.dim;
+            const level = btn.dataset.level;
+            if (dim && level) {
+                energyState[dim] = level;
+            }
+        });
+        if (Object.keys(energyState).length > 0 && this.data.base.energy_state) {
+            Object.assign(this.data.base.energy_state, energyState);
+        }
+
+        // Custom instructions field
+        const customInstructionsField = document.getElementById('custom-instructions');
+        if (customInstructionsField) {
+            this.data.customInstructions = customInstructionsField.value;
+        }
     },
     
     // Populate form fields from data
@@ -119,7 +238,7 @@ const ProtocolMemory = {
             const section = input.dataset.section;
             const field = input.dataset.field;
             if (section && field) {
-                const value = this.data.base[section][field];
+                const value = this.data.base[section]?.[field];
                 if (Array.isArray(value)) {
                     input.value = value.join(', ');
                 } else {
@@ -127,15 +246,45 @@ const ProtocolMemory = {
                 }
             }
         });
-        
+
+        // Select dropdowns
+        document.querySelectorAll('select').forEach(select => {
+            const section = select.dataset.section;
+            const field = select.dataset.field;
+            if (section && field) {
+                const value = this.data.base[section]?.[field];
+                if (value) {
+                    select.value = value;
+                }
+            }
+        });
+
         // Checkboxes
         document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
             const section = checkbox.dataset.section;
             const field = checkbox.dataset.field;
             if (section && field) {
-                checkbox.checked = this.data.base[section][field] || false;
+                checkbox.checked = this.data.base[section]?.[field] || false;
             }
         });
+
+        // Energy buttons - set active states
+        if (this.data.base.energy_state) {
+            document.querySelectorAll('.energy-btn').forEach(btn => {
+                btn.classList.remove('active');
+                const dim = btn.dataset.dim;
+                const level = btn.dataset.level;
+                if (dim && level && this.data.base.energy_state[dim] === level) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Custom instructions field
+        const customInstructionsField = document.getElementById('custom-instructions');
+        if (customInstructionsField) {
+            customInstructionsField.value = this.data.customInstructions || '';
+        }
     },
     
     // Export context to JSON file
@@ -161,13 +310,15 @@ const ProtocolMemory = {
     import(jsonData, replace = false) {
         try {
             const imported = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
-            
+            // Migrate old structure if needed
+            const migrated = migrateOldStructure(imported);
+
             if (replace) {
-                this.data = imported;
+                this.data = migrated;
             } else {
-                this.data = this.deepMerge(this.data, imported);
+                this.data = this.deepMerge(this.data, migrated);
             }
-            
+
             this.populateForms();
             this.save();
             return true;

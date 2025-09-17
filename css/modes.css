@@ -107,16 +107,16 @@
 }
 
 /* Active sub-tab styles */
-#tab-profile:checked ~ .mode-container .sub-tabs label[for="tab-profile"],
-#tab-preferences:checked
+#tab-identity:checked ~ .mode-container .sub-tabs label[for="tab-identity"],
+#tab-thinking-style:checked
   ~ .mode-container
   .sub-tabs
-  label[for="tab-preferences"],
+  label[for="tab-thinking-style"],
 #tab-operations:checked ~ .mode-container .sub-tabs label[for="tab-operations"],
-#tab-active:checked ~ .mode-container .sub-tabs label[for="tab-active"],
-#tab-inbox:checked ~ .mode-container .sub-tabs label[for="tab-inbox"],
-#tab-bus:checked ~ .mode-container .sub-tabs label[for="tab-bus"],
-#tab-status:checked ~ .mode-container .sub-tabs label[for="tab-status"] {
+#tab-current-work:checked ~ .mode-container .sub-tabs label[for="tab-current-work"],
+#tab-session-notes:checked ~ .mode-container .sub-tabs label[for="tab-session-notes"],
+#tab-energy-state:checked ~ .mode-container .sub-tabs label[for="tab-energy-state"],
+#tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
   background: #353635;
   color: white;
   border-color: #353635;
@@ -136,12 +136,12 @@
   display: none;
 }
 
-#tab-profile:checked ~ .tab-panels #profile-content,
-#tab-preferences:checked ~ .tab-panels #preferences-content,
+#tab-identity:checked ~ .tab-panels #identity-content,
+#tab-thinking-style:checked ~ .tab-panels #thinking-style-content,
 #tab-operations:checked ~ .tab-panels #operations-content,
-#tab-active:checked ~ .tab-panels #active-content,
-#tab-inbox:checked ~ .tab-panels #inbox-content,
-#tab-bus:checked ~ .tab-panels #bus-content,
-#tab-status:checked ~ .tab-panels #status-content {
+#tab-current-work:checked ~ .tab-panels #current-work-content,
+#tab-session-notes:checked ~ .tab-panels #session-notes-content,
+#tab-energy-state:checked ~ .tab-panels #energy-state-content,
+#tab-relationship:checked ~ .tab-panels #relationship-content {
   display: block;
 }
