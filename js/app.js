@@ -3,7 +3,7 @@
 class App {
     constructor() {
         // Initialize modules
-        this.storage = new window.StorageManager();
+        this.storage = new window.ProtocolStorageManager();
         this.promptEngine = new window.PromptEngine(this.storage.data);
         this.parser = new window.ResponseParser();
         
@@ -49,9 +49,6 @@ class App {
         
         // Update prompt engine with current data
         this.promptEngine.data = this.storage.data;
-        
-        // Populate forms
-        this.storage.populateForms();
         
         // Set up event listeners
         this.bindEvents();

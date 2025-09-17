@@ -1,7 +1,7 @@
 // Protocol Memory - Dual-Mode Storage Manager
 // Handles both localStorage (demo mode) and Supabase (cloud mode)
 
-class StorageManager {
+class ProtocolStorageManager {
     constructor() {
         this.mode = 'demo'; // 'demo' or 'cloud'
         this.session = null;
@@ -32,10 +32,9 @@ class StorageManager {
 
             this.supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
 
-            // Create our storage class inline
+            // Create simplified storage object
+            const self = this;
             this.supabaseStorage = {
-                tableName: 'protocol_memory',
-
                 async saveProtocolMemory(userId, memoryData) {
                     try {
                         const payload = {
@@ -47,8 +46,8 @@ class StorageManager {
                             updated_at: new Date().toISOString()
                         };
 
-                        const { data, error } = await this.supabase
-                            .from(this.tableName)
+                        const { data, error } = await self.supabase
+                            .from('protocol_memory')
                             .upsert(payload)
                             .select();
 
@@ -57,12 +56,12 @@ class StorageManager {
                     } catch (error) {
                         return { success: false, error: error.message };
                     }
-                }.bind(this),
+                },
 
                 async loadProtocolMemory(userId) {
                     try {
-                        const { data, error } = await this.supabase
-                            .from(this.tableName)
+                        const { data, error } = await self.supabase
+                            .from('protocol_memory')
                             .select('*')
                             .eq('user_id', userId)
                             .single();
@@ -72,7 +71,7 @@ class StorageManager {
                     } catch (error) {
                         return { success: false, error: error.message };
                     }
-                }.bind(this)
+                }
             };
         } else {
             this.supabaseStorage = null;
@@ -90,7 +89,6 @@ class StorageManager {
                     // Update legacy storage with cloud data
                     this.legacyStorage.data = cloudData;
                     this.data = cloudData;
-                    this.legacyStorage.populateForms();
                     this.syncStatus = 'synced';
                     return true;
                 } else {
@@ -298,4 +296,4 @@ class StorageManager {
 }
 
 // Make it available globally
-window.StorageManager = StorageManager;
+window.ProtocolStorageManager = ProtocolStorageManager;
