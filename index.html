@@ -18,13 +18,14 @@
       <input type="radio" id="mode-operate" name="modes" />
       <input type="radio" id="mode-relate" name="modes" />
 
-      <!-- Tab radio inputs (updated for 5-section structure) -->
+      <!-- Tab radio inputs (updated for 6-section structure) -->
       <input type="radio" id="tab-identity" name="tabs" checked />
       <input type="radio" id="tab-thinking-style" name="tabs" />
-      <input type="radio" id="tab-operations" name="tabs" />
-      <input type="radio" id="tab-current-work" name="tabs" />
+      <input type="radio" id="tab-settings" name="tabs" />
+      <input type="radio" id="tab-workspace" name="tabs" />
+      <input type="radio" id="tab-commands" name="tabs" />
       <input type="radio" id="tab-session-notes" name="tabs" />
-      <input type="radio" id="tab-energy-state" name="tabs" />
+      <input type="radio" id="tab-current-state" name="tabs" />
       <input type="radio" id="tab-relationship" name="tabs" />
 
       <!-- Hierarchical navigation structure -->
@@ -38,22 +39,23 @@
 
         <!-- Sub-tab Navigation (context-aware) -->
         <div class="sub-nav">
-          <!-- Configure sub-tabs (Identity, Thinking Style, Commands) -->
+          <!-- Configure sub-tabs (Identity, Thinking Style, Settings) -->
           <div class="sub-tabs configure-tabs">
             <label for="tab-identity">Identity</label>
             <label for="tab-thinking-style">Thinking Style</label>
-            <label for="tab-operations">Commands</label>
+            <label for="tab-settings">Settings</label>
           </div>
 
-          <!-- Operate sub-tabs (Current Work, Session Notes) -->
+          <!-- Operate sub-tabs (Workspace, Commands, Session Notes) -->
           <div class="sub-tabs operate-tabs">
-            <label for="tab-current-work">Current Work</label>
+            <label for="tab-workspace">Workspace</label>
+            <label for="tab-commands">Commands</label>
             <label for="tab-session-notes">Session Notes</label>
           </div>
 
-          <!-- Relate sub-tabs (Energy State, Relationship) -->
+          <!-- Relate sub-tabs (Current State, Relationship) -->
           <div class="sub-tabs relate-tabs">
-            <label for="tab-energy-state">Energy State</label>
+            <label for="tab-current-state">Current State</label>
             <label for="tab-relationship">Relationship</label>
           </div>
         </div>
@@ -111,6 +113,16 @@
               data-section="identity"
               data-field="currentFocus"
               placeholder="What you're currently working on or thinking about"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="activeInterests">Active Interests</label>
+            <textarea
+              id="activeInterests"
+              data-section="identity"
+              data-field="activeInterests"
+              placeholder="Current interests and explorations"
             ></textarea>
           </div>
         </div>
@@ -197,76 +209,50 @@
           </div>
         </div>
 
-        <div id="operations-content" class="tab-content">
-          <div class="form-group">
-            <label class="field-label" for="commands"
-              >Commands (comma-separated)</label
-            >
-            <input
-              type="text"
-              id="commands"
-              data-section="operations"
-              data-field="commands"
-              placeholder="!quick, !first, !creative, !deeper, !breakthrough"
-            />
-          </div>
-
+        <div id="settings-content" class="tab-content">
           <div class="form-group">
             <label class="field-label">Operational Settings</label>
             <div class="checkbox-group">
-              <label
-                ><input
-                  type="checkbox"
-                  id="contextWindowMonitoring"
-                  data-section="operations"
-                  data-field="contextWindowMonitoring"
-                />
-                Context Window Monitoring</label
-              >
-              <label
-                ><input
-                  type="checkbox"
-                  id="metaCommunication"
-                  data-section="operations"
-                  data-field="metaCommunication"
-                />
-                Meta Communication</label
-              >
+              <label>
+                <input type="checkbox" id="contextWindowMonitoring"
+                       data-section="settings" data-field="contextWindowMonitoring" />
+                Context Window Monitoring
+              </label>
+              <label>
+                <input type="checkbox" id="metaCommunication"
+                       data-section="settings" data-field="metaCommunication" />
+                Meta Communication
+              </label>
             </div>
           </div>
         </div>
 
-        <div id="current-work-content" class="tab-content">
+        <div id="workspace-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="active_projects">Active Projects</label>
+            <label class="field-label" for="activeProjects">Active Projects</label>
             <textarea
-              id="active_projects"
-              data-section="current_work"
-              data-field="active_projects"
+              id="activeProjects"
+              data-section="workspace"
+              data-field="activeProjects"
               placeholder="Current projects and their status"
             ></textarea>
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="recent_decisions"
-              >Recent Decisions</label
-            >
-            <textarea
-              id="recent_decisions"
-              data-section="current_work"
-              data-field="recent_decisions"
-              placeholder="Recent conversations and decisions"
-            ></textarea>
+            <label class="field-label">Tasks</label>
+            <div id="tasks-container" class="tasks-list">
+              <!-- Tasks will be rendered here dynamically -->
+            </div>
+            <button type="button" id="add-task" class="add-task-btn">+ Add Task</button>
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="next_actions">Next Actions</label>
+            <label class="field-label" for="decisions">Recent Decisions</label>
             <textarea
-              id="next_actions"
-              data-section="current_work"
-              data-field="next_actions"
-              placeholder="Today, this week, and backlog items"
-              style="min-height: 150px"
+              id="decisions"
+              data-section="workspace"
+              data-field="decisions"
+              placeholder="Key decisions and their dates"
             ></textarea>
           </div>
         </div>
@@ -284,7 +270,33 @@
           </div>
         </div>
 
-        <div id="energy-state-content" class="tab-content">
+        <div id="commands-content" class="tab-content">
+          <div class="commands-reference">
+            <h3>Available Commands</h3>
+            <div class="command">
+              <code>[!quick]</code>
+              <p>Just the answer, no analysis. Direct response only.</p>
+            </div>
+            <div class="command">
+              <code>[!first]</code>
+              <p>Strip to first principles. Focus on the ONE thing that matters.</p>
+            </div>
+            <div class="command">
+              <code>[!creative]</code>
+              <p>Lateral thinking, make unexpected connections, break assumptions.</p>
+            </div>
+            <div class="command">
+              <code>[!deeper]</code>
+              <p>Comprehensive recursive analysis with multiple passes.</p>
+            </div>
+            <div class="command">
+              <code>[!breakthrough]</code>
+              <p>Synthesize conventional, creative, and deep approaches.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="current-state-content" class="tab-content">
           <div class="form-group">
             <label class="field-label">Energy Levels</label>
             <div class="energy-selector">
@@ -320,20 +332,20 @@
             <input
               type="text"
               id="location"
-              data-section="energy_state"
+              data-section="current_state"
               data-field="location"
               placeholder="Where you are"
             />
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="available">Available</label>
+            <label class="field-label" for="availability">Availability</label>
             <input
               type="text"
-              id="available"
-              data-section="energy_state"
-              data-field="available"
-              placeholder="Your availability status"
+              id="availability"
+              data-section="current_state"
+              data-field="availability"
+              placeholder="When you're available"
             />
           </div>
 
@@ -342,7 +354,7 @@
             <input
               type="text"
               id="focus"
-              data-section="energy_state"
+              data-section="current_state"
               data-field="focus"
               placeholder="Current focus or attention state"
             />
