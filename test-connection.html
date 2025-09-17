@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supabase Connection Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; padding: 20px; }
+        button { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin: 20px 0; padding: 15px; border-radius: 4px; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border: 1px solid #f5c6cb; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>Supabase Connection Test</h1>
+    <p>Click the button below to test the connection to your Supabase database.</p>
+
+    <button onclick="testConnection()">Test Connection</button>
+
+    <div id="result"></div>
+
+    <script type="module">
+        import { SupabaseProtocolMemory } from './js/supabase.js';
+
+        const protocolMemory = new SupabaseProtocolMemory();
+
+        window.testConnection = async function() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '<p>Testing connection...</p>';
+
+            try {
+                const result = await protocolMemory.testConnection();
+
+                if (result.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result success">
+                            <h3>✅ Connection Successful!</h3>
+                            <p>Your Supabase database is connected and ready to use.</p>
+                            <p><strong>Next step:</strong> Run the SQL schema in your Supabase dashboard, then authentication can be added.</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result error">
+                            <h3>❌ Connection Failed</h3>
+                            <p><strong>Error:</strong> ${result.message}</p>
+                            <p>Make sure you've run the database schema in your Supabase SQL editor first.</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result error">
+                        <h3>❌ Test Failed</h3>
+                        <p><strong>Error:</strong> ${error.message}</p>
+                        <p>Check that the Supabase configuration is correct.</p>
+                    </div>
+                `;
+            }
+        };
+    </script>
+</body>
+</html>
