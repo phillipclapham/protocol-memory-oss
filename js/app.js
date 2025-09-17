@@ -77,7 +77,8 @@ class App {
         this.initNotesManagement();
 
         // Initialize authentication
-        this.initAuth();
+        await this.initAuth();
+        this.bindAuthEvents();  // Always bind auth events regardless of auth module status
 
         this.updateStatus('Ready');
     }
@@ -162,8 +163,8 @@ class App {
     
     // Set up auto-save functionality
     setupAutoSave() {
-        // Handle regular inputs, textareas, and selects (including custom instructions)
-        document.querySelectorAll('input, textarea, select').forEach(input => {
+        // Handle regular inputs, textareas, and selects (excluding auth inputs)
+        document.querySelectorAll('input:not(#auth-email), textarea, select').forEach(input => {
             // Immediate save on change (for checkboxes, selects, etc.)
             input.addEventListener('change', async () => {
                 this.storage.updateFromForms();
@@ -706,7 +707,17 @@ class App {
         const emailInput = document.getElementById('auth-email');
 
         if (sendBtn && emailInput) {
-            sendBtn.addEventListener('click', async () => {
+            // Remove existing listeners first to prevent double-binding
+            sendBtn.replaceWith(sendBtn.cloneNode(true));
+            const newSendBtn = document.getElementById('send-magic-link');
+
+            newSendBtn.addEventListener('click', async () => {
+                if (!this.authManager) {
+                    console.error('Auth manager not initialized');
+                    this.showAuthMessage('Authentication not available', 'error');
+                    return;
+                }
+
                 const email = emailInput.value.trim();
 
                 if (!this.validateEmail(email)) {
@@ -714,8 +725,8 @@ class App {
                     return;
                 }
 
-                sendBtn.disabled = true;
-                sendBtn.textContent = 'Sending...';
+                newSendBtn.disabled = true;
+                newSendBtn.textContent = 'Sending...';
 
                 const result = await this.authManager.sendMagicLink(email);
 
@@ -726,8 +737,8 @@ class App {
                     this.showAuthMessage('Failed to send magic link', 'error');
                 }
 
-                sendBtn.disabled = false;
-                sendBtn.textContent = 'Get Started Free';
+                newSendBtn.disabled = false;
+                newSendBtn.textContent = 'Get Started Free';
             });
         }
 

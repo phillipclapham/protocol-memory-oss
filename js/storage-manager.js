@@ -166,6 +166,7 @@ class ProtocolStorageManager {
                     // Update legacy storage with cloud data
                     this.legacyStorage.data = cloudData;
                     this.data = cloudData;
+                    this.legacyStorage.save();  // Persist to localStorage immediately
                     this.syncStatus = 'synced';
                     return true;
                 } else {
@@ -332,8 +333,8 @@ class ProtocolStorageManager {
 
         // Transform app data to Supabase format
         const memoryData = {
-            baseData: data.baseData || {},
-            customContexts: data.customContexts || [],
+            baseData: data.base || {},
+            customContexts: data.customInstructions || [],
             metadata: data.metadata || {},
             profileType: data.profileType || 'default'
         };
@@ -376,10 +377,12 @@ class ProtocolStorageManager {
         // Transform Supabase data back to app format
         if (result.data) {
             return {
-                baseData: result.data.base_data || {},
-                customContexts: result.data.custom_contexts || [],
+                base: result.data.base_data || {},
+                customInstructions: result.data.custom_contexts || [],
                 metadata: result.data.metadata || {},
-                profileType: result.data.profile_type || 'default'
+                profileType: result.data.profile_type || 'default',
+                tasks: [],  // Initialize arrays that app expects
+                sessionNotes: []
             };
         }
 
@@ -412,19 +415,20 @@ class ProtocolStorageManager {
                 mergedData = { ...cloudData, ...localData };
 
                 // Handle special cases for arrays (tasks, notes, etc.)
-                if (cloudData.tasks && localData.tasks) {
-                    // Merge tasks by keeping both sets (user might have different tasks in different sessions)
-                    const allTasks = [...(cloudData.tasks || []), ...(localData.tasks || [])];
+                if (cloudData.base?.workspace?.tasks && localData.base?.workspace?.tasks) {
+                    const allTasks = [...(cloudData.base.workspace.tasks || []), ...(localData.base.workspace.tasks || [])];
                     // Remove duplicates based on task text
-                    mergedData.tasks = allTasks.filter((task, index, arr) =>
+                    mergedData.base.workspace.tasks = allTasks.filter((task, index, arr) =>
                         arr.findIndex(t => t.text === task.text) === index
                     );
                 }
 
-                if (cloudData.sessionNotes && localData.sessionNotes) {
+                if (cloudData.base?.session_notes?.notes && localData.base?.session_notes?.notes) {
                     // Merge session notes chronologically
-                    mergedData.sessionNotes = [...(cloudData.sessionNotes || []), ...(localData.sessionNotes || [])]
-                        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                    mergedData.base.session_notes.notes = [
+                        ...(cloudData.base.session_notes.notes || []),
+                        ...(localData.base.session_notes.notes || [])
+                    ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
                 }
             } else {
                 // No cloud data, use local data as-is
