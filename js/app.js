@@ -3,7 +3,7 @@
 class App {
     constructor() {
         // Initialize modules
-        this.storage = window.ProtocolMemory;
+        this.storage = new window.StorageManager();
         this.promptEngine = new window.PromptEngine(this.storage.data);
         this.parser = new window.ResponseParser();
         
@@ -40,9 +40,9 @@ class App {
     }
     
     // Initialize the application
-    init() {
+    async init() {
         // Load data first
-        const loaded = this.storage.load();
+        const loaded = await this.storage.load();
         if (loaded) {
             this.updateStatus('Loaded from localStorage');
         }
@@ -154,9 +154,9 @@ class App {
         // Handle regular inputs, textareas, and selects (including custom instructions)
         document.querySelectorAll('input, textarea, select').forEach(input => {
             // Immediate save on change (for checkboxes, selects, etc.)
-            input.addEventListener('change', () => {
+            input.addEventListener('change', async () => {
                 this.storage.updateFromForms();
-                const saved = this.storage.save();
+                const saved = await this.storage.save();
                 if (saved) {
                     this.updateStatus('Saved');
                 }
@@ -167,9 +167,9 @@ class App {
                 let timeout;
                 input.addEventListener('input', () => {
                     clearTimeout(timeout);
-                    timeout = setTimeout(() => {
+                    timeout = setTimeout(async () => {
                         this.storage.updateFromForms();
-                        const saved = this.storage.save();
+                        const saved = await this.storage.save();
                         if (saved) {
                             this.updateStatus('Saved');
                         }
@@ -192,10 +192,11 @@ class App {
 
                 // Save immediately
                 this.storage.updateFromForms();
-                const saved = this.storage.save();
-                if (saved) {
-                    this.updateStatus('Saved');
-                }
+                this.storage.save().then(saved => {
+                    if (saved) {
+                        this.updateStatus('Saved');
+                    }
+                });
             });
         });
     }
@@ -440,8 +441,9 @@ class App {
         }, 50);
 
         // Save data
-        this.storage.save();
-        this.updateStatus('Task added');
+        this.storage.save().then(() => {
+            this.updateStatus('Task added');
+        });
     }
 
     removeTask(taskId) {
