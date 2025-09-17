@@ -7,11 +7,22 @@ class ProtocolStorageManager {
         this.session = null;
         this.syncStatus = 'offline';
 
-        // Wrap existing storage functionality
+        // Wrap existing storage functionality with defensive check
         this.legacyStorage = window.ProtocolMemory;
+        if (!this.legacyStorage) {
+            console.error('ProtocolMemory not found on window object');
+            // Create minimal fallback structure
+            this.legacyStorage = {
+                data: {},
+                save: () => false,
+                load: () => false,
+                updateFromForms: () => {},
+                populateForms: () => {}
+            };
+        }
 
         // Initialize data reference
-        this.data = this.legacyStorage.data;
+        this.data = this.legacyStorage.data || {};
 
         // Initialize Supabase if available
         this.initSupabase();

@@ -4,6 +4,13 @@ class App {
     constructor() {
         // Initialize modules
         this.storage = new window.ProtocolStorageManager();
+
+        // Ensure storage data is available before initializing prompt engine
+        if (!this.storage.data || Object.keys(this.storage.data).length === 0) {
+            console.warn('Storage data is empty, initializing with default structure');
+            // Let storage manager handle the data initialization
+        }
+
         this.promptEngine = new window.PromptEngine(this.storage.data);
         this.parser = new window.ResponseParser();
         
@@ -46,7 +53,10 @@ class App {
         if (loaded) {
             this.updateStatus('Loaded from localStorage');
         }
-        
+
+        // Populate forms with loaded data
+        this.storage.populateForms();
+
         // Update prompt engine with current data
         this.promptEngine.data = this.storage.data;
         
@@ -405,7 +415,10 @@ class App {
             if (firstTabRadio) {
                 firstTabRadio.checked = true;
             }
-            
+
+            // Populate forms when switching modes
+            this.storage.populateForms();
+
             this.updateStatus(`Switched to ${modeConfig.name} mode`);
         }
     }
