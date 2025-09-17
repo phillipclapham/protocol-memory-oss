@@ -10,14 +10,6 @@
 
 [!Protocol_Memory] is the world's first AI workspace operating system - a complete memory protocol that maintains continuous relationships with AI across all conversations. It's not just memory, it's the missing layer that makes AI interactions truly continuous.
 
-### Core Innovation
-
-**Progressive Context Loading** - Add contexts without resending your entire base memory
-
-- 80% token savings when switching between work/creative/personal contexts
-- This is THE feature that makes Protocol Memory worth at least $15/month
-- Changes "I need to explain myself again" to "Add my work context"
-
 ### The [!Command] Syntax
 
 Protocol Memory uses its own command language to avoid conflicts with other AI systems:
