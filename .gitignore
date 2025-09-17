@@ -20,7 +20,6 @@ node_modules/
 .env.*.local
 
 # Build Output (when we have a build process)
-dist/
 build/
 out/
 .next/

@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>[!Protocol_Memory]</title>
+    <link rel="icon" type="image/png" href="/assets/p_m-favicon-B_LabkZl.png" />
+    <script type="module" crossorigin src="/assets/index-DzU_p_dX.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-kDTB4B1X.css">
+    <script type="module">import.meta.url;import("_").catch(()=>1);(async function*(){})().next();if(location.protocol!="file:"){window.__vite_is_modern_browser=true}</script>
+    <script type="module">!function(){if(window.__vite_is_modern_browser)return;console.warn("vite: loading legacy chunks, syntax error above and the same error below should be ignored");var e=document.getElementById("vite-legacy-polyfill"),n=document.createElement("script");n.src=e.src,n.onload=function(){System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))},document.body.appendChild(n)}();</script>
+  </head>
+  <body>
+    <!-- Auth Bar - Always visible -->
+    <div id="auth-bar" class="auth-bar">
+      <!-- Demo mode bar (default visible) -->
+      <div class="demo-mode-bar" id="demo-mode-bar">
+        <span class="warning-icon">⚠️</span>
+        <span class="warning-text">Demo Mode - Changes save locally only</span>
+        <div class="auth-actions">
+          <input type="email"
+                 id="auth-email"
+                 class="auth-email-input"
+                 placeholder="Enter email for magic link">
+          <button id="send-magic-link" class="auth-button">
+            Get Started Free
+          </button>
+        </div>
+      </div>
+
+      <!-- Authenticated mode bar (hidden by default) -->
+      <div class="user-bar" id="user-bar" style="display: none;">
+        <span class="user-email" id="user-email"></span>
+        <span class="sync-status" id="sync-status">
+          <span class="sync-icon">✓</span> Synced
+        </span>
+        <button id="sign-out" class="sign-out-button">Sign Out</button>
+      </div>
+    </div>
+
+    <h1>[!Protocol_Memory]</h1>
+
+    <div class="tab-container">
+      <!-- Mode radio inputs -->
+      <input type="radio" id="mode-configure" name="modes" checked />
+      <input type="radio" id="mode-operate" name="modes" />
+      <input type="radio" id="mode-relate" name="modes" />
+
+      <!-- Tab radio inputs (updated for 6-section structure) -->
+      <input type="radio" id="tab-identity" name="tabs" checked />
+      <input type="radio" id="tab-thinking-style" name="tabs" />
+      <input type="radio" id="tab-settings" name="tabs" />
+      <input type="radio" id="tab-workspace" name="tabs" />
+      <input type="radio" id="tab-commands" name="tabs" />
+      <input type="radio" id="tab-session-notes" name="tabs" />
+      <input type="radio" id="tab-current-state" name="tabs" />
+      <input type="radio" id="tab-relationship" name="tabs" />
+
+      <!-- Hierarchical navigation structure -->
+      <div class="mode-container">
+        <!-- Mode Level Navigation -->
+        <div class="mode-nav">
+          <label for="mode-configure" class="mode-btn">CONFIGURE</label>
+          <label for="mode-operate" class="mode-btn">OPERATE</label>
+          <label for="mode-relate" class="mode-btn">RELATE</label>
+        </div>
+
+        <!-- Sub-tab Navigation (context-aware) -->
+        <div class="sub-nav">
+          <!-- Configure sub-tabs (Identity, Thinking Style, Settings) -->
+          <div class="sub-tabs configure-tabs">
+            <label for="tab-identity">Identity</label>
+            <label for="tab-thinking-style">Thinking Style</label>
+            <label for="tab-settings">Settings</label>
+          </div>
+
+          <!-- Operate sub-tabs (Workspace, Commands, Session Notes) -->
+          <div class="sub-tabs operate-tabs">
+            <label for="tab-workspace">Workspace</label>
+            <label for="tab-commands">Commands</label>
+            <label for="tab-session-notes">Session Notes</label>
+          </div>
+
+          <!-- Relate sub-tabs (Current State, Relationship) -->
+          <div class="sub-tabs relate-tabs">
+            <label for="tab-current-state">Current State</label>
+            <label for="tab-relationship">Relationship</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panels">
+        <div id="identity-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label" for="identity">Identity</label>
+            <textarea
+              id="identity"
+              data-section="identity"
+              data-field="identity"
+              placeholder="Who you are, core values, background"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="currentRole">Current Role</label>
+            <input
+              type="text"
+              id="currentRole"
+              data-section="identity"
+              data-field="currentRole"
+              placeholder="Your current professional role"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="philosophy">Philosophy</label>
+            <textarea
+              id="philosophy"
+              data-section="identity"
+              data-field="philosophy"
+              placeholder="Your approach to work and problem-solving"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="communicationPreferences"
+              >Communication Preferences</label
+            >
+            <textarea
+              id="communicationPreferences"
+              data-section="identity"
+              data-field="communicationPreferences"
+              placeholder="How you prefer to communicate and receive information"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="currentFocus">Current Focus</label>
+            <textarea
+              id="currentFocus"
+              data-section="identity"
+              data-field="currentFocus"
+              placeholder="What you're currently working on or thinking about"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="activeInterests"
+              >Active Interests</label
+            >
+            <textarea
+              id="activeInterests"
+              data-section="identity"
+              data-field="activeInterests"
+              placeholder="Current interests and explorations"
+            ></textarea>
+          </div>
+        </div>
+
+        <div id="thinking-style-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label" for="analyticalMethod"
+              >Analytical Method</label
+            >
+            <select
+              id="analyticalMethod"
+              data-section="thinking_style"
+              data-field="analyticalMethod"
+            >
+              <option value="quick">Quick - Just the answer</option>
+              <option value="read_the_room">
+                Contextually adapt to what's needed
+              </option>
+              <option value="read_the_room_creative">
+                Context-aware with creative bias
+              </option>
+              <option value="read_the_room_analytical">
+                Context-aware with analytical precision
+              </option>
+              <option value="maximum_chaos">
+                Full lateral/creative thinking
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="voice">Voice</label>
+            <select id="voice" data-section="thinking_style" data-field="voice">
+              <option value="professional">Professional clarity</option>
+              <option value="casual">Casual friendly</option>
+              <option value="irreverent">Irreverent straight talk</option>
+              <option value="academic">Academic precision</option>
+              <option value="creative">Creative flair</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="informationDensity"
+              >Information Density</label
+            >
+            <select
+              id="informationDensity"
+              data-section="thinking_style"
+              data-field="informationDensity"
+            >
+              <option value="low">Low - Simple and clear</option>
+              <option value="medium">Medium - Balanced</option>
+              <option value="high">High - Dense and technical</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Communication Style</label>
+            <div class="checkbox-group">
+              <label
+                ><input
+                  type="checkbox"
+                  id="useProfanity"
+                  data-section="thinking_style"
+                  data-field="useProfanity"
+                />
+                Use Profanity</label
+              >
+              <label
+                ><input
+                  type="checkbox"
+                  id="beCritical"
+                  data-section="thinking_style"
+                  data-field="beCritical"
+                />
+                Be Critical</label
+              >
+              <label
+                ><input
+                  type="checkbox"
+                  id="challengeIdeas"
+                  data-section="thinking_style"
+                  data-field="challengeIdeas"
+                />
+                Challenge Ideas</label
+              >
+            </div>
+          </div>
+        </div>
+
+        <div id="settings-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label">Operational Settings</label>
+            <div class="checkbox-group">
+              <label>
+                <input
+                  type="checkbox"
+                  id="contextWindowMonitoring"
+                  data-section="settings"
+                  data-field="contextWindowMonitoring"
+                />
+                Context Window Monitoring
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  id="metaCommunication"
+                  data-section="settings"
+                  data-field="metaCommunication"
+                />
+                Meta Communication
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="workspace-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label" for="activeProjects"
+              >Active Projects</label
+            >
+            <textarea
+              id="activeProjects"
+              data-section="workspace"
+              data-field="activeProjects"
+              placeholder="Current projects and their status"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">Tasks</label>
+            <div id="tasks-container" class="tasks-list">
+              <!-- Tasks will be rendered here dynamically -->
+            </div>
+            <button type="button" id="add-task" class="add-task-btn">
+              + Add Task
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="decisions">Recent Decisions</label>
+            <textarea
+              id="decisions"
+              data-section="workspace"
+              data-field="decisions"
+              placeholder="Key decisions and their dates"
+            ></textarea>
+          </div>
+        </div>
+
+        <div id="session-notes-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label">Session Notes</label>
+            <div id="notes-container" class="notes-list">
+              <!-- Notes will be rendered here dynamically -->
+            </div>
+            <button type="button" id="add-note" class="add-note-btn">
+              + Add Note
+            </button>
+          </div>
+        </div>
+
+        <div id="commands-content" class="tab-content">
+          <div class="commands-reference">
+            <h3>Available Commands</h3>
+            <div class="command">
+              <code>[!quick]</code>
+              <p>Just the answer, no analysis. Direct response only.</p>
+            </div>
+            <div class="command">
+              <code>[!first]</code>
+              <p>
+                Strip to first principles. Focus on the ONE thing that matters.
+              </p>
+            </div>
+            <div class="command">
+              <code>[!creative]</code>
+              <p>
+                Lateral thinking, make unexpected connections, break
+                assumptions.
+              </p>
+            </div>
+            <div class="command">
+              <code>[!deeper]</code>
+              <p>Comprehensive recursive analysis with multiple passes.</p>
+            </div>
+            <div class="command">
+              <code>[!breakthrough]</code>
+              <p>Synthesize conventional, creative, and deep approaches.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="current-state-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label">Energy Levels</label>
+            <div class="energy-selector">
+              <div class="energy-dimension">
+                <label>Physical</label>
+                <div class="energy-buttons">
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="physical"
+                    data-level="l"
+                  >
+                    Low
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="physical"
+                    data-level="m"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="physical"
+                    data-level="h"
+                  >
+                    High
+                  </button>
+                </div>
+              </div>
+              <div class="energy-dimension">
+                <label>Mental</label>
+                <div class="energy-buttons">
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="mental"
+                    data-level="l"
+                  >
+                    Low
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="mental"
+                    data-level="m"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="mental"
+                    data-level="h"
+                  >
+                    High
+                  </button>
+                </div>
+              </div>
+              <div class="energy-dimension">
+                <label>Social</label>
+                <div class="energy-buttons">
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="social"
+                    data-level="l"
+                  >
+                    Low
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="social"
+                    data-level="m"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="social"
+                    data-level="h"
+                  >
+                    High
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="location">Location</label>
+            <input
+              type="text"
+              id="location"
+              data-section="current_state"
+              data-field="location"
+              placeholder="Where you are"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="availability">Availability</label>
+            <input
+              type="text"
+              id="availability"
+              data-section="current_state"
+              data-field="availability"
+              placeholder="When you're available"
+            />
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="focus">Focus</label>
+            <input
+              type="text"
+              id="focus"
+              data-section="current_state"
+              data-field="focus"
+              placeholder="Current focus or attention state"
+            />
+          </div>
+        </div>
+
+        <div id="relationship-content" class="tab-content">
+          <div class="form-group">
+            <label class="field-label" for="ai_perspective"
+              >AI's Perspective</label
+            >
+            <textarea
+              id="ai_perspective"
+              data-section="relationship"
+              data-field="ai_perspective"
+              placeholder="How the AI sees your collaboration and working relationship"
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="collaboration_notes"
+              >Collaboration Notes</label
+            >
+            <textarea
+              id="collaboration_notes"
+              data-section="relationship"
+              data-field="collaboration_notes"
+              placeholder="Notes on working styles, preferences, and effective patterns"
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group custom-instructions-group">
+      <label class="field-label" for="custom-instructions"
+        >Custom Instructions</label
+      >
+      <textarea
+        id="custom-instructions"
+        placeholder="Additional instructions for this conversation..."
+      ></textarea>
+    </div>
+
+    <div class="actions">
+      <button id="generate-prompt">Generate Prompt</button>
+      <button id="generate-continuation">Generate Continuation</button>
+      <button id="export-context">Export Context</button>
+      <button id="import-context">Import Context</button>
+      <input type="file" id="import-file" class="hidden" accept=".json" />
+    </div>
+
+    <div class="output-section">
+      <div class="prompt-header">
+        <h2>Generated Prompt</h2>
+        <div id="token-info" class="token-info"></div>
+      </div>
+      <textarea
+        id="generated-prompt"
+        readonly
+        placeholder="Generated prompt will appear here..."
+      ></textarea>
+      <button id="copy-prompt">Copy to Clipboard</button>
+    </div>
+
+    <div class="output-section">
+      <h2>AI Response</h2>
+      <textarea
+        id="ai-response"
+        placeholder="Paste AI response here..."
+      ></textarea>
+      <button id="parse-response">Parse Response</button>
+    </div>
+
+    <div id="status">Status: Ready</div>
+
+    <!-- Mobile Navigation (hidden on desktop) -->
+    <nav class="bottom-nav">
+      <button class="nav-button" data-mode="configure">CONFIGURE</button>
+      <button class="nav-button" data-mode="operate">OPERATE</button>
+      <button class="nav-button" data-mode="relate">RELATE</button>
+    </nav>
+
+    <!-- Load scripts at the end -->
+    <script src="js/storage.js"></script>
+    <script src="js/storage-manager.js"></script>
+    <script src="js/prompt-engine.js"></script>
+    <script src="js/parser.js"></script>
+    <script nomodule>!function(){var e=document,t=e.createElement("script");if(!("noModule"in t)&&"onbeforeload"in t){var n=!1;e.addEventListener("beforeload",(function(e){if(e.target===t)n=!0;else if(!e.target.hasAttribute("nomodule")||!n)return;e.preventDefault()}),!0),t.type="module",t.src=".",e.head.appendChild(t),t.remove()}}();</script>
+    <script nomodule crossorigin id="vite-legacy-polyfill" src="/assets/polyfills-legacy-WGws_zCI.js"></script>
+    <script nomodule crossorigin id="vite-legacy-entry" data-src="/assets/index-legacy-BmdPaYqr.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+  </body>
+</html>
