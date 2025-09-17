@@ -8,7 +8,8 @@ let protocolMemory = {
             currentRole: "",
             philosophy: "",
             communicationPreferences: "",
-            currentFocus: ""
+            currentFocus: "",
+            activeInterests: ""
         },
         thinking_style: {
             analyticalMethod: "read_the_room_creative",
@@ -18,25 +19,33 @@ let protocolMemory = {
             beCritical: true,
             challengeIdeas: true
         },
-        operations: {
-            commands: ["[!quick]", "[!first]", "[!creative]", "[!deeper]", "[!breakthrough]"],
+        settings: {
             contextWindowMonitoring: true,
             metaCommunication: true
         },
-        current_work: {
-            active_projects: "",
-            recent_decisions: "",
-            next_actions: ""
+        workspace: {
+            activeProjects: "",
+            tasks: [],
+            decisions: ""
+        },
+        commands: {
+            available: [
+                { name: "[!quick]", description: "Just the answer, no analysis" },
+                { name: "[!first]", description: "First principles, ONE thing that matters" },
+                { name: "[!creative]", description: "Lateral thinking, break assumptions" },
+                { name: "[!deeper]", description: "Comprehensive recursive analysis" },
+                { name: "[!breakthrough]", description: "Synthesize multiple approaches" }
+            ]
         },
         session_notes: {
             entries: ""
         },
-        energy_state: {
+        current_state: {
             physical: "m",
             mental: "m",
             social: "m",
             location: "",
-            available: "",
+            availability: "",
             focus: ""
         },
         relationship: {
@@ -46,7 +55,7 @@ let protocolMemory = {
     },
     customInstructions: "",
     metadata: {
-        version: "0.2",
+        version: "0.3",
         lastUpdated: null,
         exportCount: 0
     }
@@ -96,6 +105,58 @@ function migrateOldStructure(data) {
         delete migrated.base.inbox;
     }
 
+    // Migrate current_work -> workspace
+    if (migrated.base.current_work && !migrated.base.workspace) {
+        migrated.base.workspace = {
+            activeProjects: migrated.base.current_work.active_projects || "",
+            tasks: [],
+            decisions: migrated.base.current_work.recent_decisions || ""
+        };
+        // Also migrate next_actions to decisions if decisions is empty
+        if (!migrated.base.workspace.decisions && migrated.base.current_work.next_actions) {
+            migrated.base.workspace.decisions = migrated.base.current_work.next_actions;
+        }
+        delete migrated.base.current_work;
+    }
+
+    // Migrate energy_state -> current_state
+    if (migrated.base.energy_state && !migrated.base.current_state) {
+        migrated.base.current_state = migrated.base.energy_state;
+        // Rename field for clarity
+        if (migrated.base.current_state.available !== undefined) {
+            migrated.base.current_state.availability = migrated.base.current_state.available;
+            delete migrated.base.current_state.available;
+        }
+        delete migrated.base.energy_state;
+    }
+
+    // Migrate operations -> settings (reduced scope)
+    if (migrated.base.operations && !migrated.base.settings) {
+        migrated.base.settings = {
+            contextWindowMonitoring: migrated.base.operations.contextWindowMonitoring || true,
+            metaCommunication: migrated.base.operations.metaCommunication || true
+        };
+        // Note: commands array is dropped - now static reference
+        delete migrated.base.operations;
+    }
+
+    // Add missing fields for complete structure
+    if (migrated.base.identity && !migrated.base.identity.activeInterests) {
+        migrated.base.identity.activeInterests = "";
+    }
+
+    if (!migrated.base.commands) {
+        migrated.base.commands = {
+            available: [
+                { name: "[!quick]", description: "Just the answer, no analysis" },
+                { name: "[!first]", description: "First principles, ONE thing that matters" },
+                { name: "[!creative]", description: "Lateral thinking, break assumptions" },
+                { name: "[!deeper]", description: "Comprehensive recursive analysis" },
+                { name: "[!breakthrough]", description: "Synthesize multiple approaches" }
+            ]
+        };
+    }
+
     // Migrate communicationBus -> session_notes
     if (migrated.base.communicationBus && !migrated.base.session_notes) {
         migrated.base.session_notes = {
@@ -133,7 +194,7 @@ function migrateOldStructure(data) {
 
     // Update version
     if (migrated.metadata) {
-        migrated.metadata.version = "0.2";
+        migrated.metadata.version = "0.3";
     }
 
     return migrated;
@@ -220,8 +281,8 @@ const ProtocolMemory = {
                 energyState[dim] = level;
             }
         });
-        if (Object.keys(energyState).length > 0 && this.data.base.energy_state) {
-            Object.assign(this.data.base.energy_state, energyState);
+        if (Object.keys(energyState).length > 0 && this.data.base.current_state) {
+            Object.assign(this.data.base.current_state, energyState);
         }
 
         // Custom instructions field
@@ -269,12 +330,12 @@ const ProtocolMemory = {
         });
 
         // Energy buttons - set active states
-        if (this.data.base.energy_state) {
+        if (this.data.base.current_state) {
             document.querySelectorAll('.energy-btn').forEach(btn => {
                 btn.classList.remove('active');
                 const dim = btn.dataset.dim;
                 const level = btn.dataset.level;
-                if (dim && level && this.data.base.energy_state[dim] === level) {
+                if (dim && level && this.data.base.current_state[dim] === level) {
                     btn.classList.add('active');
                 }
             });
