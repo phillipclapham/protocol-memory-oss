@@ -11,7 +11,7 @@ export class AuthManager {
       const { error } = await supabase.auth.signInWithOtp({
         email: email,
         options: {
-          emailRedirectTo: `${window.location.origin}/test-auth.html`
+          emailRedirectTo: `${window.location.origin}/index.html`
         }
       });
 

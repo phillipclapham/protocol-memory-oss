@@ -13,6 +13,7 @@ class App {
 
         this.promptEngine = new window.PromptEngine(this.storage.data);
         this.parser = new window.ResponseParser();
+        this.authManager = null;
         
         // Mode management
         this.modes = {
@@ -74,6 +75,9 @@ class App {
 
         // Initialize notes management
         this.initNotesManagement();
+
+        // Initialize authentication
+        this.initAuth();
 
         this.updateStatus('Ready');
     }
@@ -598,6 +602,110 @@ class App {
             addButton.addEventListener('click', () => this.addNote());
         }
         this.renderNotes();
+    }
+
+    // Authentication methods
+    async initAuth() {
+        try {
+            const { AuthManager } = await import('./auth.js');
+            this.authManager = new AuthManager();
+
+            // Check initial session
+            const session = await this.authManager.getSession();
+            this.updateAuthBar(session);
+
+            // Listen for auth changes
+            this.authManager.onAuthStateChange((event, session) => {
+                this.updateAuthBar(session);
+
+                // Mode switching integration
+                if (event === 'SIGNED_IN' && session) {
+                    this.storage.setMode('cloud', session);
+                    this.storage.load();
+                    this.updateStatus('Signed in - syncing with cloud');
+                }
+
+                if (event === 'SIGNED_OUT') {
+                    this.storage.setMode('demo', null);
+                    this.updateStatus('Signed out - using local storage');
+                }
+            });
+
+            this.bindAuthEvents();
+        } catch (error) {
+            console.log('Auth module not available, running in demo mode');
+        }
+    }
+
+    bindAuthEvents() {
+        const sendBtn = document.getElementById('send-magic-link');
+        const emailInput = document.getElementById('auth-email');
+
+        if (sendBtn && emailInput) {
+            sendBtn.addEventListener('click', async () => {
+                const email = emailInput.value.trim();
+
+                if (!this.validateEmail(email)) {
+                    this.showAuthMessage('Please enter a valid email', 'error');
+                    return;
+                }
+
+                sendBtn.disabled = true;
+                sendBtn.textContent = 'Sending...';
+
+                const result = await this.authManager.sendMagicLink(email);
+
+                if (result.success) {
+                    this.showAuthMessage('Check your email for the magic link!', 'success');
+                    emailInput.value = '';
+                } else {
+                    this.showAuthMessage('Failed to send magic link', 'error');
+                }
+
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Get Started Free';
+            });
+        }
+
+        // Sign out functionality
+        const signOutBtn = document.getElementById('sign-out');
+        if (signOutBtn) {
+            signOutBtn.addEventListener('click', async () => {
+                await this.authManager.signOut();
+            });
+        }
+    }
+
+    updateAuthBar(session) {
+        const demoBar = document.getElementById('demo-mode-bar');
+        const userBar = document.getElementById('user-bar');
+        const userEmail = document.getElementById('user-email');
+
+        if (session) {
+            // Show authenticated state
+            demoBar.style.display = 'none';
+            userBar.style.display = 'flex';
+            userEmail.textContent = session.user.email;
+        } else {
+            // Show demo mode
+            demoBar.style.display = 'flex';
+            userBar.style.display = 'none';
+        }
+    }
+
+    validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    showAuthMessage(message, type) {
+        const emailInput = document.getElementById('auth-email');
+        if (emailInput) {
+            emailInput.style.borderColor = type === 'error' ? '#ef4444' : '#22c55e';
+
+            setTimeout(() => {
+                emailInput.style.borderColor = '#d97706';
+            }, 3000);
+        }
     }
 
     // Update status message
