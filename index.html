@@ -117,7 +117,9 @@
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="activeInterests">Active Interests</label>
+            <label class="field-label" for="activeInterests"
+              >Active Interests</label
+            >
             <textarea
               id="activeInterests"
               data-section="identity"
@@ -138,20 +140,24 @@
               data-field="analyticalMethod"
             >
               <option value="quick">Quick - Just the answer</option>
-              <option value="read_the_room">Contextually adapt to what's needed</option>
-              <option value="read_the_room_creative">Context-aware with creative bias</option>
-              <option value="read_the_room_analytical">Context-aware with analytical precision</option>
-              <option value="maximum_chaos">Full lateral/creative thinking</option>
+              <option value="read_the_room">
+                Contextually adapt to what's needed
+              </option>
+              <option value="read_the_room_creative">
+                Context-aware with creative bias
+              </option>
+              <option value="read_the_room_analytical">
+                Context-aware with analytical precision
+              </option>
+              <option value="maximum_chaos">
+                Full lateral/creative thinking
+              </option>
             </select>
           </div>
 
           <div class="form-group">
             <label class="field-label" for="voice">Voice</label>
-            <select
-              id="voice"
-              data-section="thinking_style"
-              data-field="voice"
-            >
+            <select id="voice" data-section="thinking_style" data-field="voice">
               <option value="professional">Professional clarity</option>
               <option value="casual">Casual friendly</option>
               <option value="irreverent">Irreverent straight talk</option>
@@ -214,13 +220,21 @@
             <label class="field-label">Operational Settings</label>
             <div class="checkbox-group">
               <label>
-                <input type="checkbox" id="contextWindowMonitoring"
-                       data-section="settings" data-field="contextWindowMonitoring" />
+                <input
+                  type="checkbox"
+                  id="contextWindowMonitoring"
+                  data-section="settings"
+                  data-field="contextWindowMonitoring"
+                />
                 Context Window Monitoring
               </label>
               <label>
-                <input type="checkbox" id="metaCommunication"
-                       data-section="settings" data-field="metaCommunication" />
+                <input
+                  type="checkbox"
+                  id="metaCommunication"
+                  data-section="settings"
+                  data-field="metaCommunication"
+                />
                 Meta Communication
               </label>
             </div>
@@ -229,7 +243,9 @@
 
         <div id="workspace-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="activeProjects">Active Projects</label>
+            <label class="field-label" for="activeProjects"
+              >Active Projects</label
+            >
             <textarea
               id="activeProjects"
               data-section="workspace"
@@ -243,7 +259,9 @@
             <div id="tasks-container" class="tasks-list">
               <!-- Tasks will be rendered here dynamically -->
             </div>
-            <button type="button" id="add-task" class="add-task-btn">+ Add Task</button>
+            <button type="button" id="add-task" class="add-task-btn">
+              + Add Task
+            </button>
           </div>
 
           <div class="form-group">
@@ -263,7 +281,9 @@
             <div id="notes-container" class="notes-list">
               <!-- Notes will be rendered here dynamically -->
             </div>
-            <button type="button" id="add-note" class="add-note-btn">+ Add Note</button>
+            <button type="button" id="add-note" class="add-note-btn">
+              + Add Note
+            </button>
           </div>
         </div>
 
@@ -276,11 +296,16 @@
             </div>
             <div class="command">
               <code>[!first]</code>
-              <p>Strip to first principles. Focus on the ONE thing that matters.</p>
+              <p>
+                Strip to first principles. Focus on the ONE thing that matters.
+              </p>
             </div>
             <div class="command">
               <code>[!creative]</code>
-              <p>Lateral thinking, make unexpected connections, break assumptions.</p>
+              <p>
+                Lateral thinking, make unexpected connections, break
+                assumptions.
+              </p>
             </div>
             <div class="command">
               <code>[!deeper]</code>
@@ -300,25 +325,88 @@
               <div class="energy-dimension">
                 <label>Physical</label>
                 <div class="energy-buttons">
-                  <button type="button" class="energy-btn" data-dim="physical" data-level="l">Low</button>
-                  <button type="button" class="energy-btn" data-dim="physical" data-level="m">Medium</button>
-                  <button type="button" class="energy-btn" data-dim="physical" data-level="h">High</button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="physical"
+                    data-level="l"
+                  >
+                    Low
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="physical"
+                    data-level="m"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="physical"
+                    data-level="h"
+                  >
+                    High
+                  </button>
                 </div>
               </div>
               <div class="energy-dimension">
                 <label>Mental</label>
                 <div class="energy-buttons">
-                  <button type="button" class="energy-btn" data-dim="mental" data-level="l">Low</button>
-                  <button type="button" class="energy-btn" data-dim="mental" data-level="m">Medium</button>
-                  <button type="button" class="energy-btn" data-dim="mental" data-level="h">High</button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="mental"
+                    data-level="l"
+                  >
+                    Low
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="mental"
+                    data-level="m"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="mental"
+                    data-level="h"
+                  >
+                    High
+                  </button>
                 </div>
               </div>
               <div class="energy-dimension">
                 <label>Social</label>
                 <div class="energy-buttons">
-                  <button type="button" class="energy-btn" data-dim="social" data-level="l">Low</button>
-                  <button type="button" class="energy-btn" data-dim="social" data-level="m">Medium</button>
-                  <button type="button" class="energy-btn" data-dim="social" data-level="h">High</button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="social"
+                    data-level="l"
+                  >
+                    Low
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="social"
+                    data-level="m"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    type="button"
+                    class="energy-btn"
+                    data-dim="social"
+                    data-level="h"
+                  >
+                    High
+                  </button>
                 </div>
               </div>
             </div>
@@ -360,7 +448,9 @@
 
         <div id="relationship-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label" for="ai_perspective">AI's Perspective</label>
+            <label class="field-label" for="ai_perspective"
+              >AI's Perspective</label
+            >
             <textarea
               id="ai_perspective"
               data-section="relationship"
@@ -370,7 +460,9 @@
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="collaboration_notes">Collaboration Notes</label>
+            <label class="field-label" for="collaboration_notes"
+              >Collaboration Notes</label
+            >
             <textarea
               id="collaboration_notes"
               data-section="relationship"
