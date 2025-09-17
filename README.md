@@ -26,7 +26,7 @@ Protocol Memory uses its own command language to avoid conflicts with other AI s
 
 ### ✅ Working Features
 
-- All 7 core memory tabs (Profile, Preferences, Operations, Active, Inbox, Bus, Status)
+- All 8 core memory tabs
 - Three-mode UI (Configure, Operate, Relate)
 - localStorage persistence with auto-save
 - Export/import for manual device sync
