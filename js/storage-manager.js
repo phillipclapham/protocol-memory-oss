@@ -1,6 +1,8 @@
 // Protocol Memory - Dual-Mode Storage Manager
 // Handles both localStorage (demo mode) and Supabase (cloud mode)
 
+import { supabase, SupabaseProtocolMemory } from './supabase.js';
+
 class StorageManager {
     constructor() {
         this.mode = 'demo'; // 'demo' or 'cloud'
@@ -12,6 +14,9 @@ class StorageManager {
 
         // Initialize data reference
         this.data = this.legacyStorage.data;
+
+        // Supabase storage instance
+        this.supabaseStorage = new SupabaseProtocolMemory();
 
         // Bind methods
         this.save = this.save.bind(this);
@@ -25,9 +30,25 @@ class StorageManager {
         if (this.mode === 'demo') {
             return this.legacyStorage.load();
         } else if (this.mode === 'cloud' && this.session) {
-            // Future: load from Supabase
-            // For now, fallback to localStorage
-            return this.legacyStorage.load();
+            try {
+                const cloudData = await this.loadFromSupabase();
+                if (cloudData) {
+                    // Update legacy storage with cloud data
+                    this.legacyStorage.data = cloudData;
+                    this.data = cloudData;
+                    this.legacyStorage.populateForms();
+                    this.syncStatus = 'synced';
+                    return true;
+                } else {
+                    // No cloud data, fallback to localStorage
+                    return this.legacyStorage.load();
+                }
+            } catch (error) {
+                console.error('Cloud load failed:', error);
+                this.syncStatus = 'error';
+                // Fallback to localStorage
+                return this.legacyStorage.load();
+            }
         }
         return false;
     }
@@ -45,13 +66,12 @@ class StorageManager {
         // If in cloud mode and authenticated, also save to Supabase
         if (this.mode === 'cloud' && this.session) {
             try {
-                // Future: implement Supabase save
-                // const cloudSuccess = await this.saveToSupabase(this.data);
-                // Update sync status based on result
+                await this.saveToSupabase(this.data);
                 this.syncStatus = 'synced';
             } catch (error) {
                 console.error('Cloud save failed:', error);
                 this.syncStatus = 'error';
+                // Don't fail the overall save if cloud fails - localStorage still worked
             }
         }
 
@@ -137,54 +157,79 @@ class StorageManager {
         };
     }
 
-    // Future: Save to Supabase
+    // Save to Supabase
     async saveToSupabase(data) {
-        if (!this.session) {
-            throw new Error('No authentication session');
+        if (!this.session?.user?.id) {
+            throw new Error('No authenticated user');
         }
 
-        // This will be implemented in Session 2
-        // const { data: savedData, error } = await supabase
-        //     .from('protocol_memory')
-        //     .upsert({
-        //         user_id: this.session.user.id,
-        //         data: data,
-        //         updated_at: new Date().toISOString()
-        //     });
+        // Transform app data to Supabase format
+        const memoryData = {
+            baseData: data.baseData || {},
+            customContexts: data.customContexts || [],
+            metadata: data.metadata || {},
+            profileType: data.profileType || 'default'
+        };
 
-        // if (error) throw error;
-        // return savedData;
+        const result = await this.supabaseStorage.saveProtocolMemory(
+            this.session.user.id,
+            memoryData
+        );
 
-        return true; // Placeholder
+        if (!result.success) {
+            throw new Error(result.error);
+        }
+
+        return result.data;
     }
 
-    // Future: Load from Supabase
+    // Load from Supabase
     async loadFromSupabase() {
-        if (!this.session) {
-            throw new Error('No authentication session');
+        if (!this.session?.user?.id) {
+            throw new Error('No authenticated user');
         }
 
-        // This will be implemented in Session 2
-        // const { data, error } = await supabase
-        //     .from('protocol_memory')
-        //     .select('*')
-        //     .eq('user_id', this.session.user.id)
-        //     .single();
+        const result = await this.supabaseStorage.loadProtocolMemory(
+            this.session.user.id
+        );
 
-        // if (error && error.code !== 'PGRST116') throw error;
-        // return data?.data || null;
+        if (!result.success) {
+            // If no data found, return null (not an error)
+            if (result.error.includes('PGRST116')) {
+                return null;
+            }
+            throw new Error(result.error);
+        }
 
-        return null; // Placeholder
+        // Transform Supabase data back to app format
+        if (result.data) {
+            return {
+                baseData: result.data.base_data || {},
+                customContexts: result.data.custom_contexts || [],
+                metadata: result.data.metadata || {},
+                profileType: result.data.profile_type || 'default'
+            };
+        }
+
+        return null;
     }
 
-    // Future: Migrate localStorage data to cloud
+    // Migrate localStorage data to cloud
     async migrateToCloud() {
         try {
+            // Get current localStorage data
             const currentData = this.data;
+
+            // Save to Supabase
             await this.saveToSupabase(currentData);
+
+            // Update sync status
+            this.syncStatus = 'synced';
+
             return true;
         } catch (error) {
             console.error('Migration to cloud failed:', error);
+            this.syncStatus = 'error';
             return false;
         }
     }
