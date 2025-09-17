@@ -6,6 +6,7 @@ class ProtocolStorageManager {
         this.mode = 'demo'; // 'demo' or 'cloud'
         this.session = null;
         this.syncStatus = 'offline';
+        this.migrationAttempted = false; // Prevent multiple migration attempts
 
         // Wrap existing storage functionality with defensive check
         this.legacyStorage = window.ProtocolMemory;
@@ -54,15 +55,59 @@ class ProtocolStorageManager {
                             updated_at: new Date().toISOString()
                         };
 
-                        const { data, error } = await self.supabase
+                        // First check if user has existing data
+                        const { data: existing } = await self.supabase
                             .from('protocol_memory')
-                            .upsert(payload)
-                            .select();
+                            .select('id')
+                            .eq('user_id', userId)
+                            .single();
 
-                        if (error) throw error;
+                        let data, error;
+
+                        if (existing) {
+                            // Update existing record
+                            const updateResult = await self.supabase
+                                .from('protocol_memory')
+                                .update({
+                                    base_data: memoryData.baseData || {},
+                                    custom_contexts: memoryData.customContexts || [],
+                                    metadata: memoryData.metadata || {},
+                                    profile_type: memoryData.profileType || 'default',
+                                    updated_at: new Date().toISOString()
+                                })
+                                .eq('id', existing.id)
+                                .select();
+
+                            data = updateResult.data;
+                            error = updateResult.error;
+                            console.log('Updated existing protocol memory record for user:', userId);
+                        } else {
+                            // Insert new record
+                            const insertResult = await self.supabase
+                                .from('protocol_memory')
+                                .insert(payload)
+                                .select();
+
+                            data = insertResult.data;
+                            error = insertResult.error;
+                            console.log('Created new protocol memory record for user:', userId);
+                        }
+
+                        if (error) {
+                            console.error('Supabase error:', {
+                                code: error.code,
+                                message: error.message,
+                                details: error.details,
+                                hint: error.hint,
+                                userId: userId
+                            });
+                            throw error;
+                        }
+
                         return { success: true, data };
                     } catch (error) {
-                        return { success: false, error: error.message };
+                        console.error('saveProtocolMemory failed:', error);
+                        return { success: false, error: error.message, code: error.code };
                     }
                 },
 
@@ -126,10 +171,17 @@ class ProtocolStorageManager {
         // If in cloud mode and authenticated, also save to Supabase
         if (this.mode === 'cloud' && this.session) {
             try {
-                await this.saveToSupabase(this.data);
-                this.syncStatus = 'synced';
+                const cloudResult = await this.saveToSupabase(this.data);
+                if (cloudResult.success) {
+                    this.syncStatus = 'synced';
+                    console.log('Cloud save successful');
+                } else {
+                    this.syncStatus = 'error';
+                    console.error('Cloud save failed:', cloudResult.error);
+                    // Don't fail the overall save if cloud fails - localStorage still worked
+                }
             } catch (error) {
-                console.error('Cloud save failed:', error);
+                console.error('Cloud save error:', error);
                 this.syncStatus = 'error';
                 // Don't fail the overall save if cloud fails - localStorage still worked
             }
@@ -171,15 +223,33 @@ class ProtocolStorageManager {
         this.mode = newMode;
 
         try {
-            if (newMode === 'cloud' && this.session) {
-                // Future: migrate data to cloud
+            if (newMode === 'cloud' && this.session && !this.migrationAttempted) {
+                // Migrate local data to cloud (only once)
+                this.migrationAttempted = true;
                 this.syncStatus = 'syncing';
-                // const success = await this.migrateToCloud();
-                // if (success) {
-                //     this.syncStatus = 'synced';
-                // } else {
-                //     throw new Error('Migration failed');
-                // }
+                console.log('Starting migration to cloud storage...');
+
+                const success = await this.migrateToCloud();
+                if (success) {
+                    this.syncStatus = 'synced';
+                    console.log('Migration completed successfully');
+                } else {
+                    this.syncStatus = 'error';
+                    console.error('Migration failed, staying in error state');
+                    throw new Error('Migration failed');
+                }
+            } else if (newMode === 'cloud' && this.session && this.migrationAttempted) {
+                // Already migrated, just load from cloud
+                console.log('Migration already attempted, loading from cloud...');
+                try {
+                    const success = await this.load();
+                    this.syncStatus = success ? 'synced' : 'error';
+                    if (!success) throw new Error('Failed to load from cloud');
+                } catch (error) {
+                    console.error('Error loading from cloud:', error);
+                    this.syncStatus = 'error';
+                    throw error;
+                }
             } else if (newMode === 'demo') {
                 // Always available - localStorage only
                 this.syncStatus = 'offline';
@@ -204,6 +274,15 @@ class ProtocolStorageManager {
         } else {
             // Fall back to demo mode when logged out
             this.switchMode('demo');
+        }
+    }
+
+    // Alias for compatibility with app.js auth integration
+    setMode(mode, session = null) {
+        if (session) {
+            this.setSession(session);
+        } else {
+            return this.switchMode(mode);
         }
     }
 
@@ -241,10 +320,11 @@ class ProtocolStorageManager {
         );
 
         if (!result.success) {
-            throw new Error(result.error);
+            console.error('saveToSupabase failed:', result.error);
+            return { success: false, error: result.error, code: result.code };
         }
 
-        return result.data;
+        return { success: true, data: result.data };
     }
 
     // Load from Supabase
@@ -282,19 +362,76 @@ class ProtocolStorageManager {
         return null;
     }
 
-    // Migrate localStorage data to cloud
+    // Migrate localStorage data to cloud with smart merging
     async migrateToCloud() {
         try {
-            // Get current localStorage data
-            const currentData = this.data;
+            // Get current localStorage data (user's most recent work)
+            const localData = this.data;
 
-            // Save to Supabase
-            await this.saveToSupabase(currentData);
+            // Create backup of local data before migration
+            const backupKey = `protocol_memory_backup_${Date.now()}`;
+            localStorage.setItem(backupKey, JSON.stringify(localData));
+            console.log(`Local data backed up as: ${backupKey}`);
 
-            // Update sync status
-            this.syncStatus = 'synced';
+            // Try to load existing cloud data
+            let cloudData = null;
+            try {
+                cloudData = await this.loadFromSupabase();
+            } catch (error) {
+                console.log('No existing cloud data found, proceeding with local data only');
+            }
 
-            return true;
+            let mergedData;
+            if (cloudData && Object.keys(cloudData).length > 0) {
+                // Smart merge: prefer local data (most recent user work) but preserve any cloud-only data
+                console.log('Merging local and cloud data...');
+                mergedData = { ...cloudData, ...localData };
+
+                // Handle special cases for arrays (tasks, notes, etc.)
+                if (cloudData.tasks && localData.tasks) {
+                    // Merge tasks by keeping both sets (user might have different tasks in different sessions)
+                    const allTasks = [...(cloudData.tasks || []), ...(localData.tasks || [])];
+                    // Remove duplicates based on task text
+                    mergedData.tasks = allTasks.filter((task, index, arr) =>
+                        arr.findIndex(t => t.text === task.text) === index
+                    );
+                }
+
+                if (cloudData.sessionNotes && localData.sessionNotes) {
+                    // Merge session notes chronologically
+                    mergedData.sessionNotes = [...(cloudData.sessionNotes || []), ...(localData.sessionNotes || [])]
+                        .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+                }
+            } else {
+                // No cloud data, use local data as-is
+                console.log('No cloud data to merge, using local data');
+                mergedData = localData;
+            }
+
+            // Add migration metadata
+            mergedData.metadata = {
+                ...mergedData.metadata,
+                lastMigration: new Date().toISOString(),
+                backupKey: backupKey
+            };
+
+            // Save merged data to cloud
+            const saveResult = await this.saveToSupabase(mergedData);
+
+            // CRITICAL: Only update localStorage AFTER successful cloud save
+            if (saveResult && saveResult.success) {
+                // Cloud save successful, now update local storage
+                this.data = mergedData;
+                this.legacyStorage.data = mergedData;
+                this.legacyStorage.save();
+                console.log('Migration to cloud completed successfully');
+                return true;
+            } else {
+                // Cloud save failed, don't overwrite local data
+                const errorMsg = saveResult?.error || 'Unknown cloud save error';
+                console.error('Cloud save failed during migration:', errorMsg);
+                throw new Error(`Cloud save failed: ${errorMsg}`);
+            }
         } catch (error) {
             console.error('Migration to cloud failed:', error);
             this.syncStatus = 'error';

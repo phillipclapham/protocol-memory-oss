@@ -610,19 +610,53 @@ class App {
             const { AuthManager } = await import('./auth.js');
             this.authManager = new AuthManager();
 
-            // Check initial session
+            // Check initial session and set storage mode accordingly
             const session = await this.authManager.getSession();
+            if (session) {
+                // User is already authenticated, set up cloud mode
+                await this.storage.setMode('cloud', session);
+                await this.storage.load();
+                this.storage.populateForms();
+                this.updateStatus('Loaded from cloud storage');
+            }
             this.updateAuthBar(session);
 
             // Listen for auth changes
-            this.authManager.onAuthStateChange((event, session) => {
+            this.authManager.onAuthStateChange(async (event, session) => {
                 this.updateAuthBar(session);
 
                 // Mode switching integration
                 if (event === 'SIGNED_IN' && session) {
-                    this.storage.setMode('cloud', session);
-                    this.storage.load();
-                    this.updateStatus('Signed in - syncing with cloud');
+                    this.updateStatus('Signing in - migrating data...');
+                    this.updateSyncStatus(); // Show syncing state
+
+                    try {
+                        const success = await this.storage.setMode('cloud', session);
+                        if (success) {
+                            await this.storage.load();
+                            this.updateStatus('Signed in - data synced successfully');
+                            // Repopulate forms with potentially merged data
+                            this.storage.populateForms();
+                        } else {
+                            this.updateStatus('Signed in - sync error (your data is safe locally)');
+                        }
+                        this.updateSyncStatus(); // Update to synced/error state
+                    } catch (error) {
+                        console.error('Error during sign-in data migration:', error);
+
+                        // Provide specific user feedback based on error type
+                        if (error.message.includes('406') || error.message.includes('Not Acceptable')) {
+                            this.updateStatus('Signed in - database error (data safe locally)');
+                        } else if (error.message.includes('Cloud save failed')) {
+                            this.updateStatus('Signed in - sync failed (data safe locally)');
+                        } else if (error.message.includes('network') || error.message.includes('offline')) {
+                            this.updateStatus('Signed in - offline (will sync when online)');
+                        } else {
+                            this.updateStatus('Signed in - sync error (data safe locally)');
+                        }
+
+                        this.updateSyncStatus();
+                    }
                 }
 
                 if (event === 'SIGNED_OUT') {
@@ -686,11 +720,57 @@ class App {
             demoBar.style.display = 'none';
             userBar.style.display = 'flex';
             userEmail.textContent = session.user.email;
+
+            // Update sync status when authenticated
+            this.updateSyncStatus();
         } else {
             // Show demo mode
             demoBar.style.display = 'flex';
             userBar.style.display = 'none';
         }
+    }
+
+    updateSyncStatus() {
+        const syncStatusElement = document.getElementById('sync-status');
+        if (!syncStatusElement) return;
+
+        const status = this.storage.getStatus();
+        const syncIcon = syncStatusElement.querySelector('.sync-icon');
+
+        // Update based on sync status - replace entire content
+        switch (status.syncStatus) {
+            case 'syncing':
+                syncIcon.textContent = '⏳';
+                syncStatusElement.innerHTML = '<span class="sync-icon">⏳</span> Syncing...';
+                syncStatusElement.style.color = '#f59e0b'; // yellow
+                break;
+            case 'synced':
+                syncIcon.textContent = '✓';
+                syncStatusElement.innerHTML = '<span class="sync-icon">✓</span> Synced';
+                syncStatusElement.style.color = '#10b981'; // green
+                break;
+            case 'error':
+                syncIcon.textContent = '❌';
+                syncStatusElement.innerHTML = '<span class="sync-icon">❌</span> Sync Error';
+                syncStatusElement.style.color = '#ef4444'; // red
+                break;
+            case 'offline':
+            default:
+                syncIcon.textContent = '⚠️';
+                syncStatusElement.innerHTML = '<span class="sync-icon">⚠️</span> Offline';
+                syncStatusElement.style.color = '#6b7280'; // gray
+                break;
+        }
+    }
+
+    // Wrapper for storage save that updates sync status
+    async saveWithSyncUpdate(message = 'Saved') {
+        const saved = await this.storage.save();
+        if (saved) {
+            this.updateStatus(message);
+            this.updateSyncStatus(); // Update sync indicator
+        }
+        return saved;
     }
 
     validateEmail(email) {
