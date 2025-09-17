@@ -55,6 +55,5 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Development server running at http://localhost:${PORT}/`);
-  console.log(`Test Supabase connection at: http://localhost:${PORT}/test-connection-cdn.html`);
   console.log(`Main app at: http://localhost:${PORT}/index.html`);
 });
