@@ -74,3 +74,7 @@ export class SupabaseProtocolMemory {
     }
   }
 }
+
+// Export to global scope for script compatibility
+window.supabase = supabase;
+window.SupabaseProtocolMemory = SupabaseProtocolMemory;

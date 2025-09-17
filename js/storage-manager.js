@@ -1,8 +1,6 @@
 // Protocol Memory - Dual-Mode Storage Manager
 // Handles both localStorage (demo mode) and Supabase (cloud mode)
 
-import { supabase, SupabaseProtocolMemory } from './supabase.js';
-
 class StorageManager {
     constructor() {
         this.mode = 'demo'; // 'demo' or 'cloud'
@@ -15,14 +13,70 @@ class StorageManager {
         // Initialize data reference
         this.data = this.legacyStorage.data;
 
-        // Supabase storage instance
-        this.supabaseStorage = new SupabaseProtocolMemory();
+        // Initialize Supabase if available
+        this.initSupabase();
 
         // Bind methods
         this.save = this.save.bind(this);
         this.load = this.load.bind(this);
         this.updateFromForms = this.updateFromForms.bind(this);
         this.populateForms = this.populateForms.bind(this);
+    }
+
+    // Initialize Supabase client and storage class
+    initSupabase() {
+        if (typeof window.supabase !== 'undefined') {
+            // Create Supabase client
+            const supabaseUrl = 'https://urfuxifxphtqsrkuoifn.supabase.co';
+            const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwNTY5NzUsImV4cCI6MjA3MzYzMjk3NX0.i_OioOUbgn6BN-38-ps26siSY4_iRH6Ac3boAHywPng';
+
+            this.supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+
+            // Create our storage class inline
+            this.supabaseStorage = {
+                tableName: 'protocol_memory',
+
+                async saveProtocolMemory(userId, memoryData) {
+                    try {
+                        const payload = {
+                            user_id: userId,
+                            base_data: memoryData.baseData || {},
+                            custom_contexts: memoryData.customContexts || [],
+                            metadata: memoryData.metadata || {},
+                            profile_type: memoryData.profileType || 'default',
+                            updated_at: new Date().toISOString()
+                        };
+
+                        const { data, error } = await this.supabase
+                            .from(this.tableName)
+                            .upsert(payload)
+                            .select();
+
+                        if (error) throw error;
+                        return { success: true, data };
+                    } catch (error) {
+                        return { success: false, error: error.message };
+                    }
+                }.bind(this),
+
+                async loadProtocolMemory(userId) {
+                    try {
+                        const { data, error } = await this.supabase
+                            .from(this.tableName)
+                            .select('*')
+                            .eq('user_id', userId)
+                            .single();
+
+                        if (error && error.code !== 'PGRST116') throw error;
+                        return { success: true, data };
+                    } catch (error) {
+                        return { success: false, error: error.message };
+                    }
+                }.bind(this)
+            };
+        } else {
+            this.supabaseStorage = null;
+        }
     }
 
     // Load data from storage
@@ -163,6 +217,10 @@ class StorageManager {
             throw new Error('No authenticated user');
         }
 
+        if (!this.supabaseStorage) {
+            throw new Error('Supabase not available');
+        }
+
         // Transform app data to Supabase format
         const memoryData = {
             baseData: data.baseData || {},
@@ -187,6 +245,10 @@ class StorageManager {
     async loadFromSupabase() {
         if (!this.session?.user?.id) {
             throw new Error('No authenticated user');
+        }
+
+        if (!this.supabaseStorage) {
+            throw new Error('Supabase not available');
         }
 
         const result = await this.supabaseStorage.loadProtocolMemory(
