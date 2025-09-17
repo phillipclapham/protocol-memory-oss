@@ -5,6 +5,9 @@ const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey)
 
+// Make available globally for compatibility with existing code
+window.supabase = supabase
+
 export { supabase }
 
 export class SupabaseProtocolMemory {

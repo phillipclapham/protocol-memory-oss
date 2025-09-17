@@ -37,11 +37,8 @@ class ProtocolStorageManager {
     // Initialize Supabase client and storage class
     initSupabase() {
         if (typeof window.supabase !== 'undefined') {
-            // Create Supabase client
-            const supabaseUrl = 'https://urfuxifxphtqsrkuoifn.supabase.co';
-            const supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwNTY5NzUsImV4cCI6MjA3MzYzMjk3NX0.i_OioOUbgn6BN-38-ps26siSY4_iRH6Ac3boAHywPng';
-
-            this.supabase = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+            // Use the already-created Supabase client from js/supabase.js
+            this.supabase = window.supabase;
 
             // Create simplified storage object
             const self = this;
