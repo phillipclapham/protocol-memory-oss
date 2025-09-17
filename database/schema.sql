@@ -4,7 +4,7 @@
 -- Create the main protocol_memory table
 CREATE TABLE protocol_memory (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE UNIQUE,
   base_data JSONB DEFAULT '{}',
   custom_contexts JSONB DEFAULT '[]',
   metadata JSONB DEFAULT '{}',
