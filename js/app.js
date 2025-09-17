@@ -11,18 +11,18 @@ class App {
         this.modes = {
             configure: {
                 name: 'Configure',
-                tabs: ['identity', 'thinking-style', 'operations'],
+                tabs: ['identity', 'thinking-style', 'settings'],
                 defaultTab: 'identity'
             },
             operate: {
                 name: 'Operate',
-                tabs: ['current-work', 'session-notes'],
-                defaultTab: 'current-work'
+                tabs: ['workspace', 'commands', 'session-notes'],
+                defaultTab: 'workspace'
             },
             relate: {
                 name: 'Relate',
-                tabs: ['energy-state', 'relationship'],
-                defaultTab: 'energy-state'
+                tabs: ['current-state', 'relationship'],
+                defaultTab: 'current-state'
             }
         };
         this.currentMode = 'configure';
