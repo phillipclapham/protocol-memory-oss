@@ -627,10 +627,15 @@ class App {
 
                 // Mode switching integration
                 if (event === 'SIGNED_IN' && session) {
-                    this.updateStatus('Signing in - migrating data...');
+                    this.updateStatus('Signing in - establishing session...');
                     this.updateSyncStatus(); // Show syncing state
 
                     try {
+                        // Small delay to ensure session is fully established
+                        await new Promise(resolve => setTimeout(resolve, 250));
+
+                        this.updateStatus('Session established - migrating data...');
+
                         const success = await this.storage.setMode('cloud', session);
                         if (success) {
                             await this.storage.load();
@@ -647,6 +652,24 @@ class App {
                         // Provide specific user feedback based on error type
                         if (error.message.includes('406') || error.message.includes('Not Acceptable')) {
                             this.updateStatus('Signed in - database error (data safe locally)');
+                        } else if (error.message.includes('No authenticated user session')) {
+                            this.updateStatus('Signed in - session error (retrying...)');
+                            // Retry once after a longer delay
+                            setTimeout(async () => {
+                                try {
+                                    const retrySuccess = await this.storage.setMode('cloud', session);
+                                    if (retrySuccess) {
+                                        await this.storage.load();
+                                        this.updateStatus('Signed in - data synced successfully (retry)');
+                                        this.storage.populateForms();
+                                        this.updateSyncStatus();
+                                    }
+                                } catch (retryError) {
+                                    console.error('Retry failed:', retryError);
+                                    this.updateStatus('Signed in - sync failed (data safe locally)');
+                                    this.updateSyncStatus();
+                                }
+                            }, 1000);
                         } else if (error.message.includes('Cloud save failed')) {
                             this.updateStatus('Signed in - sync failed (data safe locally)');
                         } else if (error.message.includes('network') || error.message.includes('offline')) {

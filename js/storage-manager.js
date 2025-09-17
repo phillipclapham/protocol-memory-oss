@@ -46,6 +46,16 @@ class ProtocolStorageManager {
             this.supabaseStorage = {
                 async saveProtocolMemory(userId, memoryData) {
                     try {
+                        // Validate session first
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        // Ensure userId matches authenticated user
+                        if (userId !== self.session.user.id) {
+                            throw new Error('User ID mismatch with authenticated session');
+                        }
+
                         const payload = {
                             user_id: userId,
                             base_data: memoryData.baseData || {},
@@ -55,46 +65,65 @@ class ProtocolStorageManager {
                             updated_at: new Date().toISOString()
                         };
 
-                        // First check if user has existing data
-                        const { data: existing } = await self.supabase
+                        console.log('Saving protocol memory for user:', userId);
+
+                        // Use upsert with proper conflict resolution
+                        const { data, error } = await self.supabase
                             .from('protocol_memory')
-                            .select('id')
+                            .upsert(payload, {
+                                onConflict: 'user_id',
+                                ignoreDuplicates: false
+                            })
+                            .select();
+
+                        if (error) {
+                            console.error('Supabase upsert error:', {
+                                code: error.code,
+                                message: error.message,
+                                details: error.details,
+                                hint: error.hint,
+                                userId: userId,
+                                sessionExists: !!self.session,
+                                sessionUserId: self.session?.user?.id
+                            });
+                            throw error;
+                        }
+
+                        console.log('Protocol memory saved successfully:', data?.[0]?.id);
+                        return { success: true, data };
+                    } catch (error) {
+                        console.error('saveProtocolMemory failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
+                },
+
+                async loadProtocolMemory(userId) {
+                    try {
+                        // Validate session first
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        // Ensure userId matches authenticated user
+                        if (userId !== self.session.user.id) {
+                            throw new Error('User ID mismatch with authenticated session');
+                        }
+
+                        console.log('Loading protocol memory for user:', userId);
+
+                        const { data, error } = await self.supabase
+                            .from('protocol_memory')
+                            .select('*')
                             .eq('user_id', userId)
                             .single();
 
-                        let data, error;
-
-                        if (existing) {
-                            // Update existing record
-                            const updateResult = await self.supabase
-                                .from('protocol_memory')
-                                .update({
-                                    base_data: memoryData.baseData || {},
-                                    custom_contexts: memoryData.customContexts || [],
-                                    metadata: memoryData.metadata || {},
-                                    profile_type: memoryData.profileType || 'default',
-                                    updated_at: new Date().toISOString()
-                                })
-                                .eq('id', existing.id)
-                                .select();
-
-                            data = updateResult.data;
-                            error = updateResult.error;
-                            console.log('Updated existing protocol memory record for user:', userId);
-                        } else {
-                            // Insert new record
-                            const insertResult = await self.supabase
-                                .from('protocol_memory')
-                                .insert(payload)
-                                .select();
-
-                            data = insertResult.data;
-                            error = insertResult.error;
-                            console.log('Created new protocol memory record for user:', userId);
-                        }
-
-                        if (error) {
-                            console.error('Supabase error:', {
+                        // PGRST116 means no rows found - that's OK for new users
+                        if (error && error.code !== 'PGRST116') {
+                            console.error('Supabase load error:', {
                                 code: error.code,
                                 message: error.message,
                                 details: error.details,
@@ -104,25 +133,20 @@ class ProtocolStorageManager {
                             throw error;
                         }
 
+                        if (data) {
+                            console.log('Protocol memory loaded successfully:', data.id);
+                        } else {
+                            console.log('No existing protocol memory found for user (new user)');
+                        }
+
                         return { success: true, data };
                     } catch (error) {
-                        console.error('saveProtocolMemory failed:', error);
-                        return { success: false, error: error.message, code: error.code };
-                    }
-                },
-
-                async loadProtocolMemory(userId) {
-                    try {
-                        const { data, error } = await self.supabase
-                            .from('protocol_memory')
-                            .select('*')
-                            .eq('user_id', userId)
-                            .single();
-
-                        if (error && error.code !== 'PGRST116') throw error;
-                        return { success: true, data };
-                    } catch (error) {
-                        return { success: false, error: error.message };
+                        console.error('loadProtocolMemory failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
                     }
                 }
             };
