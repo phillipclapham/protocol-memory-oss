@@ -688,9 +688,16 @@ class App {
                 }
             });
 
-            this.bindAuthEvents();
+            // Ensure DOM is ready before binding events
+            setTimeout(() => {
+                this.bindAuthEvents();
+            }, 100);
         } catch (error) {
             console.log('Auth module not available, running in demo mode');
+            // Still bind auth events even if auth module fails
+            setTimeout(() => {
+                this.bindAuthEvents();
+            }, 100);
         }
     }
 
