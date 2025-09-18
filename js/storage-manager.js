@@ -22,11 +22,23 @@ class ProtocolStorageManager {
             };
         }
 
-        // Initialize data reference
-        this.data = this.legacyStorage.data || {};
+        // Get default template before loading data
         this.defaultTemplate = typeof this.legacyStorage.getDefaultData === 'function'
             ? this.legacyStorage.getDefaultData()
-            : JSON.parse(JSON.stringify(this.data || {}));
+            : {};
+
+        // CRITICAL: Load localStorage data immediately in constructor
+        // This ensures we have actual user data before any auth/migration happens
+        console.log('🔧 Storage Manager: Loading localStorage in constructor...');
+        const loadSuccess = this.legacyStorage.load();
+        if (loadSuccess) {
+            console.log('✅ Storage Manager: localStorage loaded successfully');
+            this.data = this.legacyStorage.data;
+        } else {
+            console.log('📁 Storage Manager: No localStorage data, using defaults');
+            this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
+            this.legacyStorage.data = this.data;
+        }
 
         // Initialize Supabase if available
         this.initSupabase();
@@ -72,6 +84,20 @@ class ProtocolStorageManager {
         return normalized;
     }
 
+    // Check if data is just default data
+    isDefaultData(data) {
+        if (!data || !data.base || !this.defaultTemplate?.base) {
+            return true;
+        }
+
+        try {
+            return JSON.stringify(data.base) === JSON.stringify(this.defaultTemplate.base);
+        } catch (error) {
+            console.warn('Unable to compare data against defaults:', error);
+            return false;
+        }
+    }
+
     hasMeaningfulCloudData(data) {
         if (!data || !data.base) {
             console.log('hasMeaningfulCloudData: No data or base property');
@@ -105,17 +131,9 @@ class ProtocolStorageManager {
         }
 
         // Also compare against defaults if available
-        const defaultBase = this.defaultTemplate?.base;
-        if (defaultBase) {
-            try {
-                const isDefault = JSON.stringify(data.base) === JSON.stringify(defaultBase);
-                if (isDefault) {
-                    console.log('hasMeaningfulCloudData: Data matches defaults exactly');
-                    return false;
-                }
-            } catch (error) {
-                console.warn('Unable to compare cloud data against defaults:', error);
-            }
+        if (this.isDefaultData(data)) {
+            console.log('hasMeaningfulCloudData: Data matches defaults exactly');
+            return false;
         }
 
         console.log('hasMeaningfulCloudData: Found meaningful content');
@@ -242,6 +260,11 @@ class ProtocolStorageManager {
     // Load data from storage
     async load() {
         if (this.mode === 'demo') {
+            // Check if data was already loaded in constructor
+            if (this.data && Object.keys(this.data).length > 0) {
+                console.log('📋 Storage Manager: Data already loaded in constructor, skipping redundant load');
+                return true;
+            }
             return this.legacyStorage.load();
         } else if (this.mode === 'cloud' && this.session) {
             try {
@@ -509,6 +532,15 @@ class ProtocolStorageManager {
         try {
             // Get current localStorage data (user's most recent work)
             const localData = JSON.parse(JSON.stringify(this.data || {}));
+
+            // Enhanced logging to verify we have actual data
+            console.log('🚀 Migration: Starting with data:', {
+                hasLocalData: !!localData,
+                localDataKeys: localData ? Object.keys(localData) : [],
+                localDataBase: localData?.base || {},
+                localDataBaseKeys: localData?.base ? Object.keys(localData.base) : [],
+                isDefault: this.isDefaultData(localData)
+            });
 
             // Create backup of local data before migration
             const backupKey = `protocol_memory_backup_${Date.now()}`;
