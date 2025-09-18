@@ -78,6 +78,11 @@ class App {
 
         // Initialize authentication
         await this.initAuth();
+
+        // Initialize persona system for cognitive mode selector
+        if (window.PersonaPresets && window.PersonaPresets.initializePersonaSystem) {
+            window.PersonaPresets.initializePersonaSystem();
+        }
         this.bindAuthEvents();  // Always bind auth events regardless of auth module status
 
         this.updateStatus('Ready');
