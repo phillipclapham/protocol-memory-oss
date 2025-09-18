@@ -165,7 +165,7 @@ class ProtocolStorageManager {
                 if (cloudData) {
                     // Update legacy storage with cloud data
                     this.legacyStorage.data = cloudData;
-                    this.data = cloudData;
+                    this.data = this.legacyStorage.data;  // Keep reference in sync
                     this.legacyStorage.save();  // Persist to localStorage immediately
                     this.syncStatus = 'synced';
                     return true;
@@ -334,7 +334,9 @@ class ProtocolStorageManager {
         // Transform app data to Supabase format
         const memoryData = {
             baseData: data.base || {},
-            customContexts: data.customInstructions || [],
+            customContexts: typeof data.customInstructions === 'string'
+                ? (data.customInstructions ? [data.customInstructions] : [])
+                : (data.customInstructions || []),
             metadata: data.metadata || {},
             profileType: data.profileType || 'default'
         };
@@ -378,11 +380,11 @@ class ProtocolStorageManager {
         if (result.data) {
             return {
                 base: result.data.base_data || {},
-                customInstructions: result.data.custom_contexts || [],
+                customInstructions: Array.isArray(result.data.custom_contexts)
+                    ? result.data.custom_contexts.join('\n')
+                    : (result.data.custom_contexts || ''),
                 metadata: result.data.metadata || {},
-                profileType: result.data.profile_type || 'default',
-                tasks: [],  // Initialize arrays that app expects
-                sessionNotes: []
+                profileType: result.data.profile_type || 'default'
             };
         }
 
@@ -449,8 +451,8 @@ class ProtocolStorageManager {
             // CRITICAL: Only update localStorage AFTER successful cloud save
             if (saveResult && saveResult.success) {
                 // Cloud save successful, now update local storage
-                this.data = mergedData;
                 this.legacyStorage.data = mergedData;
+                this.data = this.legacyStorage.data;  // Keep reference in sync
                 this.legacyStorage.save();
                 console.log('Migration to cloud completed successfully');
                 return true;
