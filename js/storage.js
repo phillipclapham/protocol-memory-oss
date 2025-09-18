@@ -226,6 +226,11 @@ function migrateOldStructure(data) {
 const ProtocolMemory = {
     data: protocolMemory,
     
+    // Provide a deep-cloned default structure for consumers that need a baseline
+    getDefaultData() {
+        return JSON.parse(JSON.stringify(protocolMemory));
+    },
+    
     // Load data from localStorage
     load() {
         try {

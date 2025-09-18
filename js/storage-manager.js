@@ -24,6 +24,9 @@ class ProtocolStorageManager {
 
         // Initialize data reference
         this.data = this.legacyStorage.data || {};
+        this.defaultTemplate = typeof this.legacyStorage.getDefaultData === 'function'
+            ? this.legacyStorage.getDefaultData()
+            : JSON.parse(JSON.stringify(this.data || {}));
 
         // Initialize Supabase if available
         this.initSupabase();
@@ -37,8 +40,10 @@ class ProtocolStorageManager {
 
     // Transform app data format to Supabase format
     transformForSupabase(data) {
+        const baseClone = data.base ? JSON.parse(JSON.stringify(data.base)) : {};
+
         return {
-            base_data: data.base || {},
+            base_data: baseClone,
             custom_contexts: [], // Reserved for future custom context objects
             metadata: {
                 ...(data.metadata || {}),
@@ -52,26 +57,69 @@ class ProtocolStorageManager {
 
     // Normalize Supabase data back to app format
     normalizeFromSupabase(record) {
-        // Get default structure as baseline
-        const defaults = JSON.parse(JSON.stringify(this.legacyStorage.data));
+        const defaults = JSON.parse(JSON.stringify(this.defaultTemplate || {}));
 
-        // Guard against empty cloud payloads overwriting local data
-        const hasValidBase = record.base_data && Object.keys(record.base_data).length > 0;
-        const hasValidMetadata = record.metadata && Object.keys(record.metadata).length > 0;
-
-        // Only merge non-empty fields to avoid overwriting local edits with blanks
         const normalized = this.legacyStorage.deepMerge(defaults, {
-            base: hasValidBase ? record.base_data : defaults.base,
-            customInstructions: record.metadata?.customInstructions || defaults.customInstructions || '',
-            metadata: hasValidMetadata ? {
-                ...(defaults.metadata || {}),
+            base: record.base_data || {},
+            customInstructions: record.metadata?.customInstructions || '',
+            metadata: {
                 ...(record.metadata || {}),
                 lastUpdated: record.updated_at || record.metadata?.lastUpdated
-            } : defaults.metadata,
-            profileType: record.profile_type || defaults.profileType || 'default'
+            },
+            profileType: record.profile_type || 'default'
         });
 
         return normalized;
+    }
+
+    hasMeaningfulCloudData(data) {
+        if (!data || !data.base) {
+            console.log('hasMeaningfulCloudData: No data or base property');
+            return false;
+        }
+
+        // Check if base has meaningful nested content
+        const baseKeys = Object.keys(data.base);
+        if (baseKeys.length === 0) {
+            console.log('hasMeaningfulCloudData: base object is empty');
+            return false;
+        }
+
+        // Check if nested objects have content
+        let hasContent = false;
+        for (const key of baseKeys) {
+            const value = data.base[key];
+            if (value && typeof value === 'object' && Object.keys(value).length > 0) {
+                hasContent = true;
+                break;
+            }
+            if (typeof value === 'string' && value.trim().length > 0) {
+                hasContent = true;
+                break;
+            }
+        }
+
+        if (!hasContent) {
+            console.log('hasMeaningfulCloudData: No meaningful content in nested objects');
+            return false;
+        }
+
+        // Also compare against defaults if available
+        const defaultBase = this.defaultTemplate?.base;
+        if (defaultBase) {
+            try {
+                const isDefault = JSON.stringify(data.base) === JSON.stringify(defaultBase);
+                if (isDefault) {
+                    console.log('hasMeaningfulCloudData: Data matches defaults exactly');
+                    return false;
+                }
+            } catch (error) {
+                console.warn('Unable to compare cloud data against defaults:', error);
+            }
+        }
+
+        console.log('hasMeaningfulCloudData: Found meaningful content');
+        return true;
     }
 
     // Initialize Supabase client and storage class
@@ -198,13 +246,16 @@ class ProtocolStorageManager {
         } else if (this.mode === 'cloud' && this.session) {
             try {
                 const cloudData = await this.loadFromSupabase();
-                if (cloudData) {
+                if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
                     // Update legacy storage with cloud data
                     this.legacyStorage.data = cloudData;
                     this.data = this.legacyStorage.data;  // Keep reference in sync
                     this.legacyStorage.save();  // Persist to localStorage immediately
                     this.syncStatus = 'synced';
                     return true;
+                } else if (cloudData) {
+                    console.log('Cloud data is empty/default - preserving local state');
+                    return this.legacyStorage.load();
                 } else {
                     // No cloud data, fallback to localStorage
                     return this.legacyStorage.load();
@@ -227,11 +278,14 @@ class ProtocolStorageManager {
         const localSuccess = this.legacyStorage.save();
         if (localSuccess) {
             success = true;
+            // CRITICAL: Ensure data reference is synchronized after localStorage save
+            this.data = this.legacyStorage.data;
         }
 
         // If in cloud mode and authenticated, also save to Supabase
         if (this.mode === 'cloud' && this.session) {
             try {
+                // Use fresh, synchronized data for cloud save
                 const cloudResult = await this.saveToSupabase(this.data);
                 if (cloudResult.success) {
                     this.syncStatus = 'synced';
@@ -253,7 +307,10 @@ class ProtocolStorageManager {
 
     // Update data from form inputs
     updateFromForms() {
-        return this.legacyStorage.updateFromForms();
+        const result = this.legacyStorage.updateFromForms();
+        // CRITICAL: Keep reference synchronized after form updates
+        this.data = this.legacyStorage.data;
+        return result;
     }
 
     // Populate form fields from data
@@ -371,12 +428,30 @@ class ProtocolStorageManager {
             throw new Error('Supabase not available');
         }
 
+        // Enhanced debug logging to track data pipeline
+        console.log('🔍 saveToSupabase DEBUG:', {
+            receivedData: data,
+            dataBase: data?.base,
+            dataBaseKeys: data?.base ? Object.keys(data.base) : 'undefined',
+            dataBaseContent: data?.base || {},
+            thisData: this.data,
+            thisDataBase: this.data?.base,
+            thisDataBaseKeys: this.data?.base ? Object.keys(this.data.base) : 'undefined',
+            legacyStorageData: this.legacyStorage?.data,
+            legacyStorageDataBase: this.legacyStorage?.data?.base,
+            referencesMatch: data === this.data,
+            referencesMatchLegacy: data === this.legacyStorage?.data
+        });
+
         // Transform app data to Supabase format using helper
         const transformedData = this.transformForSupabase(data);
         console.log('🔄 Saving to Supabase:', {
             userId: this.session.user.id,
             payload: transformedData,
-            originalData: data
+            payloadBaseData: transformedData.base_data,
+            payloadBaseDataKeys: transformedData.base_data ? Object.keys(transformedData.base_data) : 'empty',
+            originalData: data,
+            originalDataBase: data?.base
         });
 
         const result = await this.supabaseStorage.saveProtocolMemory(
@@ -423,12 +498,6 @@ class ProtocolStorageManager {
 
             const normalized = this.normalizeFromSupabase(result.data);
             console.log('✅ Normalized data:', normalized);
-
-            // Update both data references and save to localStorage
-            this.legacyStorage.data = normalized;
-            this.data = this.legacyStorage.data;
-            this.legacyStorage.save();
-
             return normalized;
         }
 
@@ -439,7 +508,7 @@ class ProtocolStorageManager {
     async migrateToCloud() {
         try {
             // Get current localStorage data (user's most recent work)
-            const localData = this.data;
+            const localData = JSON.parse(JSON.stringify(this.data || {}));
 
             // Create backup of local data before migration
             const backupKey = `protocol_memory_backup_${Date.now()}`;
@@ -450,6 +519,9 @@ class ProtocolStorageManager {
             let cloudData = null;
             try {
                 cloudData = await this.loadFromSupabase();
+                if (cloudData && !this.hasMeaningfulCloudData(cloudData)) {
+                    cloudData = null;
+                }
             } catch (error) {
                 console.log('No existing cloud data found, proceeding with local data only');
             }
