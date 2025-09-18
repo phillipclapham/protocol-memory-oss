@@ -159,6 +159,28 @@
 
         <div id="thinking-style-content" class="tab-content">
           <div class="form-group">
+            <label class="field-label" for="cognitiveMode">Cognitive Mode</label>
+            <select
+              id="cognitiveMode"
+              data-section="thinking_style"
+              data-field="cognitiveMode"
+            >
+              <option value="custom">Custom - Set your own preferences</option>
+              <option value="executive">Executive Assistant - Quick Decisions</option>
+              <option value="creative_partner">Creative Partner - Exploration Mode</option>
+              <option value="teacher">Patient Teacher - Learning Mode</option>
+              <option value="debugger">The Debugger - Find the Flaw</option>
+              <option value="sparring_partner">Sparring Partner - Challenge Mode</option>
+              <option value="zen_master">Zen Master - Low Energy Mode</option>
+              <option value="mad_scientist">Mad Scientist - Innovation Mode</option>
+              <option value="translator">The Translator - Explain to Others</option>
+            </select>
+            <div class="cognitive-mode-description" id="cognitive-mode-description">
+              Select a cognitive mode to automatically configure all preferences for specific thinking styles.
+            </div>
+          </div>
+
+          <div class="form-group">
             <label class="field-label" for="analyticalMethod"
               >Analytical Method</label
             >
@@ -167,18 +189,19 @@
               data-section="thinking_style"
               data-field="analyticalMethod"
             >
-              <option value="quick">Quick - Just the answer</option>
               <option value="read_the_room">
-                Contextually adapt to what's needed
+                Read the Room - Contextually intelligent (DEFAULT)
               </option>
               <option value="read_the_room_creative">
-                Context-aware with creative bias
+                Read the Room Creative - Context-aware with creative bias
               </option>
               <option value="read_the_room_analytical">
-                Context-aware with analytical precision
+                Read the Room Analytical - Context-aware with analytical bias
               </option>
+              <option value="quick">Quick - Just the answer, no analysis</option>
+              <option value="deeper">Deeper - Comprehensive multi-pass analysis</option>
               <option value="maximum_chaos">
-                Full lateral/creative thinking
+                Maximum Chaos - Full lateral/creative thinking
               </option>
             </select>
           </div>
@@ -186,11 +209,11 @@
           <div class="form-group">
             <label class="field-label" for="voice">Voice</label>
             <select id="voice" data-section="thinking_style" data-field="voice">
-              <option value="professional">Professional clarity</option>
-              <option value="casual">Casual friendly</option>
-              <option value="irreverent">Irreverent straight talk</option>
-              <option value="academic">Academic precision</option>
-              <option value="creative">Creative flair</option>
+              <option value="professional_clarity">Professional Clarity</option>
+              <option value="casual_friendly">Casual Friendly</option>
+              <option value="irreverent_straight_talk">Irreverent Straight Talk</option>
+              <option value="academic_precision">Academic Precision</option>
+              <option value="creative_flair">Creative Flair</option>
             </select>
           </div>
 
@@ -210,6 +233,36 @@
           </div>
 
           <div class="form-group">
+            <label class="field-label" for="responseDepth"
+              >Response Depth</label
+            >
+            <select
+              id="responseDepth"
+              data-section="thinking_style"
+              data-field="responseDepth"
+            >
+              <option value="surface">Surface - Key points only</option>
+              <option value="standard">Standard - Normal exploration</option>
+              <option value="comprehensive">Comprehensive - Every angle</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="challengeLevel"
+              >Challenge Level</label
+            >
+            <select
+              id="challengeLevel"
+              data-section="thinking_style"
+              data-field="challengeLevel"
+            >
+              <option value="supportive">Supportive - Yes-and energy</option>
+              <option value="balanced">Balanced - Normal questioning</option>
+              <option value="adversarial">Adversarial - Devil's advocate</option>
+            </select>
+          </div>
+
+          <div class="form-group">
             <label class="field-label">Communication Style</label>
             <div class="checkbox-group">
               <label
@@ -220,24 +273,6 @@
                   data-field="useProfanity"
                 />
                 Use Profanity</label
-              >
-              <label
-                ><input
-                  type="checkbox"
-                  id="beCritical"
-                  data-section="thinking_style"
-                  data-field="beCritical"
-                />
-                Be Critical</label
-              >
-              <label
-                ><input
-                  type="checkbox"
-                  id="challengeIdeas"
-                  data-section="thinking_style"
-                  data-field="challengeIdeas"
-                />
-                Challenge Ideas</label
               >
             </div>
           </div>
@@ -255,15 +290,6 @@
                   data-field="contextWindowMonitoring"
                 />
                 Context Window Monitoring
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  id="metaCommunication"
-                  data-section="settings"
-                  data-field="metaCommunication"
-                />
-                Meta Communication
               </label>
             </div>
           </div>
