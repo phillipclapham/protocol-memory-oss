@@ -12,16 +12,15 @@ let protocolMemory = {
             activeInterests: ""
         },
         thinking_style: {
-            analyticalMethod: "read_the_room_creative",
-            voice: "professional",
+            analyticalMethod: "read_the_room",
+            voice: "professional_clarity",
             informationDensity: "medium",
-            useProfanity: true,
-            beCritical: true,
-            challengeIdeas: true
+            responseDepth: "standard",
+            challengeLevel: "balanced",
+            useProfanity: false
         },
         settings: {
-            contextWindowMonitoring: true,
-            metaCommunication: true
+            contextWindowMonitoring: true
         },
         workspace: {
             activeProjects: "",
@@ -55,7 +54,7 @@ let protocolMemory = {
     },
     customInstructions: "",
     metadata: {
-        version: "0.3",
+        version: "0.4",
         lastUpdated: null,
         exportCount: 0
     }
@@ -133,10 +132,10 @@ function migrateOldStructure(data) {
     // Migrate operations -> settings (reduced scope)
     if (migrated.base.operations && !migrated.base.settings) {
         migrated.base.settings = {
-            contextWindowMonitoring: migrated.base.operations.contextWindowMonitoring || true,
-            metaCommunication: migrated.base.operations.metaCommunication || true
+            contextWindowMonitoring: migrated.base.operations.contextWindowMonitoring || true
         };
         // Note: commands array is dropped - now static reference
+        // Note: metaCommunication removed as of v0.4
         delete migrated.base.operations;
     }
 
@@ -214,9 +213,66 @@ function migrateOldStructure(data) {
         migrated.customInstructions = "";
     }
 
+    // Session 9 Migration: Update preference structure (v0.3 -> v0.4)
+    if (migrated.base && migrated.base.thinking_style) {
+        const ts = migrated.base.thinking_style;
+
+        // Migrate deprecated beCritical and challengeIdeas to challengeLevel
+        if (ts.beCritical !== undefined || ts.challengeIdeas !== undefined) {
+            if (!ts.challengeLevel) {
+                // Determine challenge level based on deprecated fields
+                if (ts.beCritical && ts.challengeIdeas) {
+                    ts.challengeLevel = "adversarial";
+                } else if (ts.beCritical || ts.challengeIdeas) {
+                    ts.challengeLevel = "balanced";
+                } else {
+                    ts.challengeLevel = "supportive";
+                }
+            }
+            // Remove deprecated fields
+            delete ts.beCritical;
+            delete ts.challengeIdeas;
+        }
+
+        // Add responseDepth if missing
+        if (!ts.responseDepth) {
+            ts.responseDepth = "standard";
+        }
+
+        // Add challengeLevel if missing
+        if (!ts.challengeLevel) {
+            ts.challengeLevel = "balanced";
+        }
+
+        // Migrate old voice values to new naming convention
+        const voiceMapping = {
+            "professional": "professional_clarity",
+            "casual": "casual_friendly",
+            "irreverent": "irreverent_straight_talk",
+            "academic": "academic_precision",
+            "creative": "creative_flair"
+        };
+        if (ts.voice && voiceMapping[ts.voice]) {
+            ts.voice = voiceMapping[ts.voice];
+        }
+
+        // Ensure analyticalMethod uses proper values
+        if (ts.analyticalMethod === "read_the_room_creative" && !ts.analyticalMethod.includes("read_the_room")) {
+            // Keep the existing value as it's already correct
+        } else if (ts.analyticalMethod && !["read_the_room", "read_the_room_creative", "read_the_room_analytical", "quick", "deeper", "maximum_chaos"].includes(ts.analyticalMethod)) {
+            // Default unknown values to read_the_room
+            ts.analyticalMethod = "read_the_room";
+        }
+    }
+
+    // Remove deprecated metaCommunication from settings
+    if (migrated.base && migrated.base.settings && migrated.base.settings.metaCommunication !== undefined) {
+        delete migrated.base.settings.metaCommunication;
+    }
+
     // Update version
     if (migrated.metadata) {
-        migrated.metadata.version = "0.3";
+        migrated.metadata.version = "0.4";
     }
 
     return migrated;
@@ -286,7 +342,10 @@ const ProtocolMemory = {
             const section = select.dataset.section;
             const field = select.dataset.field;
             if (section && field) {
-                this.data.base[section][field] = select.value;
+                // Skip cognitiveMode as it's a UI helper, not stored data
+                if (field !== 'cognitiveMode') {
+                    this.data.base[section][field] = select.value;
+                }
             }
         });
 
@@ -340,9 +399,12 @@ const ProtocolMemory = {
             const section = select.dataset.section;
             const field = select.dataset.field;
             if (section && field) {
-                const value = this.data.base[section]?.[field];
-                if (value) {
-                    select.value = value;
+                // Skip cognitiveMode as it's a UI helper, not stored data
+                if (field !== 'cognitiveMode') {
+                    const value = this.data.base[section]?.[field];
+                    if (value) {
+                        select.value = value;
+                    }
                 }
             }
         });
