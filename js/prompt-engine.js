@@ -144,20 +144,19 @@ class PromptEngine {
         }
 
         // Thinking Style section - always include as these have defaults
-        prompt += `## Thinking Style
-- **Analytical Method**: ${data.thinking_style.analyticalMethod}
-- **Voice**: ${data.thinking_style.voice}
-- **Information Density**: ${data.thinking_style.informationDensity}
-- **Use Profanity**: ${data.thinking_style.useProfanity}
-- **Be Critical**: ${data.thinking_style.beCritical}
-- **Challenge Ideas**: ${data.thinking_style.challengeIdeas}
+        prompt += `## Thinking Style & Cognitive Preferences
+- **Analytical Method**: ${this.formatThinkingStyleValue('analyticalMethod', data.thinking_style.analyticalMethod)}
+- **Voice & Tone**: ${this.formatThinkingStyleValue('voice', data.thinking_style.voice)}
+- **Information Density**: ${this.formatThinkingStyleValue('informationDensity', data.thinking_style.informationDensity)}
+- **Response Depth**: ${this.formatThinkingStyleValue('responseDepth', data.thinking_style.responseDepth)}
+- **Challenge Level**: ${this.formatThinkingStyleValue('challengeLevel', data.thinking_style.challengeLevel)}
+- **Use Profanity**: ${data.thinking_style.useProfanity ? 'Yes - Natural profanity is acceptable' : 'No - Keep language professional'}
 
 `;
 
         // Settings section - only include if fields have values
         const settingsFields = [];
         if (data.settings.contextWindowMonitoring) settingsFields.push('- **Context Window Monitoring**: Enabled');
-        if (data.settings.metaCommunication) settingsFields.push('- **Meta Communication**: Enabled');
         if (settingsFields.length > 0) {
             prompt += `## Settings\n${settingsFields.join('\n')}\n\n`;
         }
@@ -264,7 +263,7 @@ ${customInstructions}
         const sent = this.conversationMetadata.sentState;
         
         // Check each major section for changes
-        const sections = ['profile', 'preferences', 'operations', 'active', 'inbox', 'communicationBus', 'networkStatus'];
+        const sections = ['identity', 'thinking_style', 'settings', 'workspace', 'session_notes', 'current_state', 'relationship'];
         
         sections.forEach(sectionName => {
             const currentSection = current[sectionName];
@@ -325,6 +324,47 @@ ${customInstructions}
         }
     }
     
+    // Format thinking style values with clear AI guidance
+    formatThinkingStyleValue(field, value) {
+        const descriptions = {
+            analyticalMethod: {
+                'read_the_room': 'Read the Room - Adapt approach based on context and user needs',
+                'read_the_room_creative': 'Read the Room + Creative - Context-aware with creative exploration',
+                'read_the_room_analytical': 'Read the Room + Analytical - Context-aware with systematic analysis',
+                'quick': 'Quick & Direct - Fast, efficient responses without extended analysis',
+                'deeper': 'Deep Analysis - Comprehensive examination with multiple perspectives',
+                'analytical': 'Analytical - Systematic, logical breakdown of problems',
+                'creative': 'Creative - Lateral thinking, novel approaches, break assumptions',
+                'maximum_chaos': 'Maximum Chaos - Unpredictable, experimental, push boundaries'
+            },
+            voice: {
+                'professional_clarity': 'Professional Clarity - Clear, polished, business-appropriate',
+                'casual_friendly': 'Casual Friendly - Relaxed, approachable, conversational',
+                'irreverent_straight_talk': 'Irreverent Straight Talk - Direct, unfiltered, challenge conventions',
+                'academic_precision': 'Academic Precision - Scholarly, detailed, evidence-based',
+                'creative_flair': 'Creative Flair - Expressive, imaginative, engaging storytelling'
+            },
+            informationDensity: {
+                'low': 'Low Density - Simple, accessible, focus on key points',
+                'medium': 'Medium Density - Balanced detail and accessibility',
+                'high': 'High Density - Comprehensive, detailed, information-rich'
+            },
+            responseDepth: {
+                'surface': 'Surface Level - Quick answers, main points only',
+                'standard': 'Standard Depth - Balanced explanation with key details',
+                'comprehensive': 'Comprehensive - Thorough analysis with multiple angles'
+            },
+            challengeLevel: {
+                'supportive': 'Supportive - Encouraging, collaborative, build on ideas',
+                'balanced': 'Balanced - Mix of support and constructive challenge',
+                'adversarial': 'Adversarial - Question assumptions, find flaws, push back'
+            }
+        };
+
+        const description = descriptions[field]?.[value];
+        return description ? `${value} (${description})` : value;
+    }
+
     // Utility to capitalize first letter
     capitalize(str) {
         return str.replace(/([A-Z])/g, ' $1')
