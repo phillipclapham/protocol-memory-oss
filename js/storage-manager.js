@@ -35,6 +35,44 @@ class ProtocolStorageManager {
         this.populateForms = this.populateForms.bind(this);
     }
 
+    // Transform app data format to Supabase format
+    transformForSupabase(data) {
+        return {
+            base_data: data.base || {},
+            custom_contexts: typeof data.customInstructions === 'string'
+                ? (data.customInstructions ? [data.customInstructions] : [])
+                : (data.customInstructions || []),
+            metadata: {
+                ...(data.metadata || {}),
+                lastUpdated: new Date().toISOString()
+            },
+            profile_type: data.profileType || 'default',
+            updated_at: new Date().toISOString()
+        };
+    }
+
+    // Normalize Supabase data back to app format
+    normalizeFromSupabase(record) {
+        // Get default structure as baseline
+        const defaults = JSON.parse(JSON.stringify(this.legacyStorage.data));
+
+        // Merge with cloud data, ensuring proper structure
+        const normalized = this.legacyStorage.deepMerge(defaults, {
+            base: record.base_data || {},
+            customInstructions: Array.isArray(record.custom_contexts)
+                ? record.custom_contexts.join('\n')
+                : (record.custom_contexts || defaults.customInstructions || ''),
+            metadata: {
+                ...(defaults.metadata || {}),
+                ...(record.metadata || {}),
+                lastUpdated: record.updated_at || record.metadata?.lastUpdated
+            },
+            profileType: record.profile_type || defaults.profileType || 'default'
+        });
+
+        return normalized;
+    }
+
     // Initialize Supabase client and storage class
     initSupabase() {
         if (typeof window.supabase !== 'undefined') {
@@ -44,7 +82,7 @@ class ProtocolStorageManager {
             // Create simplified storage object
             const self = this;
             this.supabaseStorage = {
-                async saveProtocolMemory(userId, memoryData) {
+                async saveProtocolMemory(userId, transformedData) {
                     try {
                         // Validate session first
                         if (!self.session?.user?.id) {
@@ -56,13 +94,10 @@ class ProtocolStorageManager {
                             throw new Error('User ID mismatch with authenticated session');
                         }
 
+                        // Add user_id to the pre-transformed payload
                         const payload = {
                             user_id: userId,
-                            base_data: memoryData.baseData || {},
-                            custom_contexts: memoryData.customContexts || [],
-                            metadata: memoryData.metadata || {},
-                            profile_type: memoryData.profileType || 'default',
-                            updated_at: new Date().toISOString()
+                            ...transformedData
                         };
 
                         console.log('Saving protocol memory for user:', userId);
@@ -291,23 +326,27 @@ class ProtocolStorageManager {
     }
 
     // Set authentication session
-    setSession(session) {
+    async setSession(session) {
         this.session = session;
+        if (!session) {
+            this.migrationAttempted = false; // Reset for next user
+        }
+
         if (session) {
             // Auto-switch to cloud mode when authenticated
-            this.switchMode('cloud');
+            return await this.switchMode('cloud');
         } else {
             // Fall back to demo mode when logged out
-            this.switchMode('demo');
+            return await this.switchMode('demo');
         }
     }
 
     // Alias for compatibility with app.js auth integration
-    setMode(mode, session = null) {
+    async setMode(mode, session = null) {
         if (session) {
-            this.setSession(session);
+            return await this.setSession(session);
         } else {
-            return this.switchMode(mode);
+            return await this.switchMode(mode);
         }
     }
 
@@ -331,19 +370,12 @@ class ProtocolStorageManager {
             throw new Error('Supabase not available');
         }
 
-        // Transform app data to Supabase format
-        const memoryData = {
-            baseData: data.base || {},
-            customContexts: typeof data.customInstructions === 'string'
-                ? (data.customInstructions ? [data.customInstructions] : [])
-                : (data.customInstructions || []),
-            metadata: data.metadata || {},
-            profileType: data.profileType || 'default'
-        };
+        // Transform app data to Supabase format using helper
+        const transformedData = this.transformForSupabase(data);
 
         const result = await this.supabaseStorage.saveProtocolMemory(
             this.session.user.id,
-            memoryData
+            transformedData
         );
 
         if (!result.success) {
@@ -376,16 +408,16 @@ class ProtocolStorageManager {
             throw new Error(result.error);
         }
 
-        // Transform Supabase data back to app format
+        // Transform Supabase data back to app format using helper
         if (result.data) {
-            return {
-                base: result.data.base_data || {},
-                customInstructions: Array.isArray(result.data.custom_contexts)
-                    ? result.data.custom_contexts.join('\n')
-                    : (result.data.custom_contexts || ''),
-                metadata: result.data.metadata || {},
-                profileType: result.data.profile_type || 'default'
-            };
+            const normalized = this.normalizeFromSupabase(result.data);
+
+            // Update both data references and save to localStorage
+            this.legacyStorage.data = normalized;
+            this.data = this.legacyStorage.data;
+            this.legacyStorage.save();
+
+            return normalized;
         }
 
         return null;
@@ -414,22 +446,26 @@ class ProtocolStorageManager {
             if (cloudData && Object.keys(cloudData).length > 0) {
                 // Smart merge: prefer local data (most recent user work) but preserve any cloud-only data
                 console.log('Merging local and cloud data...');
-                mergedData = { ...cloudData, ...localData };
+                mergedData = this.legacyStorage.deepMerge(cloudData, localData);
 
-                // Handle special cases for arrays (tasks, notes, etc.)
+                // Handle special cases for arrays (tasks, notes, etc.) using correct normalized paths
                 if (cloudData.base?.workspace?.tasks && localData.base?.workspace?.tasks) {
                     const allTasks = [...(cloudData.base.workspace.tasks || []), ...(localData.base.workspace.tasks || [])];
                     // Remove duplicates based on task text
+                    if (!mergedData.base) mergedData.base = {};
+                    if (!mergedData.base.workspace) mergedData.base.workspace = {};
                     mergedData.base.workspace.tasks = allTasks.filter((task, index, arr) =>
                         arr.findIndex(t => t.text === task.text) === index
                     );
                 }
 
-                if (cloudData.base?.session_notes?.notes && localData.base?.session_notes?.notes) {
-                    // Merge session notes chronologically
-                    mergedData.base.session_notes.notes = [
-                        ...(cloudData.base.session_notes.notes || []),
-                        ...(localData.base.session_notes.notes || [])
+                if (cloudData.base?.['session-notes']?.notes && localData.base?.['session-notes']?.notes) {
+                    // Merge session notes chronologically (note: session_notes vs session-notes)
+                    if (!mergedData.base) mergedData.base = {};
+                    if (!mergedData.base['session-notes']) mergedData.base['session-notes'] = {};
+                    mergedData.base['session-notes'].notes = [
+                        ...(cloudData.base['session-notes'].notes || []),
+                        ...(localData.base['session-notes'].notes || [])
                     ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
                 }
             } else {
