@@ -39,11 +39,10 @@ class ProtocolStorageManager {
     transformForSupabase(data) {
         return {
             base_data: data.base || {},
-            custom_contexts: typeof data.customInstructions === 'string'
-                ? (data.customInstructions ? [data.customInstructions] : [])
-                : (data.customInstructions || []),
+            custom_contexts: [], // Reserved for future custom context objects
             metadata: {
                 ...(data.metadata || {}),
+                customInstructions: data.customInstructions || '', // Store string here
                 lastUpdated: new Date().toISOString()
             },
             profile_type: data.profileType || 'default',
@@ -56,17 +55,19 @@ class ProtocolStorageManager {
         // Get default structure as baseline
         const defaults = JSON.parse(JSON.stringify(this.legacyStorage.data));
 
-        // Merge with cloud data, ensuring proper structure
+        // Guard against empty cloud payloads overwriting local data
+        const hasValidBase = record.base_data && Object.keys(record.base_data).length > 0;
+        const hasValidMetadata = record.metadata && Object.keys(record.metadata).length > 0;
+
+        // Only merge non-empty fields to avoid overwriting local edits with blanks
         const normalized = this.legacyStorage.deepMerge(defaults, {
-            base: record.base_data || {},
-            customInstructions: Array.isArray(record.custom_contexts)
-                ? record.custom_contexts.join('\n')
-                : (record.custom_contexts || defaults.customInstructions || ''),
-            metadata: {
+            base: hasValidBase ? record.base_data : defaults.base,
+            customInstructions: record.metadata?.customInstructions || defaults.customInstructions || '',
+            metadata: hasValidMetadata ? {
                 ...(defaults.metadata || {}),
                 ...(record.metadata || {}),
                 lastUpdated: record.updated_at || record.metadata?.lastUpdated
-            },
+            } : defaults.metadata,
             profileType: record.profile_type || defaults.profileType || 'default'
         });
 
@@ -372,6 +373,11 @@ class ProtocolStorageManager {
 
         // Transform app data to Supabase format using helper
         const transformedData = this.transformForSupabase(data);
+        console.log('🔄 Saving to Supabase:', {
+            userId: this.session.user.id,
+            payload: transformedData,
+            originalData: data
+        });
 
         const result = await this.supabaseStorage.saveProtocolMemory(
             this.session.user.id,
@@ -410,7 +416,13 @@ class ProtocolStorageManager {
 
         // Transform Supabase data back to app format using helper
         if (result.data) {
+            console.log('📥 Loading from Supabase:', {
+                userId: this.session.user.id,
+                rawData: result.data
+            });
+
             const normalized = this.normalizeFromSupabase(result.data);
+            console.log('✅ Normalized data:', normalized);
 
             // Update both data references and save to localStorage
             this.legacyStorage.data = normalized;
@@ -459,13 +471,13 @@ class ProtocolStorageManager {
                     );
                 }
 
-                if (cloudData.base?.['session-notes']?.notes && localData.base?.['session-notes']?.notes) {
-                    // Merge session notes chronologically (note: session_notes vs session-notes)
+                if (cloudData.base?.session_notes?.notes && localData.base?.session_notes?.notes) {
+                    // Merge session notes chronologically
                     if (!mergedData.base) mergedData.base = {};
-                    if (!mergedData.base['session-notes']) mergedData.base['session-notes'] = {};
-                    mergedData.base['session-notes'].notes = [
-                        ...(cloudData.base['session-notes'].notes || []),
-                        ...(localData.base['session-notes'].notes || [])
+                    if (!mergedData.base.session_notes) mergedData.base.session_notes = {};
+                    mergedData.base.session_notes.notes = [
+                        ...(cloudData.base.session_notes.notes || []),
+                        ...(localData.base.session_notes.notes || [])
                     ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
                 }
             } else {
