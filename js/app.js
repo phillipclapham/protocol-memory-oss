@@ -18,6 +18,7 @@ class App {
         this.promptEngine = new window.PromptEngine(this.storage.data);
         this.parser = new window.ResponseParser();
         this.authManager = null;
+        this.profileModal = null; // Will be initialized after DOM is ready
         
         // Mode management
         this.modes = {
@@ -90,6 +91,9 @@ class App {
 
         // Initialize responsive energy button text handling
         this.setupEnergyButtonResponsive();
+
+        // Initialize profile creation modal
+        this.initProfileModal();
 
         // Initialize authentication
         await this.initAuth();
@@ -889,7 +893,17 @@ class App {
             }
         }
     }
-    
+
+    // Initialize profile creation modal
+    initProfileModal() {
+        try {
+            this.profileModal = new ProfileCreationModal(this);
+            console.log('✨ Profile creation modal initialized');
+        } catch (error) {
+            console.error('❌ Failed to initialize profile modal:', error);
+        }
+    }
+
     // Profile Switching Methods
     initProfileSwitching() {
         const profileButton = document.getElementById('profile-button');
@@ -1058,80 +1072,15 @@ class App {
     }
 
     async showCreateProfileDialog() {
-        // Check if ProfileTemplates is available
-        if (!window.ProfileTemplates) {
-            console.warn('📚 Profile Templates not available, falling back to basic creation');
-            return this.showBasicCreateProfileDialog();
-        }
-
-        // Show template selection dialog
-        const templateKey = await this.showTemplateSelectionDialog();
-        if (!templateKey) return; // User cancelled
-
-        // Get template configuration
-        const templateConfig = window.ProfileTemplates.createProfileFromTemplate(templateKey);
-        if (!templateConfig) {
-            console.error('❌ Failed to create template configuration');
+        // Use the beautiful modal interface if available
+        if (this.profileModal) {
+            this.profileModal.show();
             return;
         }
 
-        // Allow user to customize the name if desired
-        const suggestedName = templateConfig.profileOptions.name;
-        const customName = prompt(`Profile name (suggested: ${suggestedName}):`, suggestedName);
-        if (!customName || !customName.trim()) return;
-
-        try {
-            // Add visual feedback
-            const createBtn = document.getElementById('create-profile-btn');
-            if (createBtn) {
-                createBtn.classList.add('creating');
-            }
-
-            this.updateStatus('Creating profile from template...');
-
-            // Create profile with template options
-            const profileOptions = {
-                ...templateConfig.profileOptions,
-                name: customName.trim()
-            };
-
-            const profile = await this.profileManager.createProfile(
-                profileOptions.name,
-                profileOptions.type,
-                {
-                    avatarColor: profileOptions.avatarColor,
-                    avatarIcon: profileOptions.avatarIcon,
-                    isDefault: profileOptions.isDefault
-                }
-            );
-
-            // Remove creating class
-            if (createBtn) {
-                createBtn.classList.remove('creating');
-            }
-
-            // Switch to new profile
-            await this.switchToProfile(profile.id);
-
-            // Apply template's default data to forms if available
-            if (templateConfig.defaultData && this.storage) {
-                setTimeout(() => {
-                    this.applyTemplateDefaultData(templateConfig.defaultData);
-                }, 500); // Small delay to ensure forms are loaded
-            }
-
-            this.updateStatus(`Created profile: ${profile.name} (${templateConfig.template.description})`);
-        } catch (error) {
-            console.error('✨ Template-based identity manifestation failed:', error);
-
-            // Remove creating class on error
-            const createBtn = document.getElementById('create-profile-btn');
-            if (createBtn) {
-                createBtn.classList.remove('creating');
-            }
-
-            this.updateStatus(`Error: ${error.message}`);
-        }
+        // Fallback to basic creation if modal isn't available
+        console.warn('📚 Profile modal not available, falling back to basic creation');
+        return this.showBasicCreateProfileDialog();
     }
 
     // Fallback method for basic profile creation (if templates not available)
@@ -1161,45 +1110,6 @@ class App {
             if (createBtn) createBtn.classList.remove('creating');
             this.updateStatus(`Error: ${error.message}`);
         }
-    }
-
-    // Show template selection dialog
-    async showTemplateSelectionDialog() {
-        const templates = window.ProfileTemplates.getProfileTemplates();
-
-        // Create template options text for the 3 templates
-        const templateOptions = Object.keys(templates).map((key, index) => {
-            const template = templates[key];
-            return `${index + 1}. ${template.name} - ${template.description}`;
-        }).join('\n');
-
-        const message = `Choose a profile template:\n\n${templateOptions}\n\nEnter the number (1-3) or template name:`;
-
-        const userInput = prompt(message);
-        if (!userInput || !userInput.trim()) return null;
-
-        // Parse user input - could be number or template name
-        const input = userInput.trim().toLowerCase();
-        const templateKeys = Object.keys(templates);
-
-        // Try to match by number first
-        const numberMatch = parseInt(input);
-        if (numberMatch && numberMatch >= 1 && numberMatch <= templateKeys.length) {
-            return templateKeys[numberMatch - 1];
-        }
-
-        // Try to match by name
-        const nameMatch = templateKeys.find(key =>
-            key === input || templates[key].name.toLowerCase() === input
-        );
-
-        if (nameMatch) {
-            return nameMatch;
-        }
-
-        // No match found
-        alert('Invalid selection. Please try again.');
-        return null;
     }
 
     // Apply template default data to current profile forms
@@ -1351,6 +1261,361 @@ class App {
         };
 
         window.addEventListener('resize', handleResize, { passive: true });
+    }
+}
+
+/**
+ * Profile Creation Modal
+ * Handles the beautiful modal interface for template-based profile creation
+ */
+class ProfileCreationModal {
+    constructor(app) {
+        this.app = app;
+        this.selectedTemplate = null;
+        this.selectedColor = null;
+        this.selectedIcon = null;
+        this.step = 'template'; // 'template' or 'customize'
+
+        // Get DOM elements with null checks
+        this.modal = document.getElementById('profile-creation-modal');
+        this.templateCards = document.getElementById('template-cards');
+        this.customizationSection = document.getElementById('profile-customization');
+        this.colorPicker = document.getElementById('color-picker');
+        this.iconPicker = document.getElementById('icon-picker');
+        this.profileNameInput = document.getElementById('profile-name');
+
+        this.modalBack = document.getElementById('modal-back');
+        this.modalCancel = document.getElementById('modal-cancel');
+        this.modalCreate = document.getElementById('modal-create');
+        this.modalClose = document.getElementById('modal-close');
+
+        // Only initialize if all required elements exist
+        if (this.modal && this.templateCards && this.customizationSection) {
+            this.initializeEventListeners();
+            this.initializeColorOptions();
+            this.initializeIconOptions();
+        } else {
+            console.error('❌ Profile modal elements not found in DOM');
+        }
+    }
+
+    initializeEventListeners() {
+        // Close modal events
+        if (this.modalClose) {
+            this.modalClose.addEventListener('click', () => this.close());
+        }
+        if (this.modalCancel) {
+            this.modalCancel.addEventListener('click', () => this.close());
+        }
+
+        // Navigation events
+        if (this.modalBack) {
+            this.modalBack.addEventListener('click', () => this.goToTemplateSelection());
+        }
+        if (this.modalCreate) {
+            this.modalCreate.addEventListener('click', () => this.createProfile());
+        }
+
+        // Click outside to close
+        if (this.modal) {
+            this.modal.addEventListener('click', (e) => {
+                if (e.target === this.modal) {
+                    this.close();
+                }
+            });
+        }
+
+        // Escape key to close
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.modal && this.modal.classList.contains('visible')) {
+                this.close();
+            }
+        });
+    }
+
+    initializeColorOptions() {
+        if (!this.colorPicker) return;
+
+        const colors = [
+            '#10b981', // Emerald
+            '#3b82f6', // Blue
+            '#8b5cf6', // Purple
+            '#f59e0b', // Amber
+            '#ef4444', // Red
+            '#06b6d4', // Cyan
+            '#84cc16', // Lime
+            '#f97316', // Orange
+            '#ec4899', // Pink
+            '#6366f1'  // Indigo
+        ];
+
+        this.colorPicker.innerHTML = colors.map(color =>
+            `<div class="color-option" data-color="${color}" style="background-color: ${color}"></div>`
+        ).join('');
+
+        // Add color selection listeners
+        this.colorPicker.addEventListener('click', (e) => {
+            if (e.target.classList.contains('color-option')) {
+                this.selectColor(e.target.dataset.color);
+            }
+        });
+    }
+
+    initializeIconOptions() {
+        if (!this.iconPicker) return;
+
+        const icons = [
+            { value: 'home', emoji: '🏠' },
+            { value: 'briefcase', emoji: '💼' },
+            { value: 'palette', emoji: '🎨' },
+            { value: 'star', emoji: '⭐' },
+            { value: 'rocket', emoji: '🚀' },
+            { value: 'brain', emoji: '🧠' },
+            { value: 'lightbulb', emoji: '💡' },
+            { value: 'target', emoji: '🎯' },
+            { value: 'heart', emoji: '❤️' },
+            { value: 'crown', emoji: '👑' },
+            { value: 'diamond', emoji: '💎' },
+            { value: 'fire', emoji: '🔥' }
+        ];
+
+        this.iconPicker.innerHTML = icons.map(icon =>
+            `<div class="icon-option" data-icon="${icon.value}">${icon.emoji}</div>`
+        ).join('');
+
+        // Add icon selection listeners
+        this.iconPicker.addEventListener('click', (e) => {
+            if (e.target.classList.contains('icon-option')) {
+                this.selectIcon(e.target.dataset.icon);
+            }
+        });
+    }
+
+    show() {
+        if (!this.modal) {
+            console.error('❌ Modal element not found');
+            return;
+        }
+
+        this.loadTemplates();
+        this.modal.classList.add('visible');
+        document.body.style.overflow = 'hidden';
+    }
+
+    close() {
+        this.modal.classList.remove('visible');
+        document.body.style.overflow = '';
+        this.reset();
+    }
+
+    reset() {
+        this.selectedTemplate = null;
+        this.selectedColor = null;
+        this.selectedIcon = null;
+        this.step = 'template';
+        this.goToTemplateSelection();
+        this.profileNameInput.value = '';
+    }
+
+    loadTemplates() {
+        if (!window.ProfileTemplates) {
+            console.error('❌ ProfileTemplates not available');
+            return;
+        }
+
+        if (!this.templateCards) {
+            console.error('❌ Template cards container not found');
+            return;
+        }
+
+        const templates = window.ProfileTemplates.getProfileTemplates();
+
+        this.templateCards.innerHTML = Object.keys(templates).map(key => {
+            const template = templates[key];
+            return `
+                <div class="template-card" data-template="${key}">
+                    <div class="template-card-header">
+                        <div class="template-icon" style="background-color: ${template.avatarColor}">
+                            ${this.getIconEmoji(template.icon)}
+                        </div>
+                        <h5 class="template-name">${template.name}</h5>
+                    </div>
+                    <p class="template-description-text">${template.description}</p>
+                    <p class="template-use-case">${template.useCase}</p>
+                </div>
+            `;
+        }).join('');
+
+        // Add template selection listeners (remove existing first to prevent duplicates)
+        const existingListener = this.templateCards._clickListener;
+        if (existingListener) {
+            this.templateCards.removeEventListener('click', existingListener);
+        }
+
+        const clickListener = (e) => {
+            const card = e.target.closest('.template-card');
+            if (card) {
+                this.selectTemplate(card.dataset.template);
+            }
+        };
+
+        this.templateCards._clickListener = clickListener;
+        this.templateCards.addEventListener('click', clickListener);
+    }
+
+    selectTemplate(templateKey) {
+        // Remove previous selection
+        document.querySelectorAll('.template-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+
+        // Add selection to clicked card
+        const selectedCard = document.querySelector(`[data-template="${templateKey}"]`);
+        selectedCard.classList.add('selected');
+
+        this.selectedTemplate = templateKey;
+
+        // Auto-advance to customization after short delay
+        setTimeout(() => {
+            this.goToCustomization();
+        }, 300);
+    }
+
+    goToCustomization() {
+        if (!this.selectedTemplate) return;
+
+        const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
+
+        // Set default values from template
+        this.profileNameInput.value = template.name;
+        this.selectColor(template.avatarColor);
+        this.selectIcon(template.icon);
+
+        // Show customization section
+        document.querySelector('.template-selection').style.display = 'none';
+        this.customizationSection.style.display = 'block';
+
+        // Update footer buttons
+        this.modalBack.style.display = 'inline-block';
+        this.modalCreate.style.display = 'inline-block';
+
+        this.step = 'customize';
+    }
+
+    goToTemplateSelection() {
+        // Show template selection
+        document.querySelector('.template-selection').style.display = 'block';
+        this.customizationSection.style.display = 'none';
+
+        // Update footer buttons
+        this.modalBack.style.display = 'none';
+        this.modalCreate.style.display = 'none';
+
+        this.step = 'template';
+    }
+
+    selectColor(color) {
+        // Remove previous selection
+        document.querySelectorAll('.color-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+
+        // Add selection to clicked color
+        const selectedOption = document.querySelector(`[data-color="${color}"]`);
+        if (selectedOption) {
+            selectedOption.classList.add('selected');
+        }
+
+        this.selectedColor = color;
+    }
+
+    selectIcon(icon) {
+        // Remove previous selection
+        document.querySelectorAll('.icon-option').forEach(option => {
+            option.classList.remove('selected');
+        });
+
+        // Add selection to clicked icon
+        const selectedOption = document.querySelector(`[data-icon="${icon}"]`);
+        if (selectedOption) {
+            selectedOption.classList.add('selected');
+        }
+
+        this.selectedIcon = icon;
+    }
+
+    getIconEmoji(iconName) {
+        const iconMap = {
+            'home': '🏠',
+            'briefcase': '💼',
+            'palette': '🎨',
+            'star': '⭐',
+            'rocket': '🚀',
+            'brain': '🧠',
+            'lightbulb': '💡',
+            'target': '🎯',
+            'heart': '❤️',
+            'crown': '👑',
+            'diamond': '💎',
+            'fire': '🔥'
+        };
+        return iconMap[iconName] || '⭐';
+    }
+
+    async createProfile() {
+        if (!this.selectedTemplate || !this.profileNameInput.value.trim()) {
+            return;
+        }
+
+        try {
+            // Show loading state
+            this.modalCreate.classList.add('loading');
+            this.modalCreate.disabled = true;
+
+            // Get template configuration
+            const templateConfig = window.ProfileTemplates.createProfileFromTemplate(this.selectedTemplate);
+            if (!templateConfig) {
+                throw new Error('Failed to create template configuration');
+            }
+
+            // Create profile with customizations
+            const profileOptions = {
+                ...templateConfig.profileOptions,
+                name: this.profileNameInput.value.trim(),
+                avatarColor: this.selectedColor || templateConfig.profileOptions.avatarColor,
+                avatarIcon: this.selectedIcon || templateConfig.profileOptions.avatarIcon
+            };
+
+            const profile = await this.app.profileManager.createProfile(
+                profileOptions.name,
+                profileOptions.type,
+                {
+                    avatarColor: profileOptions.avatarColor,
+                    avatarIcon: profileOptions.avatarIcon,
+                    isDefault: profileOptions.isDefault
+                }
+            );
+
+            // Switch to new profile
+            await this.app.switchToProfile(profile.id);
+
+            // Apply template's default data if available
+            if (templateConfig.defaultData && this.app.storage) {
+                setTimeout(() => {
+                    this.app.applyTemplateDefaultData(templateConfig.defaultData);
+                }, 500);
+            }
+
+            this.app.updateStatus(`Created profile: ${profile.name} (${templateConfig.template.description})`);
+            this.close();
+
+        } catch (error) {
+            console.error('Profile creation failed:', error);
+            this.app.updateStatus(`Error: ${error.message}`);
+        } finally {
+            this.modalCreate.classList.remove('loading');
+            this.modalCreate.disabled = false;
+        }
     }
 }
 

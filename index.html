@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/auth-bar.css" />
     <link rel="stylesheet" href="css/profile-switcher.css" />
+    <link rel="stylesheet" href="css/profile-modal.css" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -595,6 +596,49 @@
     </div>
 
     <div id="status">Status: Ready</div>
+
+    <!-- Profile Creation Modal -->
+    <div id="profile-creation-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Create New Profile</h3>
+          <button class="modal-close" id="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="template-selection">
+            <h4>Choose a Template</h4>
+            <p class="template-description">Select a starting point for your new AI relationship:</p>
+            <div class="template-cards" id="template-cards">
+              <!-- Template cards will be populated dynamically -->
+            </div>
+          </div>
+          <div class="profile-customization" id="profile-customization" style="display: none;">
+            <h4>Customize Profile</h4>
+            <div class="form-group">
+              <label for="profile-name">Profile Name</label>
+              <input type="text" id="profile-name" placeholder="Enter profile name">
+            </div>
+            <div class="form-group">
+              <label for="profile-color">Color</label>
+              <div class="color-picker" id="color-picker">
+                <!-- Color options will be populated dynamically -->
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="profile-icon">Icon</label>
+              <div class="icon-picker" id="icon-picker">
+                <!-- Icon options will be populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="modal-back" style="display: none;">Back</button>
+          <button class="btn-secondary" id="modal-cancel">Cancel</button>
+          <button class="btn-primary" id="modal-create" style="display: none;">Create Profile</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Mobile Navigation (hidden on desktop) -->
     <nav class="bottom-nav">
