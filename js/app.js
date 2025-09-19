@@ -1028,6 +1028,18 @@ class App {
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
 
+            // Enhanced debugging: Verify forms are populated with new profile data
+            console.log('🔄 Profile switch debugging:');
+            console.log('  - New profile:', profile.name);
+            console.log('  - Storage data keys:', Object.keys(this.storage.data));
+            console.log('  - Data.base keys:', this.storage.data.base ? Object.keys(this.storage.data.base) : 'undefined');
+            console.log('  - Identity at data.identity:', this.storage.data.identity?.content?.substring(0, 50) + '...');
+            console.log('  - Identity at data.base.identity:', this.storage.data.base?.identity?.content?.substring(0, 50) + '...');
+
+            // Force form population to ensure UI is updated
+            console.log('  - Force-populating forms...');
+            this.storage.populateForms();
+
             // Success feedback
             if (profileButton) {
                 profileButton.classList.remove('switching');

@@ -239,10 +239,17 @@ class ProfileManager {
 
                 // Load data for new profile
                 console.log('📚 Awakening identity:', targetProfile.name);
-                await this.storageManager.load();
+                const loadResult = await this.storageManager.load();
+                console.log('📊 Data load result:', loadResult ? 'SUCCESS' : 'FAILED');
+
+                // Ensure data references are synchronized before form population
+                console.log('🔄 Synchronizing data references...');
+                this.storageManager.data = this.storageManager.legacyStorage.data;
 
                 // Populate forms with new profile data
+                console.log('📝 Populating forms with profile data...');
                 this.storageManager.populateForms();
+                console.log('✅ Forms populated for profile:', targetProfile.name);
             }
 
             console.log('🎭 Mask switch complete:', targetProfile.name);
