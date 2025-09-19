@@ -98,6 +98,11 @@ class App {
         if (window.PersonaPresets && window.PersonaPresets.initializePersonaSystem) {
             window.PersonaPresets.initializePersonaSystem();
         }
+
+        // Initialize profile template system
+        if (window.ProfileTemplates && window.ProfileTemplates.initializeTemplateSystem) {
+            window.ProfileTemplates.initializeTemplateSystem();
+        }
         this.bindAuthEvents();  // Always bind auth events regardless of auth module status
 
         // Initialize profile switching
@@ -1053,10 +1058,27 @@ class App {
     }
 
     async showCreateProfileDialog() {
-        const name = prompt('Profile name:');
-        if (!name || !name.trim()) return;
+        // Check if ProfileTemplates is available
+        if (!window.ProfileTemplates) {
+            console.warn('📚 Profile Templates not available, falling back to basic creation');
+            return this.showBasicCreateProfileDialog();
+        }
 
-        const type = prompt('Profile type (personal/work/creative/custom):', 'personal') || 'personal';
+        // Show template selection dialog
+        const templateKey = await this.showTemplateSelectionDialog();
+        if (!templateKey) return; // User cancelled
+
+        // Get template configuration
+        const templateConfig = window.ProfileTemplates.createProfileFromTemplate(templateKey);
+        if (!templateConfig) {
+            console.error('❌ Failed to create template configuration');
+            return;
+        }
+
+        // Allow user to customize the name if desired
+        const suggestedName = templateConfig.profileOptions.name;
+        const customName = prompt(`Profile name (suggested: ${suggestedName}):`, suggestedName);
+        if (!customName || !customName.trim()) return;
 
         try {
             // Add visual feedback
@@ -1065,12 +1087,23 @@ class App {
                 createBtn.classList.add('creating');
             }
 
-            this.updateStatus('Creating profile...');
+            this.updateStatus('Creating profile from template...');
 
-            const profile = await this.profileManager.createProfile(name.trim(), type, {
-                avatarColor: this.getRandomAvatarColor(),
-                avatarIcon: this.getDefaultIconForType(type)
-            });
+            // Create profile with template options
+            const profileOptions = {
+                ...templateConfig.profileOptions,
+                name: customName.trim()
+            };
+
+            const profile = await this.profileManager.createProfile(
+                profileOptions.name,
+                profileOptions.type,
+                {
+                    avatarColor: profileOptions.avatarColor,
+                    avatarIcon: profileOptions.avatarIcon,
+                    isDefault: profileOptions.isDefault
+                }
+            );
 
             // Remove creating class
             if (createBtn) {
@@ -1080,9 +1113,16 @@ class App {
             // Switch to new profile
             await this.switchToProfile(profile.id);
 
-            this.updateStatus(`Created profile: ${profile.name}`);
+            // Apply template's default data to forms if available
+            if (templateConfig.defaultData && this.storage) {
+                setTimeout(() => {
+                    this.applyTemplateDefaultData(templateConfig.defaultData);
+                }, 500); // Small delay to ensure forms are loaded
+            }
+
+            this.updateStatus(`Created profile: ${profile.name} (${templateConfig.template.description})`);
         } catch (error) {
-            console.error('✨ New identity manifestation failed:', error);
+            console.error('✨ Template-based identity manifestation failed:', error);
 
             // Remove creating class on error
             const createBtn = document.getElementById('create-profile-btn');
@@ -1091,6 +1131,107 @@ class App {
             }
 
             this.updateStatus(`Error: ${error.message}`);
+        }
+    }
+
+    // Fallback method for basic profile creation (if templates not available)
+    async showBasicCreateProfileDialog() {
+        const name = prompt('Profile name:');
+        if (!name || !name.trim()) return;
+
+        const type = prompt('Profile type (personal/work/creative/custom):', 'personal') || 'personal';
+
+        try {
+            const createBtn = document.getElementById('create-profile-btn');
+            if (createBtn) createBtn.classList.add('creating');
+
+            this.updateStatus('Creating profile...');
+
+            const profile = await this.profileManager.createProfile(name.trim(), type, {
+                avatarColor: this.getRandomAvatarColor(),
+                avatarIcon: this.getDefaultIconForType(type)
+            });
+
+            if (createBtn) createBtn.classList.remove('creating');
+            await this.switchToProfile(profile.id);
+            this.updateStatus(`Created profile: ${profile.name}`);
+        } catch (error) {
+            console.error('✨ Basic identity manifestation failed:', error);
+            const createBtn = document.getElementById('create-profile-btn');
+            if (createBtn) createBtn.classList.remove('creating');
+            this.updateStatus(`Error: ${error.message}`);
+        }
+    }
+
+    // Show template selection dialog
+    async showTemplateSelectionDialog() {
+        const templates = window.ProfileTemplates.getProfileTemplates();
+
+        // Create template options text for the 3 templates
+        const templateOptions = Object.keys(templates).map((key, index) => {
+            const template = templates[key];
+            return `${index + 1}. ${template.name} - ${template.description}`;
+        }).join('\n');
+
+        const message = `Choose a profile template:\n\n${templateOptions}\n\nEnter the number (1-3) or template name:`;
+
+        const userInput = prompt(message);
+        if (!userInput || !userInput.trim()) return null;
+
+        // Parse user input - could be number or template name
+        const input = userInput.trim().toLowerCase();
+        const templateKeys = Object.keys(templates);
+
+        // Try to match by number first
+        const numberMatch = parseInt(input);
+        if (numberMatch && numberMatch >= 1 && numberMatch <= templateKeys.length) {
+            return templateKeys[numberMatch - 1];
+        }
+
+        // Try to match by name
+        const nameMatch = templateKeys.find(key =>
+            key === input || templates[key].name.toLowerCase() === input
+        );
+
+        if (nameMatch) {
+            return nameMatch;
+        }
+
+        // No match found
+        alert('Invalid selection. Please try again.');
+        return null;
+    }
+
+    // Apply template default data to current profile forms
+    applyTemplateDefaultData(defaultData) {
+        if (!defaultData) return;
+
+        console.log('📚 Applying template default data to forms');
+
+        try {
+            // Apply identity data
+            if (defaultData.identity) {
+                const identityFields = {
+                    'identity': `${defaultData.identity.role || ''}\n${defaultData.identity.style || ''}\n${defaultData.identity.background || ''}\n${defaultData.identity.goals || ''}`
+                };
+
+                Object.entries(identityFields).forEach(([fieldId, value]) => {
+                    const field = document.getElementById(fieldId);
+                    if (field && value.trim()) {
+                        field.value = value.trim();
+                        field.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                });
+            }
+
+            // Save the applied changes
+            if (this.storage) {
+                this.storage.save();
+            }
+
+            console.log('📚 Template default data applied successfully');
+        } catch (error) {
+            console.error('📚 Error applying template default data:', error);
         }
     }
 
