@@ -4,10 +4,14 @@ class App {
     constructor() {
         // Initialize modules
         this.storage = new window.ProtocolStorageManager();
+        this.profileManager = new window.ProfileManager();
+
+        // Connect profile manager to storage manager
+        this.profileManager.setStorageManager(this.storage);
 
         // Ensure storage data is available before initializing prompt engine
         if (!this.storage.data || Object.keys(this.storage.data).length === 0) {
-            console.warn('Storage data is empty, initializing with default structure');
+            console.warn('🌱 Fresh slate detected - initializing Protocol Memory...');
             // Let storage manager handle the data initialization
         }
 
@@ -49,6 +53,14 @@ class App {
     
     // Initialize the application
     async init() {
+        // Time-based greeting
+        const hour = new Date().getHours();
+        const greeting = hour < 5 ? '🦉 Night owl awakening...' :
+                        hour < 12 ? '☕ Morning consciousness emerging...' :
+                        hour < 17 ? '☀️ Afternoon clarity manifesting...' :
+                        '🌙 Evening reflection beginning...';
+        console.log(greeting);
+
         // Load data first
         const loaded = await this.storage.load();
         if (loaded) {
@@ -84,6 +96,9 @@ class App {
             window.PersonaPresets.initializePersonaSystem();
         }
         this.bindAuthEvents();  // Always bind auth events regardless of auth module status
+
+        // Initialize profile switching
+        this.initProfileSwitching();
 
         this.updateStatus('Ready');
     }
@@ -289,7 +304,7 @@ class App {
             
             this.updateStatus('Prompt generated');
         } catch (error) {
-            console.error('Generate prompt error:', error);
+            console.error('🎭 Prompt generation spell misfired:', error);
             this.updateStatus('Error generating prompt: ' + error.message);
         }
     }
@@ -322,7 +337,7 @@ class App {
                 this.updateStatus('Continuation ready - adds new information to conversation');
             }
         } catch (error) {
-            console.error('Generate continuation error:', error);
+            console.error('🔄 Continuation weaving failed:', error);
             this.updateStatus('Error generating continuation: ' + error.message);
         }
     }
@@ -334,7 +349,7 @@ class App {
             const message = await this.promptEngine.copyToClipboard(promptText);
             this.updateStatus(message);
         } catch (error) {
-            console.error('Copy error:', error);
+            console.error('📋 Copy ritual interrupted:', error);
             this.updateStatus('Error: ' + error.message);
         }
     }
@@ -345,7 +360,7 @@ class App {
             const exportCount = this.storage.export();
             this.updateStatus(`Exported (count: ${exportCount})`);
         } catch (error) {
-            console.error('Export error:', error);
+            console.error('📤 Export journey failed:', error);
             this.updateStatus('Export failed: ' + error.message);
         }
     }
@@ -369,7 +384,7 @@ class App {
                     this.updateStatus('Import failed');
                 }
             } catch (err) {
-                console.error('Import failed:', err);
+                console.error('📥 Import spell misfired:', err);
                 this.updateStatus('Import failed - invalid JSON');
             }
         };
@@ -395,7 +410,7 @@ class App {
             
             this.updateStatus('Response parsed and applied');
         } catch (error) {
-            console.error('Parse response error:', error);
+            console.error('🤔 AI response speaks in tongues:', error);
             this.updateStatus('Parse failed: ' + error.message);
         }
     }
@@ -552,8 +567,6 @@ class App {
             const newInput = document.querySelector(`[data-note-id="${noteId}"] input[type="text"]`);
             if (newInput) newInput.focus();
         }, 50);
-
-        this.promptEngine.updatePrompt();
     }
 
     removeNote(noteId) {
@@ -564,7 +577,6 @@ class App {
             this.renderNotes();
             this.storage.save();
             this.updateStatus('Note removed');
-            this.promptEngine.updatePrompt();
         }
     }
 
@@ -594,8 +606,7 @@ class App {
                 <input type="text"
                        value="${note.text}"
                        placeholder="Enter note..."
-                       onchange="window.ProtocolMemoryApp.updateNote('${note.id}', 'text', this.value)"
-                       onblur="window.ProtocolMemoryApp.promptEngine.updatePrompt()" />
+                       onchange="window.ProtocolMemoryApp.updateNote('${note.id}', 'text', this.value)" />
                 <button type="button" onclick="window.ProtocolMemoryApp.removeNote('${note.id}')" class="remove-note" title="Remove note">×</button>
             </div>
         `;
@@ -619,11 +630,20 @@ class App {
             // Check initial session and set storage mode accordingly
             const session = await this.authManager.getSession();
             if (session) {
-                // User is already authenticated, set up cloud mode
+                // User is already authenticated, initialize profiles first
+                this.profileManager.setSession(session);
+
+                // Initialize profiles for user BEFORE setting cloud mode
+                const profileInitialized = await this.profileManager.initializeForUser();
+
+                // Now set up cloud mode with profile context available
                 await this.storage.setMode('cloud', session);
-                await this.storage.load();
-                this.storage.populateForms();
-                this.updateStatus('Loaded from cloud storage');
+
+                if (profileInitialized) {
+                    this.updateStatus('Profile loaded - data synced');
+                } else {
+                    this.updateStatus('Loaded from cloud storage');
+                }
             }
             this.updateAuthBar(session);
 
@@ -640,20 +660,29 @@ class App {
                         // Small delay to ensure session is fully established
                         await new Promise(resolve => setTimeout(resolve, 250));
 
-                        this.updateStatus('Session established - migrating data...');
+                        this.updateStatus('Session established - setting up profiles...');
+
+                        // Initialize profile manager with session
+                        this.profileManager.setSession(session);
+
+                        // Initialize profiles BEFORE setting cloud mode
+                        const profileInitialized = await this.profileManager.initializeForUser();
 
                         const success = await this.storage.setMode('cloud', session);
                         if (success) {
-                            await this.storage.load();
-                            this.updateStatus('Signed in - data synced successfully');
-                            // Repopulate forms with potentially merged data
-                            this.storage.populateForms();
+                            if (profileInitialized) {
+                                this.updateStatus('Signed in - profile data synced successfully');
+                            } else {
+                                await this.storage.load();
+                                this.updateStatus('Signed in - data synced successfully');
+                                this.storage.populateForms();
+                            }
                         } else {
                             this.updateStatus('Signed in - sync error (your data is safe locally)');
                         }
                         this.updateSyncStatus(); // Update to synced/error state
                     } catch (error) {
-                        console.error('Error during sign-in data migration:', error);
+                        console.error('🌊 Sign-in turbulence encountered:', error);
 
                         // Provide specific user feedback based on error type
                         if (error.message.includes('406') || error.message.includes('Not Acceptable')) {
@@ -671,7 +700,7 @@ class App {
                                         this.updateSyncStatus();
                                     }
                                 } catch (retryError) {
-                                    console.error('Retry failed:', retryError);
+                                    console.error('🎪 Even chaos needs a retry:', retryError);
                                     this.updateStatus('Signed in - sync failed (data safe locally)');
                                     this.updateSyncStatus();
                                 }
@@ -689,6 +718,7 @@ class App {
                 }
 
                 if (event === 'SIGNED_OUT') {
+                    this.profileManager.setSession(null);
                     this.storage.setMode('demo', null);
                     this.updateStatus('Signed out - using local storage');
                 }
@@ -699,7 +729,7 @@ class App {
                 this.bindAuthEvents();
             }, 100);
         } catch (error) {
-            console.log('Auth module not available, running in demo mode');
+            console.log('🎪 The circus runs without nets (demo mode engaged)');
             // Still bind auth events even if auth module fails
             setTimeout(() => {
                 this.bindAuthEvents();
@@ -718,7 +748,7 @@ class App {
 
             newSendBtn.addEventListener('click', async () => {
                 if (!this.authManager) {
-                    console.error('Auth manager not initialized');
+                    console.error('🔐 The gatekeepers are confused:');
                     this.showAuthMessage('Authentication not available', 'error');
                     return;
                 }
@@ -760,6 +790,9 @@ class App {
         const demoBar = document.getElementById('demo-mode-bar');
         const userBar = document.getElementById('user-bar');
         const userEmail = document.getElementById('user-email');
+
+        // Add auth bar padding class to body
+        document.body.classList.add('has-auth-bar');
 
         if (session) {
             // Show authenticated state
@@ -849,6 +882,254 @@ class App {
         }
     }
     
+    // Profile Switching Methods
+    initProfileSwitching() {
+        const profileButton = document.getElementById('profile-button');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        const createProfileBtn = document.getElementById('create-profile-btn');
+
+        if (profileButton && profileDropdown) {
+            // Toggle dropdown
+            profileButton.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = profileDropdown.classList.contains('open');
+
+                if (isOpen) {
+                    this.closeProfileDropdown();
+                } else {
+                    this.openProfileDropdown();
+                }
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', () => {
+                this.closeProfileDropdown();
+            });
+
+            // Prevent dropdown from closing when clicking inside
+            profileDropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+        }
+
+        if (createProfileBtn) {
+            createProfileBtn.addEventListener('click', () => {
+                this.showCreateProfileDialog();
+            });
+        }
+
+        // Listen for profile changes
+        window.addEventListener('profile-changed', (e) => {
+            this.updateProfileUI(e.detail.profile);
+            this.updateProfileDropdown(e.detail.profiles);
+        });
+
+        // Initial render if profiles are available
+        this.updateProfileDropdown();
+    }
+
+    openProfileDropdown() {
+        const profileButton = document.getElementById('profile-button');
+        const profileDropdown = document.getElementById('profile-dropdown');
+
+        if (profileButton && profileDropdown) {
+            profileButton.classList.add('open');
+            profileDropdown.classList.add('open');
+
+            // Update dropdown content
+            this.updateProfileDropdown();
+        }
+    }
+
+    closeProfileDropdown() {
+        const profileButton = document.getElementById('profile-button');
+        const profileDropdown = document.getElementById('profile-dropdown');
+
+        if (profileButton && profileDropdown) {
+            profileButton.classList.remove('open');
+            profileDropdown.classList.remove('open');
+        }
+    }
+
+    async updateProfileDropdown() {
+        const profileList = document.getElementById('profile-list');
+        if (!profileList) return;
+
+        try {
+            const profiles = await this.profileManager.getUserProfiles();
+            const currentProfile = this.profileManager.getCurrentProfile();
+
+            if (profiles.length === 0) {
+                profileList.innerHTML = '<div class="no-profiles">No profiles available</div>';
+                return;
+            }
+
+            profileList.innerHTML = profiles.map(profile => {
+                const isActive = currentProfile?.id === profile.id;
+                const avatarClass = `profile-item-avatar ${profile.type}`;
+                const itemClass = `profile-item ${profile.type} ${isActive ? 'active' : ''}`;
+
+                return `
+                    <button class="${itemClass}"
+                            onclick="window.ProtocolMemoryApp.switchToProfile('${profile.id}')">
+                        <div class="${avatarClass}" style="background-color: ${profile.avatar_color}">
+                            ${this.getProfileIcon(profile.avatar_icon)}
+                        </div>
+                        <div class="profile-item-info">
+                            <div class="profile-item-name">${profile.name}</div>
+                            <div class="profile-item-type">${this.formatProfileType(profile.type)}</div>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+        } catch (error) {
+            console.error('🎭 Mask inventory update failed:', error);
+            profileList.innerHTML = '<div class="profile-error">Error loading profiles</div>';
+        }
+    }
+
+    async switchToProfile(profileId) {
+        try {
+            // Add visual feedback
+            const profileButton = document.getElementById('profile-button');
+            if (profileButton) {
+                profileButton.classList.add('switching');
+            }
+
+            this.updateStatus('Switching profiles...');
+
+            const profile = await this.profileManager.switchProfile(profileId);
+
+            this.updateProfileUI(profile);
+            this.closeProfileDropdown();
+
+            // Update prompt engine with new data
+            this.promptEngine.data = this.storage.data;
+
+            // Success feedback
+            if (profileButton) {
+                profileButton.classList.remove('switching');
+                profileButton.classList.add('switched');
+
+                setTimeout(() => {
+                    profileButton.classList.remove('switched');
+                }, 500);
+            }
+
+            this.updateStatus(`Switched to ${profile.name}`);
+        } catch (error) {
+            console.error('🔄 Identity shift malfunction:', error);
+
+            // Remove switching class on error
+            const profileButton = document.getElementById('profile-button');
+            if (profileButton) {
+                profileButton.classList.remove('switching');
+            }
+
+            this.updateStatus('Error switching profiles');
+        }
+    }
+
+    updateProfileUI(profile) {
+        const profileName = document.getElementById('profile-name');
+        const profileAvatar = document.getElementById('profile-avatar');
+        const profileIcon = profileAvatar?.querySelector('.profile-icon');
+
+        if (profileName) {
+            profileName.textContent = profile.name;
+        }
+
+        if (profileAvatar) {
+            profileAvatar.className = `profile-avatar ${profile.type}`;
+            profileAvatar.style.backgroundColor = profile.avatar_color;
+        }
+
+        if (profileIcon) {
+            profileIcon.textContent = this.getProfileIcon(profile.avatar_icon);
+        }
+    }
+
+    async showCreateProfileDialog() {
+        const name = prompt('Profile name:');
+        if (!name || !name.trim()) return;
+
+        const type = prompt('Profile type (personal/work/creative/custom):', 'personal') || 'personal';
+
+        try {
+            // Add visual feedback
+            const createBtn = document.getElementById('create-profile-btn');
+            if (createBtn) {
+                createBtn.classList.add('creating');
+            }
+
+            this.updateStatus('Creating profile...');
+
+            const profile = await this.profileManager.createProfile(name.trim(), type, {
+                avatarColor: this.getRandomAvatarColor(),
+                avatarIcon: this.getDefaultIconForType(type)
+            });
+
+            // Remove creating class
+            if (createBtn) {
+                createBtn.classList.remove('creating');
+            }
+
+            // Switch to new profile
+            await this.switchToProfile(profile.id);
+
+            this.updateStatus(`Created profile: ${profile.name}`);
+        } catch (error) {
+            console.error('✨ New identity manifestation failed:', error);
+
+            // Remove creating class on error
+            const createBtn = document.getElementById('create-profile-btn');
+            if (createBtn) {
+                createBtn.classList.remove('creating');
+            }
+
+            this.updateStatus(`Error: ${error.message}`);
+        }
+    }
+
+    getProfileIcon(iconName) {
+        const icons = {
+            home: '🏠',
+            user: '👤',
+            work: '💼',
+            creative: '🎨',
+            science: '🔬',
+            book: '📚',
+            gear: '⚙️',
+            star: '⭐'
+        };
+        return icons[iconName] || '👤';
+    }
+
+    formatProfileType(type) {
+        const types = {
+            personal: 'Personal',
+            work: 'Work',
+            creative: 'Creative',
+            custom: 'Custom'
+        };
+        return types[type] || 'Custom';
+    }
+
+    getRandomAvatarColor() {
+        const colors = ['#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444', '#6366f1'];
+        return colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    getDefaultIconForType(type) {
+        const icons = {
+            personal: 'home',
+            work: 'work',
+            creative: 'creative',
+            custom: 'user'
+        };
+        return icons[type] || 'user';
+    }
+
     // Get current application state (for debugging)
     getState() {
         return {

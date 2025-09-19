@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="css/modes.css" />
     <link rel="stylesheet" href="css/responsive.css" />
     <link rel="stylesheet" href="css/auth-bar.css" />
+    <link rel="stylesheet" href="css/profile-switcher.css" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -30,10 +31,35 @@
 
       <!-- Authenticated mode bar (hidden by default) -->
       <div class="user-bar" id="user-bar" style="display: none;">
-        <span class="user-email" id="user-email"></span>
-        <span class="sync-status" id="sync-status">
-          <span class="sync-icon">✓</span> Synced
-        </span>
+        <div class="user-info">
+          <span class="user-email" id="user-email"></span>
+          <span class="sync-status" id="sync-status">
+            <span class="sync-icon">✓</span> Synced
+          </span>
+        </div>
+
+        <!-- Profile Switcher -->
+        <div class="profile-switcher" id="profile-switcher">
+          <button class="profile-button" id="profile-button">
+            <div class="profile-avatar" id="profile-avatar">
+              <span class="profile-icon">👤</span>
+            </div>
+            <span class="profile-name" id="profile-name">Personal</span>
+            <span class="dropdown-arrow">▼</span>
+          </button>
+
+          <div class="profile-dropdown" id="profile-dropdown">
+            <div class="profile-list" id="profile-list">
+              <!-- Profiles will be populated dynamically -->
+            </div>
+            <div class="profile-actions">
+              <button class="create-profile-btn" id="create-profile-btn">
+                <span class="plus-icon">+</span> New Profile
+              </button>
+            </div>
+          </div>
+        </div>
+
         <button id="sign-out" class="sign-out-button">Sign Out</button>
       </div>
     </div>
@@ -580,6 +606,7 @@
     <!-- Load scripts at the end -->
     <script src="js/storage.js"></script>
     <script src="js/storage-manager.js"></script>
+    <script src="js/profile-manager.js"></script>
     <script src="js/persona-presets.js"></script>
     <script src="js/prompt-engine.js"></script>
     <script src="js/parser.js"></script>

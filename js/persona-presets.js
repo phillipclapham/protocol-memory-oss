@@ -130,7 +130,7 @@ function getPersonaByKey(key) {
 function applyPersona(personaKey) {
   const persona = getPersonaByKey(personaKey);
   if (!persona) {
-    console.warn(`Persona '${personaKey}' not found`);
+    console.warn(`🎭 Persona '${personaKey}' vanished into the void`);
     return false;
   }
 
@@ -157,11 +157,11 @@ function applyPersona(personaKey) {
       // Trigger change event for auto-save and other listeners
       field.dispatchEvent(new Event('change', { bubbles: true }));
     } else {
-      console.warn(`Form field '${fieldId}' not found`);
+      console.warn(`📝 Field '${fieldId}' escaped the form dimension`);
     }
   });
 
-  console.log(`Applied persona: ${persona.name} (${personaKey})`);
+  console.log(`🎭 Persona embodied: ${persona.name} (${personaKey})`);
   return true;
 }
 
@@ -243,7 +243,7 @@ function getDefaultPersona() {
 function initializePersonaSystem() {
   const cognitiveMode = document.getElementById('cognitiveMode');
   if (!cognitiveMode) {
-    console.warn('Cognitive mode selector not found');
+    console.warn('🧠 Cognitive mode selector lost in the neural maze');
     return;
   }
 

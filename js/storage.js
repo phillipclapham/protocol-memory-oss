@@ -301,7 +301,7 @@ const ProtocolMemory = {
             }
             return false;
         } catch (e) {
-            console.error('Failed to load from localStorage:', e);
+            console.error('💔 Memory slipped from localStorage:', e);
             return false;
         }
     },
@@ -311,9 +311,20 @@ const ProtocolMemory = {
         try {
             this.data.metadata.lastUpdated = new Date().toISOString();
             localStorage.setItem('protocolMemory', JSON.stringify(this.data));
+
+            // Save count milestone tracking
+            const saveCount = parseInt(localStorage.getItem('pm_save_count') || '0') + 1;
+            localStorage.setItem('pm_save_count', saveCount);
+            console.log(
+                saveCount === 1 ? '🎉 First memory! Welcome to Protocol Memory' :
+                saveCount === 100 ? '🏆 100th save! You\'re building something special' :
+                saveCount === 1000 ? '🌟 1000 memories! You absolute legend' :
+                `💾 Memory #${saveCount} crystallized`
+            );
+
             return true;
         } catch (e) {
-            console.error('Failed to save to localStorage:', e);
+            console.error('💾 Failed to crystallize memory:', e);
             return false;
         }
     },
@@ -473,7 +484,7 @@ const ProtocolMemory = {
             this.save();
             return true;
         } catch (err) {
-            console.error('Import failed:', err);
+            console.error('📦 Import spell misfired:', err);
             return false;
         }
     },

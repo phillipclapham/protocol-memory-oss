@@ -15,7 +15,7 @@
 }
 
 /* Push body content down to avoid overlap */
-body {
+.has-auth-bar {
   padding-top: 80px !important; /* Override base.css padding */
 }
 
@@ -101,12 +101,24 @@ body {
   margin: -12px -32px;
   padding: 12px 32px;
   border-bottom: 1px solid #22c55e;
+  min-height: 56px; /* Ensure consistent height */
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0; /* Allow flex shrinking */
 }
 
 .user-email {
   font-weight: 500;
   color: #15803d;
   font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sync-status {
@@ -114,9 +126,9 @@ body {
   align-items: center;
   gap: 6px;
   color: #15803d;
-  margin-left: auto;
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .sync-icon {
@@ -175,17 +187,34 @@ body {
   }
 
   .user-bar {
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
     gap: 8px;
     margin: -8px -16px;
     padding: 8px 16px;
+    min-height: 64px;
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 8px;
   }
 
   .sync-status {
-    margin-left: 0;
-    order: 3;
+    order: 0;
+    margin-left: auto;
+  }
+
+  /* Profile switcher takes full width row on mobile */
+  .profile-switcher {
+    order: -1;
     width: 100%;
-    justify-content: center;
+    max-width: none;
+    margin-left: 0;
+    margin-bottom: 4px;
   }
 
   .sign-out-button {
@@ -194,7 +223,7 @@ body {
   }
 
   /* Adjust body padding for mobile stacked layout */
-  body {
+  .has-auth-bar {
     padding-top: 100px !important;
   }
 }
@@ -217,7 +246,7 @@ body {
   }
 
   /* Even more padding for very small screens */
-  body {
+  .has-auth-bar {
     padding-top: 110px !important;
   }
 }

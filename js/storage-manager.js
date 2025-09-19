@@ -7,11 +7,12 @@ class ProtocolStorageManager {
         this.session = null;
         this.syncStatus = 'offline';
         this.migrationAttempted = false; // Prevent multiple migration attempts
+        this.currentProfileId = null; // Track current active profile
 
         // Wrap existing storage functionality with defensive check
         this.legacyStorage = window.ProtocolMemory;
         if (!this.legacyStorage) {
-            console.error('ProtocolMemory not found on window object');
+            console.error('🌐 Protocol Memory consciousness missing from window');
             // Create minimal fallback structure
             this.legacyStorage = {
                 data: {},
@@ -29,13 +30,13 @@ class ProtocolStorageManager {
 
         // CRITICAL: Load localStorage data immediately in constructor
         // This ensures we have actual user data before any auth/migration happens
-        console.log('🔧 Storage Manager: Loading localStorage in constructor...');
+        console.log('🔧 Awakening storage consciousness...');
         const loadSuccess = this.legacyStorage.load();
         if (loadSuccess) {
-            console.log('✅ Storage Manager: localStorage loaded successfully');
+            console.log('✨ Local memories awakened successfully');
             this.data = this.legacyStorage.data;
         } else {
-            console.log('📁 Storage Manager: No localStorage data, using defaults');
+            console.log('🌱 Fresh slate - weaving default memories...');
             this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
             this.legacyStorage.data = this.data;
         }
@@ -51,10 +52,11 @@ class ProtocolStorageManager {
     }
 
     // Transform app data format to Supabase format
-    transformForSupabase(data) {
+    transformForSupabase(data, profileId = null) {
         const baseClone = data.base ? JSON.parse(JSON.stringify(data.base)) : {};
 
         return {
+            profile_id: profileId || this.currentProfileId,
             base_data: baseClone,
             custom_contexts: [], // Reserved for future custom context objects
             metadata: {
@@ -62,7 +64,6 @@ class ProtocolStorageManager {
                 customInstructions: data.customInstructions || '', // Store string here
                 lastUpdated: new Date().toISOString()
             },
-            profile_type: data.profileType || 'default',
             updated_at: new Date().toISOString()
         };
     }
@@ -76,9 +77,9 @@ class ProtocolStorageManager {
             customInstructions: record.metadata?.customInstructions || '',
             metadata: {
                 ...(record.metadata || {}),
-                lastUpdated: record.updated_at || record.metadata?.lastUpdated
-            },
-            profileType: record.profile_type || 'default'
+                lastUpdated: record.updated_at || record.metadata?.lastUpdated,
+                profileId: record.profile_id
+            }
         });
 
         return normalized;
@@ -93,21 +94,21 @@ class ProtocolStorageManager {
         try {
             return JSON.stringify(data.base) === JSON.stringify(this.defaultTemplate.base);
         } catch (error) {
-            console.warn('Unable to compare data against defaults:', error);
+            console.warn('🤔 Default comparison spell misfired:', error);
             return false;
         }
     }
 
     hasMeaningfulCloudData(data) {
         if (!data || !data.base) {
-            console.log('hasMeaningfulCloudData: No data or base property');
+            console.log('☁️ Cloud whispers: No base reality detected');
             return false;
         }
 
         // Check if base has meaningful nested content
         const baseKeys = Object.keys(data.base);
         if (baseKeys.length === 0) {
-            console.log('hasMeaningfulCloudData: base object is empty');
+            console.log('☁️ Cloud whispers: Empty vessel found');
             return false;
         }
 
@@ -126,17 +127,17 @@ class ProtocolStorageManager {
         }
 
         if (!hasContent) {
-            console.log('hasMeaningfulCloudData: No meaningful content in nested objects');
+            console.log('☁️ Cloud whispers: Nested chambers echo emptily');
             return false;
         }
 
         // Also compare against defaults if available
         if (this.isDefaultData(data)) {
-            console.log('hasMeaningfulCloudData: Data matches defaults exactly');
+            console.log('☁️ Cloud whispers: Only echoes of defaults remain');
             return false;
         }
 
-        console.log('hasMeaningfulCloudData: Found meaningful content');
+        console.log('☁️ Cloud consciousness: Real memories detected');
         return true;
     }
 
@@ -149,7 +150,7 @@ class ProtocolStorageManager {
             // Create simplified storage object
             const self = this;
             this.supabaseStorage = {
-                async saveProtocolMemory(userId, transformedData) {
+                async saveProtocolMemory(userId, transformedData, profileId = null) {
                     try {
                         // Validate session first
                         if (!self.session?.user?.id) {
@@ -161,19 +162,26 @@ class ProtocolStorageManager {
                             throw new Error('User ID mismatch with authenticated session');
                         }
 
+                        // Validate profile_id is present
+                        const targetProfileId = profileId || transformedData.profile_id || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for save operation');
+                        }
+
                         // Add user_id to the pre-transformed payload
                         const payload = {
                             user_id: userId,
+                            profile_id: targetProfileId,
                             ...transformedData
                         };
 
-                        console.log('Saving protocol memory for user:', userId);
+                        console.log('💾 Crystallizing memories for identity:', targetProfileId);
 
-                        // Use upsert with proper conflict resolution
+                        // Use upsert with proper conflict resolution on user_id + profile_id
                         const { data, error } = await self.supabase
                             .from('protocol_memory')
                             .upsert(payload, {
-                                onConflict: 'user_id',
+                                onConflict: 'user_id,profile_id',
                                 ignoreDuplicates: false
                             })
                             .select();
@@ -185,16 +193,17 @@ class ProtocolStorageManager {
                                 details: error.details,
                                 hint: error.hint,
                                 userId: userId,
+                                profileId: targetProfileId,
                                 sessionExists: !!self.session,
                                 sessionUserId: self.session?.user?.id
                             });
                             throw error;
                         }
 
-                        console.log('Protocol memory saved successfully:', data?.[0]?.id);
+                        console.log('✨ Memory crystal formed:', data?.[0]?.id);
                         return { success: true, data };
                     } catch (error) {
-                        console.error('saveProtocolMemory failed:', error);
+                        console.error('🔥 Memory crystallization failed:', error);
                         return {
                             success: false,
                             error: error.message,
@@ -203,7 +212,7 @@ class ProtocolStorageManager {
                     }
                 },
 
-                async loadProtocolMemory(userId) {
+                async loadProtocolMemory(userId, profileId = null) {
                     try {
                         // Validate session first
                         if (!self.session?.user?.id) {
@@ -215,35 +224,43 @@ class ProtocolStorageManager {
                             throw new Error('User ID mismatch with authenticated session');
                         }
 
-                        console.log('Loading protocol memory for user:', userId);
+                        // Use current profile if none specified
+                        const targetProfileId = profileId || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for load operation');
+                        }
+
+                        console.log('📚 Awakening memories for identity:', targetProfileId);
 
                         const { data, error } = await self.supabase
                             .from('protocol_memory')
                             .select('*')
                             .eq('user_id', userId)
+                            .eq('profile_id', targetProfileId)
                             .maybeSingle();
 
-                        // PGRST116 means no rows found - that's OK for new users
+                        // PGRST116 means no rows found - that's OK for new profiles
                         if (error && error.code !== 'PGRST116') {
                             console.error('Supabase load error:', {
                                 code: error.code,
                                 message: error.message,
                                 details: error.details,
                                 hint: error.hint,
-                                userId: userId
+                                userId: userId,
+                                profileId: targetProfileId
                             });
                             throw error;
                         }
 
                         if (data) {
-                            console.log('Protocol memory loaded successfully:', data.id);
+                            console.log('✨ Memory awakening complete:', data.id);
                         } else {
-                            console.log('No existing protocol memory found for user (new user)');
+                            console.log('🌱 New identity - no memories yet to awaken');
                         }
 
                         return { success: true, data };
                     } catch (error) {
-                        console.error('loadProtocolMemory failed:', error);
+                        console.error('📚 Memory awakening ritual failed:', error);
                         return {
                             success: false,
                             error: error.message,
@@ -262,7 +279,7 @@ class ProtocolStorageManager {
         if (this.mode === 'demo') {
             // Check if data was already loaded in constructor
             if (this.data && Object.keys(this.data).length > 0) {
-                console.log('📋 Storage Manager: Data already loaded in constructor, skipping redundant load');
+                console.log('📋 Memory consciousness already awakened - continuing');
                 return true;
             }
             return this.legacyStorage.load();
@@ -277,14 +294,14 @@ class ProtocolStorageManager {
                     this.syncStatus = 'synced';
                     return true;
                 } else if (cloudData) {
-                    console.log('Cloud data is empty/default - preserving local state');
+                    console.log('☁️ Cloud offers only echoes - keeping local wisdom');
                     return this.legacyStorage.load();
                 } else {
                     // No cloud data, fallback to localStorage
                     return this.legacyStorage.load();
                 }
             } catch (error) {
-                console.error('Cloud load failed:', error);
+                console.error('☁️ Cloud communion failed:', error);
                 this.syncStatus = 'error';
                 // Fallback to localStorage
                 return this.legacyStorage.load();
@@ -312,14 +329,14 @@ class ProtocolStorageManager {
                 const cloudResult = await this.saveToSupabase(this.data);
                 if (cloudResult.success) {
                     this.syncStatus = 'synced';
-                    console.log('Cloud save successful');
+                    console.log('☁️ Memories ascended to cloud consciousness');
                 } else {
                     this.syncStatus = 'error';
-                    console.error('Cloud save failed:', cloudResult.error);
+                    console.error('☁️ Cloud rejected our memories:', cloudResult.error);
                     // Don't fail the overall save if cloud fails - localStorage still worked
                 }
             } catch (error) {
-                console.error('Cloud save error:', error);
+                console.error('☁️ Cloud ascension ritual failed:', error);
                 this.syncStatus = 'error';
                 // Don't fail the overall save if cloud fails - localStorage still worked
             }
@@ -368,26 +385,26 @@ class ProtocolStorageManager {
                 // Migrate local data to cloud (only once)
                 this.migrationAttempted = true;
                 this.syncStatus = 'syncing';
-                console.log('Starting migration to cloud storage...');
+                console.log('🚀 Beginning ascension to cloud consciousness...');
 
                 const success = await this.migrateToCloud();
                 if (success) {
                     this.syncStatus = 'synced';
-                    console.log('Migration completed successfully');
+                    console.log('✨ Ascension to cloud consciousness complete');
                 } else {
                     this.syncStatus = 'error';
-                    console.error('Migration failed, staying in error state');
+                    console.error('🌊 Ascension turbulence - remaining earthbound');
                     throw new Error('Migration failed');
                 }
             } else if (newMode === 'cloud' && this.session && this.migrationAttempted) {
                 // Already migrated, just load from cloud
-                console.log('Migration already attempted, loading from cloud...');
+                console.log('☁️ Already ascended - communing with cloud wisdom...');
                 try {
                     const success = await this.load();
                     this.syncStatus = success ? 'synced' : 'error';
                     if (!success) throw new Error('Failed to load from cloud');
                 } catch (error) {
-                    console.error('Error loading from cloud:', error);
+                    console.error('☁️ Cloud communion interrupted:', error);
                     this.syncStatus = 'error';
                     throw error;
                 }
@@ -401,9 +418,20 @@ class ProtocolStorageManager {
             // Rollback on failure
             this.mode = oldMode;
             this.syncStatus = 'error';
-            console.error('Mode switch failed:', error);
+            console.error('🔄 Reality shift malfunction:', error);
             return false;
         }
+    }
+
+    // Set current profile
+    setCurrentProfile(profileId) {
+        this.currentProfileId = profileId;
+        console.log('🎭 Identity focus shifted to:', profileId);
+    }
+
+    // Get current profile
+    getCurrentProfile() {
+        return this.currentProfileId;
     }
 
     // Set authentication session
@@ -411,6 +439,7 @@ class ProtocolStorageManager {
         this.session = session;
         if (!session) {
             this.migrationAttempted = false; // Reset for next user
+            this.currentProfileId = null; // Clear profile on logout
         }
 
         if (session) {
@@ -452,7 +481,7 @@ class ProtocolStorageManager {
         }
 
         // Enhanced debug logging to track data pipeline
-        console.log('🔍 saveToSupabase DEBUG:', {
+        console.log('🔍 Cloud ascension debug portal:', {
             receivedData: data,
             dataBase: data?.base,
             dataBaseKeys: data?.base ? Object.keys(data.base) : 'undefined',
@@ -468,7 +497,7 @@ class ProtocolStorageManager {
 
         // Transform app data to Supabase format using helper
         const transformedData = this.transformForSupabase(data);
-        console.log('🔄 Saving to Supabase:', {
+        console.log('🔄 Crystallizing memories in cloud:', {
             userId: this.session.user.id,
             payload: transformedData,
             payloadBaseData: transformedData.base_data,
@@ -479,11 +508,12 @@ class ProtocolStorageManager {
 
         const result = await this.supabaseStorage.saveProtocolMemory(
             this.session.user.id,
-            transformedData
+            transformedData,
+            this.currentProfileId
         );
 
         if (!result.success) {
-            console.error('saveToSupabase failed:', result.error);
+            console.error('☁️ Cloud crystallization failed:', result.error);
             return { success: false, error: result.error, code: result.code };
         }
 
@@ -501,7 +531,8 @@ class ProtocolStorageManager {
         }
 
         const result = await this.supabaseStorage.loadProtocolMemory(
-            this.session.user.id
+            this.session.user.id,
+            this.currentProfileId
         );
 
         if (!result.success) {
@@ -514,13 +545,13 @@ class ProtocolStorageManager {
 
         // Transform Supabase data back to app format using helper
         if (result.data) {
-            console.log('📥 Loading from Supabase:', {
+            console.log('📥 Awakening cloud memories:', {
                 userId: this.session.user.id,
                 rawData: result.data
             });
 
             const normalized = this.normalizeFromSupabase(result.data);
-            console.log('✅ Normalized data:', normalized);
+            console.log('✨ Cloud memories normalized:', normalized);
             return normalized;
         }
 
@@ -534,7 +565,7 @@ class ProtocolStorageManager {
             const localData = JSON.parse(JSON.stringify(this.data || {}));
 
             // Enhanced logging to verify we have actual data
-            console.log('🚀 Migration: Starting with data:', {
+            console.log('🚀 Ascension ritual begins with data:', {
                 hasLocalData: !!localData,
                 localDataKeys: localData ? Object.keys(localData) : [],
                 localDataBase: localData?.base || {},
@@ -545,7 +576,7 @@ class ProtocolStorageManager {
             // Create backup of local data before migration
             const backupKey = `protocol_memory_backup_${Date.now()}`;
             localStorage.setItem(backupKey, JSON.stringify(localData));
-            console.log(`Local data backed up as: ${backupKey}`);
+            console.log(`🗄️ Local memories preserved as: ${backupKey}`);
 
             // Try to load existing cloud data
             let cloudData = null;
@@ -555,13 +586,13 @@ class ProtocolStorageManager {
                     cloudData = null;
                 }
             } catch (error) {
-                console.log('No existing cloud data found, proceeding with local data only');
+                console.log('☁️ Virgin cloud - ascending with local wisdom only');
             }
 
             let mergedData;
             if (cloudData && Object.keys(cloudData).length > 0) {
                 // Smart merge: prefer local data (most recent user work) but preserve any cloud-only data
-                console.log('Merging local and cloud data...');
+                console.log('🌊 Weaving local and cloud consciousness together...');
                 mergedData = this.legacyStorage.deepMerge(cloudData, localData);
 
                 // Handle special cases for arrays (tasks, notes, etc.) using correct normalized paths
@@ -586,7 +617,7 @@ class ProtocolStorageManager {
                 }
             } else {
                 // No cloud data, use local data as-is
-                console.log('No cloud data to merge, using local data');
+                console.log('☁️ Cloud offers silence - embracing local wisdom');
                 mergedData = localData;
             }
 
@@ -606,16 +637,16 @@ class ProtocolStorageManager {
                 this.legacyStorage.data = mergedData;
                 this.data = this.legacyStorage.data;  // Keep reference in sync
                 this.legacyStorage.save();
-                console.log('Migration to cloud completed successfully');
+                console.log('✨ Ascension to cloud consciousness complete');
                 return true;
             } else {
                 // Cloud save failed, don't overwrite local data
                 const errorMsg = saveResult?.error || 'Unknown cloud save error';
-                console.error('Cloud save failed during migration:', errorMsg);
+                console.error('☁️ Cloud rejected ascension:', errorMsg);
                 throw new Error(`Cloud save failed: ${errorMsg}`);
             }
         } catch (error) {
-            console.error('Migration to cloud failed:', error);
+            console.error('🌊 Ascension ritual failed:', error);
             this.syncStatus = 'error';
             return false;
         }

@@ -16,13 +16,13 @@ export class AuthManager {
       });
 
       if (error) {
-        console.error('Magic link error:', error);
+        console.error('🔮 Magic link spell misfired:', error);
         return { success: false, error: error.message };
       }
 
       return { success: true };
     } catch (error) {
-      console.error('Magic link failed:', error);
+      console.error('🔮 Magic portal collapsed:', error);
       return { success: false, error: error.message };
     }
   }
@@ -32,14 +32,14 @@ export class AuthManager {
       const { data: { session }, error } = await supabase.auth.getSession();
 
       if (error) {
-        console.error('Get session error:', error);
+        console.error('🕰️ Session oracle confused:', error);
         return null;
       }
 
       this.currentSession = session;
       return session;
     } catch (error) {
-      console.error('Get session failed:', error);
+      console.error('🕰️ Session divination failed:', error);
       return null;
     }
   }
@@ -49,14 +49,14 @@ export class AuthManager {
       const { error } = await supabase.auth.signOut();
 
       if (error) {
-        console.error('Sign out error:', error);
+        console.error('👋 Farewell ritual interrupted:', error);
         return { success: false, error: error.message };
       }
 
       this.currentSession = null;
       return { success: true };
     } catch (error) {
-      console.error('Sign out failed:', error);
+      console.error('👋 Departure ceremony failed:', error);
       return { success: false, error: error.message };
     }
   }

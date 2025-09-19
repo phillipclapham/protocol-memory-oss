@@ -170,6 +170,33 @@
     font-size: 14px;
     min-height: 44px;
   }
+
+  /* Energy buttons mobile optimization */
+  .energy-btn {
+    padding: 12px;
+    min-width: 60px;
+    min-height: 44px;
+    font-size: 13px;
+    border-radius: 4px;
+  }
+
+  /* Energy levels form group - stack vertically on mobile */
+  .form-group.energy-levels {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .form-group.energy-levels > div {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .form-group.energy-levels label {
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
 }
 
 /* Mobile and Tablet (max-width: 768px) */

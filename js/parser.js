@@ -26,7 +26,7 @@ class ResponseParser {
             const updates = JSON.parse(jsonStr);
             return updates;
         } catch (e) {
-            console.error('JSON Parse error:', e);
+            console.error('🤔 AI response speaks in tongues:', e);
             throw new Error('Could not parse AI response as JSON: ' + e.message);
         }
     }
@@ -46,7 +46,7 @@ class ResponseParser {
             
             return true;
         } catch (e) {
-            console.error('Apply updates error:', e);
+            console.error('🎭 Update spell misfired:', e);
             throw new Error('Failed to apply updates: ' + e.message);
         }
     }
@@ -69,7 +69,7 @@ class ResponseParser {
         const hasValidKeys = Object.keys(updates).some(key => validTopLevelKeys.includes(key));
         
         if (!hasValidKeys) {
-            console.warn('Updates do not appear to follow Protocol Memory structure');
+            console.warn('🎭 This doesn\'t look like Protocol Memory format...');
         }
         
         return true;
