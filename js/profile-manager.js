@@ -246,6 +246,12 @@ class ProfileManager {
                 console.log('🔄 Synchronizing data references...');
                 this.storageManager.data = this.storageManager.legacyStorage.data;
 
+                // Convert template data structure to storage format if needed
+                if (this.storageManager.data?.base) {
+                    console.log('🔄 Converting template data structure for compatibility...');
+                    this.storageManager.data.base = this.storageManager.convertTemplateStructureToStorageFormat(this.storageManager.data.base);
+                }
+
                 // Populate forms with new profile data
                 console.log('📝 Populating forms with profile data...');
                 this.storageManager.populateForms();

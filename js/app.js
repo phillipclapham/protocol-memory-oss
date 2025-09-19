@@ -1124,6 +1124,29 @@ class App {
         }
     }
 
+    // Convert template data structure to storage format
+    convertTemplateDataToStorageFormat(templateData) {
+        if (!templateData) return {};
+
+        const converted = {};
+
+        // Convert identity from template structure to storage structure
+        if (templateData.identity) {
+            converted.identity = {
+                identity: `${templateData.identity.role || ''}\n${templateData.identity.style || ''}\n${templateData.identity.background || ''}\n${templateData.identity.goals || ''}`.trim()
+            };
+        }
+
+        // Convert thinking_style from template structure to storage structure
+        if (templateData.thinking_style) {
+            converted.thinking_style = {
+                thinking_style: `${templateData.thinking_style.approach || ''}\n${templateData.thinking_style.depth || ''}\n${templateData.thinking_style.style || ''}`.trim()
+            };
+        }
+
+        return converted;
+    }
+
     // Apply template default data to current profile forms
     applyTemplateDefaultData(defaultData) {
         if (!defaultData) return;

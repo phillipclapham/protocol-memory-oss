@@ -71,9 +71,13 @@ class ProtocolStorageManager {
     // Normalize Supabase data back to app format
     normalizeFromSupabase(record) {
         const defaults = JSON.parse(JSON.stringify(this.defaultTemplate || {}));
+        const baseData = record.base_data || {};
+
+        // Convert template data structure to storage format if needed
+        const convertedBase = this.convertTemplateStructureToStorageFormat(baseData);
 
         const normalized = this.legacyStorage.deepMerge(defaults, {
-            base: record.base_data || {},
+            base: convertedBase,
             customInstructions: record.metadata?.customInstructions || '',
             metadata: {
                 ...(record.metadata || {}),
@@ -83,6 +87,38 @@ class ProtocolStorageManager {
         });
 
         return normalized;
+    }
+
+    // Convert template data structure (separate fields) to storage format (single text fields)
+    convertTemplateStructureToStorageFormat(baseData) {
+        const converted = JSON.parse(JSON.stringify(baseData));
+
+        // Convert identity from template structure to storage structure
+        if (baseData.identity && typeof baseData.identity === 'object' && baseData.identity.role) {
+            // Template structure detected: { role, style, background, goals }
+            converted.identity = {
+                identity: [
+                    baseData.identity.role || '',
+                    baseData.identity.style || '',
+                    baseData.identity.background || '',
+                    baseData.identity.goals || ''
+                ].filter(item => item.trim()).join('\n')
+            };
+        }
+
+        // Convert thinking_style from template structure to storage structure
+        if (baseData.thinking_style && typeof baseData.thinking_style === 'object' && baseData.thinking_style.approach) {
+            // Template structure detected: { approach, depth, style }
+            converted.thinking_style = {
+                thinking_style: [
+                    baseData.thinking_style.approach || '',
+                    baseData.thinking_style.depth || '',
+                    baseData.thinking_style.style || ''
+                ].filter(item => item.trim()).join('\n')
+            };
+        }
+
+        return converted;
     }
 
     // Check if data is actually empty/null (not if it matches template defaults)
