@@ -88,6 +88,9 @@ class App {
         // Initialize notes management
         this.initNotesManagement();
 
+        // Initialize responsive energy button text handling
+        this.setupEnergyButtonResponsive();
+
         // Initialize authentication
         await this.initAuth();
 
@@ -1141,6 +1144,72 @@ class App {
                 parser: !!this.parser
             }
         };
+    }
+
+    // Handle responsive energy button text abbreviation
+    handleEnergyButtonText() {
+        try {
+            const energyButtons = document.querySelectorAll('.energy-btn');
+            const viewportWidth = window.innerWidth;
+            const narrow = viewportWidth <= 400;
+
+            energyButtons.forEach(button => {
+                // Store original text if not already stored
+                if (!button.dataset.originalText) {
+                    button.dataset.originalText = button.textContent.trim();
+                }
+
+                // Apply abbreviated or full text based on viewport width
+                if (narrow) {
+                    const originalText = button.dataset.originalText;
+                    let abbreviatedText;
+
+                    switch (originalText) {
+                        case 'Low':
+                            abbreviatedText = 'L';
+                            break;
+                        case 'Medium':
+                            abbreviatedText = 'M';
+                            break;
+                        case 'High':
+                            abbreviatedText = 'H';
+                            break;
+                        default:
+                            abbreviatedText = originalText; // Fallback
+                    }
+
+                    if (button.textContent !== abbreviatedText) {
+                        button.textContent = abbreviatedText;
+                    }
+                } else {
+                    // Restore original text for wider screens
+                    const originalText = button.dataset.originalText;
+                    if (originalText && button.textContent !== originalText) {
+                        button.textContent = originalText;
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Energy button text handling failed:', error);
+        }
+    }
+
+    setupEnergyButtonResponsive() {
+        // Handle text on initial load with delay to ensure DOM is ready
+        setTimeout(() => {
+            this.handleEnergyButtonText();
+        }, 100);
+
+        // Handle text on window resize with debouncing
+        let resizeTimeout;
+        const handleResize = () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                this.handleEnergyButtonText();
+            }, 250); // 250ms debounce for stability
+        };
+
+        window.addEventListener('resize', handleResize, { passive: true });
     }
 }
 

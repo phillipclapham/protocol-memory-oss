@@ -154,8 +154,12 @@
   color: white;
 }
 
-/* Responsive Design */
+/* Responsive Design - Tablet and below: increase padding for auth bar */
 @media (max-width: 768px) {
+  /* Increase padding to prevent logo overlap */
+  .has-auth-bar {
+    padding-top: 150px !important;
+  }
   .auth-bar {
     padding: 8px 16px;
   }
