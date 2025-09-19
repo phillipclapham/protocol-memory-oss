@@ -237,6 +237,11 @@ class ProfileManager {
             if (this.storageManager) {
                 this.storageManager.setCurrentProfile(profileId);
 
+                // Clear existing data to ensure clean profile isolation
+                console.log('🧹 Clearing previous profile data for clean isolation...');
+                this.storageManager.data = null;
+                this.storageManager.legacyStorage.data = null;
+
                 // Load data for new profile
                 console.log('📚 Awakening identity:', targetProfile.name);
                 const loadResult = await this.storageManager.load();
@@ -246,13 +251,7 @@ class ProfileManager {
                 console.log('🔄 Synchronizing data references...');
                 this.storageManager.data = this.storageManager.legacyStorage.data;
 
-                // Convert template data structure to storage format if needed
-                if (this.storageManager.data?.base) {
-                    console.log('🔄 Converting template data structure for compatibility...');
-                    this.storageManager.data.base = this.storageManager.convertTemplateStructureToStorageFormat(this.storageManager.data.base);
-                }
-
-                // Populate forms with new profile data
+                // Populate forms with new profile data (conversion already handled in normalizeFromSupabase)
                 console.log('📝 Populating forms with profile data...');
                 this.storageManager.populateForms();
                 console.log('✅ Forms populated for profile:', targetProfile.name);

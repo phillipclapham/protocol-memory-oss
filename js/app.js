@@ -62,14 +62,11 @@ class App {
                         '🌙 Evening reflection beginning...';
         console.log(greeting);
 
-        // Load data first
+        // Load data first (forms will be populated after profile is determined in initAuth)
         const loaded = await this.storage.load();
         if (loaded) {
             this.updateStatus('Loaded from localStorage');
         }
-
-        // Populate forms with loaded data
-        this.storage.populateForms();
 
         // Update prompt engine with current data
         this.promptEngine.data = this.storage.data;

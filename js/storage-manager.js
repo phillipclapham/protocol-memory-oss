@@ -93,6 +93,12 @@ class ProtocolStorageManager {
     convertTemplateStructureToStorageFormat(baseData) {
         const converted = JSON.parse(JSON.stringify(baseData));
 
+        // Safety check: if data is already in storage format, don't convert
+        if (baseData.identity?.identity && typeof baseData.identity.identity === 'string') {
+            console.log('🛡️ Data already in storage format - skipping conversion to prevent corruption');
+            return baseData;
+        }
+
         // Convert identity from template structure to storage structure
         if (baseData.identity && typeof baseData.identity === 'object' && baseData.identity.role) {
             // Template structure detected: { role, style, background, goals }
