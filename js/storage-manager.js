@@ -85,18 +85,31 @@ class ProtocolStorageManager {
         return normalized;
     }
 
-    // Check if data is just default data
+    // Check if data is actually empty/null (not if it matches template defaults)
     isDefaultData(data) {
-        if (!data || !data.base || !this.defaultTemplate?.base) {
+        // Return true only for null, undefined, or completely empty data
+        if (!data || !data.base) {
             return true;
         }
 
-        try {
-            return JSON.stringify(data.base) === JSON.stringify(this.defaultTemplate.base);
-        } catch (error) {
-            console.warn('🤔 Default comparison spell misfired:', error);
-            return false;
+        // Check if base has any content at all
+        const baseKeys = Object.keys(data.base);
+        if (baseKeys.length === 0) {
+            return true;
         }
+
+        // Check if all nested objects are empty
+        for (const key of baseKeys) {
+            const value = data.base[key];
+            if (value && typeof value === 'object' && Object.keys(value).length > 0) {
+                return false; // Found content
+            }
+            if (typeof value === 'string' && value.trim().length > 0) {
+                return false; // Found content
+            }
+        }
+
+        return true; // All sections are empty
     }
 
     hasMeaningfulCloudData(data) {
@@ -131,12 +144,7 @@ class ProtocolStorageManager {
             return false;
         }
 
-        // Also compare against defaults if available
-        if (this.isDefaultData(data)) {
-            console.log('☁️ Cloud whispers: Only echoes of defaults remain');
-            return false;
-        }
-
+        // Template-based profile data is meaningful - don't filter it out
         console.log('☁️ Cloud consciousness: Real memories detected');
         return true;
     }
