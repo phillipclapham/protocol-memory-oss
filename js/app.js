@@ -803,8 +803,18 @@ class App {
                 }
 
                 if (event === 'SIGNED_OUT') {
+                    // Save current data to its profile before switching
+                    await this.storage.save();
+
+                    // Switch to demo mode
                     this.profileManager.setSession(null);
                     this.storage.setMode('demo', null);
+
+                    // Set storage to demo profile and load demo data
+                    this.storage.setCurrentProfile('demo-profile');
+                    await this.storage.load(); // Load demo data
+                    this.storage.populateForms(); // Show demo data on screen
+
                     this.updateStatus('Signed out - using local storage');
 
                     // Hide profile UI when signing out
@@ -1005,9 +1015,14 @@ class App {
             profileWrapper.style.display = 'flex';
         }
 
-        // If already initialized, just update the dropdown content and return
+        // If already initialized, still need to show UI and update content
         if (this.profileSwitchingInitialized) {
-            console.log('🔄 Profile switching already initialized - updating dropdown only');
+            console.log('🔄 Profile switching already initialized - updating UI and dropdown');
+            // Still need to show the profile wrapper for authenticated users
+            const profileWrapper = document.querySelector('.profile-wrapper');
+            if (profileWrapper) {
+                profileWrapper.style.display = 'flex';
+            }
             this.updateProfileDropdown();
             return;
         }
