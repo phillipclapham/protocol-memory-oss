@@ -297,12 +297,8 @@ class ProfileManager {
             if (this.storageManager) {
                 this.storageManager.setCurrentProfile(profileId);
 
-                // Clear to empty objects to ensure deepMerge uses loaded data only
-                // This prevents data contamination between profiles
-                this.storageManager.legacyStorage.data = {};
-                this.storageManager.data = {};
-
                 // Load data for new profile (will load from profile-specific key)
+                // The load method now uses replace mode to completely replace data
                 console.log('📚 Awakening identity:', targetProfile.name);
                 const loadResult = await this.storageManager.load();
                 console.log('📊 Data load result:', loadResult ? 'SUCCESS' : 'FAILED');

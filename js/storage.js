@@ -288,16 +288,23 @@ const ProtocolMemory = {
     },
     
     // Load data from localStorage
-    load(storageKey = 'protocolMemory') {
+    load(storageKey = 'protocolMemory', replace = false) {
         try {
             const stored = localStorage.getItem(storageKey);
             if (stored) {
                 const parsed = JSON.parse(stored);
                 // Migrate old structure if needed
                 const migrated = migrateOldStructure(parsed);
-                // Deep merge to preserve structure
-                this.data = this.deepMerge(this.data, migrated);
-                console.log(`📚 Loaded from ${storageKey}`);
+
+                // When replace=true, directly assign instead of merging
+                if (replace) {
+                    this.data = migrated;
+                } else {
+                    // Deep merge to preserve structure
+                    this.data = this.deepMerge(this.data, migrated);
+                }
+
+                console.log(`📚 Loaded from ${storageKey}${replace ? ' (replaced)' : ''}`);
                 return true;
             }
             // No stored data - ensure we have valid default structure

@@ -311,8 +311,9 @@ class ProtocolStorageManager {
         const storageKey = this.getStorageKey();
         console.log(`🔑 Loading from key: ${storageKey}`);
 
-        // Load from profile-specific localStorage key
-        const localResult = this.legacyStorage.load(storageKey);
+        // Load from profile-specific localStorage key with replace mode
+        // Use replace=true to completely replace data when switching profiles
+        const localResult = this.legacyStorage.load(storageKey, true);
 
         // Synchronize data references
         this.data = this.legacyStorage.data;
