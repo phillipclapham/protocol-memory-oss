@@ -1786,6 +1786,24 @@ class ProfileManagementModal {
         this.deleteCancel = document.getElementById('delete-cancel');
         this.deleteConfirm = document.getElementById('delete-confirm');
 
+        // Import Modal
+        this.importBtn = document.getElementById('import-profile-btn');
+        this.importModalOverlay = document.getElementById('profile-import-modal');
+        this.importModalClose = document.getElementById('import-modal-close');
+        this.importModalCancel = document.getElementById('import-modal-cancel');
+        this.importModalConfirm = document.getElementById('import-modal-confirm');
+        this.importFileInput = document.getElementById('import-file-input');
+        this.importFileSelect = document.getElementById('import-file-select');
+        this.importFileName = document.getElementById('import-file-name');
+        this.importPreview = document.getElementById('import-preview');
+        this.importPreviewIcon = document.getElementById('import-preview-icon');
+        this.importPreviewName = document.getElementById('import-preview-name');
+        this.importPreviewType = document.getElementById('import-preview-type');
+        this.importProfileName = document.getElementById('import-profile-name');
+        this.importNameError = document.getElementById('import-name-error');
+
+        this.importData = null;
+
         // Initialize color and icon options for edit modal
         this.initializeEditOptions();
     }
@@ -1803,6 +1821,15 @@ class ProfileManagementModal {
         // Delete Modal
         this.deleteCancel?.addEventListener('click', () => this.closeDeleteModal());
         this.deleteConfirm?.addEventListener('click', () => this.confirmDelete());
+
+        // Import Modal
+        this.importBtn?.addEventListener('click', () => this.openImportModal());
+        this.importModalClose?.addEventListener('click', () => this.closeImportModal());
+        this.importModalCancel?.addEventListener('click', () => this.closeImportModal());
+        this.importModalConfirm?.addEventListener('click', () => this.confirmImport());
+        this.importFileSelect?.addEventListener('click', () => this.importFileInput?.click());
+        this.importFileInput?.addEventListener('change', (e) => this.handleFileSelect(e));
+        this.importProfileName?.addEventListener('input', () => this.validateImportName());
 
         // Click outside to close
         this.modalOverlay?.addEventListener('click', (e) => {
@@ -1931,6 +1958,11 @@ class ProfileManagementModal {
             editBtn.textContent = 'Edit';
             editBtn.addEventListener('click', () => this.editProfile(profile));
 
+            const exportBtn = document.createElement('button');
+            exportBtn.className = 'profile-action-btn export';
+            exportBtn.textContent = 'Export';
+            exportBtn.addEventListener('click', () => this.exportProfile(profile));
+
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'profile-action-btn delete';
             deleteBtn.textContent = 'Delete';
@@ -1938,6 +1970,7 @@ class ProfileManagementModal {
             deleteBtn.addEventListener('click', () => this.deleteProfile(profile));
 
             actions.appendChild(editBtn);
+            actions.appendChild(exportBtn);
             actions.appendChild(deleteBtn);
 
             item.appendChild(info);
@@ -2063,6 +2096,37 @@ class ProfileManagementModal {
         }
     }
 
+    async exportProfile(profile) {
+        try {
+            // Get the profile data
+            const exportData = await this.app.profileManager.exportProfile(profile.id);
+
+            // Add additional metadata
+            exportData.version = '1.0';
+            exportData.profileMetadata = {
+                ...exportData.profileMetadata,
+                color: profile.color || '#10b981',
+                icon: profile.icon || 'home'
+            };
+
+            // Create download
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+
+            const exportFileDefaultName = `protocol-memory-${profile.name.toLowerCase().replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.json`;
+
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+
+            console.log(`✨ Profile "${profile.name}" exported successfully`);
+        } catch (error) {
+            console.error('Failed to export profile:', error);
+            alert('Failed to export profile. Please try again.');
+        }
+    }
+
     deleteProfile(profile) {
         this.profileToDelete = profile;
         this.deleteProfileName.textContent = profile.name;
@@ -2097,6 +2161,156 @@ class ProfileManagementModal {
         } finally {
             this.deleteConfirm.disabled = false;
             this.deleteConfirm.textContent = 'Delete';
+        }
+    }
+
+    // Import Modal Methods
+    openImportModal() {
+        this.importModalOverlay?.classList.add('visible');
+        this.resetImportModal();
+    }
+
+    closeImportModal() {
+        this.importModalOverlay?.classList.remove('visible');
+        this.resetImportModal();
+    }
+
+    resetImportModal() {
+        this.importData = null;
+        this.importFileInput.value = '';
+        this.importFileName.textContent = '';
+        this.importPreview.style.display = 'none';
+        this.importProfileName.value = '';
+        this.importNameError.textContent = '';
+        this.importModalConfirm.disabled = true;
+    }
+
+    handleFileSelect(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (!file.name.endsWith('.json')) {
+            alert('Please select a JSON file');
+            this.importFileInput.value = '';
+            return;
+        }
+
+        this.importFileName.textContent = file.name;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                this.validateAndPreviewImport(data);
+            } catch (error) {
+                alert('Invalid JSON file. Please select a valid Protocol Memory export file.');
+                this.resetImportModal();
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    validateAndPreviewImport(data) {
+        // Validate structure
+        if (!data.profileMetadata || !data.data) {
+            alert('Invalid profile format. Please select a valid Protocol Memory export file.');
+            this.resetImportModal();
+            return;
+        }
+
+        this.importData = data;
+
+        // Show preview
+        this.importPreview.style.display = 'block';
+        this.importPreviewIcon.textContent = this.app.getProfileIcon(data.profileMetadata.icon || 'home');
+        this.importPreviewIcon.style.backgroundColor = data.profileMetadata.color || '#10b981';
+        this.importPreviewName.textContent = data.profileMetadata.name || 'Unknown Profile';
+        this.importPreviewType.textContent = `Type: ${data.profileMetadata.type || 'custom'}`;
+
+        // Set suggested name
+        this.importProfileName.value = this.generateImportName(data.profileMetadata.name);
+        this.validateImportName();
+    }
+
+    generateImportName(baseName) {
+        const existingNames = this.profiles.map(p => p.name.toLowerCase());
+        let name = baseName;
+        let counter = 1;
+
+        while (existingNames.includes(name.toLowerCase())) {
+            name = `${baseName} (${counter})`;
+            counter++;
+        }
+
+        return name;
+    }
+
+    async validateImportName() {
+        const name = this.importProfileName.value.trim();
+
+        if (!name) {
+            this.importNameError.textContent = 'Name is required';
+            this.importModalConfirm.disabled = true;
+            return false;
+        }
+
+        const existingNames = this.profiles.map(p => p.name.toLowerCase());
+        if (existingNames.includes(name.toLowerCase())) {
+            this.importNameError.textContent = 'A profile with this name already exists';
+            this.importModalConfirm.disabled = true;
+            return false;
+        }
+
+        this.importNameError.textContent = '';
+        this.importModalConfirm.disabled = false;
+        return true;
+    }
+
+    async confirmImport() {
+        if (!this.importData || !await this.validateImportName()) return;
+
+        try {
+            this.importModalConfirm.disabled = true;
+            this.importModalConfirm.textContent = 'Importing...';
+
+            const profileName = this.importProfileName.value.trim();
+            const profileType = this.importData.profileMetadata.type || 'custom';
+
+            // Create new profile
+            const newProfile = await this.app.profileManager.createProfile(profileName, profileType, {
+                avatarColor: this.importData.profileMetadata.color || '#10b981',
+                avatarIcon: this.importData.profileMetadata.icon || 'home'
+            });
+
+            // Switch to new profile to load data
+            await this.app.profileManager.switchProfile(newProfile.id);
+
+            // Import the data
+            const importSuccess = this.app.profileManager.storageManager.legacyStorage.import(this.importData.data, true);
+
+            if (importSuccess) {
+                // Save the imported data
+                await this.app.profileManager.storageManager.save();
+
+                // Reload profiles and refresh UI
+                await this.loadProfiles();
+                this.renderProfileList();
+                await this.app.updateProfileDropdown();
+
+                // Update main UI
+                this.app.updateProfileUI(newProfile);
+
+                this.closeImportModal();
+                console.log(`✨ Profile "${profileName}" imported successfully`);
+            } else {
+                throw new Error('Failed to import profile data');
+            }
+        } catch (error) {
+            console.error('Import failed:', error);
+            alert('Failed to import profile. Please try again.');
+        } finally {
+            this.importModalConfirm.disabled = false;
+            this.importModalConfirm.textContent = 'Import Profile';
         }
     }
 }

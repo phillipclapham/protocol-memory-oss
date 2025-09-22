@@ -446,29 +446,67 @@ class ProfileManager {
             throw new Error('No profile to export');
         }
 
-        // Switch to profile temporarily if needed
-        const wasCurrentProfile = this.currentProfile?.id === targetProfileId;
-        if (!wasCurrentProfile) {
-            await this.switchProfile(targetProfileId);
-        }
-
-        // Export current storage data
-        const exportData = this.storageManager?.export() || {};
-
-        // Add profile metadata
+        const originalProfileId = this.currentProfile?.id;
         const profile = this.profiles.find(p => p.id === targetProfileId);
-        exportData.profileMetadata = {
-            name: profile?.name,
-            type: profile?.type,
-            exportedAt: new Date().toISOString()
-        };
 
-        // Switch back if needed
-        if (!wasCurrentProfile && this.currentProfile) {
-            await this.switchProfile(this.currentProfile.id);
+        if (!profile) {
+            throw new Error('Profile not found');
         }
 
-        return exportData;
+        try {
+            // Switch to profile if needed
+            if (originalProfileId !== targetProfileId) {
+                await this.switchProfile(targetProfileId);
+            }
+
+            // Get current data from storage manager
+            if (this.storageManager) {
+                // Update from forms to ensure we have latest data
+                this.storageManager.updateFromForms();
+            }
+
+            // Get the current data structure
+            const currentData = this.storageManager?.data || this.storageManager?.legacyStorage?.data || {};
+
+            // Create export data structure
+            const exportData = {
+                version: '1.0',
+                exportedAt: new Date().toISOString(),
+                profileMetadata: {
+                    name: profile.name,
+                    type: profile.type,
+                    color: profile.color,
+                    icon: profile.icon,
+                    originalId: profile.id
+                },
+                data: {
+                    base: currentData.base || {},
+                    customInstructions: currentData.customInstructions || {},
+                    metadata: {
+                        ...currentData.metadata,
+                        exportedFrom: profile.name,
+                        exportDate: new Date().toISOString()
+                    }
+                }
+            };
+
+            // Switch back if needed
+            if (originalProfileId && originalProfileId !== targetProfileId) {
+                await this.switchProfile(originalProfileId);
+            }
+
+            return exportData;
+        } catch (error) {
+            // Try to switch back on error
+            if (originalProfileId && this.currentProfile?.id !== originalProfileId) {
+                try {
+                    await this.switchProfile(originalProfileId);
+                } catch (switchError) {
+                    console.error('Failed to switch back to original profile:', switchError);
+                }
+            }
+            throw error;
+        }
     }
 }
 

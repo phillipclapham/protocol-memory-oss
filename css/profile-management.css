@@ -3,6 +3,162 @@
  * Beautiful interface for managing profiles
  */
 
+/* Import Button in Modal Header */
+.btn-import {
+  position: absolute;
+  right: 48px;
+  top: 20px;
+  padding: 8px 16px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Courier New', monospace;
+}
+
+.btn-import:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* Import Modal Styles */
+.import-section {
+  text-align: center;
+  padding: 20px;
+}
+
+.import-description {
+  color: #6b7280;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.btn-file-select {
+  padding: 10px 24px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: 'Courier New', monospace;
+}
+
+.btn-file-select:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.file-name-display {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #4b5563;
+  font-style: italic;
+}
+
+/* Import Preview */
+.import-preview {
+  padding: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.import-preview h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 16px;
+  font-family: 'Courier New', monospace;
+}
+
+.import-preview-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.import-preview-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.import-preview-avatar span {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.import-preview-details {
+  flex: 1;
+}
+
+.import-preview-name {
+  font-weight: 600;
+  color: #1f2937;
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.import-preview-type {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.import-name-section {
+  margin-top: 20px;
+}
+
+.import-name-section label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 8px;
+  font-family: 'Courier New', monospace;
+}
+
+#import-profile-name {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Courier New', monospace;
+  transition: all 0.2s ease;
+}
+
+#import-profile-name:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.import-error {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 6px;
+  min-height: 16px;
+}
+
 /* Manage Profiles Button */
 .manage-profiles-btn {
   width: 100%;
@@ -125,6 +281,16 @@
   background: #f3f4f6;
   color: #4b5563;
   border-color: #9ca3af;
+}
+
+.profile-action-btn.export {
+  color: #06b6d4;
+  border-color: #a5f3fc;
+}
+
+.profile-action-btn.export:hover {
+  background: #ecfeff;
+  border-color: #06b6d4;
 }
 
 .profile-action-btn.delete {
