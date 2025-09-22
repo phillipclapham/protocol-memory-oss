@@ -288,15 +288,16 @@ const ProtocolMemory = {
     },
     
     // Load data from localStorage
-    load() {
+    load(storageKey = 'protocolMemory') {
         try {
-            const stored = localStorage.getItem('protocolMemory');
+            const stored = localStorage.getItem(storageKey);
             if (stored) {
                 const parsed = JSON.parse(stored);
                 // Migrate old structure if needed
                 const migrated = migrateOldStructure(parsed);
                 // Deep merge to preserve structure
                 this.data = this.deepMerge(this.data, migrated);
+                console.log(`📚 Loaded from ${storageKey}`);
                 return true;
             }
             // No stored data - ensure we have valid default structure
@@ -306,7 +307,7 @@ const ProtocolMemory = {
             }
             return false;
         } catch (e) {
-            console.error('💔 Memory slipped from localStorage:', e);
+            console.error(`💔 Memory slipped from ${storageKey}:`, e);
             // On error, ensure we have valid default structure
             if (!this.data || !this.data.base) {
                 this.data = this.getDefaultData();
@@ -316,24 +317,24 @@ const ProtocolMemory = {
     },
     
     // Save data to localStorage
-    save() {
+    save(storageKey = 'protocolMemory') {
         try {
             this.data.metadata.lastUpdated = new Date().toISOString();
-            localStorage.setItem('protocolMemory', JSON.stringify(this.data));
+            localStorage.setItem(storageKey, JSON.stringify(this.data));
 
-            // Save count milestone tracking
+            // Save count milestone tracking (global across all profiles)
             const saveCount = parseInt(localStorage.getItem('pm_save_count') || '0') + 1;
             localStorage.setItem('pm_save_count', saveCount);
             console.log(
                 saveCount === 1 ? '🎉 First memory! Welcome to Protocol Memory' :
                 saveCount === 100 ? '🏆 100th save! You\'re building something special' :
                 saveCount === 1000 ? '🌟 1000 memories! You absolute legend' :
-                `💾 Memory #${saveCount} crystallized`
+                `💾 Memory #${saveCount} crystallized to ${storageKey}`
             );
 
             return true;
         } catch (e) {
-            console.error('💾 Failed to crystallize memory:', e);
+            console.error(`💾 Failed to crystallize memory to ${storageKey}:`, e);
             return false;
         }
     },

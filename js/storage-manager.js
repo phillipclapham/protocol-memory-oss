@@ -28,18 +28,11 @@ class ProtocolStorageManager {
             ? this.legacyStorage.getDefaultData()
             : {};
 
-        // CRITICAL: Load localStorage data immediately in constructor
-        // This ensures we have actual user data before any auth/migration happens
-        console.log('🔧 Awakening storage consciousness...');
-        const loadSuccess = this.legacyStorage.load();
-        if (loadSuccess) {
-            console.log('✨ Local memories awakened successfully');
-            this.data = this.legacyStorage.data;
-        } else {
-            console.log('🌱 Fresh slate - weaving default memories...');
-            this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
-            this.legacyStorage.data = this.data;
-        }
+        // Don't load data in constructor - wait for profile to be set
+        // This ensures we load from the correct profile-specific key
+        console.log('🔧 Storage manager initialized - waiting for profile...');
+        this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
+        this.legacyStorage.data = this.data;
 
         // Initialize Supabase if available
         this.initSupabase();
@@ -312,52 +305,36 @@ class ProtocolStorageManager {
         }
     }
 
-    // Load data from storage - OFFLINE FIRST
+    // Load data from storage - OFFLINE FIRST with profile isolation
     async load() {
-        // ALWAYS load from localStorage first - it's our primary storage
-        const localResult = this.legacyStorage.load();
+        // Get the correct storage key for current profile
+        const storageKey = this.getStorageKey();
+        console.log(`🔑 Loading from key: ${storageKey}`);
+
+        // Load from profile-specific localStorage key
+        const localResult = this.legacyStorage.load(storageKey);
 
         // Synchronize data references
         this.data = this.legacyStorage.data;
 
-        // If we have local data, we're good - that's our source of truth
-        if (localResult && this.data && Object.keys(this.data).length > 0) {
-            console.log('💾 Local memories are primary - loaded successfully');
-
-            // If authenticated and no local data for this profile, check cloud for initial sync
-            if (this.mode === 'cloud' && this.session && this.isDefaultData(this.data)) {
-                try {
-                    console.log('☁️ No local data for profile - checking cloud for initial sync...');
-                    const cloudData = await this.loadFromSupabase();
-                    if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
-                        // Only use cloud data if local is truly empty
-                        this.legacyStorage.data = cloudData;
-                        this.data = cloudData;
-                        this.legacyStorage.save();  // Save to localStorage
-                        this.syncStatus = 'synced';
-                        console.log('☁️ Initial sync from cloud complete');
-                        return true;
-                    }
-                } catch (error) {
-                    console.log('☁️ Cloud check failed, continuing with local:', error.message);
-                }
-            }
-
+        // If we have local data for this profile, use it
+        if (localResult && this.data && !this.isDefaultData(this.data)) {
+            console.log(`💾 Profile data loaded from ${storageKey}`);
             return true;
         }
 
-        // No local data at all - check cloud if authenticated
-        if (this.mode === 'cloud' && this.session) {
+        // No local data for this profile - check cloud if authenticated
+        if (this.mode === 'cloud' && this.session && this.currentProfileId && this.currentProfileId !== 'demo-profile') {
             try {
-                console.log('🌱 No local memories - checking cloud...');
+                console.log(`🌱 No local data for profile ${this.currentProfileId} - checking cloud...`);
                 const cloudData = await this.loadFromSupabase();
                 if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
-                    // Populate localStorage from cloud
+                    // Populate profile-specific localStorage from cloud
                     this.legacyStorage.data = cloudData;
                     this.data = cloudData;
-                    this.legacyStorage.save();
+                    this.legacyStorage.save(storageKey);  // Save to profile-specific key
                     this.syncStatus = 'synced';
-                    console.log('☁️ Restored from cloud backup');
+                    console.log(`☁️ Profile ${this.currentProfileId} restored from cloud`);
                     return true;
                 }
             } catch (error) {
@@ -367,33 +344,32 @@ class ProtocolStorageManager {
         }
 
         // If we get here, initialize with defaults
-        if (!this.data || Object.keys(this.data).length === 0) {
-            console.log('🌱 Initializing with default template');
-            this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
-            this.legacyStorage.data = this.data;
-            this.legacyStorage.save();
-            return true;
-        }
-
-        return localResult;
+        console.log(`🌱 Initializing ${storageKey} with default template`);
+        this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
+        this.legacyStorage.data = this.data;
+        this.legacyStorage.save(storageKey);  // Save to profile-specific key
+        return true;
     }
 
-    // Save data to storage - OFFLINE FIRST
+    // Save data to storage - OFFLINE FIRST with profile isolation
     async save() {
-        // ALWAYS save to localStorage first - it's our primary storage
-        const localSuccess = this.legacyStorage.save();
+        // Get the correct storage key for current profile
+        const storageKey = this.getStorageKey();
+
+        // Save to profile-specific localStorage key
+        const localSuccess = this.legacyStorage.save(storageKey);
 
         if (!localSuccess) {
-            console.error('💾 Local save failed - this should never happen');
+            console.error(`💾 Local save failed for ${storageKey}`);
             return false;
         }
 
         // Ensure data reference is synchronized
         this.data = this.legacyStorage.data;
-        console.log('💾 Local memories preserved (primary storage)');
+        console.log(`💾 Profile data saved to ${storageKey}`);
 
         // If authenticated, also backup to cloud (non-blocking)
-        if (this.mode === 'cloud' && this.session) {
+        if (this.mode === 'cloud' && this.session && this.currentProfileId !== 'demo-profile') {
             // Fire and forget - cloud is just backup
             this.syncToCloudAsync().catch(error => {
                 console.log('☁️ Cloud backup failed (non-critical):', error.message);
@@ -489,6 +465,16 @@ class ProtocolStorageManager {
             console.error('🔄 Mode switch failed:', error);
             return false;
         }
+    }
+
+    // Get storage key for current profile
+    getStorageKey() {
+        // Demo mode or no profile: use demo key
+        if (!this.currentProfileId || this.currentProfileId === 'demo-profile') {
+            return 'protocolMemory-demo';
+        }
+        // Authenticated mode: use profile-specific key
+        return `protocolMemory-${this.currentProfileId}`;
     }
 
     // Set current profile

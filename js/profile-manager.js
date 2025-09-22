@@ -297,14 +297,10 @@ class ProfileManager {
             if (this.storageManager) {
                 this.storageManager.setCurrentProfile(profileId);
 
-                // Clear existing data to ensure clean profile isolation
-                console.log('🧹 Clearing previous profile data for clean isolation...');
-                // Don't set to null - use a valid empty structure to prevent undefined errors
-                const emptyData = this.storageManager.legacyStorage.getDefaultData();
-                this.storageManager.data = emptyData;
-                this.storageManager.legacyStorage.data = emptyData;
+                // Don't clear data before loading - let load() handle initialization
+                // This ensures we don't overwrite existing profile data
 
-                // Load data for new profile
+                // Load data for new profile (will load from profile-specific key)
                 console.log('📚 Awakening identity:', targetProfile.name);
                 const loadResult = await this.storageManager.load();
                 console.log('📊 Data load result:', loadResult ? 'SUCCESS' : 'FAILED');
@@ -313,7 +309,7 @@ class ProfileManager {
                 console.log('🔄 Synchronizing data references...');
                 this.storageManager.data = this.storageManager.legacyStorage.data;
 
-                // Populate forms with new profile data (conversion already handled in normalizeFromSupabase)
+                // Populate forms with new profile data
                 console.log('📝 Populating forms with profile data...');
                 this.storageManager.populateForms();
                 console.log('✅ Forms populated for profile:', targetProfile.name);
@@ -341,6 +337,10 @@ class ProfileManager {
             // Set the profile in storage manager
             if (this.storageManager) {
                 this.storageManager.setCurrentProfile('demo-profile');
+                // Load demo data
+                await this.storageManager.load();
+                // Populate forms with demo data
+                this.storageManager.populateForms();
             }
 
             return true;
@@ -354,13 +354,18 @@ class ProfileManager {
                 // New user - convert demo profile to Personal
                 console.log('👋 Welcome! Converting your demo profile to Personal...');
 
-                // Check if we have existing localStorage data (from demo mode)
-                const hasLocalData = this.storageManager &&
-                    this.storageManager.data &&
-                    !this.storageManager.isDefaultData(this.storageManager.data);
+                // First, check if we have demo data to migrate
+                let demoData = null;
+                const demoKey = 'protocolMemory-demo';
 
-                if (hasLocalData) {
-                    console.log('💾 Found existing demo data - preserving it in Personal profile');
+                try {
+                    const demoStored = localStorage.getItem(demoKey);
+                    if (demoStored) {
+                        demoData = JSON.parse(demoStored);
+                        console.log('💾 Found demo data to migrate');
+                    }
+                } catch (e) {
+                    console.log('📦 No demo data to migrate');
                 }
 
                 // Create Personal profile
@@ -370,13 +375,26 @@ class ProfileManager {
                     isDefault: true
                 });
 
-                // Switch to the new profile (this will keep using same localStorage)
+                // Switch to the new profile
                 await this.switchProfile(defaultProfile.id);
 
-                // The localStorage data is already there - just sync it to cloud
-                if (hasLocalData && this.storageManager) {
-                    console.log('💾 Demo data migrated to Personal profile - syncing to cloud...');
-                    await this.storageManager.save(); // This will sync to cloud
+                // If we had demo data, migrate it to the Personal profile
+                if (demoData && this.storageManager) {
+                    console.log('🔄 Migrating demo data to Personal profile...');
+
+                    // Set the demo data as current data
+                    this.storageManager.legacyStorage.data = demoData;
+                    this.storageManager.data = demoData;
+
+                    // Save to the Personal profile's key (and sync to cloud)
+                    await this.storageManager.save();
+
+                    // Clear the demo key to avoid confusion
+                    localStorage.removeItem(demoKey);
+                    console.log('✨ Demo data migrated to Personal profile');
+
+                    // Populate forms with migrated data
+                    this.storageManager.populateForms();
                 }
 
                 return true;
