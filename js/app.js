@@ -895,7 +895,8 @@ class App {
     initProfileModal() {
         try {
             this.profileModal = new ProfileCreationModal(this);
-            console.log('✨ Profile creation modal initialized');
+            this.profileManagementModal = new ProfileManagementModal(this);
+            console.log('✨ Profile modals initialized');
         } catch (error) {
             console.error('❌ Failed to initialize profile modal:', error);
         }
@@ -934,6 +935,15 @@ class App {
         if (createProfileBtn) {
             createProfileBtn.addEventListener('click', () => {
                 this.showCreateProfileDialog();
+            });
+        }
+
+        // Add manage profiles button listener
+        const manageProfilesBtn = document.getElementById('manage-profiles-btn');
+        if (manageProfilesBtn) {
+            manageProfilesBtn.addEventListener('click', () => {
+                this.closeProfileDropdown();
+                this.profileManagementModal?.open();
             });
         }
 
@@ -1734,6 +1744,359 @@ class ProfileCreationModal {
         } finally {
             this.modalCreate.classList.remove('loading');
             this.modalCreate.disabled = false;
+        }
+    }
+}
+
+/**
+ * Profile Management Modal
+ * Handles profile editing, renaming, color/icon changes, and deletion
+ */
+class ProfileManagementModal {
+    constructor(app) {
+        this.app = app;
+        this.profiles = [];
+        this.currentProfileId = null;
+        this.editingProfile = null;
+        this.profileToDelete = null;
+
+        this.initializeElements();
+        this.attachEventListeners();
+    }
+
+    initializeElements() {
+        // Management Modal
+        this.modalOverlay = document.getElementById('profile-management-modal');
+        this.modalClose = document.getElementById('management-modal-close');
+        this.modalDone = document.getElementById('management-modal-done');
+        this.profileList = document.getElementById('profile-management-list');
+
+        // Edit Modal
+        this.editModalOverlay = document.getElementById('profile-edit-modal');
+        this.editModalClose = document.getElementById('edit-modal-close');
+        this.editModalCancel = document.getElementById('edit-modal-cancel');
+        this.editModalSave = document.getElementById('edit-modal-save');
+        this.editProfileName = document.getElementById('edit-profile-name');
+        this.editColorPicker = document.getElementById('edit-color-picker');
+        this.editIconPicker = document.getElementById('edit-icon-picker');
+
+        // Delete Modal
+        this.deleteModalOverlay = document.getElementById('delete-confirmation-modal');
+        this.deleteProfileName = document.getElementById('delete-profile-name');
+        this.deleteCancel = document.getElementById('delete-cancel');
+        this.deleteConfirm = document.getElementById('delete-confirm');
+
+        // Initialize color and icon options for edit modal
+        this.initializeEditOptions();
+    }
+
+    attachEventListeners() {
+        // Management Modal
+        this.modalClose?.addEventListener('click', () => this.close());
+        this.modalDone?.addEventListener('click', () => this.close());
+
+        // Edit Modal
+        this.editModalClose?.addEventListener('click', () => this.closeEditModal());
+        this.editModalCancel?.addEventListener('click', () => this.closeEditModal());
+        this.editModalSave?.addEventListener('click', () => this.saveProfileChanges());
+
+        // Delete Modal
+        this.deleteCancel?.addEventListener('click', () => this.closeDeleteModal());
+        this.deleteConfirm?.addEventListener('click', () => this.confirmDelete());
+
+        // Click outside to close
+        this.modalOverlay?.addEventListener('click', (e) => {
+            if (e.target === this.modalOverlay) {
+                this.close();
+            }
+        });
+
+        this.editModalOverlay?.addEventListener('click', (e) => {
+            if (e.target === this.editModalOverlay) {
+                this.closeEditModal();
+            }
+        });
+
+        this.deleteModalOverlay?.addEventListener('click', (e) => {
+            if (e.target === this.deleteModalOverlay) {
+                this.closeDeleteModal();
+            }
+        });
+    }
+
+    initializeEditOptions() {
+        // Colors
+        const colors = [
+            '#10b981', '#3b82f6', '#8b5cf6', '#f59e0b', '#ef4444',
+            '#06b6d4', '#84cc16', '#f97316', '#ec4899', '#6366f1'
+        ];
+
+        this.editColorPicker.innerHTML = '';
+        colors.forEach(color => {
+            const option = document.createElement('div');
+            option.className = 'color-option';
+            option.style.backgroundColor = color;
+            option.dataset.color = color;
+            option.addEventListener('click', () => this.selectEditColor(color));
+            this.editColorPicker.appendChild(option);
+        });
+
+        // Icons
+        const icons = [
+            'home', 'briefcase', 'palette', 'rocket', 'brain', 'lightbulb',
+            'heart', 'star', 'code', 'book', 'music', 'camera'
+        ];
+
+        const iconEmojis = {
+            home: '🏠', briefcase: '💼', palette: '🎨', rocket: '🚀',
+            brain: '🧠', lightbulb: '💡', heart: '❤️', star: '⭐',
+            code: '💻', book: '📚', music: '🎵', camera: '📷'
+        };
+
+        this.editIconPicker.innerHTML = '';
+        icons.forEach(icon => {
+            const option = document.createElement('div');
+            option.className = 'icon-option';
+            option.dataset.icon = icon;
+            option.textContent = iconEmojis[icon];
+            option.addEventListener('click', () => this.selectEditIcon(icon));
+            this.editIconPicker.appendChild(option);
+        });
+    }
+
+    async open() {
+        await this.loadProfiles();
+        this.renderProfileList();
+        this.modalOverlay?.classList.add('visible');
+    }
+
+    close() {
+        this.modalOverlay?.classList.remove('visible');
+    }
+
+    async loadProfiles() {
+        if (!this.app.profileManager) return;
+
+        this.profiles = await this.app.profileManager.getUserProfiles();
+        this.currentProfileId = this.app.profileManager.currentProfile?.id;
+    }
+
+    renderProfileList() {
+        if (!this.profileList) return;
+
+        this.profileList.innerHTML = '';
+
+        this.profiles.forEach(profile => {
+            const item = document.createElement('div');
+            item.className = 'profile-management-item';
+            if (profile.id === this.currentProfileId) {
+                item.classList.add('current');
+            }
+
+            // Profile info section
+            const info = document.createElement('div');
+            info.className = 'profile-info';
+
+            const avatar = document.createElement('div');
+            avatar.className = 'profile-avatar-management';
+            avatar.style.backgroundColor = profile.color || '#10b981';
+            avatar.innerHTML = `<span>${this.app.getProfileIcon(profile.icon)}</span>`;
+
+            const details = document.createElement('div');
+            details.className = 'profile-details';
+
+            const name = document.createElement('div');
+            name.className = 'profile-name-display';
+            name.textContent = profile.name;
+            if (profile.id === this.currentProfileId) {
+                name.innerHTML += '<span class="profile-current-badge">Current</span>';
+            }
+
+            const meta = document.createElement('div');
+            meta.className = 'profile-meta';
+            const createdDate = new Date(profile.created_at);
+            meta.textContent = `Created ${createdDate.toLocaleDateString()}`;
+
+            details.appendChild(name);
+            details.appendChild(meta);
+            info.appendChild(avatar);
+            info.appendChild(details);
+
+            // Actions section
+            const actions = document.createElement('div');
+            actions.className = 'profile-actions-group';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'profile-action-btn';
+            editBtn.textContent = 'Edit';
+            editBtn.addEventListener('click', () => this.editProfile(profile));
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'profile-action-btn delete';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.disabled = this.profiles.length === 1;
+            deleteBtn.addEventListener('click', () => this.deleteProfile(profile));
+
+            actions.appendChild(editBtn);
+            actions.appendChild(deleteBtn);
+
+            item.appendChild(info);
+            item.appendChild(actions);
+            this.profileList.appendChild(item);
+        });
+    }
+
+    editProfile(profile) {
+        this.editingProfile = profile;
+
+        // Set current values
+        this.editProfileName.value = profile.name;
+
+        // Clear previous selections
+        this.editColorPicker.querySelectorAll('.color-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        this.editIconPicker.querySelectorAll('.icon-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+
+        // Set selected color
+        const colorOption = this.editColorPicker.querySelector(`[data-color="${profile.color}"]`);
+        if (colorOption) {
+            colorOption.classList.add('selected');
+            this.selectedEditColor = profile.color;
+        }
+
+        // Set selected icon
+        const iconOption = this.editIconPicker.querySelector(`[data-icon="${profile.icon}"]`);
+        if (iconOption) {
+            iconOption.classList.add('selected');
+            this.selectedEditIcon = profile.icon;
+        }
+
+        this.editModalOverlay?.classList.add('visible');
+    }
+
+    closeEditModal() {
+        this.editModalOverlay?.classList.remove('visible');
+        this.editingProfile = null;
+    }
+
+    selectEditColor(color) {
+        this.editColorPicker.querySelectorAll('.color-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+
+        const option = this.editColorPicker.querySelector(`[data-color="${color}"]`);
+        if (option) {
+            option.classList.add('selected');
+            this.selectedEditColor = color;
+        }
+    }
+
+    selectEditIcon(icon) {
+        this.editIconPicker.querySelectorAll('.icon-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+
+        const option = this.editIconPicker.querySelector(`[data-icon="${icon}"]`);
+        if (option) {
+            option.classList.add('selected');
+            this.selectedEditIcon = icon;
+        }
+    }
+
+    async saveProfileChanges() {
+        if (!this.editingProfile || !this.app.profileManager) return;
+
+        const newName = this.editProfileName.value.trim();
+        if (!newName) {
+            alert('Profile name cannot be empty');
+            return;
+        }
+
+        // Check for duplicate names (excluding current profile)
+        const duplicate = this.profiles.find(p =>
+            p.name.toLowerCase() === newName.toLowerCase() &&
+            p.id !== this.editingProfile.id
+        );
+
+        if (duplicate) {
+            alert('A profile with this name already exists');
+            return;
+        }
+
+        try {
+            this.editModalSave.disabled = true;
+            this.editModalSave.textContent = 'Saving...';
+
+            const updates = {
+                name: newName,
+                color: this.selectedEditColor || this.editingProfile.color,
+                icon: this.selectedEditIcon || this.editingProfile.icon
+            };
+
+            await this.app.profileManager.updateProfile(this.editingProfile.id, updates);
+
+            // Reload profiles and refresh UI
+            await this.loadProfiles();
+            this.renderProfileList();
+
+            // Update main UI if this was the current profile
+            if (this.editingProfile.id === this.currentProfileId) {
+                this.app.updateProfileUI({
+                    ...this.editingProfile,
+                    ...updates
+                });
+            }
+
+            // Update dropdown
+            await this.app.updateProfileDropdown();
+
+            this.closeEditModal();
+        } catch (error) {
+            console.error('Failed to update profile:', error);
+            alert('Failed to update profile. Please try again.');
+        } finally {
+            this.editModalSave.disabled = false;
+            this.editModalSave.textContent = 'Save Changes';
+        }
+    }
+
+    deleteProfile(profile) {
+        this.profileToDelete = profile;
+        this.deleteProfileName.textContent = profile.name;
+        this.deleteModalOverlay?.classList.add('visible');
+    }
+
+    closeDeleteModal() {
+        this.deleteModalOverlay?.classList.remove('visible');
+        this.profileToDelete = null;
+    }
+
+    async confirmDelete() {
+        if (!this.profileToDelete || !this.app.profileManager) return;
+
+        try {
+            this.deleteConfirm.disabled = true;
+            this.deleteConfirm.textContent = 'Deleting...';
+
+            await this.app.profileManager.deleteProfile(this.profileToDelete.id);
+
+            // Reload profiles and refresh UI
+            await this.loadProfiles();
+            this.renderProfileList();
+
+            // Update dropdown
+            await this.app.updateProfileDropdown();
+
+            this.closeDeleteModal();
+        } catch (error) {
+            console.error('Failed to delete profile:', error);
+            alert(error.message || 'Failed to delete profile. Please try again.');
+        } finally {
+            this.deleteConfirm.disabled = false;
+            this.deleteConfirm.textContent = 'Delete';
         }
     }
 }

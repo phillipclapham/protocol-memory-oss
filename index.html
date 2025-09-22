@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/auth-bar.css" />
     <link rel="stylesheet" href="css/profile-switcher.css" />
     <link rel="stylesheet" href="css/profile-modal.css" />
+    <link rel="stylesheet" href="css/profile-management.css" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -56,6 +57,9 @@
             <div class="profile-actions">
               <button class="create-profile-btn" id="create-profile-btn">
                 <span class="plus-icon">+</span> New Profile
+              </button>
+              <button class="manage-profiles-btn" id="manage-profiles-btn">
+                <span class="gear-icon">⚙️</span> Manage Profiles
               </button>
             </div>
           </div>
@@ -636,6 +640,75 @@
           <button class="btn-secondary" id="modal-back" style="display: none;">Back</button>
           <button class="btn-secondary" id="modal-cancel">Cancel</button>
           <button class="btn-primary" id="modal-create" style="display: none;">Create Profile</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Management Modal -->
+    <div id="profile-management-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Manage Profiles</h3>
+          <button class="modal-close" id="management-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="profile-management-list" id="profile-management-list">
+            <!-- Profile items will be populated dynamically -->
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-primary" id="management-modal-done">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Delete Confirmation Modal -->
+    <div id="delete-confirmation-modal" class="modal-overlay">
+      <div class="modal-content modal-compact">
+        <div class="modal-header">
+          <h3>Delete Profile?</h3>
+        </div>
+        <div class="modal-body">
+          <p class="delete-message">Are you sure you want to delete "<span id="delete-profile-name"></span>"?</p>
+          <p class="delete-warning">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="delete-cancel">Cancel</button>
+          <button class="btn-danger" id="delete-confirm">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Edit Modal (for color/icon changes) -->
+    <div id="profile-edit-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Edit Profile</h3>
+          <button class="modal-close" id="edit-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="profile-edit-section">
+            <h4>Profile Name</h4>
+            <div class="form-group">
+              <input type="text" id="edit-profile-name" placeholder="Enter profile name" maxlength="50">
+            </div>
+          </div>
+          <div class="profile-edit-section">
+            <h4>Color</h4>
+            <div class="color-picker" id="edit-color-picker">
+              <!-- Color options will be populated dynamically -->
+            </div>
+          </div>
+          <div class="profile-edit-section">
+            <h4>Icon</h4>
+            <div class="icon-picker" id="edit-icon-picker">
+              <!-- Icon options will be populated dynamically -->
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="edit-modal-cancel">Cancel</button>
+          <button class="btn-primary" id="edit-modal-save">Save Changes</button>
         </div>
       </div>
     </div>
