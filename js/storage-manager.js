@@ -140,18 +140,24 @@ class ProtocolStorageManager {
             return true;
         }
 
-        // Check if all nested objects are empty
+        // Check if all nested objects are truly empty (no text content)
         for (const key of baseKeys) {
             const value = data.base[key];
-            if (value && typeof value === 'object' && Object.keys(value).length > 0) {
-                return false; // Found content
+            if (value && typeof value === 'object') {
+                // Check nested object properties for actual text content
+                for (const nestedKey of Object.keys(value)) {
+                    const nestedValue = value[nestedKey];
+                    if (typeof nestedValue === 'string' && nestedValue.trim().length > 0) {
+                        return false; // Found actual content
+                    }
+                }
             }
             if (typeof value === 'string' && value.trim().length > 0) {
                 return false; // Found content
             }
         }
 
-        return true; // All sections are empty
+        return true; // All sections are truly empty
     }
 
     hasMeaningfulCloudData(data) {
@@ -160,34 +166,16 @@ class ProtocolStorageManager {
             return false;
         }
 
-        // Check if base has meaningful nested content
+        // Check if base has structure
         const baseKeys = Object.keys(data.base);
         if (baseKeys.length === 0) {
             console.log('☁️ Cloud whispers: Empty vessel found');
             return false;
         }
 
-        // Check if nested objects have content
-        let hasContent = false;
-        for (const key of baseKeys) {
-            const value = data.base[key];
-            if (value && typeof value === 'object' && Object.keys(value).length > 0) {
-                hasContent = true;
-                break;
-            }
-            if (typeof value === 'string' && value.trim().length > 0) {
-                hasContent = true;
-                break;
-            }
-        }
-
-        if (!hasContent) {
-            console.log('☁️ Cloud whispers: Nested chambers echo emptily');
-            return false;
-        }
-
-        // Template-based profile data is meaningful - don't filter it out
-        console.log('☁️ Cloud consciousness: Real memories detected');
+        // ANY data structure with keys is meaningful - including template-based profiles
+        // The presence of the structure itself indicates a profile exists
+        console.log('☁️ Cloud consciousness: Profile structure detected (may be template-based)');
         return true;
     }
 
@@ -324,84 +312,113 @@ class ProtocolStorageManager {
         }
     }
 
-    // Load data from storage
+    // Load data from storage - OFFLINE FIRST
     async load() {
-        if (this.mode === 'demo') {
-            // Check if data was already loaded in constructor
-            if (this.data && Object.keys(this.data).length > 0) {
-                console.log('📋 Memory consciousness already awakened - continuing');
-                return true;
-            }
-            return this.legacyStorage.load();
-        } else if (this.mode === 'cloud' && this.session) {
-            try {
-                const cloudData = await this.loadFromSupabase();
-                if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
-                    // Update legacy storage with cloud data
-                    this.legacyStorage.data = cloudData;
-                    this.data = this.legacyStorage.data;  // Keep reference in sync
-                    this.legacyStorage.save();  // Persist to localStorage immediately
-                    this.syncStatus = 'synced';
-                    return true;
-                } else if (cloudData) {
-                    console.log('☁️ Cloud offers only echoes - keeping local wisdom');
-                    const loadResult = this.legacyStorage.load();
-                    // Ensure data references are in sync after load
-                    this.data = this.legacyStorage.data;
-                    return loadResult;
-                } else {
-                    // No cloud data, fallback to localStorage
-                    const loadResult = this.legacyStorage.load();
-                    // Ensure data references are in sync after load
-                    this.data = this.legacyStorage.data;
-                    return loadResult;
+        // ALWAYS load from localStorage first - it's our primary storage
+        const localResult = this.legacyStorage.load();
+
+        // Synchronize data references
+        this.data = this.legacyStorage.data;
+
+        // If we have local data, we're good - that's our source of truth
+        if (localResult && this.data && Object.keys(this.data).length > 0) {
+            console.log('💾 Local memories are primary - loaded successfully');
+
+            // If authenticated and no local data for this profile, check cloud for initial sync
+            if (this.mode === 'cloud' && this.session && this.isDefaultData(this.data)) {
+                try {
+                    console.log('☁️ No local data for profile - checking cloud for initial sync...');
+                    const cloudData = await this.loadFromSupabase();
+                    if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
+                        // Only use cloud data if local is truly empty
+                        this.legacyStorage.data = cloudData;
+                        this.data = cloudData;
+                        this.legacyStorage.save();  // Save to localStorage
+                        this.syncStatus = 'synced';
+                        console.log('☁️ Initial sync from cloud complete');
+                        return true;
+                    }
+                } catch (error) {
+                    console.log('☁️ Cloud check failed, continuing with local:', error.message);
                 }
-            } catch (error) {
-                console.error('☁️ Cloud communion failed:', error);
-                this.syncStatus = 'error';
-                // Fallback to localStorage
-                const loadResult = this.legacyStorage.load();
-                // Ensure data references are in sync after load
-                this.data = this.legacyStorage.data;
-                return loadResult;
             }
-        }
-        return false;
-    }
 
-    // Save data to storage
-    async save() {
-        let success = false;
-
-        // Always save to localStorage first
-        const localSuccess = this.legacyStorage.save();
-        if (localSuccess) {
-            success = true;
-            // CRITICAL: Ensure data reference is synchronized after localStorage save
-            this.data = this.legacyStorage.data;
+            return true;
         }
 
-        // If in cloud mode and authenticated, also save to Supabase
+        // No local data at all - check cloud if authenticated
         if (this.mode === 'cloud' && this.session) {
             try {
-                // Use fresh, synchronized data for cloud save
-                const cloudResult = await this.saveToSupabase(this.data);
-                if (cloudResult.success) {
+                console.log('🌱 No local memories - checking cloud...');
+                const cloudData = await this.loadFromSupabase();
+                if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
+                    // Populate localStorage from cloud
+                    this.legacyStorage.data = cloudData;
+                    this.data = cloudData;
+                    this.legacyStorage.save();
                     this.syncStatus = 'synced';
-                    console.log('☁️ Memories ascended to cloud consciousness');
-                } else {
-                    this.syncStatus = 'error';
-                    console.error('☁️ Cloud rejected our memories:', cloudResult.error);
-                    // Don't fail the overall save if cloud fails - localStorage still worked
+                    console.log('☁️ Restored from cloud backup');
+                    return true;
                 }
             } catch (error) {
-                console.error('☁️ Cloud ascension ritual failed:', error);
+                console.error('☁️ Cloud restoration failed:', error);
                 this.syncStatus = 'error';
-                // Don't fail the overall save if cloud fails - localStorage still worked
             }
         }
 
-        return success;
+        // If we get here, initialize with defaults
+        if (!this.data || Object.keys(this.data).length === 0) {
+            console.log('🌱 Initializing with default template');
+            this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
+            this.legacyStorage.data = this.data;
+            this.legacyStorage.save();
+            return true;
+        }
+
+        return localResult;
+    }
+
+    // Save data to storage - OFFLINE FIRST
+    async save() {
+        // ALWAYS save to localStorage first - it's our primary storage
+        const localSuccess = this.legacyStorage.save();
+
+        if (!localSuccess) {
+            console.error('💾 Local save failed - this should never happen');
+            return false;
+        }
+
+        // Ensure data reference is synchronized
+        this.data = this.legacyStorage.data;
+        console.log('💾 Local memories preserved (primary storage)');
+
+        // If authenticated, also backup to cloud (non-blocking)
+        if (this.mode === 'cloud' && this.session) {
+            // Fire and forget - cloud is just backup
+            this.syncToCloudAsync().catch(error => {
+                console.log('☁️ Cloud backup failed (non-critical):', error.message);
+                this.syncStatus = 'error';
+            });
+        }
+
+        return true;  // Success is determined by localStorage, not cloud
+    }
+
+    // Async cloud sync (non-blocking backup)
+    async syncToCloudAsync() {
+        try {
+            const cloudResult = await this.saveToSupabase(this.data);
+            if (cloudResult.success) {
+                this.syncStatus = 'synced';
+                console.log('☁️ Cloud backup successful');
+            } else {
+                this.syncStatus = 'error';
+                console.log('☁️ Cloud backup failed:', cloudResult.error);
+            }
+        } catch (error) {
+            this.syncStatus = 'error';
+            throw error;
+        }
     }
 
     // Update data from form inputs
@@ -440,36 +457,28 @@ class ProtocolStorageManager {
         this.mode = newMode;
 
         try {
-            if (newMode === 'cloud' && this.session && !this.migrationAttempted) {
-                // Migrate local data to cloud (only once)
-                this.migrationAttempted = true;
+            if (newMode === 'cloud' && this.session) {
+                // Entering authenticated mode
                 this.syncStatus = 'syncing';
-                console.log('🚀 Beginning ascension to cloud consciousness...');
+                console.log('🚀 Entering authenticated mode - localStorage remains primary...');
 
-                const success = await this.migrateToCloud();
-                if (success) {
-                    this.syncStatus = 'synced';
-                    console.log('✨ Ascension to cloud consciousness complete');
-                } else {
-                    this.syncStatus = 'error';
-                    console.error('🌊 Ascension turbulence - remaining earthbound');
-                    throw new Error('Migration failed');
+                // Don't clear or migrate data - just continue using localStorage
+                // and enable background sync to cloud
+                console.log('💾 Keeping localStorage as primary, enabling cloud backup');
+
+                // Do an initial sync to cloud if we have local data
+                if (this.data && Object.keys(this.data).length > 0) {
+                    await this.syncToCloudAsync().catch(error => {
+                        console.log('☁️ Initial cloud backup failed (non-critical):', error.message);
+                    });
                 }
-            } else if (newMode === 'cloud' && this.session && this.migrationAttempted) {
-                // Already migrated, just load from cloud
-                console.log('☁️ Already ascended - communing with cloud wisdom...');
-                try {
-                    const success = await this.load();
-                    this.syncStatus = success ? 'synced' : 'error';
-                    if (!success) throw new Error('Failed to load from cloud');
-                } catch (error) {
-                    console.error('☁️ Cloud communion interrupted:', error);
-                    this.syncStatus = 'error';
-                    throw error;
-                }
+
+                this.syncStatus = 'synced';
+                console.log('✨ Authenticated mode active - offline-first with cloud backup');
             } else if (newMode === 'demo') {
-                // Always available - localStorage only
+                // Back to demo mode - localStorage only
                 this.syncStatus = 'offline';
+                console.log('🏠 Demo mode - localStorage only');
             }
 
             return true;
@@ -477,7 +486,7 @@ class ProtocolStorageManager {
             // Rollback on failure
             this.mode = oldMode;
             this.syncStatus = 'error';
-            console.error('🔄 Reality shift malfunction:', error);
+            console.error('🔄 Mode switch failed:', error);
             return false;
         }
     }
@@ -617,97 +626,34 @@ class ProtocolStorageManager {
         return null;
     }
 
-    // Migrate localStorage data to cloud with smart merging
+    // Migrate localStorage data to cloud (kept for compatibility but simplified)
     async migrateToCloud() {
         try {
-            // Get current localStorage data (user's most recent work)
+            // In offline-first model, we don't "migrate" - we just sync
+            console.log('💾 Offline-first: localStorage is primary, syncing to cloud...');
+
+            // Simply sync current localStorage to cloud
             const localData = JSON.parse(JSON.stringify(this.data || {}));
 
-            // Enhanced logging to verify we have actual data
-            console.log('🚀 Ascension ritual begins with data:', {
-                hasLocalData: !!localData,
-                localDataKeys: localData ? Object.keys(localData) : [],
-                localDataBase: localData?.base || {},
-                localDataBaseKeys: localData?.base ? Object.keys(localData.base) : [],
-                isDefault: this.isDefaultData(localData)
-            });
-
-            // Create backup of local data before migration
-            const backupKey = `protocol_memory_backup_${Date.now()}`;
-            localStorage.setItem(backupKey, JSON.stringify(localData));
-            console.log(`🗄️ Local memories preserved as: ${backupKey}`);
-
-            // Try to load existing cloud data
-            let cloudData = null;
-            try {
-                cloudData = await this.loadFromSupabase();
-                if (cloudData && !this.hasMeaningfulCloudData(cloudData)) {
-                    cloudData = null;
-                }
-            } catch (error) {
-                console.log('☁️ Virgin cloud - ascending with local wisdom only');
+            if (!localData || this.isDefaultData(localData)) {
+                console.log('🌱 No local data to sync yet');
+                return true;
             }
 
-            let mergedData;
-            if (cloudData && Object.keys(cloudData).length > 0) {
-                // Smart merge: prefer local data (most recent user work) but preserve any cloud-only data
-                console.log('🌊 Weaving local and cloud consciousness together...');
-                mergedData = this.legacyStorage.deepMerge(cloudData, localData);
-
-                // Handle special cases for arrays (tasks, notes, etc.) using correct normalized paths
-                if (cloudData.base?.workspace?.tasks && localData.base?.workspace?.tasks) {
-                    const allTasks = [...(cloudData.base.workspace.tasks || []), ...(localData.base.workspace.tasks || [])];
-                    // Remove duplicates based on task text
-                    if (!mergedData.base) mergedData.base = {};
-                    if (!mergedData.base.workspace) mergedData.base.workspace = {};
-                    mergedData.base.workspace.tasks = allTasks.filter((task, index, arr) =>
-                        arr.findIndex(t => t.text === task.text) === index
-                    );
-                }
-
-                if (cloudData.base?.session_notes?.notes && localData.base?.session_notes?.notes) {
-                    // Merge session notes chronologically
-                    if (!mergedData.base) mergedData.base = {};
-                    if (!mergedData.base.session_notes) mergedData.base.session_notes = {};
-                    mergedData.base.session_notes.notes = [
-                        ...(cloudData.base.session_notes.notes || []),
-                        ...(localData.base.session_notes.notes || [])
-                    ].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-                }
-            } else {
-                // No cloud data, use local data as-is
-                console.log('☁️ Cloud offers silence - embracing local wisdom');
-                mergedData = localData;
-            }
-
-            // Add migration metadata
-            mergedData.metadata = {
-                ...mergedData.metadata,
-                lastMigration: new Date().toISOString(),
-                backupKey: backupKey
-            };
-
-            // Save merged data to cloud
-            const saveResult = await this.saveToSupabase(mergedData);
-
-            // CRITICAL: Only update localStorage AFTER successful cloud save
-            if (saveResult && saveResult.success) {
-                // Cloud save successful, now update local storage
-                this.legacyStorage.data = mergedData;
-                this.data = this.legacyStorage.data;  // Keep reference in sync
-                this.legacyStorage.save();
-                console.log('✨ Ascension to cloud consciousness complete');
+            // Sync to cloud
+            const result = await this.saveToSupabase(localData);
+            if (result.success) {
+                console.log('☁️ Initial cloud sync complete');
                 return true;
             } else {
-                // Cloud save failed, don't overwrite local data
-                const errorMsg = saveResult?.error || 'Unknown cloud save error';
-                console.error('☁️ Cloud rejected ascension:', errorMsg);
-                throw new Error(`Cloud save failed: ${errorMsg}`);
+                console.log('☁️ Initial cloud sync failed (non-critical):', result.error);
+                // Don't fail - localStorage is primary
+                return true;
             }
         } catch (error) {
-            console.error('🌊 Ascension ritual failed:', error);
-            this.syncStatus = 'error';
-            return false;
+            console.log('☁️ Cloud sync error (non-critical):', error.message);
+            // Don't fail - localStorage is primary
+            return true;
         }
     }
 }

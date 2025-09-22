@@ -351,17 +351,33 @@ class ProfileManager {
             const profiles = await this.getUserProfiles();
 
             if (profiles.length === 0) {
-                // New user - create default profile
-                console.log('👋 Welcome, traveler! Creating your first identity...');
+                // New user - convert demo profile to Personal
+                console.log('👋 Welcome! Converting your demo profile to Personal...');
 
+                // Check if we have existing localStorage data (from demo mode)
+                const hasLocalData = this.storageManager &&
+                    this.storageManager.data &&
+                    !this.storageManager.isDefaultData(this.storageManager.data);
+
+                if (hasLocalData) {
+                    console.log('💾 Found existing demo data - preserving it in Personal profile');
+                }
+
+                // Create Personal profile
                 const defaultProfile = await this.createProfile('Personal', 'personal', {
                     avatarColor: '#10b981',
                     avatarIcon: 'home',
                     isDefault: true
                 });
 
-                // Switch to the new default profile
+                // Switch to the new profile (this will keep using same localStorage)
                 await this.switchProfile(defaultProfile.id);
+
+                // The localStorage data is already there - just sync it to cloud
+                if (hasLocalData && this.storageManager) {
+                    console.log('💾 Demo data migrated to Personal profile - syncing to cloud...');
+                    await this.storageManager.save(); // This will sync to cloud
+                }
 
                 return true;
             } else {
@@ -374,7 +390,7 @@ class ProfileManager {
                 return true;
             }
         } catch (error) {
-            console.error('🎪 User initialization circus failed:', error);
+            console.error('🎪 User initialization failed:', error);
             return false;
         }
     }
