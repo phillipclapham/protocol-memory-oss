@@ -297,8 +297,11 @@ class ProfileManager {
             if (this.storageManager) {
                 this.storageManager.setCurrentProfile(profileId);
 
-                // Don't clear data before loading - let load() handle initialization
-                // This ensures we don't overwrite existing profile data
+                // Clear existing data before loading new profile
+                // This prevents data contamination between profiles
+                const emptyData = this.storageManager.legacyStorage.getDefaultData();
+                this.storageManager.legacyStorage.data = emptyData;
+                this.storageManager.data = emptyData;
 
                 // Load data for new profile (will load from profile-specific key)
                 console.log('📚 Awakening identity:', targetProfile.name);
