@@ -188,6 +188,9 @@ class App {
         
         // Dead-simple swipe gesture detection
         this.setupSwipeGestures();
+
+        // Set up keyboard shortcuts for profile switching
+        this.setupKeyboardShortcuts();
     }
     
     // Set up auto-save functionality
@@ -293,7 +296,67 @@ class App {
             touchStartY = null;
         }, { passive: true });
     }
-    
+
+    // Set up keyboard shortcuts for profile switching and management
+    setupKeyboardShortcuts() {
+        document.addEventListener('keydown', async (e) => {
+            // Check for modifier key (Cmd on Mac, Ctrl on Windows/Linux)
+            const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+            const isModifierPressed = isMac ? e.metaKey : e.ctrlKey;
+
+            if (!isModifierPressed) return;
+
+            // Profile switching shortcuts (Cmd/Ctrl + 1-9)
+            if (e.key >= '1' && e.key <= '9') {
+                e.preventDefault();
+                const profileNumber = parseInt(e.key);
+                await this.switchToProfileByNumber(profileNumber);
+            }
+
+            // New profile shortcut (Cmd/Ctrl + N)
+            else if (e.key === 'n' || e.key === 'N') {
+                // Don't interfere with browser's new window
+                if (!e.shiftKey) {
+                    e.preventDefault();
+                    this.showCreateProfileDialog();
+                }
+            }
+
+            // Profile management shortcut (Cmd/Ctrl + ,)
+            else if (e.key === ',') {
+                e.preventDefault();
+                this.showProfileManagement();
+            }
+        });
+    }
+
+    // Switch to profile by number (1-9)
+    async switchToProfileByNumber(number) {
+        try {
+            const profiles = await this.profileManager.getAllProfiles();
+            const index = number - 1; // Convert to 0-based index
+
+            if (profiles && profiles[index]) {
+                const profile = profiles[index];
+                console.log(`⌨️ Quick switch to profile ${number}: ${profile.name}`);
+                await this.switchToProfile(profile.id);
+            }
+        } catch (error) {
+            console.error('⌨️ Keyboard shortcut failed:', error);
+        }
+    }
+
+    // Show profile management modal
+    showProfileManagement() {
+        if (this.profileManagementModal) {
+            this.profileManagementModal.show();
+        } else {
+            // Initialize if not already done
+            this.profileManagementModal = new ProfileManagementModal(this);
+            this.profileManagementModal.show();
+        }
+    }
+
     // Generate initial prompt
     generatePrompt() {
         try {
@@ -943,7 +1006,7 @@ class App {
         if (manageProfilesBtn) {
             manageProfilesBtn.addEventListener('click', () => {
                 this.closeProfileDropdown();
-                this.profileManagementModal?.open();
+                this.profileManagementModal?.show();
             });
         }
 
@@ -967,6 +1030,26 @@ class App {
 
             // Update dropdown content
             this.updateProfileDropdown();
+
+            // Add keyboard shortcut hints to action buttons
+            this.updateActionButtonShortcuts();
+        }
+    }
+
+    updateActionButtonShortcuts() {
+        const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+        const modifierKey = isMac ? '⌘' : 'Ctrl';
+
+        // Update New Profile button
+        const createBtn = document.querySelector('#create-profile-btn .action-shortcut');
+        if (createBtn) {
+            createBtn.textContent = `${modifierKey}N`;
+        }
+
+        // Update Manage Profiles button
+        const manageBtn = document.querySelector('#manage-profiles-btn .action-shortcut');
+        if (manageBtn) {
+            manageBtn.textContent = `${modifierKey},`;
         }
     }
 
@@ -993,14 +1076,20 @@ class App {
                 return;
             }
 
-            profileList.innerHTML = profiles.map(profile => {
+            profileList.innerHTML = profiles.map((profile, index) => {
                 const isActive = currentProfile?.id === profile.id;
                 const avatarClass = `profile-item-avatar ${profile.type}`;
                 const itemClass = `profile-item ${profile.type} ${isActive ? 'active' : ''}`;
 
+                // Show keyboard shortcut for first 9 profiles
+                const shortcutNumber = index < 9 ? (index + 1) : null;
+                const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+                const modifierKey = isMac ? '⌘' : 'Ctrl';
+
                 return `
                     <button class="${itemClass}"
-                            onclick="window.ProtocolMemoryApp.switchToProfile('${profile.id}')">
+                            onclick="window.ProtocolMemoryApp.switchToProfile('${profile.id}')"
+                            title="${shortcutNumber ? `${modifierKey}+${shortcutNumber}` : ''}">
                         <div class="${avatarClass}" style="background-color: ${profile.avatar_color}">
                             ${this.getProfileIcon(profile.avatar_icon)}
                         </div>
@@ -1008,6 +1097,7 @@ class App {
                             <div class="profile-item-name">${profile.name}</div>
                             <div class="profile-item-type">${this.formatProfileType(profile.type)}</div>
                         </div>
+                        ${shortcutNumber ? `<span class="profile-shortcut">${modifierKey}${shortcutNumber}</span>` : ''}
                     </button>
                 `;
             }).join('');

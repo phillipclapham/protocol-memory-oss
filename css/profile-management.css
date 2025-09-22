@@ -3,6 +3,96 @@
  * Beautiful interface for managing profiles
  */
 
+/* Keyboard Shortcut Indicators */
+.profile-shortcut {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: 'Courier New', monospace;
+  color: #4b5563;
+  font-weight: 500;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+
+.profile-item:hover .profile-shortcut {
+  opacity: 1;
+}
+
+/* Action button shortcuts */
+.action-shortcut {
+  margin-left: auto;
+  padding: 2px 6px;
+  background: rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  font-size: 10px;
+  font-family: 'Courier New', monospace;
+  color: #6b7280;
+  font-weight: 500;
+  opacity: 0.6;
+}
+
+.create-profile-btn:hover .action-shortcut,
+.manage-profiles-btn:hover .action-shortcut {
+  opacity: 1;
+}
+
+/* Profile switching animation */
+.profile-button.switching {
+  animation: profileSwitchPulse 0.4s ease-in-out;
+}
+
+.profile-button.switched {
+  animation: profileSwitchSuccess 0.3s ease;
+}
+
+@keyframes profileSwitchPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes profileSwitchSuccess {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* Loading state for profile items */
+.profile-item {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.profile-item.loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.profile-item.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 40px;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: 2px solid #3b82f6;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 /* Import Button in Modal Header */
 .btn-import {
   position: absolute;
