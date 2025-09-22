@@ -29,18 +29,65 @@ class ProfileManager {
     setSession(session) {
         this.session = session;
         if (!session) {
-            this.currentProfile = null;
-            this.profiles = [];
+            // In demo mode, maintain the local profile
+            this.currentProfile = this.getLocalProfile();
+            this.profiles = [this.currentProfile];
+        }
+    }
+
+    // Check if user is authenticated (has active session)
+    isAuthenticated() {
+        return !!(this.session?.user?.id);
+    }
+
+    // Get or create local demo profile
+    getLocalProfile() {
+        const stored = localStorage.getItem('protocol-memory-demo-profile');
+        if (stored) {
+            try {
+                return JSON.parse(stored);
+            } catch (e) {
+                console.warn('📦 Demo profile corrupted, creating new one');
+            }
+        }
+
+        // Create default demo profile
+        const demoProfile = {
+            id: 'demo-profile',
+            name: 'Personal',
+            type: 'personal',
+            avatar_color: '#10b981',
+            avatar_icon: 'home',
+            is_default: true,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
+        };
+
+        this.saveLocalProfile(demoProfile);
+        return demoProfile;
+    }
+
+    // Save demo profile to localStorage
+    saveLocalProfile(profile) {
+        try {
+            localStorage.setItem('protocol-memory-demo-profile', JSON.stringify(profile));
+            console.log('💾 Demo profile saved locally');
+        } catch (e) {
+            console.error('📦 Failed to save demo profile:', e);
         }
     }
 
     // Get all profiles for current user
     async getUserProfiles() {
-        if (!this.session?.user?.id) {
-            console.warn('🕰️ No authenticated soul detected');
-            return [];
+        // Demo mode: return single local profile
+        if (!this.isAuthenticated()) {
+            const localProfile = this.getLocalProfile();
+            this.profiles = [localProfile];
+            this.currentProfile = localProfile;
+            return this.profiles;
         }
 
+        // Pro mode: get from Supabase
         if (!this.supabase) {
             console.warn('☁️ Cloud consciousness offline');
             return [];
@@ -82,8 +129,10 @@ class ProfileManager {
 
     // Create new profile
     async createProfile(name, type = 'custom', options = {}) {
-        if (!this.session?.user?.id) {
-            throw new Error('No authenticated user session');
+        // Demo mode: cannot create additional profiles
+        if (!this.isAuthenticated()) {
+            console.warn('🎭 Profile creation requires authentication');
+            throw new Error('Profile creation is only available for Pro users');
         }
 
         if (!this.supabase) {
@@ -220,8 +269,10 @@ class ProfileManager {
 
     // Switch to a different profile
     async switchProfile(profileId) {
-        if (!this.session?.user?.id) {
-            throw new Error('No authenticated user session');
+        // Demo mode: cannot switch profiles
+        if (!this.isAuthenticated()) {
+            console.log('🎭 Profile switching unavailable in demo mode');
+            return this.currentProfile; // Return the single demo profile
         }
 
         // Find the profile in our cached list
@@ -280,10 +331,19 @@ class ProfileManager {
         }
     }
 
-    // Initialize profiles for new authenticated user
+    // Initialize profiles for user (demo or authenticated)
     async initializeForUser() {
-        if (!this.session?.user?.id) {
-            return false;
+        // Demo mode: use local profile
+        if (!this.isAuthenticated()) {
+            this.currentProfile = this.getLocalProfile();
+            this.profiles = [this.currentProfile];
+
+            // Set the profile in storage manager
+            if (this.storageManager) {
+                this.storageManager.setCurrentProfile('demo-profile');
+            }
+
+            return true;
         }
 
         try {
@@ -436,7 +496,29 @@ class ProfileManager {
 
     // Get all cached profiles
     getAllProfiles() {
+        // In demo mode, always return the single demo profile
+        if (!this.isAuthenticated()) {
+            return [this.getLocalProfile()];
+        }
         return this.profiles;
+    }
+
+    // Check if user can create new profiles
+    canCreateProfile() {
+        // Only authenticated users can create profiles
+        return this.isAuthenticated();
+    }
+
+    // Check if user can switch profiles
+    canSwitchProfiles() {
+        // Only authenticated users can switch profiles
+        return this.isAuthenticated();
+    }
+
+    // Check if profile UI should be shown
+    shouldShowProfileUI() {
+        // Only show profile UI for authenticated users
+        return this.isAuthenticated();
     }
 
     // Export profile data

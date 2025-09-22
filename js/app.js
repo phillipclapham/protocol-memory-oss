@@ -62,6 +62,10 @@ class App {
                         '🌙 Evening reflection beginning...';
         console.log(greeting);
 
+        // Initialize demo profile first (before loading data)
+        // This ensures we have a profile context for storage
+        await this.profileManager.initializeForUser();
+
         // Load data first (forms will be populated after profile is determined in initAuth)
         const loaded = await this.storage.load();
         if (loaded) {
@@ -300,6 +304,11 @@ class App {
     // Set up keyboard shortcuts for profile switching and management
     setupKeyboardShortcuts() {
         document.addEventListener('keydown', async (e) => {
+            // Only enable shortcuts for authenticated users
+            if (!this.profileManager?.isAuthenticated()) {
+                return; // No keyboard shortcuts in demo mode
+            }
+
             // Check for modifier key (Cmd on Mac, Ctrl on Windows/Linux)
             const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
             const isModifierPressed = isMac ? e.metaKey : e.ctrlKey;
@@ -349,11 +358,11 @@ class App {
     // Show profile management modal
     showProfileManagement() {
         if (this.profileManagementModal) {
-            this.profileManagementModal.show();
+            this.profileManagementModal.open();
         } else {
             // Initialize if not already done
             this.profileManagementModal = new ProfileManagementModal(this);
-            this.profileManagementModal.show();
+            this.profileManagementModal.open();
         }
     }
 
@@ -753,6 +762,9 @@ class App {
                             this.updateStatus('Signed in - sync error (your data is safe locally)');
                         }
                         this.updateSyncStatus(); // Update to synced/error state
+
+                        // Refresh profile UI now that user is authenticated
+                        this.initProfileSwitching();
                     } catch (error) {
                         console.error('🌊 Sign-in turbulence encountered:', error);
 
@@ -793,6 +805,12 @@ class App {
                     this.profileManager.setSession(null);
                     this.storage.setMode('demo', null);
                     this.updateStatus('Signed out - using local storage');
+
+                    // Hide profile UI when signing out
+                    const profileWrapper = document.querySelector('.profile-wrapper');
+                    if (profileWrapper) {
+                        profileWrapper.style.display = 'none';
+                    }
                 }
             });
 
@@ -967,6 +985,22 @@ class App {
 
     // Profile Switching Methods
     initProfileSwitching() {
+        // Check if profile UI should be shown
+        if (!this.profileManager?.shouldShowProfileUI()) {
+            // Hide profile UI in demo mode
+            const profileWrapper = document.querySelector('.profile-wrapper');
+            if (profileWrapper) {
+                profileWrapper.style.display = 'none';
+            }
+            return; // Exit early for demo mode
+        }
+
+        // Show profile UI for authenticated users
+        const profileWrapper = document.querySelector('.profile-wrapper');
+        if (profileWrapper) {
+            profileWrapper.style.display = 'flex';
+        }
+
         const profileButton = document.getElementById('profile-button');
         const profileDropdown = document.getElementById('profile-dropdown');
         const createProfileBtn = document.getElementById('create-profile-btn');
@@ -1006,7 +1040,7 @@ class App {
         if (manageProfilesBtn) {
             manageProfilesBtn.addEventListener('click', () => {
                 this.closeProfileDropdown();
-                this.profileManagementModal?.show();
+                this.profileManagementModal?.open();
             });
         }
 
