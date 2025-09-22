@@ -345,16 +345,25 @@ class ProtocolStorageManager {
                     return true;
                 } else if (cloudData) {
                     console.log('☁️ Cloud offers only echoes - keeping local wisdom');
-                    return this.legacyStorage.load();
+                    const loadResult = this.legacyStorage.load();
+                    // Ensure data references are in sync after load
+                    this.data = this.legacyStorage.data;
+                    return loadResult;
                 } else {
                     // No cloud data, fallback to localStorage
-                    return this.legacyStorage.load();
+                    const loadResult = this.legacyStorage.load();
+                    // Ensure data references are in sync after load
+                    this.data = this.legacyStorage.data;
+                    return loadResult;
                 }
             } catch (error) {
                 console.error('☁️ Cloud communion failed:', error);
                 this.syncStatus = 'error';
                 // Fallback to localStorage
-                return this.legacyStorage.load();
+                const loadResult = this.legacyStorage.load();
+                // Ensure data references are in sync after load
+                this.data = this.legacyStorage.data;
+                return loadResult;
             }
         }
         return false;

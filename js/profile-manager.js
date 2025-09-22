@@ -239,8 +239,10 @@ class ProfileManager {
 
                 // Clear existing data to ensure clean profile isolation
                 console.log('🧹 Clearing previous profile data for clean isolation...');
-                this.storageManager.data = null;
-                this.storageManager.legacyStorage.data = null;
+                // Don't set to null - use a valid empty structure to prevent undefined errors
+                const emptyData = this.storageManager.legacyStorage.getDefaultData();
+                this.storageManager.data = emptyData;
+                this.storageManager.legacyStorage.data = emptyData;
 
                 // Load data for new profile
                 console.log('📚 Awakening identity:', targetProfile.name);

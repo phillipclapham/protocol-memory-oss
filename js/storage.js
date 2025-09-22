@@ -299,9 +299,18 @@ const ProtocolMemory = {
                 this.data = this.deepMerge(this.data, migrated);
                 return true;
             }
+            // No stored data - ensure we have valid default structure
+            if (!this.data || !this.data.base) {
+                console.log('🌱 Initializing with default memory structure');
+                this.data = this.getDefaultData();
+            }
             return false;
         } catch (e) {
             console.error('💔 Memory slipped from localStorage:', e);
+            // On error, ensure we have valid default structure
+            if (!this.data || !this.data.base) {
+                this.data = this.getDefaultData();
+            }
             return false;
         }
     },
@@ -391,6 +400,13 @@ const ProtocolMemory = {
     
     // Populate form fields from data
     populateForms() {
+        // Safety check: ensure data structure exists
+        if (!this.data || !this.data.base) {
+            console.warn('⚠️ Cannot populate forms - data structure not initialized');
+            // Initialize with default data if missing
+            this.data = this.getDefaultData();
+        }
+
         // Text inputs and textareas
         document.querySelectorAll('input[type="text"], textarea').forEach(input => {
             const section = input.dataset.section;
