@@ -1314,7 +1314,7 @@ class ProfileCreationModal {
         this.customizationSection = document.getElementById('profile-customization');
         this.colorPicker = document.getElementById('color-picker');
         this.iconPicker = document.getElementById('icon-picker');
-        this.profileNameInput = document.getElementById('profile-name');
+        this.profileNameInput = document.getElementById('profile-name-input');
 
         this.modalBack = document.getElementById('modal-back');
         this.modalCancel = document.getElementById('modal-cancel');
@@ -1346,6 +1346,13 @@ class ProfileCreationModal {
         }
         if (this.modalCreate) {
             this.modalCreate.addEventListener('click', () => this.createProfile());
+        }
+
+        // Add real-time name validation
+        if (this.profileNameInput) {
+            this.profileNameInput.addEventListener('input', async () => {
+                await this.validateProfileName();
+            });
         }
 
         // Click outside to close
@@ -1508,18 +1515,78 @@ class ProfileCreationModal {
         this.selectedTemplate = templateKey;
 
         // Auto-advance to customization after short delay
-        setTimeout(() => {
-            this.goToCustomization();
+        setTimeout(async () => {
+            await this.goToCustomization();
         }, 300);
     }
 
-    goToCustomization() {
+    async generateUniqueName(baseName) {
+        // Get existing profiles to check for name collisions
+        const existingProfiles = await this.app.profileManager.getUserProfiles();
+        const existingNames = existingProfiles.map(p => p.name.toLowerCase());
+
+        // If base name doesn't exist, use it
+        if (!existingNames.includes(baseName.toLowerCase())) {
+            return baseName;
+        }
+
+        // Generate a unique variant (e.g., "Personal 2", "Personal 3")
+        let counter = 2;
+        let uniqueName = `${baseName} ${counter}`;
+
+        while (existingNames.includes(uniqueName.toLowerCase())) {
+            counter++;
+            uniqueName = `${baseName} ${counter}`;
+        }
+
+        return uniqueName;
+    }
+
+    async validateProfileName() {
+        const name = this.profileNameInput.value.trim();
+
+        // Remove any existing validation message
+        const existingMessage = document.querySelector('.profile-name-validation');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+
+        if (!name) {
+            this.modalCreate.disabled = true;
+            return;
+        }
+
+        // Enable create button - validation will happen on create
+        this.modalCreate.disabled = false;
+
+        // Check if name already exists and show a warning (but don't prevent creation)
+        const existingProfiles = await this.app.profileManager.getUserProfiles();
+        const nameExists = existingProfiles.some(p => p.name.toLowerCase() === name.toLowerCase());
+
+        if (nameExists) {
+            // Show validation warning
+            const validationMessage = document.createElement('div');
+            validationMessage.className = 'profile-name-validation warning';
+            validationMessage.style.cssText = 'color: #f59e0b; font-size: 0.875rem; margin-top: 0.25rem;';
+
+            // Generate suggestion
+            const suggestion = await this.generateUniqueName(name);
+            validationMessage.textContent = `Note: This name already exists. Consider using "${suggestion}" instead.`;
+
+            this.profileNameInput.parentNode.appendChild(validationMessage);
+        }
+    }
+
+    async goToCustomization() {
         if (!this.selectedTemplate) return;
 
         const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
 
-        // Set default values from template
-        this.profileNameInput.value = template.name;
+        // Generate unique name if template name already exists
+        const uniqueName = await this.generateUniqueName(template.name);
+
+        // Set default values from template (user can change these)
+        this.profileNameInput.value = uniqueName;
         this.selectColor(template.avatarColor);
         this.selectIcon(template.icon);
 
@@ -1530,6 +1597,12 @@ class ProfileCreationModal {
         // Update footer buttons
         this.modalBack.style.display = 'inline-block';
         this.modalCreate.style.display = 'inline-block';
+
+        // Focus on name input for easy editing
+        setTimeout(() => {
+            this.profileNameInput.focus();
+            this.profileNameInput.select();
+        }, 100);
 
         this.step = 'customize';
     }
@@ -1604,27 +1677,31 @@ class ProfileCreationModal {
             this.modalCreate.classList.add('loading');
             this.modalCreate.disabled = true;
 
-            // Get template configuration
-            const templateConfig = window.ProfileTemplates.createProfileFromTemplate(this.selectedTemplate);
-            if (!templateConfig) {
-                throw new Error('Failed to create template configuration');
+            // Get template for defaults only
+            const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
+            if (!template) {
+                throw new Error('Failed to get template configuration');
             }
 
-            // Create profile with customizations
-            const profileOptions = {
-                ...templateConfig.profileOptions,
-                name: this.profileNameInput.value.trim(),
-                avatarColor: this.selectedColor || templateConfig.profileOptions.avatarColor,
-                avatarIcon: this.selectedIcon || templateConfig.profileOptions.avatarIcon
-            };
+            // Get the actual user input values
+            const customName = this.profileNameInput.value.trim();
+            const customIcon = this.selectedIcon || template.icon;
+            const customColor = this.selectedColor || template.avatarColor;
+
+            console.log('Creating profile with:', {
+                name: customName,
+                icon: customIcon,
+                color: customColor,
+                type: template.type
+            });
 
             const profile = await this.app.profileManager.createProfile(
-                profileOptions.name,
-                profileOptions.type,
+                customName,
+                template.type,
                 {
-                    avatarColor: profileOptions.avatarColor,
-                    avatarIcon: profileOptions.avatarIcon,
-                    isDefault: profileOptions.isDefault
+                    avatarColor: customColor,
+                    avatarIcon: customIcon,
+                    isDefault: false
                 }
             );
 
@@ -1632,13 +1709,13 @@ class ProfileCreationModal {
             await this.app.switchToProfile(profile.id);
 
             // Apply template's default data if available
-            if (templateConfig.defaultData && this.app.storage) {
+            if (template.defaultData && this.app.storage) {
                 setTimeout(() => {
-                    this.app.applyTemplateDefaultData(templateConfig.defaultData);
+                    this.app.applyTemplateDefaultData(template.defaultData);
                 }, 500);
             }
 
-            this.app.updateStatus(`Created profile: ${profile.name} (${templateConfig.template.description})`);
+            this.app.updateStatus(`Created profile: ${profile.name} (${template.description})`);
             this.close();
 
         } catch (error) {

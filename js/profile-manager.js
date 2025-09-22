@@ -97,10 +97,19 @@ class ProfileManager {
         //     throw new Error('Profile limit reached for current tier');
         // }
 
-        // Check if name already exists
+        // Check if name already exists (case-insensitive)
         const existingProfiles = await this.getUserProfiles();
-        if (existingProfiles.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-            throw new Error('Profile name already exists');
+        const conflictingProfile = existingProfiles.find(p => p.name.toLowerCase() === name.toLowerCase());
+        if (conflictingProfile) {
+            // Suggest an alternative name
+            let counter = 2;
+            let suggestedName = `${name} ${counter}`;
+            while (existingProfiles.some(p => p.name.toLowerCase() === suggestedName.toLowerCase())) {
+                counter++;
+                suggestedName = `${name} ${counter}`;
+            }
+            console.log(`Profile name conflict: "${name}" already exists as "${conflictingProfile.name}"`);
+            throw new Error(`Profile name "${conflictingProfile.name}" already exists. Please choose a different name, such as "${suggestedName}".`);
         }
 
         try {
