@@ -19,7 +19,8 @@ class App {
         this.parser = new window.ResponseParser();
         this.authManager = null;
         this.profileModal = null; // Will be initialized after DOM is ready
-        
+        this.profileSwitchingInitialized = false; // Track if profile event listeners are attached
+
         // Mode management
         this.modes = {
             configure: {
@@ -811,6 +812,9 @@ class App {
                     if (profileWrapper) {
                         profileWrapper.style.display = 'none';
                     }
+
+                    // Reset profile switching initialization flag
+                    this.profileSwitchingInitialized = false;
                 }
             });
 
@@ -1001,6 +1005,13 @@ class App {
             profileWrapper.style.display = 'flex';
         }
 
+        // If already initialized, just update the dropdown content and return
+        if (this.profileSwitchingInitialized) {
+            console.log('🔄 Profile switching already initialized - updating dropdown only');
+            this.updateProfileDropdown();
+            return;
+        }
+
         const profileButton = document.getElementById('profile-button');
         const profileDropdown = document.getElementById('profile-dropdown');
         const createProfileBtn = document.getElementById('create-profile-btn');
@@ -1052,6 +1063,10 @@ class App {
 
         // Initial render if profiles are available
         this.updateProfileDropdown();
+
+        // Mark as initialized to prevent duplicate event listeners
+        this.profileSwitchingInitialized = true;
+        console.log('✅ Profile switching initialized');
     }
 
     openProfileDropdown() {
