@@ -1186,7 +1186,17 @@ class App {
             science: '🔬',
             book: '📚',
             gear: '⚙️',
-            star: '⭐'
+            star: '⭐',
+            briefcase: '💼',
+            palette: '🎨',
+            rocket: '🚀',
+            brain: '🧠',
+            lightbulb: '💡',
+            target: '🎯',
+            heart: '❤️',
+            crown: '👑',
+            diamond: '💎',
+            fire: '🔥'
         };
         return icons[iconName] || '👤';
     }
