@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="css/profile-switcher.css" />
     <link rel="stylesheet" href="css/profile-modal.css" />
     <link rel="stylesheet" href="css/profile-management.css" />
+    <link rel="stylesheet" href="css/contexts.css" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -406,7 +407,25 @@
         </div>
 
         <div id="contexts-content" class="tab-content">
-          <!-- Contexts management UI will be populated here -->
+          <div class="contexts-container">
+            <div class="contexts-header">
+              <h3>Contexts</h3>
+              <button id="create-context-btn" class="btn-primary">+ New Context</button>
+            </div>
+
+            <div class="contexts-filters">
+              <input type="text" id="context-search" placeholder="Search contexts...">
+              <select id="context-type-filter">
+                <option value="">All Types</option>
+                <option value="reference">Reference</option>
+                <option value="command">Command</option>
+              </select>
+            </div>
+
+            <div id="contexts-list" class="contexts-list">
+              <!-- Context items will be populated dynamically -->
+            </div>
+          </div>
         </div>
 
         <div id="current-state-content" class="tab-content">
@@ -768,6 +787,7 @@
 
     <!-- Load scripts at the end -->
     <script src="js/storage.js"></script>
+    <script src="js/context-manager.js"></script>
     <script src="js/storage-manager.js"></script>
     <script src="js/profile-manager.js"></script>
     <script src="js/persona-presets.js"></script>
@@ -776,6 +796,7 @@
     <script src="js/parser.js"></script>
     <script type="module" src="js/supabase.js"></script>
     <script type="module" src="js/auth.js"></script>
+    <script src="js/context-ui.js" type="module"></script>
     <script type="module" src="js/app.js"></script>
   </body>
 </html>
