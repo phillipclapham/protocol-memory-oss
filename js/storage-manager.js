@@ -8,6 +8,7 @@ class ProtocolStorageManager {
         this.syncStatus = 'offline';
         this.migrationAttempted = false; // Prevent multiple migration attempts
         this.currentProfileId = null; // Track current active profile
+        this.contextManager = null; // Will be initialized when available
 
         // Wrap existing storage functionality with defensive check
         this.legacyStorage = window.ProtocolMemory;
@@ -178,6 +179,12 @@ class ProtocolStorageManager {
             // Use the already-created Supabase client from js/supabase.js
             this.supabase = window.supabase;
 
+            // Initialize context manager if available
+            if (window.ContextManager) {
+                this.contextManager = window.ContextManager;
+                console.log('🎭 Context manager connected to storage manager');
+            }
+
             // Create simplified storage object
             const self = this;
             this.supabaseStorage = {
@@ -317,6 +324,11 @@ class ProtocolStorageManager {
 
         // Synchronize data references
         this.data = this.legacyStorage.data;
+
+        // Load contexts for this profile if authenticated
+        if (this.contextManager && this.session && this.currentProfileId && this.currentProfileId !== 'demo-profile') {
+            await this.loadProfileContexts();
+        }
 
         // If we have local data for this profile, use it
         if (localResult && this.data && !this.isDefaultData(this.data)) {
@@ -482,6 +494,12 @@ class ProtocolStorageManager {
     setCurrentProfile(profileId) {
         this.currentProfileId = profileId;
         console.log('🎭 Identity focus shifted to:', profileId);
+
+        // Update context manager with new profile if available
+        if (this.contextManager && this.session) {
+            // Load contexts will be handled when load() is called
+            console.log('🎭 Context manager ready for profile:', profileId);
+        }
     }
 
     // Get current profile
@@ -495,6 +513,11 @@ class ProtocolStorageManager {
         if (!session) {
             this.migrationAttempted = false; // Reset for next user
             this.currentProfileId = null; // Clear profile on logout
+        }
+
+        // Pass session to context manager
+        if (this.contextManager) {
+            this.contextManager.setSession(session);
         }
 
         if (session) {
@@ -611,6 +634,131 @@ class ProtocolStorageManager {
         }
 
         return null;
+    }
+
+    // Load contexts for the current profile
+    async loadProfileContexts() {
+        if (!this.contextManager || !this.currentProfileId) {
+            return { success: false, error: 'Context manager not available or no profile selected' };
+        }
+
+        try {
+            const result = await this.contextManager.getProfileContexts(this.currentProfileId);
+            if (result.success) {
+                // Store contexts in memory for access
+                if (!this.data.contexts) {
+                    this.data.contexts = [];
+                }
+                this.data.contexts = result.data;
+                console.log(`🎭 Loaded ${result.data.length} contexts for profile`);
+            }
+            return result;
+        } catch (error) {
+            console.error('Failed to load profile contexts:', error);
+            return { success: false, error: error.message };
+        }
+    }
+
+    // Get contexts for prompt generation
+    getActiveContexts() {
+        if (!this.data.contexts) {
+            return [];
+        }
+        // Return only contexts marked as included
+        return this.data.contexts.filter(ctx => ctx.is_included);
+    }
+
+    // Get all available contexts for management UI
+    getAllContexts() {
+        return this.data.contexts || [];
+    }
+
+    // Context manager proxy methods for UI integration
+    async createContext(name, type, content, commandData) {
+        if (!this.contextManager) {
+            return { success: false, error: 'Context manager not available' };
+        }
+        return await this.contextManager.createContext(name, type, content, commandData);
+    }
+
+    async updateContext(contextId, updates) {
+        if (!this.contextManager) {
+            return { success: false, error: 'Context manager not available' };
+        }
+        return await this.contextManager.updateContext(contextId, updates);
+    }
+
+    async deleteContext(contextId) {
+        if (!this.contextManager) {
+            return { success: false, error: 'Context manager not available' };
+        }
+        const result = await this.contextManager.deleteContext(contextId);
+        // Reload contexts after deletion
+        if (result.success && this.currentProfileId) {
+            await this.loadProfileContexts();
+        }
+        return result;
+    }
+
+    async linkContextToProfile(contextId, isIncluded = false, orderPosition = 999) {
+        if (!this.contextManager || !this.currentProfileId) {
+            return { success: false, error: 'Context manager not available or no profile selected' };
+        }
+        const result = await this.contextManager.linkContextToProfile(
+            this.currentProfileId,
+            contextId,
+            isIncluded,
+            orderPosition
+        );
+        // Reload contexts after linking
+        if (result.success) {
+            await this.loadProfileContexts();
+        }
+        return result;
+    }
+
+    async unlinkContextFromProfile(contextId) {
+        if (!this.contextManager || !this.currentProfileId) {
+            return { success: false, error: 'Context manager not available or no profile selected' };
+        }
+        const result = await this.contextManager.unlinkContextFromProfile(
+            this.currentProfileId,
+            contextId
+        );
+        // Reload contexts after unlinking
+        if (result.success) {
+            await this.loadProfileContexts();
+        }
+        return result;
+    }
+
+    async toggleContextInclusion(contextId) {
+        if (!this.contextManager || !this.currentProfileId) {
+            return { success: false, error: 'Context manager not available or no profile selected' };
+        }
+        const result = await this.contextManager.toggleContextInclusion(
+            this.currentProfileId,
+            contextId
+        );
+        // Reload contexts after toggling
+        if (result.success) {
+            await this.loadProfileContexts();
+        }
+        return result;
+    }
+
+    async getUserContexts() {
+        if (!this.contextManager) {
+            return { success: false, error: 'Context manager not available' };
+        }
+        return await this.contextManager.getUserContexts();
+    }
+
+    async searchContexts(query, filters) {
+        if (!this.contextManager) {
+            return { success: false, error: 'Context manager not available' };
+        }
+        return await this.contextManager.searchContexts(query, filters);
     }
 
     // Migrate localStorage data to cloud (kept for compatibility but simplified)
