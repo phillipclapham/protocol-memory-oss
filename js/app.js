@@ -30,7 +30,7 @@ class App {
             },
             operate: {
                 name: 'Operate',
-                tabs: ['workspace', 'commands', 'session-notes'],
+                tabs: ['workspace', 'commands', 'session-notes', 'contexts'],
                 defaultTab: 'workspace'
             },
             relate: {

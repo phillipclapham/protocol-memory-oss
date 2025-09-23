@@ -84,6 +84,7 @@
       <input type="radio" id="tab-workspace" name="tabs" />
       <input type="radio" id="tab-commands" name="tabs" />
       <input type="radio" id="tab-session-notes" name="tabs" />
+      <input type="radio" id="tab-contexts" name="tabs" />
       <input type="radio" id="tab-current-state" name="tabs" />
       <input type="radio" id="tab-relationship" name="tabs" />
 
@@ -105,11 +106,12 @@
             <label for="tab-settings">Settings</label>
           </div>
 
-          <!-- Operate sub-tabs (Workspace, Commands, Session Notes) -->
+          <!-- Operate sub-tabs (Workspace, Commands, Session Notes, Contexts) -->
           <div class="sub-tabs operate-tabs">
             <label for="tab-workspace">Workspace</label>
             <label for="tab-commands">Commands</label>
             <label for="tab-session-notes">Session Notes</label>
+            <label for="tab-contexts">Contexts</label>
           </div>
 
           <!-- Relate sub-tabs (Current State, Relationship) -->
@@ -401,6 +403,10 @@
               <p>Synthesize conventional, creative, and deep approaches.</p>
             </div>
           </div>
+        </div>
+
+        <div id="contexts-content" class="tab-content">
+          <!-- Contexts management UI will be populated here -->
         </div>
 
         <div id="current-state-content" class="tab-content">

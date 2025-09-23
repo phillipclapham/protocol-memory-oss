@@ -116,6 +116,7 @@
 #tab-workspace:checked ~ .mode-container .sub-tabs label[for="tab-workspace"],
 #tab-commands:checked ~ .mode-container .sub-tabs label[for="tab-commands"],
 #tab-session-notes:checked ~ .mode-container .sub-tabs label[for="tab-session-notes"],
+#tab-contexts:checked ~ .mode-container .sub-tabs label[for="tab-contexts"],
 #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"],
 #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
   background: #353635;
@@ -143,6 +144,7 @@
 #tab-workspace:checked ~ .tab-panels #workspace-content,
 #tab-commands:checked ~ .tab-panels #commands-content,
 #tab-session-notes:checked ~ .tab-panels #session-notes-content,
+#tab-contexts:checked ~ .tab-panels #contexts-content,
 #tab-current-state:checked ~ .tab-panels #current-state-content,
 #tab-relationship:checked ~ .tab-panels #relationship-content {
   display: block;
