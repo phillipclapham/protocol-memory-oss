@@ -12,6 +12,8 @@ class ContextUI {
     }
 
     initialize() {
+        console.log('🔧 ContextUI: Starting initialization...');
+
         // Cache DOM elements
         this.elements = {
             list: document.getElementById('contexts-list'),
@@ -36,6 +38,15 @@ class ContextUI {
             cancelBtn: document.getElementById('context-cancel')
         };
 
+        console.log('🔍 ContextUI: Found elements:', {
+            createBtn: !!this.elements.createBtn,
+            modal: !!this.elements.modal,
+            list: !!this.elements.list
+        });
+
+        // Set up event delegation for buttons (works even when tab is hidden)
+        this.setupEventDelegation();
+
         // Only set up if elements exist (we're in Operate mode with Contexts tab)
         if (this.elements.list) {
             this.setupEventListeners();
@@ -46,6 +57,51 @@ class ContextUI {
         if (this.elements.modal) {
             this.setupModalListeners();
         }
+    }
+
+    setupEventDelegation() {
+        // Use event delegation on document to catch all button clicks
+        document.addEventListener('click', (e) => {
+            // Check if clicked element is the create button or inside it
+            const createBtn = e.target.closest('#create-context-btn');
+            if (createBtn) {
+                console.log('🎯 Create button clicked via delegation');
+                e.preventDefault();
+                this.showCreateModal();
+                return;
+            }
+
+            // Check for inline onclick from empty state
+            if (e.target.matches('.empty-state button')) {
+                console.log('🎯 Empty state button clicked via delegation');
+                e.preventDefault();
+                this.showCreateModal();
+                return;
+            }
+
+            // Check for edit/delete buttons in context items
+            if (e.target.closest('.edit-context')) {
+                const contextId = e.target.closest('.context-item').dataset.contextId;
+                this.showEditModal(contextId);
+                return;
+            }
+
+            if (e.target.closest('.delete-context')) {
+                const contextId = e.target.closest('.context-item').dataset.contextId;
+                this.deleteContext(contextId);
+                return;
+            }
+        });
+
+        // Handle checkbox changes for context inclusion
+        document.addEventListener('change', (e) => {
+            if (e.target.matches('.context-include')) {
+                const contextId = e.target.dataset.contextId;
+                const included = e.target.checked;
+                console.log('📝 Context inclusion toggled:', contextId, included);
+                this.toggleContextInclusion(contextId, included);
+            }
+        });
     }
 
     setupEventListeners() {
@@ -63,9 +119,11 @@ class ContextUI {
             });
         }
 
-        // Create button
+        // Note: Create button is handled by event delegation now
+        // This direct listener is kept as a fallback
         if (this.elements.createBtn) {
             this.elements.createBtn.addEventListener('click', () => {
+                console.log('🎯 Create button clicked via direct listener (fallback)');
                 this.showCreateModal();
             });
         }
@@ -162,7 +220,7 @@ class ContextUI {
             this.elements.list.innerHTML = `
                 <div class="empty-state">
                     <p>No contexts found</p>
-                    <button class="btn-secondary" onclick="window.contextUI.showCreateModal()">
+                    <button class="btn-secondary">
                         Create your first context
                     </button>
                 </div>
@@ -173,8 +231,7 @@ class ContextUI {
         const html = this.filteredContexts.map(context => this.renderContextItem(context)).join('');
         this.elements.list.innerHTML = html;
 
-        // Add event listeners to the newly created elements
-        this.attachItemEventListeners();
+        // Event listeners are handled by event delegation, no need to attach individually
     }
 
     renderContextItem(context) {
@@ -198,32 +255,6 @@ class ContextUI {
                 </div>
             </div>
         `;
-    }
-
-    attachItemEventListeners() {
-        // Checkbox toggles
-        document.querySelectorAll('.context-include').forEach(checkbox => {
-            checkbox.addEventListener('change', async (e) => {
-                const contextId = e.target.dataset.contextId;
-                await this.toggleContextInclusion(contextId, e.target.checked);
-            });
-        });
-
-        // Edit buttons
-        document.querySelectorAll('.edit-context').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const contextId = e.target.dataset.contextId;
-                this.showEditModal(contextId);
-            });
-        });
-
-        // Delete buttons
-        document.querySelectorAll('.delete-context').forEach(btn => {
-            btn.addEventListener('click', async (e) => {
-                const contextId = e.target.dataset.contextId;
-                await this.deleteContext(contextId);
-            });
-        });
     }
 
     async toggleContextInclusion(contextId, included) {
@@ -274,6 +305,7 @@ class ContextUI {
     }
 
     showCreateModal() {
+        console.log('📝 showCreateModal called');
         this.currentEditingId = null;
         this.openModal('Create Context');
         this.clearForm();
@@ -294,7 +326,18 @@ class ContextUI {
 
     // Modal Management Functions
     openModal(title) {
-        if (!this.elements.modal) return;
+        console.log('🔓 openModal called with title:', title);
+        console.log('Modal element exists:', !!this.elements.modal);
+
+        if (!this.elements.modal) {
+            console.error('❌ Modal element not found!');
+            return;
+        }
+
+        if (!this.elements.modalTitle) {
+            console.error('❌ Modal title element not found!');
+            return;
+        }
 
         this.elements.modalTitle.textContent = title;
         this.elements.modal.style.display = 'flex';
@@ -451,8 +494,10 @@ function initializeContextUI() {
     if (window.ProtocolMemoryApp && window.ProtocolMemoryApp.storage) {
         window.contextUI = new ContextUI();
         console.log('✅ Context UI initialized');
+        console.log('✅ window.contextUI is now available globally:', !!window.contextUI);
     } else {
         // Wait for app to be ready
+        console.log('⏳ Waiting for ProtocolMemoryApp to be ready...');
         setTimeout(initializeContextUI, 100);
     }
 }
