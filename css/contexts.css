@@ -22,7 +22,7 @@
 }
 
 /* Active/visible state */
-#context-editor-modal.modal-overlay.active {
+#context-editor-modal.modal-overlay.visible {
     display: flex;
     opacity: 1;
     visibility: visible;
