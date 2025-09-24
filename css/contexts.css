@@ -2,7 +2,8 @@
 
 /* Modal Overlay and Content */
 #context-editor-modal.modal-overlay {
-    display: none;
+    /* Inherits display, opacity, and visibility from .modal-overlay base class */
+    /* Shows/hides using .visible class like other modals */
     position: fixed;
     top: 0;
     left: 0;

@@ -12,8 +12,6 @@ class ContextUI {
     }
 
     initialize() {
-        console.log('🔧 ContextUI: Starting initialization...');
-
         // Cache DOM elements
         this.elements = {
             list: document.getElementById('contexts-list'),
@@ -38,12 +36,6 @@ class ContextUI {
             cancelBtn: document.getElementById('context-cancel')
         };
 
-        console.log('🔍 ContextUI: Found elements:', {
-            createBtn: !!this.elements.createBtn,
-            modal: !!this.elements.modal,
-            list: !!this.elements.list
-        });
-
         // Set up event delegation for buttons (works even when tab is hidden)
         this.setupEventDelegation();
 
@@ -65,15 +57,13 @@ class ContextUI {
             // Check if clicked element is the create button or inside it
             const createBtn = e.target.closest('#create-context-btn');
             if (createBtn) {
-                console.log('🎯 Create button clicked via delegation');
                 e.preventDefault();
                 this.showCreateModal();
                 return;
             }
 
-            // Check for inline onclick from empty state
+            // Check for empty state button
             if (e.target.matches('.empty-state button')) {
-                console.log('🎯 Empty state button clicked via delegation');
                 e.preventDefault();
                 this.showCreateModal();
                 return;
@@ -98,7 +88,6 @@ class ContextUI {
             if (e.target.matches('.context-include')) {
                 const contextId = e.target.dataset.contextId;
                 const included = e.target.checked;
-                console.log('📝 Context inclusion toggled:', contextId, included);
                 this.toggleContextInclusion(contextId, included);
             }
         });
@@ -119,14 +108,7 @@ class ContextUI {
             });
         }
 
-        // Note: Create button is handled by event delegation now
-        // This direct listener is kept as a fallback
-        if (this.elements.createBtn) {
-            this.elements.createBtn.addEventListener('click', () => {
-                console.log('🎯 Create button clicked via direct listener (fallback)');
-                this.showCreateModal();
-            });
-        }
+        // Note: Create button is handled by event delegation
     }
 
     setupModalListeners() {
@@ -305,7 +287,6 @@ class ContextUI {
     }
 
     showCreateModal() {
-        console.log('📝 showCreateModal called');
         this.currentEditingId = null;
         this.openModal('Create Context');
         this.clearForm();
@@ -326,28 +307,18 @@ class ContextUI {
 
     // Modal Management Functions
     openModal(title) {
-        console.log('🔓 openModal called with title:', title);
-        console.log('Modal element exists:', !!this.elements.modal);
-
-        if (!this.elements.modal) {
-            console.error('❌ Modal element not found!');
-            return;
-        }
-
-        if (!this.elements.modalTitle) {
-            console.error('❌ Modal title element not found!');
-            return;
-        }
+        if (!this.elements.modal) return;
+        if (!this.elements.modalTitle) return;
 
         this.elements.modalTitle.textContent = title;
-        this.elements.modal.style.display = 'flex';
+        this.elements.modal.classList.add('visible');
         document.body.style.overflow = 'hidden'; // Prevent background scroll
     }
 
     closeModal() {
         if (!this.elements.modal) return;
 
-        this.elements.modal.style.display = 'none';
+        this.elements.modal.classList.remove('visible');
         document.body.style.overflow = ''; // Restore scrolling
         this.currentEditingId = null;
     }
@@ -494,10 +465,8 @@ function initializeContextUI() {
     if (window.ProtocolMemoryApp && window.ProtocolMemoryApp.storage) {
         window.contextUI = new ContextUI();
         console.log('✅ Context UI initialized');
-        console.log('✅ window.contextUI is now available globally:', !!window.contextUI);
     } else {
         // Wait for app to be ready
-        console.log('⏳ Waiting for ProtocolMemoryApp to be ready...');
         setTimeout(initializeContextUI, 100);
     }
 }
