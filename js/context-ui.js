@@ -208,16 +208,16 @@ class ContextUI {
 
             this.currentProfileId = window.ProtocolMemoryApp.storage.currentProfileId;
 
-            // Load ALL contexts from storage manager (not just active ones)
+            // Load ALL user contexts (not from cache, direct from database)
             // We want to show all contexts with checkboxes for inclusion
-            const allContexts = await window.ProtocolMemoryApp.storage.getAllContexts();
+            const contextResult = await window.ProtocolMemoryApp.storage.getUserContexts();
 
-            if (allContexts) {
-                this.contexts = allContexts;
+            if (contextResult.success && contextResult.data) {
+                this.contexts = contextResult.data;
                 this.filteredContexts = [...this.contexts];
                 this.renderContextList();
                 this.contextsLoaded = true; // Mark contexts as loaded
-                console.log(`📚 Loaded ${allContexts.length} contexts for display`);
+                console.log(`📚 Loaded ${contextResult.data.length} contexts for display`);
             }
         } catch (error) {
             console.error('Error loading contexts:', error);
@@ -336,10 +336,9 @@ class ContextUI {
             const result = await window.ProtocolMemoryApp.storage.deleteContext(contextId);
 
             if (result.success) {
-                // Remove from local arrays
-                this.contexts = this.contexts.filter(c => c.id !== contextId);
-                this.filteredContexts = this.filteredContexts.filter(c => c.id !== contextId);
-                this.renderContextList();
+                // Reload all contexts from database to ensure fresh data
+                console.log('🔄 Reloading contexts after deletion...');
+                await this.loadContexts();
             } else {
                 this.showError('Failed to delete context');
             }
