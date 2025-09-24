@@ -670,8 +670,9 @@ class ProtocolStorageManager {
         if (!this.data.contexts) {
             return [];
         }
-        // Return only contexts marked as included
-        return this.data.contexts.filter(ctx => ctx.is_included);
+        // Return only contexts marked as included (explicitly true)
+        // The database function returns is_included field from profile_contexts junction table
+        return this.data.contexts.filter(ctx => ctx.is_included === true);
     }
 
     // Get all available contexts for management UI

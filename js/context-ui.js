@@ -291,6 +291,13 @@ class ContextUI {
                 if (checkbox) {
                     checkbox.checked = !included;
                 }
+            } else {
+                // Update local context data
+                const context = this.contexts.find(c => c.id === contextId);
+                if (context) {
+                    context.is_included = included;
+                }
+                console.log(`✅ Context ${contextId} inclusion set to: ${included}`);
             }
         } catch (error) {
             console.error('Error toggling context inclusion:', error);

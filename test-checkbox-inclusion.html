@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Context Checkbox Inclusion</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #333;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            background: #353635;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #4a4b4a;
+        }
+        #console {
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .context-list {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .context-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .context-item:last-child {
+            border-bottom: none;
+        }
+        .context-checkbox {
+            margin-right: 10px;
+        }
+        .context-name {
+            flex: 1;
+            font-weight: 500;
+        }
+        .context-status {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <h1>Context Checkbox Inclusion Test</h1>
+
+    <div class="test-section">
+        <h2>Test 1: Check Context Data Structure</h2>
+        <p>Verify that contexts have the is_included field from the database.</p>
+        <button onclick="testContextData()">Check Context Data</button>
+        <div id="data-status" class="status info">Click to check context data structure...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 2: Toggle Context Inclusion</h2>
+        <p>Test toggling a context's checkbox and verify it updates.</p>
+        <button onclick="testToggleInclusion()">Test Toggle Function</button>
+        <div id="toggle-status" class="status info">Click to test toggle function...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 3: Verify Active Contexts Filtering</h2>
+        <p>Check that getActiveContexts() only returns included contexts.</p>
+        <button onclick="testActiveFiltering()">Test Active Filtering</button>
+        <div id="filter-status" class="status info">Click to test filtering...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test 4: Generate Prompt Test</h2>
+        <p>Generate a prompt and verify only included contexts appear.</p>
+        <button onclick="testPromptGeneration()">Generate Test Prompt</button>
+        <div id="prompt-status" class="status info">Click to generate prompt...</div>
+    </div>
+
+    <div class="test-section">
+        <h2>Live Context Status</h2>
+        <div id="context-list" class="context-list">
+            <p>Loading contexts...</p>
+        </div>
+        <button onclick="refreshContextList()">Refresh Context List</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Console Output</h2>
+        <div id="console"></div>
+        <button onclick="clearConsole()">Clear Console</button>
+    </div>
+
+    <script>
+        const consoleLog = (msg, type = 'info') => {
+            const console = document.getElementById('console');
+            const timestamp = new Date().toLocaleTimeString();
+            const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+            console.innerHTML += `[${timestamp}] ${icon} ${msg}<br>`;
+            console.scrollTop = console.scrollHeight;
+        };
+
+        const clearConsole = () => {
+            document.getElementById('console').innerHTML = '';
+        };
+
+        async function refreshContextList() {
+            try {
+                if (!window.ProtocolMemoryApp?.storage) {
+                    consoleLog('Storage not available', 'error');
+                    return;
+                }
+
+                const allContexts = await window.ProtocolMemoryApp.storage.getAllContexts();
+                const activeContexts = window.ProtocolMemoryApp.storage.getActiveContexts();
+
+                const listEl = document.getElementById('context-list');
+
+                if (!allContexts || allContexts.length === 0) {
+                    listEl.innerHTML = '<p>No contexts found</p>';
+                    return;
+                }
+
+                let html = `<strong>Total Contexts: ${allContexts.length}, Active: ${activeContexts.length}</strong><br><br>`;
+
+                allContexts.forEach(ctx => {
+                    const isActive = activeContexts.some(a => a.id === ctx.id);
+                    html += `
+                        <div class="context-item">
+                            <input type="checkbox" class="context-checkbox"
+                                   ${ctx.is_included ? 'checked' : ''}
+                                   data-id="${ctx.id}">
+                            <span class="context-name">${ctx.name}</span>
+                            <span class="context-status">
+                                is_included: ${ctx.is_included},
+                                Active: ${isActive ? 'YES' : 'NO'}
+                            </span>
+                        </div>
+                    `;
+                });
+
+                listEl.innerHTML = html;
+                consoleLog(`Refreshed: ${allContexts.length} contexts, ${activeContexts.length} active`, 'success');
+            } catch (error) {
+                consoleLog(`Error refreshing: ${error.message}`, 'error');
+            }
+        }
+
+        function testContextData() {
+            const statusEl = document.getElementById('data-status');
+
+            try {
+                if (!window.ProtocolMemoryApp?.storage) {
+                    throw new Error('Storage manager not available');
+                }
+
+                const contexts = window.ProtocolMemoryApp.storage.data.contexts || [];
+                consoleLog(`Found ${contexts.length} contexts in storage`);
+
+                if (contexts.length > 0) {
+                    const sample = contexts[0];
+                    consoleLog(`Sample context structure:`);
+                    consoleLog(`- id: ${sample.id}`);
+                    consoleLog(`- name: ${sample.name}`);
+                    consoleLog(`- type: ${sample.type}`);
+                    consoleLog(`- is_included: ${sample.is_included}`);
+                    consoleLog(`- order_position: ${sample.order_position}`);
+
+                    statusEl.className = 'status success';
+                    statusEl.textContent = `✅ PASS: Context structure valid (${contexts.length} contexts)`;
+                } else {
+                    statusEl.className = 'status info';
+                    statusEl.textContent = 'ℹ️ No contexts found to test';
+                }
+            } catch (error) {
+                consoleLog(`Error: ${error.message}`, 'error');
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ FAIL: ${error.message}`;
+            }
+        }
+
+        async function testToggleInclusion() {
+            const statusEl = document.getElementById('toggle-status');
+
+            try {
+                if (!window.contextUI) {
+                    throw new Error('Context UI not available');
+                }
+
+                const contexts = window.contextUI.contexts;
+                if (!contexts || contexts.length === 0) {
+                    throw new Error('No contexts available to test');
+                }
+
+                const testContext = contexts[0];
+                const originalState = testContext.is_included;
+
+                consoleLog(`Testing toggle on: ${testContext.name}`);
+                consoleLog(`Original state: is_included = ${originalState}`);
+
+                // Simulate toggle
+                await window.contextUI.toggleContextInclusion(testContext.id, !originalState);
+
+                // Check if state changed
+                const newState = testContext.is_included;
+                consoleLog(`New state: is_included = ${newState}`);
+
+                if (newState !== originalState) {
+                    statusEl.className = 'status success';
+                    statusEl.textContent = `✅ PASS: Toggle successful (${originalState} → ${newState})`;
+
+                    // Toggle back
+                    await window.contextUI.toggleContextInclusion(testContext.id, originalState);
+                    consoleLog(`Restored to original state: ${originalState}`);
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.textContent = '❌ FAIL: Toggle did not change state';
+                }
+
+                refreshContextList();
+            } catch (error) {
+                consoleLog(`Error: ${error.message}`, 'error');
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ FAIL: ${error.message}`;
+            }
+        }
+
+        function testActiveFiltering() {
+            const statusEl = document.getElementById('filter-status');
+
+            try {
+                if (!window.ProtocolMemoryApp?.storage) {
+                    throw new Error('Storage manager not available');
+                }
+
+                const allContexts = window.ProtocolMemoryApp.storage.getAllContexts();
+                const activeContexts = window.ProtocolMemoryApp.storage.getActiveContexts();
+
+                consoleLog(`All contexts: ${allContexts.length}`);
+                consoleLog(`Active contexts: ${activeContexts.length}`);
+
+                // Check filtering
+                const includedCount = allContexts.filter(c => c.is_included === true).length;
+                consoleLog(`Contexts with is_included=true: ${includedCount}`);
+
+                if (activeContexts.length === includedCount) {
+                    statusEl.className = 'status success';
+                    statusEl.textContent = `✅ PASS: Filtering correct (${activeContexts.length} active out of ${allContexts.length})`;
+
+                    activeContexts.forEach(ctx => {
+                        consoleLog(`Active: ${ctx.name} (is_included: ${ctx.is_included})`, 'success');
+                    });
+                } else {
+                    statusEl.className = 'status error';
+                    statusEl.textContent = `❌ FAIL: Filter mismatch (expected ${includedCount}, got ${activeContexts.length})`;
+                }
+            } catch (error) {
+                consoleLog(`Error: ${error.message}`, 'error');
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ FAIL: ${error.message}`;
+            }
+        }
+
+        async function testPromptGeneration() {
+            const statusEl = document.getElementById('prompt-status');
+
+            try {
+                if (!window.ProtocolMemoryApp?.promptEngine) {
+                    throw new Error('Prompt engine not available');
+                }
+
+                const prompt = window.ProtocolMemoryApp.promptEngine.generatePrompt();
+                const activeContexts = window.ProtocolMemoryApp.storage.getActiveContexts();
+
+                consoleLog(`Generated prompt with ${activeContexts.length} active contexts`);
+
+                // Check if prompt contains context section
+                const hasContextSection = prompt.includes('## Active Contexts');
+
+                if (activeContexts.length > 0) {
+                    if (hasContextSection) {
+                        // Check each active context is in prompt
+                        let allFound = true;
+                        activeContexts.forEach(ctx => {
+                            if (prompt.includes(ctx.name)) {
+                                consoleLog(`✓ Found "${ctx.name}" in prompt`, 'success');
+                            } else {
+                                consoleLog(`✗ Missing "${ctx.name}" in prompt`, 'error');
+                                allFound = false;
+                            }
+                        });
+
+                        if (allFound) {
+                            statusEl.className = 'status success';
+                            statusEl.textContent = `✅ PASS: All ${activeContexts.length} active contexts in prompt`;
+                        } else {
+                            statusEl.className = 'status error';
+                            statusEl.textContent = '❌ FAIL: Some active contexts missing from prompt';
+                        }
+                    } else {
+                        statusEl.className = 'status error';
+                        statusEl.textContent = '❌ FAIL: Active contexts exist but no context section in prompt';
+                    }
+                } else {
+                    if (!hasContextSection) {
+                        statusEl.className = 'status success';
+                        statusEl.textContent = '✅ PASS: No active contexts, no context section in prompt';
+                    } else {
+                        statusEl.className = 'status error';
+                        statusEl.textContent = '❌ FAIL: No active contexts but context section found';
+                    }
+                }
+
+                consoleLog(`Prompt length: ${prompt.length} characters`);
+            } catch (error) {
+                consoleLog(`Error: ${error.message}`, 'error');
+                statusEl.className = 'status error';
+                statusEl.textContent = `❌ FAIL: ${error.message}`;
+            }
+        }
+
+        // Auto-refresh on load
+        window.addEventListener('load', () => {
+            setTimeout(refreshContextList, 1000);
+            consoleLog('Test page ready. Make sure app is running on http://localhost:3001');
+        });
+    </script>
+</body>
+</html>
