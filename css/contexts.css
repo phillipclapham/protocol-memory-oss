@@ -2,18 +2,30 @@
 
 /* Modal Overlay and Content */
 #context-editor-modal.modal-overlay {
-    /* Inherits display, opacity, and visibility from .modal-overlay base class */
-    /* Shows/hides using .visible class like other modals */
+    /* Initial hidden state */
+    display: none;
+    opacity: 0;
+    visibility: hidden;
+    /* Positioning and layout */
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.5);
-    z-index: 10000;
+    z-index: 1000; /* Standardized z-index */
     justify-content: center;
     align-items: center;
     padding: 20px;
+    /* Smooth transitions */
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+/* Active/visible state */
+#context-editor-modal.modal-overlay.active {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
 }
 
 #context-editor-modal .modal-content {
@@ -462,10 +474,15 @@
         flex-direction: column;
         align-items: stretch;
         gap: 12px;
+        position: relative;
+        padding-left: 36px; /* Space for checkbox */
     }
 
     .context-include {
-        align-self: flex-start;
+        position: absolute;
+        left: 8px;
+        top: 16px;
+        align-self: auto;
     }
 
     .context-info {

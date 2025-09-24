@@ -136,10 +136,12 @@ class ContextUI {
             });
         }
 
-        // Command syntax builder
+        // Command syntax builder - allow more flexible naming
         if (this.elements.commandSyntax) {
             this.elements.commandSyntax.addEventListener('input', (e) => {
-                const syntax = e.target.value.replace(/[^a-zA-Z0-9_-]/g, '');
+                // Allow letters, numbers, underscores, hyphens, and dots
+                // This permits names like "git.commit", "deep-dive", "step_1"
+                const syntax = e.target.value.replace(/[^a-zA-Z0-9_\-\.]/g, '');
                 e.target.value = syntax;
                 if (this.elements.commandPreview) {
                     this.elements.commandPreview.textContent = `[!${syntax || 'command_name'}]`;
@@ -184,11 +186,23 @@ class ContextUI {
     }
 
     async loadContexts() {
+        // Prevent multiple simultaneous load attempts
+        if (this.loadingContexts) return;
+        this.loadingContexts = true;
+
         try {
             // Get current profile ID from storage manager
             if (!window.ProtocolMemoryApp || !window.ProtocolMemoryApp.storage) {
                 console.log('Storage manager not ready, waiting...');
-                setTimeout(() => this.loadContexts(), 100);
+                // Single retry attempt after delay
+                if (!this.retryAttempted) {
+                    this.retryAttempted = true;
+                    setTimeout(() => {
+                        this.loadingContexts = false;
+                        this.loadContexts();
+                    }, 100);
+                }
+                this.loadingContexts = false;
                 return;
             }
 
@@ -208,6 +222,8 @@ class ContextUI {
         } catch (error) {
             console.error('Error loading contexts:', error);
             this.showError('Failed to load contexts');
+        } finally {
+            this.loadingContexts = false;
         }
     }
 
@@ -274,8 +290,15 @@ class ContextUI {
 
     async toggleContextInclusion(contextId, included) {
         try {
-            if (!window.ContextManager) {
-                console.error('Context Manager not available');
+            if (!window.ContextManager || typeof window.ContextManager.toggleContextInclusion !== 'function') {
+                console.error('Context Manager or toggleContextInclusion method not available');
+                this.showError('Unable to update context. Please refresh the page.');
+                return;
+            }
+
+            if (!this.currentProfileId) {
+                console.error('No profile selected');
+                this.showError('Please select a profile first');
                 return;
             }
 
@@ -425,10 +448,21 @@ class ContextUI {
                 return;
             }
 
+            const definition = this.elements.commandDefinition?.value.trim();
+            if (!definition) {
+                this.showError('Command definition is required. Please describe what this command does.');
+                return;
+            }
+
             content = this.elements.commandContent?.value.trim();
+            if (!content) {
+                this.showError('Command content is required. Please provide the instructions for this command.');
+                return;
+            }
+
             commandData = {
                 syntax: syntax,
-                definition: this.elements.commandDefinition?.value.trim()
+                definition: definition
             };
         } else {
             content = this.elements.referenceContent?.value.trim();
