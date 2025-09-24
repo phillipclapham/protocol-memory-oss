@@ -208,16 +208,16 @@ class ContextUI {
 
             this.currentProfileId = window.ProtocolMemoryApp.storage.currentProfileId;
 
-            // Load ALL user contexts (not from cache, direct from database)
-            // We want to show all contexts with checkboxes for inclusion
-            const contextResult = await window.ProtocolMemoryApp.storage.getUserContexts();
+            // Load ALL user contexts with profile-specific checkbox state
+            // This gets all contexts but with is_included state from profile_contexts junction table
+            const contextResult = await window.ProtocolMemoryApp.storage.getAllUserContextsWithProfileState();
 
             if (contextResult.success && contextResult.data) {
                 this.contexts = contextResult.data;
                 this.filteredContexts = [...this.contexts];
                 this.renderContextList();
                 this.contextsLoaded = true; // Mark contexts as loaded
-                console.log(`📚 Loaded ${contextResult.data.length} contexts for display`);
+                console.log(`📚 Loaded ${contextResult.data.length} contexts with profile state`);
             }
         } catch (error) {
             console.error('Error loading contexts:', error);
@@ -267,7 +267,8 @@ class ContextUI {
 
     renderContextItem(context) {
         const typeClass = context.type === 'command' ? 'command' : 'reference';
-        const isIncluded = context.is_included !== false; // Default to true if not set
+        // is_included is NULL if context not linked to profile, treat as unchecked
+        const isIncluded = context.is_included === true; // Only checked if explicitly true
 
         return `
             <div class="context-item" data-context-id="${context.id}">

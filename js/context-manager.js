@@ -592,6 +592,46 @@ class ContextManager {
         }
     }
 
+    async getAllUserContextsWithProfileState(profileId) {
+        const validation = this.validateSession();
+        if (!validation.success) return validation;
+
+        try {
+            if (!profileId) {
+                return {
+                    success: false,
+                    error: 'Profile ID is required'
+                };
+            }
+
+            // Get ALL user contexts with profile-specific checkbox state
+            const { data, error } = await this.getSupabaseClient()
+                .rpc('get_all_user_contexts_with_profile_state', {
+                    user_id_param: this.session.user.id,
+                    profile_id_param: profileId
+                });
+
+            if (error) {
+                console.error('❌ Failed to get contexts with profile state:', error);
+                return {
+                    success: false,
+                    error: error.message || 'Failed to get contexts with profile state',
+                    code: error.code
+                };
+            }
+
+            console.log(`✅ Retrieved ${data?.length || 0} contexts with profile state`);
+            return { success: true, data: data || [] };
+
+        } catch (error) {
+            console.error('❌ Get contexts with profile state error:', error);
+            return {
+                success: false,
+                error: error.message || 'Failed to get contexts with profile state'
+            };
+        }
+    }
+
     async updateContextOrder(profileId, contextIds) {
         const validation = this.validateSession();
         if (!validation.success) return validation;

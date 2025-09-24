@@ -786,6 +786,13 @@ class ProtocolStorageManager {
         return await this.contextManager.getUserContexts();
     }
 
+    async getAllUserContextsWithProfileState() {
+        if (!this.contextManager || !this.currentProfileId) {
+            return { success: false, error: 'Context manager not available or no profile selected' };
+        }
+        return await this.contextManager.getAllUserContextsWithProfileState(this.currentProfileId);
+    }
+
     async searchContexts(query, filters) {
         if (!this.contextManager) {
             return { success: false, error: 'Context manager not available' };
