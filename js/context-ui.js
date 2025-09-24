@@ -36,6 +36,9 @@ class ContextUI {
             cancelBtn: document.getElementById('context-cancel')
         };
 
+        // Track if contexts have been loaded for the first time
+        this.contextsLoaded = false;
+
         // Set up event delegation for buttons (works even when tab is hidden)
         this.setupEventDelegation();
 
@@ -49,6 +52,12 @@ class ContextUI {
         if (this.elements.modal) {
             this.setupModalListeners();
         }
+
+        // Listen for tab changes to load contexts when tab is shown
+        this.setupTabChangeListener();
+
+        // Listen for profile changes to reload contexts
+        this.setupProfileChangeListener();
     }
 
     setupEventDelegation() {
@@ -153,6 +162,27 @@ class ContextUI {
         }
     }
 
+    setupTabChangeListener() {
+        // Listen for tab changes to load contexts when Contexts tab is shown
+        document.addEventListener('change', (e) => {
+            if (e.target.matches('input[name="tabs"]') && e.target.id === 'tab-contexts' && e.target.checked) {
+                // Load contexts when the Contexts tab is selected
+                if (!this.contextsLoaded || this.contexts.length === 0) {
+                    console.log('📚 Contexts tab shown, loading contexts...');
+                    this.loadContexts();
+                }
+            }
+        });
+    }
+
+    setupProfileChangeListener() {
+        // Listen for profile changes to reload contexts
+        window.addEventListener('profile-changed', (e) => {
+            console.log('👤 Profile changed, reloading contexts...');
+            this.loadContexts();
+        });
+    }
+
     async loadContexts() {
         try {
             // Get current profile ID from storage manager
@@ -172,6 +202,7 @@ class ContextUI {
                 this.contexts = allContexts;
                 this.filteredContexts = [...this.contexts];
                 this.renderContextList();
+                this.contextsLoaded = true; // Mark contexts as loaded
                 console.log(`📚 Loaded ${allContexts.length} contexts for display`);
             }
         } catch (error) {
