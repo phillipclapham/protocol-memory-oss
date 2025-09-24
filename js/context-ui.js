@@ -17,13 +17,34 @@ class ContextUI {
             list: document.getElementById('contexts-list'),
             searchInput: document.getElementById('context-search'),
             typeFilter: document.getElementById('context-type-filter'),
-            createBtn: document.getElementById('create-context-btn')
+            createBtn: document.getElementById('create-context-btn'),
+            // Modal elements
+            modal: document.getElementById('context-editor-modal'),
+            modalTitle: document.getElementById('context-modal-title'),
+            modalClose: document.getElementById('context-modal-close'),
+            contextName: document.getElementById('context-name'),
+            contextType: document.getElementById('context-type'),
+            referenceFields: document.getElementById('reference-fields'),
+            commandFields: document.getElementById('command-fields'),
+            referenceContent: document.getElementById('reference-content'),
+            commandSyntax: document.getElementById('command-syntax'),
+            commandPreview: document.getElementById('command-preview'),
+            commandDefinition: document.getElementById('command-definition'),
+            commandContent: document.getElementById('command-content'),
+            contextTags: document.getElementById('context-tags'),
+            saveBtn: document.getElementById('context-save'),
+            cancelBtn: document.getElementById('context-cancel')
         };
 
         // Only set up if elements exist (we're in Operate mode with Contexts tab)
         if (this.elements.list) {
             this.setupEventListeners();
             this.loadContexts();
+        }
+
+        // Set up modal listeners if modal exists
+        if (this.elements.modal) {
+            this.setupModalListeners();
         }
     }
 
@@ -46,6 +67,48 @@ class ContextUI {
         if (this.elements.createBtn) {
             this.elements.createBtn.addEventListener('click', () => {
                 this.showCreateModal();
+            });
+        }
+    }
+
+    setupModalListeners() {
+        // Close modal handlers
+        if (this.elements.modalClose) {
+            this.elements.modalClose.addEventListener('click', () => this.closeModal());
+        }
+        if (this.elements.cancelBtn) {
+            this.elements.cancelBtn.addEventListener('click', () => this.closeModal());
+        }
+
+        // Type selector change
+        if (this.elements.contextType) {
+            this.elements.contextType.addEventListener('change', (e) => {
+                this.setFormType(e.target.value);
+            });
+        }
+
+        // Command syntax builder
+        if (this.elements.commandSyntax) {
+            this.elements.commandSyntax.addEventListener('input', (e) => {
+                const syntax = e.target.value.replace(/[^a-zA-Z0-9_-]/g, '');
+                e.target.value = syntax;
+                if (this.elements.commandPreview) {
+                    this.elements.commandPreview.textContent = `[!${syntax || 'command_name'}]`;
+                }
+            });
+        }
+
+        // Save button
+        if (this.elements.saveBtn) {
+            this.elements.saveBtn.addEventListener('click', () => this.saveContext());
+        }
+
+        // Click outside modal to close
+        if (this.elements.modal) {
+            this.elements.modal.addEventListener('click', (e) => {
+                if (e.target === this.elements.modal) {
+                    this.closeModal();
+                }
             });
         }
     }
@@ -211,15 +274,152 @@ class ContextUI {
     }
 
     showCreateModal() {
-        // Placeholder - will be implemented in Session 15c
-        console.log('Create context modal - to be implemented in Session 15c');
-        alert('Context creation modal will be implemented in Session 15c');
+        this.currentEditingId = null;
+        this.openModal('Create Context');
+        this.clearForm();
+        this.setFormType('reference');
     }
 
     showEditModal(contextId) {
-        // Placeholder - will be implemented in Session 15c
-        console.log('Edit context modal - to be implemented in Session 15c');
-        alert('Context editing modal will be implemented in Session 15c');
+        const context = this.contexts.find(c => c.id === contextId);
+        if (!context) {
+            this.showError('Context not found');
+            return;
+        }
+
+        this.currentEditingId = contextId;
+        this.openModal('Edit Context');
+        this.populateForm(context);
+    }
+
+    // Modal Management Functions
+    openModal(title) {
+        if (!this.elements.modal) return;
+
+        this.elements.modalTitle.textContent = title;
+        this.elements.modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // Prevent background scroll
+    }
+
+    closeModal() {
+        if (!this.elements.modal) return;
+
+        this.elements.modal.style.display = 'none';
+        document.body.style.overflow = ''; // Restore scrolling
+        this.currentEditingId = null;
+    }
+
+    clearForm() {
+        if (this.elements.contextName) this.elements.contextName.value = '';
+        if (this.elements.contextType) this.elements.contextType.value = 'reference';
+        if (this.elements.referenceContent) this.elements.referenceContent.value = '';
+        if (this.elements.commandSyntax) this.elements.commandSyntax.value = '';
+        if (this.elements.commandDefinition) this.elements.commandDefinition.value = '';
+        if (this.elements.commandContent) this.elements.commandContent.value = '';
+        if (this.elements.contextTags) this.elements.contextTags.value = '';
+        if (this.elements.commandPreview) this.elements.commandPreview.textContent = '[!command_name]';
+    }
+
+    setFormType(type) {
+        if (type === 'command') {
+            if (this.elements.referenceFields) this.elements.referenceFields.style.display = 'none';
+            if (this.elements.commandFields) this.elements.commandFields.style.display = 'block';
+        } else {
+            if (this.elements.referenceFields) this.elements.referenceFields.style.display = 'block';
+            if (this.elements.commandFields) this.elements.commandFields.style.display = 'none';
+        }
+    }
+
+    populateForm(context) {
+        if (this.elements.contextName) this.elements.contextName.value = context.name || '';
+        if (this.elements.contextType) this.elements.contextType.value = context.type || 'reference';
+
+        // Set the correct fields based on type
+        this.setFormType(context.type);
+
+        if (context.type === 'command') {
+            if (this.elements.commandSyntax) this.elements.commandSyntax.value = context.command_syntax || '';
+            if (this.elements.commandDefinition) this.elements.commandDefinition.value = context.command_definition || '';
+            if (this.elements.commandContent) this.elements.commandContent.value = context.content || '';
+            if (this.elements.commandPreview) {
+                this.elements.commandPreview.textContent = `[!${context.command_syntax || 'command_name'}]`;
+            }
+        } else {
+            if (this.elements.referenceContent) this.elements.referenceContent.value = context.content || '';
+        }
+
+        if (this.elements.contextTags && context.tags) {
+            this.elements.contextTags.value = context.tags.join(', ');
+        }
+    }
+
+    async saveContext() {
+        // Validate form
+        const name = this.elements.contextName?.value.trim();
+        if (!name) {
+            this.showError('Context name is required');
+            return;
+        }
+
+        const type = this.elements.contextType?.value;
+        let content, commandData;
+
+        if (type === 'command') {
+            const syntax = this.elements.commandSyntax?.value.trim();
+            if (!syntax) {
+                this.showError('Command syntax is required');
+                return;
+            }
+
+            content = this.elements.commandContent?.value.trim();
+            commandData = {
+                syntax: syntax,
+                definition: this.elements.commandDefinition?.value.trim()
+            };
+        } else {
+            content = this.elements.referenceContent?.value.trim();
+            if (!content) {
+                this.showError('Context content is required');
+                return;
+            }
+        }
+
+        // Parse tags
+        const tagString = this.elements.contextTags?.value.trim();
+        const tags = tagString ? tagString.split(',').map(t => t.trim()).filter(Boolean) : [];
+
+        try {
+            let result;
+            if (this.currentEditingId) {
+                // Update existing context
+                const updates = {
+                    name,
+                    type,
+                    content,
+                    tags
+                };
+
+                if (type === 'command') {
+                    updates.command_syntax = commandData.syntax;
+                    updates.command_definition = commandData.definition;
+                }
+
+                result = await window.storageManager.updateContext(this.currentEditingId, updates);
+            } else {
+                // Create new context
+                result = await window.storageManager.createContext(name, type, content, commandData);
+            }
+
+            if (result.success) {
+                this.closeModal();
+                await this.loadContexts(); // Reload the list
+            } else {
+                this.showError(result.error || 'Failed to save context');
+            }
+        } catch (error) {
+            console.error('Error saving context:', error);
+            this.showError('Failed to save context');
+        }
     }
 
     showError(message) {

@@ -778,6 +778,76 @@
       </div>
     </div>
 
+    <!-- Context Editor Modal -->
+    <div id="context-editor-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="context-modal-title">Create Context</h3>
+          <button class="modal-close" id="context-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Context Name</label>
+            <input type="text" id="context-name" placeholder="e.g., Company Info, Security Audit" required>
+          </div>
+
+          <div class="form-group">
+            <label>Type</label>
+            <select id="context-type">
+              <option value="reference">Reference - Static Information</option>
+              <option value="command">Command - [!syntax] Injection</option>
+            </select>
+          </div>
+
+          <!-- Reference Type Fields -->
+          <div id="reference-fields">
+            <div class="form-group">
+              <label>Content</label>
+              <textarea id="reference-content" rows="10"
+                        placeholder="Enter the reference information that should be included in prompts"></textarea>
+            </div>
+          </div>
+
+          <!-- Command Type Fields -->
+          <div id="command-fields" style="display:none;">
+            <div class="form-group">
+              <label>Command Syntax</label>
+              <div class="command-builder">
+                <span class="command-prefix">[!</span>
+                <input type="text" id="command-syntax" placeholder="command_name">
+                <span class="command-suffix">]</span>
+              </div>
+              <div class="command-preview">
+                Preview: <code id="command-preview">[!command_name]</code>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Command Definition</label>
+              <textarea id="command-definition" rows="3"
+                        placeholder="Brief description of what this command does"></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Injection Content</label>
+              <textarea id="command-content" rows="7"
+                        placeholder="Content to inject when this command is used"></textarea>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tags (optional)</label>
+            <input type="text" id="context-tags" placeholder="security, audit, methodology">
+            <small class="field-hint">Comma-separated tags for organization</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="context-cancel">Cancel</button>
+          <button class="btn-primary" id="context-save">Save Context</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Mobile Navigation (hidden on desktop) -->
     <nav class="bottom-nav">
       <button class="nav-button" data-mode="configure">CONFIGURE</button>
