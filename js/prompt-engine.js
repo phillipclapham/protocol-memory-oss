@@ -86,7 +86,7 @@ class PromptEngine {
                     if (context.type === 'reference') {
                         prompt += `### ${context.name}\n${context.content}\n\n`;
                     } else if (context.type === 'command') {
-                        prompt += `### ${context.name} [Command: !${context.command_syntax}]\n`;
+                        prompt += `### ${context.name} (Command: [!${context.command_syntax}])\n`;
                         if (context.command_definition) {
                             prompt += `${context.command_definition}\n`;
                         }
@@ -238,7 +238,7 @@ class PromptEngine {
                     if (context.type === 'reference') {
                         prompt += `### ${context.name}\n${context.content}\n\n`;
                     } else if (context.type === 'command') {
-                        prompt += `### ${context.name} [Command: !${context.command_syntax}]\n`;
+                        prompt += `### ${context.name} (Command: [!${context.command_syntax}])\n`;
                         if (context.command_definition) {
                             prompt += `${context.command_definition}\n`;
                         }
