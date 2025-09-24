@@ -4,7 +4,7 @@
 
 class ContextManager {
     constructor() {
-        this.supabase = window.supabase;
+        this._supabase = null; // Lazy-loaded
         this.session = null;
 
         // Cache for performance
@@ -30,6 +30,17 @@ class ContextManager {
         this.clearCache = this.clearCache.bind(this);
 
         console.log('🎭 Context Manager initialized');
+    }
+
+    // Lazy getter for Supabase client
+    getSupabaseClient() {
+        if (!this._supabase) {
+            this._supabase = window.supabase;
+            if (!this._supabase) {
+                console.error('❌ Supabase client not available');
+            }
+        }
+        return this._supabase;
     }
 
     // Session management
@@ -107,7 +118,7 @@ class ContextManager {
             }
 
             // Insert into database
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('contexts')
                 .insert(contextData)
                 .select()
@@ -184,7 +195,7 @@ class ContextManager {
             }
 
             // Update in database
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('contexts')
                 .update(updateData)
                 .eq('id', contextId)
@@ -231,7 +242,7 @@ class ContextManager {
             }
 
             // Delete from database (cascade will handle profile_contexts)
-            const { error } = await this.supabase
+            const { error } = await this.getSupabaseClient()
                 .from('contexts')
                 .delete()
                 .eq('id', contextId)
@@ -285,7 +296,7 @@ class ContextManager {
             }
 
             // Fetch from database
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('contexts')
                 .select('*')
                 .eq('id', contextId)
@@ -342,7 +353,7 @@ class ContextManager {
             }
 
             // Fetch from database
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('contexts')
                 .select('*')
                 .eq('user_id', this.session.user.id)
@@ -381,7 +392,7 @@ class ContextManager {
 
         try {
             // Build query
-            let supabaseQuery = this.supabase
+            let supabaseQuery = this.getSupabaseClient()
                 .from('contexts')
                 .select('*')
                 .eq('user_id', this.session.user.id);
@@ -449,7 +460,7 @@ class ContextManager {
             }
 
             // Upsert the profile-context relationship
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('profile_contexts')
                 .upsert({
                     profile_id: profileId,
@@ -499,7 +510,7 @@ class ContextManager {
             }
 
             // Delete the profile-context relationship
-            const { error } = await this.supabase
+            const { error } = await this.getSupabaseClient()
                 .from('profile_contexts')
                 .delete()
                 .eq('profile_id', profileId)
@@ -551,7 +562,7 @@ class ContextManager {
             }
 
             // Use the database function for optimized query
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .rpc('get_profile_contexts', { profile_id_param: profileId });
 
             if (error) {
@@ -601,7 +612,7 @@ class ContextManager {
             }));
 
             // Batch upsert
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('profile_contexts')
                 .upsert(updates, {
                     onConflict: 'profile_id,context_id'
@@ -645,7 +656,7 @@ class ContextManager {
             }
 
             // First, get current state
-            const { data: current, error: fetchError } = await this.supabase
+            const { data: current, error: fetchError } = await this.getSupabaseClient()
                 .from('profile_contexts')
                 .select('is_included')
                 .eq('profile_id', profileId)
@@ -664,7 +675,7 @@ class ContextManager {
             // Toggle the state or create new link
             const newState = current ? !current.is_included : true;
 
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('profile_contexts')
                 .upsert({
                     profile_id: profileId,
@@ -717,7 +728,7 @@ class ContextManager {
             }
 
             // Use the database function to increment usage
-            const { error } = await this.supabase
+            const { error } = await this.getSupabaseClient()
                 .rpc('increment_context_usage', { context_id_param: contextId });
 
             if (error) {
@@ -750,7 +761,7 @@ class ContextManager {
 
         try {
             // Get usage statistics for user's contexts
-            const { data, error } = await this.supabase
+            const { data, error } = await this.getSupabaseClient()
                 .from('contexts')
                 .select('id, name, type, usage_count, last_used')
                 .eq('user_id', this.session.user.id)
