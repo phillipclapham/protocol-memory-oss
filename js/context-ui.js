@@ -116,16 +116,16 @@ class ContextUI {
     async loadContexts() {
         try {
             // Get current profile ID from storage manager
-            if (!window.storageManager) {
+            if (!window.ProtocolMemoryApp || !window.ProtocolMemoryApp.storage) {
                 console.log('Storage manager not ready, waiting...');
                 setTimeout(() => this.loadContexts(), 100);
                 return;
             }
 
-            this.currentProfileId = window.storageManager.currentProfileId;
+            this.currentProfileId = window.ProtocolMemoryApp.storage.currentProfileId;
 
             // Load contexts from storage manager
-            const result = await window.storageManager.getActiveContexts();
+            const result = await window.ProtocolMemoryApp.storage.getActiveContexts();
 
             if (result) {
                 this.contexts = result;
@@ -257,7 +257,7 @@ class ContextUI {
         }
 
         try {
-            const result = await window.storageManager.deleteContext(contextId);
+            const result = await window.ProtocolMemoryApp.storage.deleteContext(contextId);
 
             if (result.success) {
                 // Remove from local arrays
@@ -404,10 +404,10 @@ class ContextUI {
                     updates.command_definition = commandData.definition;
                 }
 
-                result = await window.storageManager.updateContext(this.currentEditingId, updates);
+                result = await window.ProtocolMemoryApp.storage.updateContext(this.currentEditingId, updates);
             } else {
                 // Create new context
-                result = await window.storageManager.createContext(name, type, content, commandData);
+                result = await window.ProtocolMemoryApp.storage.createContext(name, type, content, commandData);
             }
 
             if (result.success) {
@@ -446,14 +446,20 @@ class ContextUI {
     }
 }
 
-// Initialize on DOM ready
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
+// Initialize after app is ready
+function initializeContextUI() {
+    if (window.ProtocolMemoryApp && window.ProtocolMemoryApp.storage) {
         window.contextUI = new ContextUI();
-    });
-} else {
-    window.contextUI = new ContextUI();
+        console.log('✅ Context UI initialized');
+    } else {
+        // Wait for app to be ready
+        setTimeout(initializeContextUI, 100);
+    }
 }
 
-// Export for use in other modules
-export default ContextUI;
+// Start initialization when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeContextUI);
+} else {
+    initializeContextUI();
+}
