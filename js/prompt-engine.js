@@ -76,10 +76,26 @@ class PromptEngine {
             prompt += changes + "\n\n";
         }
         
-        // 2. Future: Custom contexts would go here
-        // prompt += "## Additional Contexts\n";
-        // This is where work/creative/etc contexts will be added
-        
+        // 2. Add active contexts
+        if (window.ProtocolMemoryApp?.storage) {
+            const activeContexts = window.ProtocolMemoryApp.storage.getActiveContexts();
+            if (activeContexts && activeContexts.length > 0) {
+                prompt += '## Active Contexts\n\n';
+
+                activeContexts.forEach(context => {
+                    if (context.type === 'reference') {
+                        prompt += `### ${context.name}\n${context.content}\n\n`;
+                    } else if (context.type === 'command') {
+                        prompt += `### ${context.name} [Command: !${context.command_syntax}]\n`;
+                        if (context.command_definition) {
+                            prompt += `${context.command_definition}\n`;
+                        }
+                        prompt += `${context.content}\n\n`;
+                    }
+                });
+            }
+        }
+
         // 3. Custom instructions
         const customInstructions = document.getElementById('custom-instructions')?.value;
         if (customInstructions && customInstructions.trim()) {
@@ -211,7 +227,27 @@ class PromptEngine {
         if (relationshipFields.length > 0) {
             prompt += '## Relationship\n' + relationshipFields.join('\n') + '\n\n';
         }
-        
+
+        // Add active contexts
+        if (window.ProtocolMemoryApp?.storage) {
+            const activeContexts = window.ProtocolMemoryApp.storage.getActiveContexts();
+            if (activeContexts && activeContexts.length > 0) {
+                prompt += '## Active Contexts\n\n';
+
+                activeContexts.forEach(context => {
+                    if (context.type === 'reference') {
+                        prompt += `### ${context.name}\n${context.content}\n\n`;
+                    } else if (context.type === 'command') {
+                        prompt += `### ${context.name} [Command: !${context.command_syntax}]\n`;
+                        if (context.command_definition) {
+                            prompt += `${context.command_definition}\n`;
+                        }
+                        prompt += `${context.content}\n\n`;
+                    }
+                });
+            }
+        }
+
         // Metadata section - always include
         prompt += `## Metadata
 - **Version**: ${this.data.metadata.version}

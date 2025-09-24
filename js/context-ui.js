@@ -220,7 +220,7 @@ class ContextUI {
 
     renderContextItem(context) {
         const typeClass = context.type === 'command' ? 'command' : 'reference';
-        const isIncluded = context.included_in_profile !== false; // Default to true if not set
+        const isIncluded = context.is_included !== false; // Default to true if not set
 
         return `
             <div class="context-item" data-context-id="${context.id}">
