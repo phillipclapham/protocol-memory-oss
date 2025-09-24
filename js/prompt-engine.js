@@ -113,6 +113,10 @@ class PromptEngine {
         if ((!changes || changes.trim() === 'No significant changes detected.') && !customInstructions?.trim()) {
             prompt += "*No changes detected and no custom instructions provided. The conversation can continue with the existing context.*\n";
         }
+
+        // Add command instructions reminder for continuations
+        prompt += `\n## Command Context Reminder
+*Command contexts marked with [!syntax] remain active. Multiple commands execute in sequence when combined.*`;
         
         // Calculate token counts and savings
         const tokenCount = this.estimateTokenCount(prompt);
@@ -275,7 +279,23 @@ ${customInstructions}
 `;
         }
         
-        prompt += '---\n*Please acknowledge this context and adapt your responses accordingly. If you need to update any of this information based on our conversation, provide the updates in a JSON code block.*';
+        prompt += `---
+
+## Instructions for AI Assistant
+
+*Please acknowledge this context and adapt your responses accordingly.*
+
+### Command Contexts
+- Command contexts marked with [!syntax] extend your capabilities
+- When a user invokes a command like [!audit], apply that context's instructions
+- Multiple commands can be combined: [!audit] [!research] executes both in sequence
+- Commands modify how you approach tasks, not what you know
+
+### Response Updates
+- If you need to update any user information based on our conversation, provide the updates in a JSON code block
+- The JSON will be parsed and applied to the user's profile automatically
+
+*Adapt your behavior based on the active contexts and user preferences above.*`;
         
         return prompt;
     }
