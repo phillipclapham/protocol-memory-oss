@@ -516,8 +516,14 @@ class ProtocolStorageManager {
         }
 
         // Pass session to context manager
+        // Add defensive check to ensure contextManager is initialized
+        if (!this.contextManager && window.ContextManager) {
+            this.contextManager = window.ContextManager;
+            console.log('🎭 Context manager initialized in setSession');
+        }
         if (this.contextManager) {
             this.contextManager.setSession(session);
+            console.log('✅ Session passed to context manager');
         }
 
         if (session) {

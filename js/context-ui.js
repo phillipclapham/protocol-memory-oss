@@ -403,6 +403,14 @@ class ContextUI {
         const tags = tagString ? tagString.split(',').map(t => t.trim()).filter(Boolean) : [];
 
         try {
+            // Log current session state for debugging
+            console.log('🔍 Attempting to save context. Session state:', {
+                hasStorage: !!window.ProtocolMemoryApp?.storage,
+                hasContextManager: !!window.ContextManager,
+                contextManagerSession: window.ContextManager?.session,
+                isEditing: !!this.currentEditingId
+            });
+
             let result;
             if (this.currentEditingId) {
                 // Update existing context
@@ -424,27 +432,49 @@ class ContextUI {
                 result = await window.ProtocolMemoryApp.storage.createContext(name, type, content, commandData);
             }
 
+            console.log('📝 Context save result:', result);
+
             if (result.success) {
                 this.closeModal();
                 await this.loadContexts(); // Reload the list
             } else {
-                this.showError(result.error || 'Failed to save context');
+                // Make error messages more user-friendly
+                let errorMessage = result.error || 'Failed to save context';
+                if (errorMessage.includes('No authenticated session')) {
+                    errorMessage = 'Please sign in to save contexts';
+                }
+                this.showError(errorMessage);
             }
         } catch (error) {
-            console.error('Error saving context:', error);
-            this.showError('Failed to save context');
+            console.error('❌ Error saving context:', error);
+            this.showError('Failed to save context. Please check console for details.');
         }
     }
 
     showError(message) {
-        // Simple error display for now
+        // Enhanced error display
         const errorDiv = document.createElement('div');
         errorDiv.className = 'error-message';
-        errorDiv.textContent = message;
+        errorDiv.style.cssText = 'background: #ff4444; color: white; padding: 10px; margin: 10px 0; border-radius: 4px; font-weight: bold;';
+        errorDiv.textContent = '⚠️ ' + message;
 
-        if (this.elements.list && this.elements.list.parentElement) {
-            this.elements.list.parentElement.insertBefore(errorDiv, this.elements.list);
-            setTimeout(() => errorDiv.remove(), 3000);
+        // Try multiple locations to display the error
+        const targetElement = this.elements.list?.parentElement ||
+                            document.querySelector('#contexts-content') ||
+                            document.querySelector('.contexts-container');
+
+        if (targetElement) {
+            // Remove any existing error messages first
+            targetElement.querySelectorAll('.error-message').forEach(el => el.remove());
+
+            // Insert new error at the top
+            targetElement.insertBefore(errorDiv, targetElement.firstChild);
+
+            // Keep error visible for longer (5 seconds instead of 3)
+            setTimeout(() => errorDiv.remove(), 5000);
+        } else {
+            // Fallback to console if no suitable element found
+            console.error('UI Error:', message);
         }
     }
 

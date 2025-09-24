@@ -721,6 +721,12 @@ class App {
                 // Now set up cloud mode with profile context available
                 await this.storage.setMode('cloud', session);
 
+                // Set session on ContextManager directly to ensure it's available
+                if (window.ContextManager) {
+                    window.ContextManager.setSession(session);
+                    console.log('✅ Session set on ContextManager during initialization');
+                }
+
                 if (profileInitialized) {
                     this.updateStatus('Profile loaded - data synced');
                 } else {
@@ -751,6 +757,13 @@ class App {
                         const profileInitialized = await this.profileManager.initializeForUser();
 
                         const success = await this.storage.setMode('cloud', session);
+
+                        // Set session on ContextManager directly after authentication
+                        if (window.ContextManager) {
+                            window.ContextManager.setSession(session);
+                            console.log('✅ Session set on ContextManager after sign-in');
+                        }
+
                         if (success) {
                             if (profileInitialized) {
                                 this.updateStatus('Signed in - profile data synced successfully');
