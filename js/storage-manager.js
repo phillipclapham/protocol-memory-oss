@@ -684,7 +684,32 @@ class ProtocolStorageManager {
         if (!this.contextManager) {
             return { success: false, error: 'Context manager not available' };
         }
-        return await this.contextManager.createContext(name, type, content, commandData);
+
+        // Create the context in the database
+        const result = await this.contextManager.createContext(name, type, content, commandData);
+
+        // If successful, link to current profile and reload contexts
+        if (result.success && result.data && this.currentProfileId) {
+            console.log('🔗 Linking new context to profile:', this.currentProfileId);
+
+            // Link the new context to the current profile (included by default)
+            const linkResult = await this.contextManager.linkContextToProfile(
+                this.currentProfileId,
+                result.data.id,
+                true,  // is_included = true by default for new contexts
+                999    // default order position
+            );
+
+            if (linkResult.success) {
+                console.log('✅ Context linked to profile, refreshing local cache...');
+                // Reload contexts to update local cache so UI can display them
+                await this.loadProfileContexts();
+            } else {
+                console.error('❌ Failed to link context to profile:', linkResult.error);
+            }
+        }
+
+        return result;
     }
 
     async updateContext(contextId, updates) {

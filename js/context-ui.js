@@ -164,13 +164,15 @@ class ContextUI {
 
             this.currentProfileId = window.ProtocolMemoryApp.storage.currentProfileId;
 
-            // Load contexts from storage manager
-            const result = await window.ProtocolMemoryApp.storage.getActiveContexts();
+            // Load ALL contexts from storage manager (not just active ones)
+            // We want to show all contexts with checkboxes for inclusion
+            const allContexts = await window.ProtocolMemoryApp.storage.getAllContexts();
 
-            if (result) {
-                this.contexts = result;
+            if (allContexts) {
+                this.contexts = allContexts;
                 this.filteredContexts = [...this.contexts];
                 this.renderContextList();
+                console.log(`📚 Loaded ${allContexts.length} contexts for display`);
             }
         } catch (error) {
             console.error('Error loading contexts:', error);
