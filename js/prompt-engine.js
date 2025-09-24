@@ -92,6 +92,12 @@ class PromptEngine {
                         }
                         prompt += `${context.content}\n\n`;
                     }
+
+                    // Track context usage
+                    if (window.ProtocolMemoryApp?.contextManager && context.id) {
+                        window.ProtocolMemoryApp.contextManager.trackContextUsage(context.id)
+                            .catch(err => console.log('Context usage tracking:', err));
+                    }
                 });
             }
         }
@@ -243,6 +249,12 @@ class PromptEngine {
                             prompt += `${context.command_definition}\n`;
                         }
                         prompt += `${context.content}\n\n`;
+                    }
+
+                    // Track context usage
+                    if (window.ProtocolMemoryApp?.contextManager && context.id) {
+                        window.ProtocolMemoryApp.contextManager.trackContextUsage(context.id)
+                            .catch(err => console.log('Context usage tracking:', err));
                     }
                 });
             }
