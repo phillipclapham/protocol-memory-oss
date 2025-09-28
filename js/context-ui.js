@@ -42,8 +42,15 @@ class ContextUI {
         // Track if contexts have been loaded for the first time
         this.contextsLoaded = false;
 
-        // Store categories for dropdown
-        this.categories = [];
+        // Initialize with fallback categories - NEVER empty
+        this.categories = [
+            { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
+            { id: 'prof-uuid', slug: 'professional', name: 'Professional', icon: '💼' },
+            { id: 'crea-uuid', slug: 'creative', name: 'Creative', icon: '🎨' },
+            { id: 'tech-uuid', slug: 'technical', name: 'Technical', icon: '⚙️' },
+            { id: 'pers-uuid', slug: 'personal', name: 'Personal', icon: '👤' },
+            { id: 'cogn-uuid', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
+        ];
 
         // Set up event delegation for buttons (works even when tab is hidden)
         this.setupEventDelegation();
@@ -228,16 +235,8 @@ class ContextUI {
         try {
             // Check if Supabase is available
             if (!window.supabase) {
-                console.warn('⚠️ Supabase not available, using default categories');
-                // Use hardcoded categories as fallback with UUID-like IDs
-                this.categories = [
-                    { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
-                    { id: 'prof-uuid', slug: 'professional', name: 'Professional', icon: '💼' },
-                    { id: 'crea-uuid', slug: 'creative', name: 'Creative', icon: '🎨' },
-                    { id: 'tech-uuid', slug: 'technical', name: 'Technical', icon: '⚙️' },
-                    { id: 'pers-uuid', slug: 'personal', name: 'Personal', icon: '👤' },
-                    { id: 'cogn-uuid', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
-                ];
+                console.warn('⚠️ Supabase not available, keeping default categories');
+                // Categories already initialized with defaults, just populate dropdown
                 this.populateCategoryDropdown();
                 return;
             }
@@ -250,16 +249,8 @@ class ContextUI {
 
             if (error) {
                 console.error('❌ Error loading categories:', error);
-                console.warn('⚠️ Using fallback categories due to query error');
-                // Use fallback categories when query fails (likely due to auth timing)
-                this.categories = [
-                    { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
-                    { id: 'prof-uuid', slug: 'professional', name: 'Professional', icon: '💼' },
-                    { id: 'crea-uuid', slug: 'creative', name: 'Creative', icon: '🎨' },
-                    { id: 'tech-uuid', slug: 'technical', name: 'Technical', icon: '⚙️' },
-                    { id: 'pers-uuid', slug: 'personal', name: 'Personal', icon: '👤' },
-                    { id: 'cogn-uuid', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
-                ];
+                console.warn('⚠️ Keeping default categories due to query error');
+                // Categories already initialized with defaults, just populate dropdown
                 this.populateCategoryDropdown();
                 return;
             }
