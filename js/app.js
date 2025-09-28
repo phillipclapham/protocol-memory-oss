@@ -148,6 +148,38 @@ class App {
                 document.getElementById('restore-file').click();
             });
         }
+
+        // Settings dropdown toggle
+        const settingsBtn = document.getElementById('settings-button');
+        const settingsMenu = document.getElementById('settings-menu');
+        if (settingsBtn && settingsMenu) {
+            settingsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                settingsMenu.style.display = settingsMenu.style.display === 'none' ? 'block' : 'none';
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#settings-dropdown')) {
+                    settingsMenu.style.display = 'none';
+                }
+            });
+
+            // Close dropdown when clicking menu items
+            settingsMenu.querySelectorAll('.settings-menu-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    settingsMenu.style.display = 'none';
+                });
+            });
+        }
+
+        // About button
+        const aboutBtn = document.getElementById('settings-about');
+        if (aboutBtn) {
+            aboutBtn.addEventListener('click', () => {
+                this.showToast('Protocol Memory v1.0 - AI Conversation Context Manager');
+            });
+        }
         
         const parseBtn = document.getElementById('parse-response');
         if (parseBtn) {
@@ -469,21 +501,25 @@ class App {
         event.target.value = '';
     }
 
-    // Backup everything - all profiles, contexts, and preferences
+    // Backup everything - all profiles, contexts, and data
     async backupEverything() {
         try {
+            // Get all contexts from storage
+            const contextsResult = await this.storage.getAllContexts();
+            const contexts = contextsResult.success ? contextsResult.data : [];
+
             const backup = {
                 version: '1.0',
                 created: new Date().toISOString(),
                 app: 'protocol-memory',
                 data: {
                     profiles: this.profileManager.getAllProfiles(),
-                    contexts: await this.storage.getAllContexts(),
-                    preferences: this.storage.getPreferences(),
+                    contexts: contexts,
+                    localStorage: this.storage.data,  // This contains all the base memory data
                     currentProfileId: this.profileManager.currentProfileId,
                     metadata: {
                         profileCount: this.profileManager.getAllProfiles().length,
-                        contextCount: (await this.storage.getAllContexts()).length
+                        contextCount: contexts.length
                     }
                 }
             };
@@ -538,8 +574,10 @@ class App {
                     }
                 }
 
-                if (backup.data.preferences) {
-                    this.storage.setPreferences(backup.data.preferences);
+                if (backup.data.localStorage) {
+                    // Restore the base memory data
+                    this.storage.data = backup.data.localStorage;
+                    this.storage.save();
                 }
 
                 this.showToast('✅ Restore complete! Refreshing...');

@@ -535,36 +535,6 @@ button:active {
   display: none;
 }
 
-/* Backup Section Styles */
-.backup-section {
-  margin-top: 2rem;
-  padding: 1.5rem;
-  background: var(--background-elevated, #f9f9f9);
-  border-radius: 8px;
-  border: 1px solid var(--border, #e0e0e0);
-}
-
-.backup-section h3 {
-  margin: 0 0 0.5rem 0;
-  color: var(--text-primary, #333);
-}
-
-.backup-section p {
-  margin: 0 0 1rem 0;
-  color: var(--text-secondary, #666);
-  font-size: 0.9rem;
-}
-
-.backup-actions {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.backup-actions button {
-  padding: 0.75rem 1.5rem;
-}
-
 /* Toast Notification Styles */
 .toast-notification {
   position: fixed;

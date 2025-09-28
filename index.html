@@ -66,9 +66,35 @@
           </div>
         </div>
 
+        <!-- Settings Dropdown -->
+        <div class="settings-dropdown" id="settings-dropdown">
+          <button class="settings-button" id="settings-button">
+            <span class="gear-icon">⚙️</span>
+          </button>
+          <div class="settings-menu" id="settings-menu" style="display: none;">
+            <button class="settings-menu-item" id="backup-everything">
+              📥 Backup Everything
+            </button>
+            <button class="settings-menu-item" id="restore-trigger">
+              📤 Restore from Backup
+            </button>
+            <div class="settings-divider"></div>
+            <button class="settings-menu-item" id="settings-about">
+              ℹ️ About
+            </button>
+          </div>
+        </div>
+
         <button id="sign-out" class="sign-out-button">Sign Out</button>
       </div>
     </div>
+
+    <!-- Hidden file input for restore -->
+    <input type="file"
+           id="restore-file"
+           accept=".json"
+           style="display:none"
+           onchange="window.ProtocolMemoryApp.restoreBackup(event)">
 
     <h1>[!Protocol_Memory]</h1>
 
@@ -595,25 +621,6 @@
         id="custom-instructions"
         placeholder="Additional instructions for this conversation..."
       ></textarea>
-    </div>
-
-    <!-- Backup & Restore Section -->
-    <div class="backup-section">
-      <h3>Data Backup</h3>
-      <p>Download all your profiles, contexts, and preferences</p>
-      <div class="backup-actions">
-        <button id="backup-everything" class="btn-primary">
-          📥 Backup Everything
-        </button>
-        <button id="restore-trigger" class="btn-secondary">
-          📤 Restore from Backup
-        </button>
-        <input type="file"
-               id="restore-file"
-               accept=".json"
-               style="display:none"
-               onchange="window.ProtocolMemoryApp.restoreBackup(event)">
-      </div>
     </div>
 
     <div class="actions">
