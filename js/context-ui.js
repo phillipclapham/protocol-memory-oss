@@ -718,14 +718,17 @@ class ContextUI {
         if (this.elements.contextType) {
             this.elements.contextType.value = contextData.type || 'reference';
             // Trigger type change to show correct fields
-            this.handleTypeChange();
+            this.setFormType(contextData.type || 'reference');
         }
 
         // Populate type-specific fields
         if (contextData.type === 'command') {
             if (this.elements.commandSyntax) {
                 this.elements.commandSyntax.value = contextData.command_syntax || '';
-                this.updateCommandPreview();
+                // Update command preview
+                if (this.elements.commandPreview) {
+                    this.elements.commandPreview.textContent = `[!${contextData.command_syntax || 'command_name'}]`;
+                }
             }
             if (this.elements.commandDefinition) {
                 this.elements.commandDefinition.value = contextData.command_definition || '';
