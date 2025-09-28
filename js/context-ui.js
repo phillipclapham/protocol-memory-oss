@@ -219,6 +219,11 @@ class ContextUI {
         });
     }
 
+    // Public method to reload categories (can be called after auth)
+    async reloadCategories() {
+        return this.loadCategories();
+    }
+
     async loadCategories() {
         try {
             // Check if Supabase is available
@@ -245,6 +250,17 @@ class ContextUI {
 
             if (error) {
                 console.error('❌ Error loading categories:', error);
+                console.warn('⚠️ Using fallback categories due to query error');
+                // Use fallback categories when query fails (likely due to auth timing)
+                this.categories = [
+                    { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
+                    { id: 'prof-uuid', slug: 'professional', name: 'Professional', icon: '💼' },
+                    { id: 'crea-uuid', slug: 'creative', name: 'Creative', icon: '🎨' },
+                    { id: 'tech-uuid', slug: 'technical', name: 'Technical', icon: '⚙️' },
+                    { id: 'pers-uuid', slug: 'personal', name: 'Personal', icon: '👤' },
+                    { id: 'cogn-uuid', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
+                ];
+                this.populateCategoryDropdown();
                 return;
             }
 

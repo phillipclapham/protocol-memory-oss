@@ -762,6 +762,12 @@ class App {
                     // ContextManager session initialized
                 }
 
+                // Reload context categories now that we're authenticated
+                if (window.contextUI) {
+                    await window.contextUI.reloadCategories();
+                    console.log('📚 Context categories reloaded after authentication');
+                }
+
                 if (profileInitialized) {
                     this.updateStatus('Profile loaded - data synced');
                 } else {
@@ -797,6 +803,12 @@ class App {
                         if (window.ContextManager) {
                             window.ContextManager.setSession(session);
                             // ContextManager session updated after sign-in
+                        }
+
+                        // Reload context categories now that we're authenticated
+                        if (window.contextUI) {
+                            await window.contextUI.reloadCategories();
+                            console.log('📚 Context categories reloaded after sign-in');
                         }
 
                         if (success) {
