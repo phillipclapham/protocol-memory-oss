@@ -49,8 +49,10 @@ class ContextUI {
         // Only set up if elements exist (we're in Operate mode with Contexts tab)
         if (this.elements.list) {
             this.setupEventListeners();
-            this.loadCategories(); // Load categories for dropdown
-            this.loadContexts();
+            // Load categories first, then contexts
+            this.loadCategories().then(() => {
+                this.loadContexts();
+            });
         }
 
         // Set up modal listeners if modal exists
@@ -210,15 +212,16 @@ class ContextUI {
             // Check if Supabase is available
             if (!window.supabase) {
                 console.warn('⚠️ Supabase not available, using default categories');
-                // Use hardcoded categories as fallback
+                // Use hardcoded categories as fallback with UUID-like IDs
                 this.categories = [
-                    { id: null, slug: '', name: 'Uncategorized' },
-                    { id: 'professional', slug: 'professional', name: 'Professional', icon: '💼' },
-                    { id: 'creative', slug: 'creative', name: 'Creative', icon: '🎨' },
-                    { id: 'technical', slug: 'technical', name: 'Technical', icon: '⚙️' },
-                    { id: 'personal', slug: 'personal', name: 'Personal', icon: '👤' },
-                    { id: 'cognitive', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
+                    { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
+                    { id: 'prof-uuid', slug: 'professional', name: 'Professional', icon: '💼' },
+                    { id: 'crea-uuid', slug: 'creative', name: 'Creative', icon: '🎨' },
+                    { id: 'tech-uuid', slug: 'technical', name: 'Technical', icon: '⚙️' },
+                    { id: 'pers-uuid', slug: 'personal', name: 'Personal', icon: '👤' },
+                    { id: 'cogn-uuid', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
                 ];
+                this.populateCategoryDropdown();
                 return;
             }
 
@@ -235,14 +238,32 @@ class ContextUI {
 
             // Store categories with uncategorized option
             this.categories = [
-                { id: null, slug: '', name: 'Uncategorized' },
+                { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
                 ...categories
             ];
 
             console.log('📂 Loaded categories:', this.categories);
+            this.populateCategoryDropdown();
         } catch (error) {
             console.error('❌ Error in loadCategories:', error);
         }
+    }
+
+    populateCategoryDropdown() {
+        if (!this.elements.contextCategory) return;
+
+        // Clear existing options except the first (Uncategorized)
+        this.elements.contextCategory.innerHTML = '<option value="">Uncategorized</option>';
+
+        // Add categories as options
+        this.categories.forEach(category => {
+            if (category.id) { // Skip uncategorized (null id)
+                const option = document.createElement('option');
+                option.value = category.id;
+                option.textContent = `${category.icon} ${category.name}`;
+                this.elements.contextCategory.appendChild(option);
+            }
+        });
     }
 
     async loadContexts() {
@@ -548,15 +569,9 @@ class ContextUI {
         if (this.elements.contextName) this.elements.contextName.value = context.name || '';
         if (this.elements.contextType) this.elements.contextType.value = context.type || 'reference';
 
-        // Set the category dropdown
+        // Set the category dropdown - use the category_id directly
         if (this.elements.contextCategory) {
-            if (context.category_id) {
-                // Find the category slug from the category_id
-                const category = this.categories.find(cat => cat.id === context.category_id);
-                this.elements.contextCategory.value = category ? category.slug : '';
-            } else {
-                this.elements.contextCategory.value = ''; // Uncategorized
-            }
+            this.elements.contextCategory.value = context.category_id || '';
         }
 
         // Set the correct fields based on type
@@ -640,13 +655,8 @@ class ContextUI {
         const tagString = this.elements.contextTags?.value.trim();
         const tags = tagString ? tagString.split(',').map(t => t.trim()).filter(Boolean) : [];
 
-        // Get category
-        const categorySlug = this.elements.contextCategory?.value;
-        let categoryId = null;
-        if (categorySlug) {
-            const category = this.categories.find(cat => cat.slug === categorySlug);
-            categoryId = category?.id || null;
-        }
+        // Get category - the value is already the category ID
+        const categoryId = this.elements.contextCategory?.value || null;
 
         try {
             // Log current session state for debugging
@@ -939,11 +949,15 @@ class ContextUI {
         // Set category if present
         if (this.elements.contextCategory) {
             if (contextData.category_id) {
-                const category = this.categories.find(cat => cat.id === contextData.category_id);
-                this.elements.contextCategory.value = category ? category.slug : '';
+                // Direct category ID from database
+                this.elements.contextCategory.value = contextData.category_id;
+            } else if (contextData.categoryId) {
+                // From templates
+                this.elements.contextCategory.value = contextData.categoryId;
             } else if (contextData.category) {
-                // For templates that have a category slug
-                this.elements.contextCategory.value = contextData.category;
+                // For templates with category slug - find the ID
+                const category = this.categories.find(cat => cat.slug === contextData.category);
+                this.elements.contextCategory.value = category?.id || '';
             } else {
                 this.elements.contextCategory.value = '';
             }

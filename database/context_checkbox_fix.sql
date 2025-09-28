@@ -20,7 +20,8 @@ RETURNS TABLE (
   usage_count INTEGER,
   last_used TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE,
-  updated_at TIMESTAMP WITH TIME ZONE
+  updated_at TIMESTAMP WITH TIME ZONE,
+  category_id UUID  -- Add category_id to return
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -38,7 +39,8 @@ BEGIN
     c.usage_count,
     c.last_used,
     c.created_at,
-    c.updated_at
+    c.updated_at,
+    c.category_id  -- Include category_id in select
   FROM contexts c
   LEFT JOIN profile_contexts pc
     ON c.id = pc.context_id
