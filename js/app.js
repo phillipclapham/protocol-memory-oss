@@ -515,7 +515,7 @@ class App {
                 data: {
                     profiles: this.profileManager.getAllProfiles(),
                     contexts: contexts,
-                    localStorage: this.storage.data,  // This contains all the base memory data
+                    localStorage: this.storage.legacyStorage.data,  // Get data from the actual storage object
                     currentProfileId: this.profileManager.currentProfileId,
                     metadata: {
                         profileCount: this.profileManager.getAllProfiles().length,
@@ -568,8 +568,10 @@ class App {
                 if (!isAuthenticated) {
                     // Demo mode: Only restore the localStorage data (base memory)
                     if (backup.data.localStorage) {
-                        this.storage.data = backup.data.localStorage;
-                        this.storage.save();
+                        // IMPORTANT: Update the legacyStorage data, not the outer storage data
+                        this.storage.legacyStorage.data = backup.data.localStorage;
+                        // Save using the storage manager which handles profile-specific keys
+                        await this.storage.save();
                         this.showToast('✅ Memory data restored! Refreshing...');
                     } else {
                         this.showToast('⚠️ No memory data found in backup');
@@ -629,8 +631,10 @@ class App {
 
                     // Restore localStorage data
                     if (backup.data.localStorage) {
-                        this.storage.data = backup.data.localStorage;
-                        this.storage.save();
+                        // IMPORTANT: Update the legacyStorage data, not the outer storage data
+                        this.storage.legacyStorage.data = backup.data.localStorage;
+                        // Save using the storage manager which handles profile-specific keys
+                        await this.storage.save();
                     }
 
                     this.showToast(`✅ Restored ${profilesRestored} profiles, ${contextsRestored} contexts. Refreshing...`);
