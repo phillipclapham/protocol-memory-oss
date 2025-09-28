@@ -113,9 +113,8 @@
   .sub-tabs
   label[for="tab-thinking-style"],
 #tab-settings:checked ~ .mode-container .sub-tabs label[for="tab-settings"],
-#tab-workspace:checked ~ .mode-container .sub-tabs label[for="tab-workspace"],
+#tab-seeds:checked ~ .mode-container .sub-tabs label[for="tab-seeds"],
 #tab-commands:checked ~ .mode-container .sub-tabs label[for="tab-commands"],
-#tab-session-notes:checked ~ .mode-container .sub-tabs label[for="tab-session-notes"],
 #tab-contexts:checked ~ .mode-container .sub-tabs label[for="tab-contexts"],
 #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"],
 #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
@@ -141,9 +140,8 @@
 #tab-identity:checked ~ .tab-panels #identity-content,
 #tab-thinking-style:checked ~ .tab-panels #thinking-style-content,
 #tab-settings:checked ~ .tab-panels #settings-content,
-#tab-workspace:checked ~ .tab-panels #workspace-content,
+#tab-seeds:checked ~ .tab-panels #seeds-content,
 #tab-commands:checked ~ .tab-panels #commands-content,
-#tab-session-notes:checked ~ .tab-panels #session-notes-content,
 #tab-contexts:checked ~ .tab-panels #contexts-content,
 #tab-current-state:checked ~ .tab-panels #current-state-content,
 #tab-relationship:checked ~ .tab-panels #relationship-content {
