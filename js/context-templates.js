@@ -184,13 +184,568 @@ Keep language clear, avoid jargon, focus on what stakeholders care about.
 Include specific dates and numbers where relevant.`,
     tags: ['stakeholder', 'update', 'communication', 'status'],
     description: 'Template for regular stakeholder communications'
-  }
+  },
 
-  // Additional categories will be added in Session 17c:
-  // - Creative (3 templates)
-  // - Technical (3 templates)
-  // - Personal (3 templates)
-  // - Cognitive (3 templates)
+  // CREATIVE CATEGORY (3 templates)
+  'brainstorm': {
+    name: 'Brainstorm Mode',
+    type: 'command',
+    category: 'creative',
+    categoryId: null,
+    icon: '💡',
+    command_syntax: 'brainstorm',
+    command_definition: 'Unleash creative ideation without constraints',
+    content: `Enter brainstorm mode:
+
+DIVERGENT PHASE:
+- Generate 10+ diverse ideas minimum
+- No criticism during ideation
+- Build on wild possibilities
+- Combine unrelated concepts
+- Question all assumptions
+- Quantity over quality initially
+- Use "Yes, and..." thinking
+
+CONVERGENT PHASE:
+- Group similar ideas
+- Identify promising directions
+- Combine complementary concepts
+- Extract core insights
+
+End with synthesis of top 3-5 ideas with brief next steps for each.
+Push beyond obvious solutions into unexpected territory.`,
+    tags: ['creative', 'ideation', 'brainstorming', 'innovation'],
+    description: 'Structured creative ideation for breakthrough thinking'
+  },
+
+  'storyteller': {
+    name: 'Story Structure Template',
+    type: 'reference',
+    category: 'creative',
+    categoryId: null,
+    icon: '📖',
+    content: `STORY FRAMEWORK
+
+SETUP:
+- Setting: [WHERE/WHEN]
+- Protagonist: [WHO + WANT]
+- Stakes: [WHAT MATTERS]
+
+INCITING INCIDENT:
+[Event that disrupts the status quo]
+
+RISING ACTION:
+- Challenge 1:
+- Challenge 2:
+- Challenge 3:
+
+CLIMAX:
+[Point of maximum tension/decision]
+
+RESOLUTION:
+[How it ends + what changed]
+
+THEME:
+[Universal truth explored]
+
+EMOTIONAL ARC:
+Start → Middle → End`,
+    tags: ['storytelling', 'narrative', 'creative', 'writing'],
+    description: 'Universal story structure for compelling narratives'
+  },
+
+  'poet': {
+    name: 'Poetic Enhancement',
+    type: 'command',
+    category: 'creative',
+    categoryId: null,
+    icon: '✍️',
+    command_syntax: 'poet',
+    command_definition: 'Transform ideas into evocative, metaphorical language',
+    content: `Activate poetic mode:
+
+SENSORY DETAILS:
+- What do you see, hear, smell, taste, touch?
+- Find unexpected sensory connections
+
+METAPHOR CREATION:
+- What does this remind you of?
+- Find parallels in nature, machinery, mythology
+
+RHYTHM & FLOW:
+- Vary sentence lengths for musicality
+- Use repetition for emphasis
+- Create patterns that please the ear
+
+EMOTIONAL RESONANCE:
+- What feeling lives beneath the surface?
+- Use concrete images for abstract emotions
+- Show, don't tell
+
+COMPRESSION:
+- Say more with less
+- Every word must earn its place
+- Leave space for the reader to fill
+
+Transform ordinary language into something memorable.`,
+    tags: ['poetry', 'writing', 'creative', 'language'],
+    description: 'Enhance writing with poetic techniques and metaphor'
+  },
+
+  // TECHNICAL CATEGORY (3 templates)
+  'debug': {
+    name: 'Debug Protocol',
+    type: 'command',
+    category: 'technical',
+    categoryId: null,
+    icon: '🐛',
+    command_syntax: 'debug',
+    command_definition: 'Systematic debugging approach for any technical issue',
+    content: `Execute debug protocol:
+
+1. REPRODUCE: Confirm the issue consistently
+   - Exact steps to trigger
+   - Environment details
+   - Error messages verbatim
+
+2. ISOLATE: Narrow down the cause
+   - Remove variables one by one
+   - Binary search the problem space
+   - Find minimal reproduction
+
+3. HYPOTHESIZE: Form specific theories
+   - What changed recently?
+   - What assumptions might be wrong?
+   - What edge cases exist?
+
+4. TEST: Verify each hypothesis
+   - One change at a time
+   - Document what you try
+   - Compare working vs broken states
+
+5. FIX: Implement minimal solution
+   - Solve root cause, not symptoms
+   - Verify fix doesn't break other things
+   - Add tests to prevent regression
+
+Document findings for future reference.`,
+    tags: ['debug', 'troubleshooting', 'technical', 'problem-solving'],
+    description: 'Systematic approach to finding and fixing bugs'
+  },
+
+  'architecture': {
+    name: 'System Architecture Template',
+    type: 'reference',
+    category: 'technical',
+    categoryId: null,
+    icon: '🏗️',
+    content: `SYSTEM ARCHITECTURE DESIGN
+
+OVERVIEW:
+System Name: [NAME]
+Purpose: [WHAT IT DOES]
+Users: [WHO USES IT]
+
+COMPONENTS:
+1. [Component Name]
+   - Responsibility:
+   - Technology:
+   - Interfaces:
+
+2. [Component Name]
+   - Responsibility:
+   - Technology:
+   - Interfaces:
+
+DATA FLOW:
+[Input] → [Process] → [Output]
+
+KEY DECISIONS:
+- Why this architecture:
+- Trade-offs made:
+- Alternatives considered:
+
+SCALABILITY:
+- Current capacity:
+- Growth strategy:
+- Bottlenecks:
+
+SECURITY:
+- Authentication:
+- Authorization:
+- Data protection:
+
+DEPLOYMENT:
+- Environment:
+- CI/CD:
+- Monitoring:`,
+    tags: ['architecture', 'system-design', 'technical', 'planning'],
+    description: 'Document system architecture and design decisions'
+  },
+
+  'security-review': {
+    name: 'Security Analysis',
+    type: 'command',
+    category: 'technical',
+    categoryId: null,
+    icon: '🔒',
+    command_syntax: 'security-review',
+    command_definition: 'Comprehensive security assessment protocol',
+    content: `Perform security analysis:
+
+AUTHENTICATION:
+- How are users identified?
+- Password/token strength requirements
+- Session management approach
+- MFA implementation
+
+AUTHORIZATION:
+- Access control model
+- Permission granularity
+- Privilege escalation risks
+- Admin vs user boundaries
+
+DATA PROTECTION:
+- Encryption at rest/in transit
+- Sensitive data identification
+- PII handling compliance
+- Backup security
+
+INPUT VALIDATION:
+- SQL injection prevention
+- XSS protection
+- File upload restrictions
+- API rate limiting
+
+DEPENDENCIES:
+- Third-party vulnerabilities
+- Supply chain risks
+- Update frequency
+- License compliance
+
+For each issue found:
+- Severity: Critical/High/Medium/Low
+- Impact: What could happen
+- Likelihood: How probable
+- Mitigation: Specific fix
+
+Prioritize by: Severity × Likelihood × Ease of exploitation`,
+    tags: ['security', 'analysis', 'review', 'technical'],
+    description: 'Systematic security vulnerability assessment'
+  },
+
+  // PERSONAL CATEGORY (3 templates)
+  'journal': {
+    name: 'Daily Journal Template',
+    type: 'reference',
+    category: 'personal',
+    categoryId: null,
+    icon: '📔',
+    content: `DAILY REFLECTION
+
+Date: [DATE]
+Energy Level: [1-10]
+Mood: [DESCRIBE]
+
+GRATITUDE (3 things):
+1.
+2.
+3.
+
+TODAY'S HIGHLIGHTS:
+- Most meaningful moment:
+- Biggest challenge:
+- Unexpected discovery:
+
+LESSONS LEARNED:
+-
+
+TOMORROW'S INTENTION:
+-
+
+THOUGHTS TO EXPLORE:
+-
+
+ONE WORD TO DESCRIBE TODAY:`,
+    tags: ['journal', 'reflection', 'personal', 'daily'],
+    description: 'Structured daily reflection and gratitude practice'
+  },
+
+  'health-tracker': {
+    name: 'Health & Wellness Log',
+    type: 'reference',
+    category: 'personal',
+    categoryId: null,
+    icon: '❤️',
+    content: `WELLNESS TRACKER
+
+Date: [DATE]
+
+PHYSICAL:
+Sleep: [HOURS] Quality: [1-10]
+Exercise: [TYPE/DURATION]
+Nutrition highlights:
+Hydration: [GLASSES]
+Energy pattern: [MORNING/AFTERNOON/EVENING]
+
+MENTAL:
+Stress level: [1-10]
+Focus quality: [1-10]
+Mood pattern:
+Triggers noticed:
+
+ACTIVITIES:
+Movement:
+Mindfulness:
+Creative:
+Social:
+
+SYMPTOMS/NOTES:
+-
+
+WINS:
+-
+
+ADJUSTMENTS FOR TOMORROW:
+-`,
+    tags: ['health', 'wellness', 'tracking', 'personal'],
+    description: 'Comprehensive health and wellness monitoring'
+  },
+
+  'decision': {
+    name: 'Decision Framework',
+    type: 'command',
+    category: 'personal',
+    categoryId: null,
+    icon: '⚖️',
+    command_syntax: 'decision',
+    command_definition: 'Structured approach for important decisions',
+    content: `Apply decision framework:
+
+DEFINE THE DECISION:
+- What exactly needs to be decided?
+- By when must this be decided?
+- Who does this impact?
+
+OPTIONS AVAILABLE:
+Option A:
+- Pros:
+- Cons:
+- Likely outcome:
+
+Option B:
+- Pros:
+- Cons:
+- Likely outcome:
+
+Option C: (Do nothing)
+- Pros:
+- Cons:
+- Likely outcome:
+
+EVALUATION CRITERIA:
+Rate each option (1-10) on:
+- Alignment with values
+- Long-term impact
+- Reversibility
+- Resource requirements
+- Risk level
+
+GUT CHECK:
+- Initial instinct:
+- What would future you want?
+- What would you advise a friend?
+
+DECISION:
+Choose based on highest combined score + gut alignment.
+Set review date to assess outcome.`,
+    tags: ['decision', 'framework', 'personal', 'analysis'],
+    description: 'Make better decisions with structured analysis'
+  },
+
+  // COGNITIVE CATEGORY (4 templates - adding 1 extra for balance)
+  'focus': {
+    name: 'Deep Focus Mode',
+    type: 'command',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '🎯',
+    command_syntax: 'focus',
+    command_definition: 'Eliminate distractions and maintain laser focus',
+    content: `Activate deep focus protocol:
+
+SINGULAR OBJECTIVE:
+- One task, one outcome
+- Define "done" precisely
+- Remove everything else from view
+
+TIME BOXING:
+- Work in 25-minute segments
+- 5-minute breaks between
+- Longer break every 4 segments
+
+DISTRACTION PROTOCOL:
+- Park unrelated ideas in "later" list
+- Close all unnecessary tabs/apps
+- Phone face-down or in another room
+- One screen, one task
+
+MOMENTUM MAINTENANCE:
+- Start with smallest step
+- Build complexity gradually
+- Maintain flow over perfection
+- Stop at natural break point
+
+PROGRESS TRACKING:
+- Mark completion of each segment
+- Note any blockers immediately
+- Celebrate small wins
+
+Stay on target until complete.`,
+    tags: ['focus', 'productivity', 'concentration', 'cognitive'],
+    description: 'Achieve deep concentration on single tasks'
+  },
+
+  'break-it-down': {
+    name: 'Problem Decomposition',
+    type: 'command',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '🧩',
+    command_syntax: 'break-it-down',
+    command_definition: 'Decompose complex problems into manageable pieces',
+    content: `Decompose this problem:
+
+1. STATE THE PROBLEM:
+   - In one sentence
+   - What makes it complex?
+   - Why does it matter?
+
+2. IDENTIFY COMPONENTS:
+   - List all moving parts
+   - Mark dependencies
+   - Find the core issue
+
+3. BREAK INTO CHUNKS:
+   - Each chunk = one clear outcome
+   - Chunks small enough to tackle in 30 min
+   - Order by dependency and priority
+
+4. FIRST PRINCIPLES:
+   - What must be true?
+   - What can't change?
+   - What assumptions can we challenge?
+
+5. SIMPLEST VERSION:
+   - What's the MVP solution?
+   - What can we defer?
+   - What would 80% good enough look like?
+
+6. SEQUENCE:
+   - What must happen first?
+   - What can happen in parallel?
+   - What depends on external factors?
+
+Transform overwhelming into achievable.`,
+    tags: ['problem-solving', 'analysis', 'cognitive', 'decomposition'],
+    description: 'Break complex problems into solvable pieces'
+  },
+
+  'remember': {
+    name: 'Memory Enhancement',
+    type: 'reference',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '🧠',
+    content: `MEMORY OPTIMIZATION FRAMEWORK
+
+TO REMEMBER:
+[WHAT YOU NEED TO REMEMBER]
+
+ENCODING STRATEGIES:
+1. CHUNKING:
+   - Group into 3-5 item sets
+   - Find patterns or categories
+   - Create meaningful groups
+
+2. ASSOCIATION:
+   - Link to existing knowledge
+   - Create visual images
+   - Build memory palace locations
+
+3. ACRONYMS/MNEMONICS:
+   - First letters spell word
+   - Silly sentences
+   - Rhymes or songs
+
+4. STORY METHOD:
+   - Connect items in narrative
+   - More bizarre = more memorable
+   - Include sensory details
+
+5. REPETITION SCHEDULE:
+   - Review after: 1 hour
+   - Review after: 1 day
+   - Review after: 3 days
+   - Review after: 1 week
+   - Review after: 1 month
+
+KEY HOOKS:
+- Visual image:
+- Emotional connection:
+- Physical location:
+- Related concept:`,
+    tags: ['memory', 'learning', 'cognitive', 'retention'],
+    description: 'Techniques for better memory retention'
+  },
+
+  'learn-fast': {
+    name: 'Accelerated Learning',
+    type: 'command',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '🚀',
+    command_syntax: 'learn-fast',
+    command_definition: 'Rapid skill acquisition protocol',
+    content: `Execute rapid learning protocol:
+
+DECONSTRUCT THE SKILL:
+- What are the component sub-skills?
+- Which 20% gives 80% of results?
+- What's the minimum viable competence?
+
+LEARN ENOUGH TO SELF-CORRECT:
+- Get 3-5 quality resources
+- Learn just enough theory to practice
+- Focus on recognizing mistakes
+
+REMOVE PRACTICE BARRIERS:
+- Eliminate friction to starting
+- Set up environment in advance
+- Schedule specific practice time
+
+PRACTICE DELIBERATELY:
+- Focus on weak points
+- Get immediate feedback
+- Push slightly beyond comfort
+- Quality over quantity
+
+TRACK PROGRESS:
+- Define measurable milestones
+- Record practice sessions
+- Note breakthrough moments
+- Identify recurring mistakes
+
+TEACH TO SOLIDIFY:
+- Explain to someone else
+- Write summary notes
+- Create your own examples
+- Find real applications
+
+Target: Basic proficiency in 20 hours of deliberate practice.`,
+    tags: ['learning', 'skill', 'cognitive', 'acceleration'],
+    description: 'Learn new skills faster with focused practice'
+  }
 };
 
 // Helper function to populate category IDs from database
