@@ -63,6 +63,14 @@ class ContextUI {
     setupEventDelegation() {
         // Use event delegation on document to catch all button clicks
         document.addEventListener('click', (e) => {
+            // Check if clicked element is the browse templates button
+            const browseBtn = e.target.closest('#browse-templates-btn');
+            if (browseBtn) {
+                e.preventDefault();
+                this.showTemplateLibrary();
+                return;
+            }
+
             // Check if clicked element is the create button or inside it
             const createBtn = e.target.closest('#create-context-btn');
             if (createBtn) {
@@ -395,6 +403,7 @@ class ContextUI {
         if (this.elements.commandContent) this.elements.commandContent.value = '';
         if (this.elements.contextTags) this.elements.contextTags.value = '';
         if (this.elements.commandPreview) this.elements.commandPreview.textContent = '[!command_name]';
+        this.templateSource = null; // Clear template source
     }
 
     setFormType(type) {
@@ -503,7 +512,26 @@ class ContextUI {
                 result = await window.ProtocolMemoryApp.storage.updateContext(this.currentEditingId, updates);
             } else {
                 // Create new context
-                result = await window.ProtocolMemoryApp.storage.createContext(name, type, content, commandData);
+                // Include template_source if creating from template
+                const contextData = {
+                    name,
+                    type,
+                    content,
+                    tags,
+                    template_source: this.templateSource || null
+                };
+
+                if (type === 'command' && commandData) {
+                    contextData.command_syntax = commandData.syntax;
+                    contextData.command_definition = commandData.definition;
+                }
+
+                result = await window.ProtocolMemoryApp.storage.createContext(
+                    contextData.name,
+                    contextData.type,
+                    contextData.content,
+                    type === 'command' ? commandData : null
+                );
             }
 
             console.log('📝 Context save result:', result);
@@ -556,6 +584,206 @@ class ContextUI {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // Template Library Methods
+    showTemplateLibrary() {
+        const modal = document.getElementById('template-library-modal');
+        if (!modal) {
+            console.error('Template library modal not found');
+            return;
+        }
+
+        // Populate templates for each category
+        this.populateTemplates();
+
+        // Show the modal
+        modal.classList.add('visible');
+
+        // Set up close handlers
+        const closeBtn = document.getElementById('template-modal-close');
+        if (closeBtn) {
+            closeBtn.onclick = () => this.hideTemplateLibrary();
+        }
+
+        // Close on background click
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                this.hideTemplateLibrary();
+            }
+        };
+    }
+
+    hideTemplateLibrary() {
+        const modal = document.getElementById('template-library-modal');
+        if (modal) {
+            modal.classList.remove('visible');
+        }
+    }
+
+    populateTemplates() {
+        if (!window.contextTemplates) {
+            console.error('Context templates not loaded');
+            return;
+        }
+
+        const categories = ['professional', 'creative', 'technical', 'personal', 'cognitive'];
+
+        categories.forEach(category => {
+            const container = document.getElementById(`${category}-templates`);
+            if (!container) return;
+
+            // Get templates for this category
+            const templates = Object.entries(window.contextTemplates)
+                .filter(([key, template]) => template.category === category)
+                .map(([key, template]) => ({ key, ...template }));
+
+            // Clear existing content
+            container.innerHTML = '';
+
+            // Create template cards
+            templates.forEach(template => {
+                const card = this.createTemplateCard(template);
+                container.appendChild(card);
+            });
+        });
+    }
+
+    createTemplateCard(template) {
+        const card = document.createElement('div');
+        card.className = 'template-card';
+        card.dataset.templateKey = template.key;
+
+        // Check if user is authenticated
+        const isAuthenticated = window.ProtocolMemoryApp?.user || false;
+
+        if (!isAuthenticated) {
+            card.classList.add('locked');
+        }
+
+        card.innerHTML = `
+            ${!isAuthenticated ? '<span class="template-lock">🔒</span>' : ''}
+            <div class="template-icon">${template.icon || '📝'}</div>
+            <div class="template-name">${template.name}</div>
+            <div class="template-type">${template.type === 'command' ? '⚡ Command' : '📚 Reference'}</div>
+        `;
+
+        // Add click handler
+        card.onclick = () => {
+            if (!isAuthenticated) {
+                this.showSignupPrompt();
+            } else {
+                this.useTemplate(template.key);
+            }
+        };
+
+        return card;
+    }
+
+    async useTemplate(templateKey) {
+        const template = window.contextTemplates[templateKey];
+        if (!template) {
+            console.error('Template not found:', templateKey);
+            return;
+        }
+
+        // Hide template library
+        this.hideTemplateLibrary();
+
+        // Create context from template
+        const newContext = window.createContextFromTemplate(templateKey, this.currentProfileId);
+        if (!newContext) {
+            this.showError('Failed to create context from template');
+            return;
+        }
+
+        // Show the context editor modal with pre-filled data
+        this.showEditModalWithData(newContext, true);
+    }
+
+    showEditModalWithData(contextData, isNew = false) {
+        // Reset form
+        this.clearForm();
+
+        // Set modal title
+        if (this.elements.modalTitle) {
+            this.elements.modalTitle.textContent = isNew ? 'Create Context from Template' : 'Edit Context';
+        }
+
+        // Populate form fields
+        if (this.elements.contextName) {
+            this.elements.contextName.value = contextData.name || '';
+        }
+
+        if (this.elements.contextType) {
+            this.elements.contextType.value = contextData.type || 'reference';
+            // Trigger type change to show correct fields
+            this.handleTypeChange();
+        }
+
+        // Populate type-specific fields
+        if (contextData.type === 'command') {
+            if (this.elements.commandSyntax) {
+                this.elements.commandSyntax.value = contextData.command_syntax || '';
+                this.updateCommandPreview();
+            }
+            if (this.elements.commandDefinition) {
+                this.elements.commandDefinition.value = contextData.command_definition || '';
+            }
+            if (this.elements.commandContent) {
+                this.elements.commandContent.value = contextData.content || '';
+            }
+        } else {
+            if (this.elements.referenceContent) {
+                this.elements.referenceContent.value = contextData.content || '';
+            }
+        }
+
+        // Set tags if present
+        if (this.elements.contextTags && contextData.tags) {
+            this.elements.contextTags.value = contextData.tags.join(', ');
+        }
+
+        // Store context data for saving
+        this.currentContextData = isNew ? null : contextData;
+        this.templateSource = contextData.template_source;
+
+        // Show the modal
+        if (this.elements.modal) {
+            this.elements.modal.classList.add('visible');
+        }
+    }
+
+    showSignupPrompt() {
+        // Create signup prompt modal
+        const modal = document.createElement('div');
+        modal.className = 'signup-prompt-modal visible';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>🚀 Ready to Use Templates?</h3>
+                    <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>Create a free account to access all 19 cognitive templates and start building your AI workspaces.</p>
+                    <div class="signup-benefits">
+                        <div class="benefit">✓ 1 free profile with unlimited contexts</div>
+                        <div class="benefit">✓ All 19 starter templates included</div>
+                        <div class="benefit">✓ Full context creation & management</div>
+                        <div class="benefit">✓ Cloud sync across devices</div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-primary" onclick="window.ProtocolMemoryApp.showAuthModal()">
+                            Create Free Account
+                        </button>
+                        <button class="btn-secondary" onclick="this.parentElement.parentElement.parentElement.parentElement.remove()">
+                            Browse More Templates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
     }
 
     // Refresh the context list (called when profile changes, etc.)

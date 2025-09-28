@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Selection Test - Protocol Memory</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/contexts.css">
+    <style>
+        body {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #353635;
+        }
+        .status-box {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #34d399;
+        }
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #f87171;
+        }
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #60a5fa;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Template Selection Test</h1>
+
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button id="test-open-library" class="btn-primary">Open Template Library</button>
+        <button id="test-check-templates" class="btn-secondary">Check Templates Loaded</button>
+        <button id="test-simulate-selection" class="btn-secondary">Simulate Template Selection</button>
+        <button id="reload-page" class="btn-secondary" onclick="location.reload()">Reload Page</button>
+    </div>
+
+    <div class="test-section">
+        <h2>Status</h2>
+        <div id="status-output"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Template Count by Category</h2>
+        <div id="template-counts"></div>
+    </div>
+
+    <!-- Include Template Library Modal -->
+    <div id="template-library-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Choose a Template</h3>
+          <button class="modal-close" id="template-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="template-description">
+            Select a starter template to quickly create powerful contexts for your AI conversations
+          </p>
+
+          <div class="template-categories">
+            <!-- Professional Category -->
+            <div class="template-category" data-category="professional">
+              <h4 class="category-header">
+                <span class="category-icon">💼</span>
+                Professional
+                <span class="category-count">(6)</span>
+              </h4>
+              <div class="template-grid" id="professional-templates"></div>
+            </div>
+
+            <!-- Creative Category -->
+            <div class="template-category" data-category="creative">
+              <h4 class="category-header">
+                <span class="category-icon">🎨</span>
+                Creative
+                <span class="category-count">(3)</span>
+              </h4>
+              <div class="template-grid" id="creative-templates"></div>
+            </div>
+
+            <!-- Technical Category -->
+            <div class="template-category" data-category="technical">
+              <h4 class="category-header">
+                <span class="category-icon">⚙️</span>
+                Technical
+                <span class="category-count">(3)</span>
+              </h4>
+              <div class="template-grid" id="technical-templates"></div>
+            </div>
+
+            <!-- Personal Category -->
+            <div class="template-category" data-category="personal">
+              <h4 class="category-header">
+                <span class="category-icon">👤</span>
+                Personal
+                <span class="category-count">(3)</span>
+              </h4>
+              <div class="template-grid" id="personal-templates"></div>
+            </div>
+
+            <!-- Cognitive Category -->
+            <div class="template-category" data-category="cognitive">
+              <h4 class="category-header">
+                <span class="category-icon">🧠</span>
+                Cognitive
+                <span class="category-count">(4)</span>
+              </h4>
+              <div class="template-grid" id="cognitive-templates"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/context-templates.js"></script>
+
+    <script>
+        const statusOutput = document.getElementById('status-output');
+
+        function addStatus(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `status-box status-${type}`;
+            div.textContent = message;
+            statusOutput.appendChild(div);
+        }
+
+        // Check if templates are loaded
+        document.getElementById('test-check-templates').onclick = () => {
+            if (window.contextTemplates) {
+                const templateCount = Object.keys(window.contextTemplates).length;
+                addStatus(`✅ Templates loaded: ${templateCount} templates found`, 'success');
+
+                // Show counts by category
+                const counts = window.getTemplateCategoryCounts();
+                const countsDiv = document.getElementById('template-counts');
+                countsDiv.innerHTML = '';
+                Object.entries(counts).forEach(([category, count]) => {
+                    const div = document.createElement('div');
+                    div.className = 'status-box status-info';
+                    div.textContent = `${category}: ${count} templates`;
+                    countsDiv.appendChild(div);
+                });
+            } else {
+                addStatus('❌ Templates not loaded!', 'error');
+            }
+        };
+
+        // Test opening the template library
+        document.getElementById('test-open-library').onclick = () => {
+            const modal = document.getElementById('template-library-modal');
+            if (!modal) {
+                addStatus('❌ Modal not found in DOM', 'error');
+                return;
+            }
+
+            // Populate templates
+            populateTemplates();
+
+            // Show modal
+            modal.classList.add('visible');
+            addStatus('✅ Template library opened', 'success');
+
+            // Setup close handler
+            document.getElementById('template-modal-close').onclick = () => {
+                modal.classList.remove('visible');
+                addStatus('✅ Template library closed', 'info');
+            };
+        };
+
+        // Function to populate templates (simplified version)
+        function populateTemplates() {
+            if (!window.contextTemplates) {
+                addStatus('❌ Templates not available', 'error');
+                return;
+            }
+
+            const categories = ['professional', 'creative', 'technical', 'personal', 'cognitive'];
+
+            categories.forEach(category => {
+                const container = document.getElementById(`${category}-templates`);
+                if (!container) {
+                    addStatus(`❌ Container for ${category} not found`, 'error');
+                    return;
+                }
+
+                // Get templates for this category
+                const templates = Object.entries(window.contextTemplates)
+                    .filter(([key, template]) => template.category === category)
+                    .map(([key, template]) => ({ key, ...template }));
+
+                // Clear and populate
+                container.innerHTML = '';
+
+                templates.forEach(template => {
+                    const card = document.createElement('div');
+                    card.className = 'template-card';
+                    card.innerHTML = `
+                        <div class="template-icon">${template.icon || '📝'}</div>
+                        <div class="template-name">${template.name}</div>
+                        <div class="template-type">${template.type === 'command' ? '⚡ Command' : '📚 Reference'}</div>
+                    `;
+                    card.onclick = () => {
+                        addStatus(`✅ Selected template: ${template.name} (${template.key})`, 'success');
+                        console.log('Selected template:', template);
+                    };
+                    container.appendChild(card);
+                });
+
+                addStatus(`✅ Populated ${templates.length} ${category} templates`, 'info');
+            });
+        }
+
+        // Simulate template selection
+        document.getElementById('test-simulate-selection').onclick = () => {
+            const testTemplate = window.createContextFromTemplate('meeting-notes');
+            if (testTemplate) {
+                addStatus('✅ Successfully created context from template', 'success');
+                console.log('Created context:', testTemplate);
+            } else {
+                addStatus('❌ Failed to create context from template', 'error');
+            }
+        };
+
+        // Initial check
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                if (window.contextTemplates) {
+                    addStatus('✅ Page loaded, templates available', 'success');
+                } else {
+                    addStatus('⚠️ Page loaded, but templates not yet available', 'error');
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>

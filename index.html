@@ -410,7 +410,10 @@
           <div class="contexts-container">
             <div class="contexts-header">
               <h3>Contexts</h3>
-              <button id="create-context-btn" class="btn-primary">+ New Context</button>
+              <div class="context-actions">
+                <button id="browse-templates-btn" class="btn-secondary">Browse Templates</button>
+                <button id="create-context-btn" class="btn-primary">+ New Context</button>
+              </div>
             </div>
 
             <div class="contexts-filters">
@@ -844,6 +847,83 @@
         <div class="modal-footer">
           <button class="btn-secondary" id="context-cancel">Cancel</button>
           <button class="btn-primary" id="context-save">Save Context</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Template Library Modal -->
+    <div id="template-library-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Choose a Template</h3>
+          <button class="modal-close" id="template-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="template-description">
+            Select a starter template to quickly create powerful contexts for your AI conversations
+          </p>
+
+          <div class="template-categories">
+            <!-- Professional Category -->
+            <div class="template-category" data-category="professional">
+              <h4 class="category-header">
+                <span class="category-icon">💼</span>
+                Professional
+                <span class="category-count">(6)</span>
+              </h4>
+              <div class="template-grid" id="professional-templates">
+                <!-- Templates will be populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Creative Category -->
+            <div class="template-category" data-category="creative">
+              <h4 class="category-header">
+                <span class="category-icon">🎨</span>
+                Creative
+                <span class="category-count">(3)</span>
+              </h4>
+              <div class="template-grid" id="creative-templates">
+                <!-- Templates will be populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Technical Category -->
+            <div class="template-category" data-category="technical">
+              <h4 class="category-header">
+                <span class="category-icon">⚙️</span>
+                Technical
+                <span class="category-count">(3)</span>
+              </h4>
+              <div class="template-grid" id="technical-templates">
+                <!-- Templates will be populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Personal Category -->
+            <div class="template-category" data-category="personal">
+              <h4 class="category-header">
+                <span class="category-icon">👤</span>
+                Personal
+                <span class="category-count">(3)</span>
+              </h4>
+              <div class="template-grid" id="personal-templates">
+                <!-- Templates will be populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Cognitive Category -->
+            <div class="template-category" data-category="cognitive">
+              <h4 class="category-header">
+                <span class="category-icon">🧠</span>
+                Cognitive
+                <span class="category-count">(4)</span>
+              </h4>
+              <div class="template-grid" id="cognitive-templates">
+                <!-- Templates will be populated dynamically -->
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
