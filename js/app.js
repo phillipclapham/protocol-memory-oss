@@ -136,24 +136,17 @@ class App {
             copyBtn.addEventListener('click', this.copyPrompt);
         }
         
-        const exportBtn = document.getElementById('export-context');
-        if (exportBtn) {
-            exportBtn.addEventListener('click', this.exportContext);
+        // Backup & Restore buttons
+        const backupBtn = document.getElementById('backup-everything');
+        if (backupBtn) {
+            backupBtn.addEventListener('click', () => this.backupEverything());
         }
-        
-        const importBtn = document.getElementById('import-context');
-        if (importBtn) {
-            importBtn.addEventListener('click', () => {
-                const fileInput = document.getElementById('import-file');
-                if (fileInput) {
-                    fileInput.click();
-                }
+
+        const restoreBtn = document.getElementById('restore-trigger');
+        if (restoreBtn) {
+            restoreBtn.addEventListener('click', () => {
+                document.getElementById('restore-file').click();
             });
-        }
-        
-        const importFile = document.getElementById('import-file');
-        if (importFile) {
-            importFile.addEventListener('change', this.importContext);
         }
         
         const parseBtn = document.getElementById('parse-response');
@@ -475,7 +468,112 @@ class App {
         // Reset file input
         event.target.value = '';
     }
-    
+
+    // Backup everything - all profiles, contexts, and preferences
+    async backupEverything() {
+        try {
+            const backup = {
+                version: '1.0',
+                created: new Date().toISOString(),
+                app: 'protocol-memory',
+                data: {
+                    profiles: this.profileManager.getAllProfiles(),
+                    contexts: await this.storage.getAllContexts(),
+                    preferences: this.storage.getPreferences(),
+                    currentProfileId: this.profileManager.currentProfileId,
+                    metadata: {
+                        profileCount: this.profileManager.getAllProfiles().length,
+                        contextCount: (await this.storage.getAllContexts()).length
+                    }
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(backup, null, 2)], {
+                type: 'application/json'
+            });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `protocol-memory-backup-${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+
+            this.showToast('✅ Backup complete! Your data is safe.');
+        } catch (error) {
+            console.error('Backup failed:', error);
+            this.showToast('❌ Backup failed: ' + error.message);
+        }
+    }
+
+    // Restore from backup
+    async restoreBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const backup = JSON.parse(e.target.result);
+
+                // Verify backup format
+                if (backup.app !== 'protocol-memory' || !backup.data) {
+                    throw new Error('Invalid backup file');
+                }
+
+                if (!confirm(`This will replace ALL current data with the backup from ${new Date(backup.created).toLocaleDateString()}. Continue?`)) {
+                    event.target.value = '';
+                    return;
+                }
+
+                // Restore all data
+                if (backup.data.profiles) {
+                    for (const profile of backup.data.profiles) {
+                        await this.profileManager.importProfile(profile);
+                    }
+                }
+
+                if (backup.data.contexts) {
+                    for (const context of backup.data.contexts) {
+                        await this.storage.createContext(context);
+                    }
+                }
+
+                if (backup.data.preferences) {
+                    this.storage.setPreferences(backup.data.preferences);
+                }
+
+                this.showToast('✅ Restore complete! Refreshing...');
+                setTimeout(() => location.reload(), 1500);
+
+            } catch (error) {
+                this.showToast('❌ Invalid backup file');
+                console.error('Restore failed:', error);
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    // Show toast notification
+    showToast(message, duration = 3000) {
+        const existing = document.querySelector('.toast-notification');
+        if (existing) existing.remove();
+
+        const toast = document.createElement('div');
+        toast.className = 'toast-notification';
+        toast.textContent = message;
+        document.body.appendChild(toast);
+
+        // Trigger animation
+        setTimeout(() => toast.classList.add('visible'), 10);
+
+        // Remove after duration
+        setTimeout(() => {
+            toast.classList.remove('visible');
+            setTimeout(() => toast.remove(), 300);
+        }, duration);
+    }
+
     // Parse AI response
     parseResponse() {
         try {
@@ -2125,10 +2223,6 @@ class ProfileManagementModal {
             editBtn.textContent = 'Edit';
             editBtn.addEventListener('click', () => this.editProfile(profile));
 
-            const exportBtn = document.createElement('button');
-            exportBtn.className = 'profile-action-btn export';
-            exportBtn.textContent = 'Export';
-            exportBtn.addEventListener('click', () => this.exportProfile(profile));
 
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'profile-action-btn delete';
@@ -2137,7 +2231,6 @@ class ProfileManagementModal {
             deleteBtn.addEventListener('click', () => this.deleteProfile(profile));
 
             actions.appendChild(editBtn);
-            actions.appendChild(exportBtn);
             actions.appendChild(deleteBtn);
 
             item.appendChild(info);

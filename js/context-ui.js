@@ -106,6 +106,13 @@ class ContextUI {
                 return;
             }
 
+            // Check for share recipe button
+            if (e.target.closest('.share-recipe')) {
+                const contextId = e.target.closest('.context-item').dataset.contextId;
+                this.shareContextRecipe(contextId);
+                return;
+            }
+
             // Check for unlock template button
             if (e.target.closest('.unlock-template')) {
                 e.preventDefault();
@@ -429,7 +436,8 @@ class ContextUI {
                 <div class="context-actions">
                     ${isLocked ?
                         '<button class="unlock-template" data-context-id="' + context.id + '">Unlock</button>' :
-                        `<button class="edit-context" data-context-id="${context.id}">Edit</button>
+                        `<button class="share-recipe" data-context-id="${context.id}" title="Copy recipe to clipboard">📋</button>
+                         <button class="edit-context" data-context-id="${context.id}">Edit</button>
                          <button class="delete-context" data-context-id="${context.id}">Delete</button>`
                     }
                 </div>
@@ -495,6 +503,71 @@ class ContextUI {
             console.error('Error deleting context:', error);
             this.showError('Failed to delete context');
         }
+    }
+
+    shareContextRecipe(contextId) {
+        const context = this.contexts.find(c => c.id === contextId);
+        if (!context) return;
+
+        // Get category name for the recipe
+        const categoryName = this.getCategoryName(context.category_id) || 'Uncategorized';
+
+        let recipe = `## Context Recipe: ${context.name}\n`;
+        recipe += `Type: ${context.type}\n`;
+        recipe += `Category: ${categoryName}\n`;
+
+        if (context.type === 'command') {
+            recipe += `Command Syntax: [!${context.command_syntax}]\n`;
+            recipe += `\n### Command Definition:\n${context.command_definition}\n`;
+        }
+
+        recipe += `\n### Content:\n${context.content}\n`;
+
+        if (context.tags && context.tags.length > 0) {
+            recipe += `\n### Tags:\n${context.tags.join(', ')}\n`;
+        }
+
+        recipe += `\n---\n`;
+        recipe += `To use this context:\n`;
+        recipe += `1. Create new ${context.type} context\n`;
+        recipe += `2. Set name to: "${context.name}"\n`;
+        recipe += `3. Set category to: ${categoryName}\n`;
+
+        if (context.type === 'command') {
+            recipe += `4. Set command syntax to: ${context.command_syntax}\n`;
+            recipe += `5. Paste the definition and content above\n`;
+        } else {
+            recipe += `4. Paste the content above\n`;
+        }
+
+        // Copy to clipboard
+        navigator.clipboard.writeText(recipe).then(() => {
+            // Show toast notification
+            if (window.ProtocolMemoryApp?.showToast) {
+                window.ProtocolMemoryApp.showToast('📋 Recipe copied! Share it anywhere.');
+            } else {
+                // Fallback if toast function doesn't exist
+                this.showNotification('Recipe copied to clipboard!');
+            }
+        }).catch(error => {
+            console.error('Failed to copy recipe:', error);
+            this.showError('Failed to copy recipe to clipboard');
+        });
+    }
+
+    getCategoryName(categoryId) {
+        // Map category IDs to names - this could be improved by storing categories
+        const categoryMap = {
+            'professional': 'Professional',
+            'creative': 'Creative',
+            'technical': 'Technical',
+            'personal': 'Personal',
+            'cognitive': 'Cognitive'
+        };
+
+        // If categoryId is a UUID, we need to look it up from loaded categories
+        // For now, return the ID or a default
+        return categoryMap[categoryId] || categoryId || 'Uncategorized';
     }
 
     showCreateModal() {

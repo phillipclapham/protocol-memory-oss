@@ -597,12 +597,28 @@
       ></textarea>
     </div>
 
+    <!-- Backup & Restore Section -->
+    <div class="backup-section">
+      <h3>Data Backup</h3>
+      <p>Download all your profiles, contexts, and preferences</p>
+      <div class="backup-actions">
+        <button id="backup-everything" class="btn-primary">
+          📥 Backup Everything
+        </button>
+        <button id="restore-trigger" class="btn-secondary">
+          📤 Restore from Backup
+        </button>
+        <input type="file"
+               id="restore-file"
+               accept=".json"
+               style="display:none"
+               onchange="window.ProtocolMemoryApp.restoreBackup(event)">
+      </div>
+    </div>
+
     <div class="actions">
       <button id="generate-prompt">Generate Prompt</button>
       <button id="generate-continuation">Generate Continuation</button>
-      <button id="export-context">Export Context</button>
-      <button id="import-context">Import Context</button>
-      <input type="file" id="import-file" class="hidden" accept=".json" />
     </div>
 
     <div class="output-section">
@@ -677,7 +693,6 @@
       <div class="modal-content">
         <div class="modal-header">
           <h3>Manage Profiles</h3>
-          <button class="btn-import" id="import-profile-btn">Import Profile</button>
           <button class="modal-close" id="management-modal-close">&times;</button>
         </div>
         <div class="modal-body">
@@ -708,44 +723,6 @@
       </div>
     </div>
 
-    <!-- Profile Import Modal -->
-    <div id="profile-import-modal" class="modal-overlay">
-      <div class="modal-content modal-compact">
-        <div class="modal-header">
-          <h3>Import Profile</h3>
-          <button class="modal-close" id="import-modal-close">&times;</button>
-        </div>
-        <div class="modal-body">
-          <div class="import-section">
-            <p class="import-description">Select a Protocol Memory profile JSON file to import</p>
-            <input type="file" id="import-file-input" accept=".json" style="display: none;">
-            <button class="btn-file-select" id="import-file-select">Choose File</button>
-            <div id="import-file-name" class="file-name-display"></div>
-          </div>
-          <div id="import-preview" class="import-preview" style="display: none;">
-            <h4>Profile to Import</h4>
-            <div class="import-preview-content">
-              <div class="import-preview-avatar">
-                <span id="import-preview-icon"></span>
-              </div>
-              <div class="import-preview-details">
-                <div id="import-preview-name" class="import-preview-name"></div>
-                <div id="import-preview-type" class="import-preview-type"></div>
-              </div>
-            </div>
-            <div class="import-name-section">
-              <label for="import-profile-name">Profile Name</label>
-              <input type="text" id="import-profile-name" placeholder="Enter profile name" maxlength="50">
-              <div id="import-name-error" class="import-error"></div>
-            </div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn-secondary" id="import-modal-cancel">Cancel</button>
-          <button class="btn-primary" id="import-modal-confirm" disabled>Import Profile</button>
-        </div>
-      </div>
-    </div>
 
     <!-- Profile Edit Modal (for color/icon changes) -->
     <div id="profile-edit-modal" class="modal-overlay">
