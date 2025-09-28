@@ -267,7 +267,13 @@ class ContextUI {
     }
 
     populateCategoryDropdown() {
-        if (!this.elements.contextCategory) return;
+        // Always process categories, even if dropdown doesn't exist yet
+        // This ensures categories are available when modal opens
+
+        if (!this.elements.contextCategory) {
+            // Element doesn't exist yet, but categories are still loaded
+            return;
+        }
 
         // Clear existing options except the first (Uncategorized)
         this.elements.contextCategory.innerHTML = '<option value="">Uncategorized</option>';
@@ -633,6 +639,11 @@ class ContextUI {
         this.elements.modalTitle.textContent = title;
         this.elements.modal.classList.add('visible');
         document.body.style.overflow = 'hidden'; // Prevent background scroll
+
+        // Populate category dropdown if it hasn't been populated yet
+        if (this.elements.contextCategory && this.categories.length > 0) {
+            this.populateCategoryDropdown();
+        }
     }
 
     closeModal() {

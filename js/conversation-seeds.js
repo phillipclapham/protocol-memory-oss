@@ -21,6 +21,11 @@ class ConversationSeedsManager {
         this.autoMaintenance = this.autoMaintenance.bind(this);
         this.clearCache = this.clearCache.bind(this);
 
+        // Listen for profile changes to clear cache
+        window.addEventListener('profile-changed', () => {
+            this.clearCache();
+        });
+
     }
 
     // Clear cache

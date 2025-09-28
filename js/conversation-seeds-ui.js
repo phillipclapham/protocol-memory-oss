@@ -47,9 +47,13 @@ class ConversationSeedsUI {
 
         // Listen for profile changes to reload seeds
         window.addEventListener('profile-changed', () => {
-            // Clear current seeds display and reload
+            // Clear cache in the manager to ensure fresh data
+            if (window.ConversationSeedsManager) {
+                window.ConversationSeedsManager.clearCache();
+            }
+            // Clear current seeds display and reload from new profile
             this.loadSeeds();
-            this.updateFilterCounts();
+            this.updateCounts();
         });
     }
 
