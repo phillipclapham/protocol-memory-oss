@@ -1,7 +1,10 @@
 -- Fix Category Display Issue - Session 17f Hotfix
 -- Run this in Supabase SQL Editor to fix contexts showing as Uncategorized
 
--- Update the function to include category_id in the return
+-- Drop the existing function first (required when changing return type)
+DROP FUNCTION IF EXISTS get_all_user_contexts_with_profile_state(UUID, UUID);
+
+-- Recreate the function with category_id included in the return
 CREATE OR REPLACE FUNCTION get_all_user_contexts_with_profile_state(
   user_id_param UUID,
   profile_id_param UUID
@@ -51,6 +54,9 @@ BEGIN
     c.name;
 END;
 $$ LANGUAGE plpgsql;
+
+-- Re-grant permissions after recreating the function
+GRANT EXECUTE ON FUNCTION get_all_user_contexts_with_profile_state(UUID, UUID) TO authenticated;
 
 -- Success message
 DO $$

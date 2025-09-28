@@ -1,5 +1,9 @@
 -- Fix for context checkbox state per profile
 -- Session 17a hotfix: Ensure checkbox state is saved per-profile
+-- Updated Session 17f: Include category_id in return
+
+-- Drop existing function if changing return type
+DROP FUNCTION IF EXISTS get_all_user_contexts_with_profile_state(UUID, UUID);
 
 -- Function to get ALL user contexts with profile-specific inclusion state
 CREATE OR REPLACE FUNCTION get_all_user_contexts_with_profile_state(
