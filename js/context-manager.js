@@ -74,7 +74,7 @@ class ContextManager {
     // CONTEXT CRUD OPERATIONS
     // ============================================================================
 
-    async createContext(name, type = 'reference', content, commandData = {}, tags = []) {
+    async createContext(name, type = 'reference', content, commandData = {}, tags = [], categoryId = null) {
         const validation = this.validateSession();
         if (!validation.success) return validation;
 
@@ -102,7 +102,8 @@ class ContextManager {
                 content: content.trim(),
                 is_active: true,
                 tags: tags || [],
-                usage_count: 0
+                usage_count: 0,
+                category_id: categoryId // Add category_id
             };
 
             // Add command-specific fields if type is command
@@ -177,6 +178,7 @@ class ContextManager {
             if (updates.content !== undefined) updateData.content = updates.content.trim();
             if (updates.is_active !== undefined) updateData.is_active = updates.is_active;
             if (updates.tags !== undefined) updateData.tags = updates.tags;
+            if (updates.category_id !== undefined) updateData.category_id = updates.category_id; // Add category_id
 
             // Handle command-specific fields
             if (updates.type === 'command' || (updates.command_syntax !== undefined)) {

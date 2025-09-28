@@ -32,6 +32,7 @@ class ContextUI {
             commandDefinition: document.getElementById('command-definition'),
             commandContent: document.getElementById('command-content'),
             contextTags: document.getElementById('context-tags'),
+            contextCategory: document.getElementById('context-category'),
             saveBtn: document.getElementById('context-save'),
             cancelBtn: document.getElementById('context-cancel')
         };
@@ -39,12 +40,16 @@ class ContextUI {
         // Track if contexts have been loaded for the first time
         this.contextsLoaded = false;
 
+        // Store categories for dropdown
+        this.categories = [];
+
         // Set up event delegation for buttons (works even when tab is hidden)
         this.setupEventDelegation();
 
         // Only set up if elements exist (we're in Operate mode with Contexts tab)
         if (this.elements.list) {
             this.setupEventListeners();
+            this.loadCategories(); // Load categories for dropdown
             this.loadContexts();
         }
 
@@ -200,6 +205,46 @@ class ContextUI {
         });
     }
 
+    async loadCategories() {
+        try {
+            // Check if Supabase is available
+            if (!window.supabase) {
+                console.warn('⚠️ Supabase not available, using default categories');
+                // Use hardcoded categories as fallback
+                this.categories = [
+                    { id: null, slug: '', name: 'Uncategorized' },
+                    { id: 'professional', slug: 'professional', name: 'Professional', icon: '💼' },
+                    { id: 'creative', slug: 'creative', name: 'Creative', icon: '🎨' },
+                    { id: 'technical', slug: 'technical', name: 'Technical', icon: '⚙️' },
+                    { id: 'personal', slug: 'personal', name: 'Personal', icon: '👤' },
+                    { id: 'cognitive', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
+                ];
+                return;
+            }
+
+            // Fetch categories from database
+            const { data: categories, error } = await window.supabase
+                .from('context_categories')
+                .select('id, slug, name, icon')
+                .order('display_order');
+
+            if (error) {
+                console.error('❌ Error loading categories:', error);
+                return;
+            }
+
+            // Store categories with uncategorized option
+            this.categories = [
+                { id: null, slug: '', name: 'Uncategorized' },
+                ...categories
+            ];
+
+            console.log('📂 Loaded categories:', this.categories);
+        } catch (error) {
+            console.error('❌ Error in loadCategories:', error);
+        }
+    }
+
     async loadContexts() {
         // Prevent multiple simultaneous load attempts
         if (this.loadingContexts) return;
@@ -290,39 +335,20 @@ class ContextUI {
             contextsByCategory[cat.id] = [];
         });
 
-        // Sort contexts into categories based on their tags or type
+        // Sort contexts into categories based on their category_id
         this.filteredContexts.forEach(context => {
-            let assigned = false;
-
-            // Check if context has category-matching tags
-            if (context.tags && context.tags.length > 0) {
-                const tagString = context.tags.join(' ').toLowerCase();
-
-                if (tagString.includes('professional') || tagString.includes('meeting') ||
-                    tagString.includes('project') || tagString.includes('work')) {
-                    contextsByCategory['professional'].push(context);
-                    assigned = true;
-                } else if (tagString.includes('creative') || tagString.includes('brainstorm') ||
-                           tagString.includes('story') || tagString.includes('poet')) {
-                    contextsByCategory['creative'].push(context);
-                    assigned = true;
-                } else if (tagString.includes('technical') || tagString.includes('debug') ||
-                           tagString.includes('code') || tagString.includes('architecture')) {
-                    contextsByCategory['technical'].push(context);
-                    assigned = true;
-                } else if (tagString.includes('personal') || tagString.includes('journal') ||
-                           tagString.includes('health') || tagString.includes('life')) {
-                    contextsByCategory['personal'].push(context);
-                    assigned = true;
-                } else if (tagString.includes('cognitive') || tagString.includes('focus') ||
-                           tagString.includes('learn') || tagString.includes('think')) {
-                    contextsByCategory['cognitive'].push(context);
-                    assigned = true;
+            // Check if context has a category_id
+            if (context.category_id) {
+                // Find the matching category
+                const category = this.categories.find(cat => cat.id === context.category_id);
+                if (category && contextsByCategory[category.slug]) {
+                    contextsByCategory[category.slug].push(context);
+                } else {
+                    // If category not found, put in uncategorized
+                    contextsByCategory['uncategorized'].push(context);
                 }
-            }
-
-            // If not assigned to any category, put in uncategorized
-            if (!assigned) {
+            } else {
+                // No category_id, put in uncategorized
                 contextsByCategory['uncategorized'].push(context);
             }
         });
@@ -498,6 +524,7 @@ class ContextUI {
     clearForm() {
         if (this.elements.contextName) this.elements.contextName.value = '';
         if (this.elements.contextType) this.elements.contextType.value = 'reference';
+        if (this.elements.contextCategory) this.elements.contextCategory.value = ''; // Clear category
         if (this.elements.referenceContent) this.elements.referenceContent.value = '';
         if (this.elements.commandSyntax) this.elements.commandSyntax.value = '';
         if (this.elements.commandDefinition) this.elements.commandDefinition.value = '';
@@ -520,6 +547,17 @@ class ContextUI {
     populateForm(context) {
         if (this.elements.contextName) this.elements.contextName.value = context.name || '';
         if (this.elements.contextType) this.elements.contextType.value = context.type || 'reference';
+
+        // Set the category dropdown
+        if (this.elements.contextCategory) {
+            if (context.category_id) {
+                // Find the category slug from the category_id
+                const category = this.categories.find(cat => cat.id === context.category_id);
+                this.elements.contextCategory.value = category ? category.slug : '';
+            } else {
+                this.elements.contextCategory.value = ''; // Uncategorized
+            }
+        }
 
         // Set the correct fields based on type
         this.setFormType(context.type);
@@ -602,6 +640,14 @@ class ContextUI {
         const tagString = this.elements.contextTags?.value.trim();
         const tags = tagString ? tagString.split(',').map(t => t.trim()).filter(Boolean) : [];
 
+        // Get category
+        const categorySlug = this.elements.contextCategory?.value;
+        let categoryId = null;
+        if (categorySlug) {
+            const category = this.categories.find(cat => cat.slug === categorySlug);
+            categoryId = category?.id || null;
+        }
+
         try {
             // Log current session state for debugging
             console.log('🔍 Attempting to save context. Session state:', {
@@ -618,7 +664,8 @@ class ContextUI {
                     name,
                     type,
                     content,
-                    tags
+                    tags,
+                    category_id: categoryId // Add category_id
                 };
 
                 if (type === 'command') {
@@ -635,6 +682,7 @@ class ContextUI {
                     type,
                     content,
                     tags,
+                    category_id: categoryId, // Add category_id
                     template_source: this.templateSource || null
                 };
 
@@ -648,7 +696,8 @@ class ContextUI {
                     contextData.type,
                     contextData.content,
                     type === 'command' ? commandData : null,
-                    tags
+                    tags,
+                    categoryId // Pass category_id as parameter
                 );
             }
 
@@ -885,6 +934,19 @@ class ContextUI {
         // Set tags if present
         if (this.elements.contextTags && contextData.tags) {
             this.elements.contextTags.value = contextData.tags.join(', ');
+        }
+
+        // Set category if present
+        if (this.elements.contextCategory) {
+            if (contextData.category_id) {
+                const category = this.categories.find(cat => cat.id === contextData.category_id);
+                this.elements.contextCategory.value = category ? category.slug : '';
+            } else if (contextData.category) {
+                // For templates that have a category slug
+                this.elements.contextCategory.value = contextData.category;
+            } else {
+                this.elements.contextCategory.value = '';
+            }
         }
 
         // Store context data for saving

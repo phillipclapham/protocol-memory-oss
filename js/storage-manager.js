@@ -681,13 +681,13 @@ class ProtocolStorageManager {
     }
 
     // Context manager proxy methods for UI integration
-    async createContext(name, type, content, commandData, tags) {
+    async createContext(name, type, content, commandData, tags, categoryId) {
         if (!this.contextManager) {
             return { success: false, error: 'Context manager not available' };
         }
 
         // Create the context in the database
-        const result = await this.contextManager.createContext(name, type, content, commandData, tags);
+        const result = await this.contextManager.createContext(name, type, content, commandData, tags, categoryId);
 
         // If successful, link to current profile and reload contexts
         if (result.success && result.data && this.currentProfileId) {
