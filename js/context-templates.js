@@ -785,8 +785,7 @@ async function populateCategoryIds() {
       }
     });
 
-    console.log('✅ Template category IDs populated:',
-      Object.keys(categoryMap).join(', '));
+    // Template category IDs populated successfully
 
   } catch (error) {
     console.error('❌ Error in populateCategoryIds:', error);
@@ -800,8 +799,13 @@ function getTemplatesByCategory(category) {
     .map(([key, template]) => ({ key, ...template }));
 }
 
-// Helper function to get all categories with template counts
+// Helper function to get all categories with template counts (cached)
+let templateCategoryCounts = null;
 function getTemplateCategoryCounts() {
+  if (templateCategoryCounts) {
+    return templateCategoryCounts;
+  }
+
   const counts = {
     professional: 0,
     creative: 0,
@@ -816,6 +820,7 @@ function getTemplateCategoryCounts() {
     }
   });
 
+  templateCategoryCounts = counts;
   return counts;
 }
 
@@ -861,5 +866,4 @@ document.addEventListener('DOMContentLoaded', () => {
   setTimeout(populateCategoryIds, 1000);
 });
 
-console.log('📚 Context Templates Library loaded with',
-  Object.keys(contextTemplates).length, 'templates');
+// Context Templates Library loaded successfully

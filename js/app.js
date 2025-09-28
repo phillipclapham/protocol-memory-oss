@@ -61,7 +61,7 @@ class App {
                         hour < 12 ? '☕ Morning consciousness emerging...' :
                         hour < 17 ? '☀️ Afternoon clarity manifesting...' :
                         '🌙 Evening reflection beginning...';
-        console.log(greeting);
+        // App initializing with time-based greeting
 
         // Initialize demo profile first (before loading data)
         // This ensures we have a profile context for storage
@@ -373,7 +373,7 @@ class App {
 
             if (profiles && profiles[index]) {
                 const profile = profiles[index];
-                console.log(`⌨️ Quick switch to profile ${number}: ${profile.name}`);
+                // Quick switch to profile activated
                 await this.switchToProfile(profile.id);
             }
         } catch (error) {
@@ -919,7 +919,7 @@ class App {
                 // Set session on ContextManager directly to ensure it's available
                 if (window.ContextManager) {
                     window.ContextManager.setSession(session);
-                    console.log('✅ Session set on ContextManager during initialization');
+                    // ContextManager session initialized
                 }
 
                 if (profileInitialized) {
@@ -956,7 +956,7 @@ class App {
                         // Set session on ContextManager directly after authentication
                         if (window.ContextManager) {
                             window.ContextManager.setSession(session);
-                            console.log('✅ Session set on ContextManager after sign-in');
+                            // ContextManager session updated after sign-in
                         }
 
                         if (success) {
@@ -1041,7 +1041,7 @@ class App {
                 this.bindAuthEvents();
             }, 100);
         } catch (error) {
-            console.log('🎪 The circus runs without nets (demo mode engaged)');
+            // Demo mode initialized
             // Still bind auth events even if auth module fails
             setTimeout(() => {
                 this.bindAuthEvents();
@@ -1199,7 +1199,7 @@ class App {
         try {
             this.profileModal = new ProfileCreationModal(this);
             this.profileManagementModal = new ProfileManagementModal(this);
-            console.log('✨ Profile modals initialized');
+            // Profile modals initialized
         } catch (error) {
             console.error('❌ Failed to initialize profile modal:', error);
         }
@@ -1225,7 +1225,7 @@ class App {
 
         // If already initialized, still need to show UI and update content
         if (this.profileSwitchingInitialized) {
-            console.log('🔄 Profile switching already initialized - updating UI and dropdown');
+            // Profile switching UI updated
             // Still need to show the profile wrapper for authenticated users
             const profileWrapper = document.querySelector('.profile-wrapper');
             if (profileWrapper) {
@@ -1289,7 +1289,7 @@ class App {
 
         // Mark as initialized to prevent duplicate event listeners
         this.profileSwitchingInitialized = true;
-        console.log('✅ Profile switching initialized');
+        // Profile switching system ready
     }
 
     openProfileDropdown() {
@@ -1398,8 +1398,7 @@ class App {
             this.promptEngine.data = this.storage.data;
 
             // Enhanced debugging: Verify forms are populated with new profile data
-            console.log('🔄 Profile switch debugging:');
-            console.log('  - New profile:', profile.name);
+            // Switching to profile
             console.log('  - Storage data keys:', Object.keys(this.storage.data));
             console.log('  - Data.base keys:', this.storage.data.base ? Object.keys(this.storage.data.base) : 'undefined');
             console.log('  - Identity at data.identity:', this.storage.data.identity?.content?.substring(0, 50) + '...');

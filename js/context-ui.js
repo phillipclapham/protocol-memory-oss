@@ -8,6 +8,8 @@ class ContextUI {
         this.contexts = [];
         this.filteredContexts = [];
         this.currentProfileId = null;
+        this.searchDebounceTimeout = null;
+        this.contextDisplayLimit = 50;
         this.initialize();
     }
 
@@ -132,10 +134,13 @@ class ContextUI {
     }
 
     setupEventListeners() {
-        // Search functionality
+        // Search functionality with debouncing
         if (this.elements.searchInput) {
             this.elements.searchInput.addEventListener('input', (e) => {
-                this.filterContexts();
+                clearTimeout(this.searchDebounceTimeout);
+                this.searchDebounceTimeout = setTimeout(() => {
+                    this.filterContexts();
+                }, 300);
             });
         }
 
@@ -199,7 +204,7 @@ class ContextUI {
             if (e.target.matches('input[name="tabs"]') && e.target.id === 'tab-contexts' && e.target.checked) {
                 // Load contexts when the Contexts tab is selected
                 if (!this.contextsLoaded || this.contexts.length === 0) {
-                    console.log('📚 Contexts tab shown, loading contexts...');
+                    // Loading contexts for display
                     this.loadContexts();
                 }
             }
@@ -209,7 +214,7 @@ class ContextUI {
     setupProfileChangeListener() {
         // Listen for profile changes to reload contexts
         window.addEventListener('profile-changed', (e) => {
-            console.log('👤 Profile changed, reloading contexts...');
+            // Reloading contexts for new profile
             this.loadContexts();
         });
     }
@@ -249,7 +254,7 @@ class ContextUI {
                 ...categories
             ];
 
-            console.log('📂 Loaded categories:', this.categories);
+            // Categories loaded successfully
             this.populateCategoryDropdown();
         } catch (error) {
             console.error('❌ Error in loadCategories:', error);
@@ -281,7 +286,7 @@ class ContextUI {
         try {
             // Get current profile ID from storage manager
             if (!window.ProtocolMemoryApp || !window.ProtocolMemoryApp.storage) {
-                console.log('Storage manager not ready, waiting...');
+                // Waiting for storage manager
                 // Single retry attempt after delay
                 if (!this.retryAttempted) {
                     this.retryAttempted = true;
@@ -305,7 +310,7 @@ class ContextUI {
                 this.filteredContexts = [...this.contexts];
                 this.renderContextList();
                 this.contextsLoaded = true; // Mark contexts as loaded
-                console.log(`📚 Loaded ${contextResult.data.length} contexts with profile state`);
+                // Contexts loaded with profile state
             }
         } catch (error) {
             console.error('Error loading contexts:', error);
@@ -329,11 +334,18 @@ class ContextUI {
             return matchesSearch && matchesType;
         });
 
+        // Reset display limit when filtering
+        this.contextDisplayLimit = 50;
         this.renderContextList();
     }
 
     renderContextList() {
         if (!this.elements.list) return;
+
+        // Lazy loading for large context lists
+        const contextsToShow = this.filteredContexts.length > this.contextDisplayLimit
+            ? this.filteredContexts.slice(0, this.contextDisplayLimit)
+            : this.filteredContexts;
 
         if (this.filteredContexts.length === 0) {
             this.elements.list.innerHTML = `
@@ -364,7 +376,7 @@ class ContextUI {
         });
 
         // Sort contexts into categories based on their category_id
-        this.filteredContexts.forEach(context => {
+        contextsToShow.forEach(context => {
             // Check if context has a category_id
             if (context.category_id) {
                 // Find the matching category
@@ -403,6 +415,17 @@ class ContextUI {
                 </div>
             `;
         });
+
+        // Add "Load More" button if there are more contexts
+        if (this.filteredContexts.length > this.contextDisplayLimit) {
+            html += `
+                <div class="load-more-section">
+                    <button class="btn-secondary load-more-btn" onclick="window.contextUI.loadMoreContexts()">
+                        Load More (${this.filteredContexts.length - this.contextDisplayLimit} remaining)
+                    </button>
+                </div>
+            `;
+        }
 
         this.elements.list.innerHTML = html;
 
@@ -477,7 +500,7 @@ class ContextUI {
                 if (context) {
                     context.is_included = included;
                 }
-                console.log(`✅ Context ${contextId} inclusion set to: ${included}`);
+                // Context inclusion updated
             }
         } catch (error) {
             console.error('Error toggling context inclusion:', error);
@@ -494,7 +517,7 @@ class ContextUI {
 
             if (result.success) {
                 // Reload all contexts from database to ensure fresh data
-                console.log('🔄 Reloading contexts after deletion...');
+                // Reloading contexts after deletion
                 await this.loadContexts();
             } else {
                 this.showError('Failed to delete context');
@@ -733,12 +756,7 @@ class ContextUI {
 
         try {
             // Log current session state for debugging
-            console.log('🔍 Attempting to save context. Session state:', {
-                hasStorage: !!window.ProtocolMemoryApp?.storage,
-                hasContextManager: !!window.ContextManager,
-                contextManagerSession: window.ContextManager?.session,
-                isEditing: !!this.currentEditingId
-            });
+            // Attempting to save context
 
             let result;
             if (this.currentEditingId) {
@@ -784,7 +802,7 @@ class ContextUI {
                 );
             }
 
-            console.log('📝 Context save result:', result);
+            // Context save completed
 
             if (result.success) {
                 this.closeModal();
@@ -1157,13 +1175,21 @@ class ContextUI {
     async refresh() {
         await this.loadContexts();
     }
+
+    // Load more contexts when limit is reached
+    loadMoreContexts() {
+        // Increase the display limit by 50
+        this.contextDisplayLimit += 50;
+        // Re-render with more contexts
+        this.renderContextList();
+    }
 }
 
 // Initialize after app is ready
 function initializeContextUI() {
     if (window.ProtocolMemoryApp && window.ProtocolMemoryApp.storage) {
         window.contextUI = new ContextUI();
-        console.log('✅ Context UI initialized');
+        // Context UI initialized successfully
     } else {
         // Wait for app to be ready
         setTimeout(initializeContextUI, 100);

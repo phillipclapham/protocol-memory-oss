@@ -31,7 +31,7 @@ class ProtocolStorageManager {
 
         // Don't load data in constructor - wait for profile to be set
         // This ensures we load from the correct profile-specific key
-        console.log('🔧 Storage manager initialized - waiting for profile...');
+        // Storage manager initialized
         this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
         this.legacyStorage.data = this.data;
 
@@ -89,7 +89,7 @@ class ProtocolStorageManager {
 
         // Safety check: if data is already in storage format, don't convert
         if (baseData.identity?.identity && typeof baseData.identity.identity === 'string') {
-            console.log('🛡️ Data already in storage format - skipping conversion to prevent corruption');
+            // Data already in storage format
             return baseData;
         }
 
@@ -156,20 +156,20 @@ class ProtocolStorageManager {
 
     hasMeaningfulCloudData(data) {
         if (!data || !data.base) {
-            console.log('☁️ Cloud whispers: No base reality detected');
+            // No cloud data found
             return false;
         }
 
         // Check if base has structure
         const baseKeys = Object.keys(data.base);
         if (baseKeys.length === 0) {
-            console.log('☁️ Cloud whispers: Empty vessel found');
+            // Empty cloud data found
             return false;
         }
 
         // ANY data structure with keys is meaningful - including template-based profiles
         // The presence of the structure itself indicates a profile exists
-        console.log('☁️ Cloud consciousness: Profile structure detected (may be template-based)');
+        // Profile structure detected in cloud
         return true;
     }
 
@@ -182,7 +182,7 @@ class ProtocolStorageManager {
             // Initialize context manager if available
             if (window.ContextManager) {
                 this.contextManager = window.ContextManager;
-                console.log('🎭 Context manager connected to storage manager');
+                // Context manager connected
             }
 
             // Create simplified storage object
@@ -213,7 +213,7 @@ class ProtocolStorageManager {
                             ...transformedData
                         };
 
-                        console.log('💾 Crystallizing memories for identity:', targetProfileId);
+                        // Saving profile data
 
                         // Use upsert with proper conflict resolution on user_id + profile_id
                         const { data, error } = await self.supabase
@@ -238,7 +238,7 @@ class ProtocolStorageManager {
                             throw error;
                         }
 
-                        console.log('✨ Memory crystal formed:', data?.[0]?.id);
+                        // Profile data saved successfully
                         return { success: true, data };
                     } catch (error) {
                         console.error('🔥 Memory crystallization failed:', error);

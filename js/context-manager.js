@@ -29,7 +29,7 @@ class ContextManager {
         this.setSession = this.setSession.bind(this);
         this.clearCache = this.clearCache.bind(this);
 
-        console.log('🎭 Context Manager initialized');
+        // Context Manager initialized
     }
 
     // Lazy getter for Supabase client
@@ -49,14 +49,14 @@ class ContextManager {
         if (!session) {
             this.clearCache();
         }
-        console.log('🔐 Context Manager session updated:', session ? 'authenticated' : 'logged out');
+        // Context Manager session updated
     }
 
     // Clear all caches
     clearCache() {
         this.contextCache.clear();
         this.profileContextsCache.clear();
-        console.log('🧹 Context caches cleared');
+        // Context caches cleared
     }
 
     // Validate session before operations
@@ -137,7 +137,7 @@ class ContextManager {
             // Clear user contexts cache
             this.contextCache.delete(`user-${this.session.user.id}`);
 
-            console.log('✅ Context created:', data.id);
+            // Context created successfully
             return { success: true, data };
 
         } catch (error) {
@@ -219,7 +219,7 @@ class ContextManager {
             this.contextCache.delete(`user-${this.session.user.id}`);
             this.profileContextsCache.clear(); // Clear all profile caches
 
-            console.log('✅ Context updated:', contextId);
+            // Context updated successfully
             return { success: true, data };
 
         } catch (error) {
@@ -264,7 +264,7 @@ class ContextManager {
             this.contextCache.delete(`user-${this.session.user.id}`);
             this.profileContextsCache.clear(); // Clear all profile caches
 
-            console.log('✅ Context deleted:', contextId);
+            // Context deleted successfully
             return { success: true };
 
         } catch (error) {
@@ -292,7 +292,7 @@ class ContextManager {
             if (this.contextCache.has(contextId)) {
                 const cached = this.contextCache.get(contextId);
                 if (cached.timestamp > Date.now() - this.cacheTimeout) {
-                    console.log('📦 Context from cache:', contextId);
+                    // Retrieved context from cache
                     return { success: true, data: cached.data };
                 }
             }
@@ -326,7 +326,7 @@ class ContextManager {
                 timestamp: Date.now()
             });
 
-            console.log('✅ Context retrieved:', contextId);
+            // Context retrieved successfully
             return { success: true, data };
 
         } catch (error) {

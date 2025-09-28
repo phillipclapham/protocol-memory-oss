@@ -348,6 +348,13 @@ const ProtocolMemory = {
     
     // Update data from form inputs
     updateFromForms() {
+        // CRITICAL FIX: Preserve dynamic arrays before form processing
+        // These arrays are managed by app.js directly and aren't form fields
+        const preservedArrays = {
+            workspaceTasks: this.data.base.workspace?.tasks || [],
+            sessionNotes: this.data.base.session_notes?.notes || []
+        };
+
         // Text inputs and textareas
         document.querySelectorAll('input[type="text"], textarea').forEach(input => {
             const section = input.dataset.section;
@@ -404,6 +411,19 @@ const ProtocolMemory = {
         if (customInstructionsField) {
             this.data.customInstructions = customInstructionsField.value;
         }
+
+        // CRITICAL FIX: Restore preserved dynamic arrays after form processing
+        // Ensure workspace and session_notes objects exist
+        if (!this.data.base.workspace) {
+            this.data.base.workspace = { activeProjects: '', tasks: [], decisions: '' };
+        }
+        if (!this.data.base.session_notes) {
+            this.data.base.session_notes = { notes: [] };
+        }
+
+        // Restore the preserved arrays
+        this.data.base.workspace.tasks = preservedArrays.workspaceTasks;
+        this.data.base.session_notes.notes = preservedArrays.sessionNotes;
     },
     
     // Populate form fields from data
@@ -469,6 +489,20 @@ const ProtocolMemory = {
         const customInstructionsField = document.getElementById('custom-instructions');
         if (customInstructionsField) {
             customInstructionsField.value = this.data.customInstructions || '';
+        }
+
+        // SAFEGUARD: Trigger dynamic content rendering after form population
+        // This ensures tasks and notes are displayed when data is loaded
+        if (window.ProtocolMemoryApp) {
+            // Use setTimeout to ensure DOM is ready
+            setTimeout(() => {
+                if (window.ProtocolMemoryApp.renderTasks) {
+                    window.ProtocolMemoryApp.renderTasks();
+                }
+                if (window.ProtocolMemoryApp.renderNotes) {
+                    window.ProtocolMemoryApp.renderNotes();
+                }
+            }, 10);
         }
     },
     
