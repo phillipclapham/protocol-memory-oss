@@ -365,6 +365,10 @@
     border-color: rgba(255, 255, 255, 0.1);
 }
 
+.dark .filter-pill.active {
+    color: white;
+}
+
 .dark .seed-item {
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.08);

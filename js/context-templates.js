@@ -863,7 +863,7 @@ window.createContextFromTemplate = createContextFromTemplate;
 // Auto-populate category IDs when script loads
 document.addEventListener('DOMContentLoaded', () => {
   // Delay to ensure Supabase is initialized
-  setTimeout(populateCategoryIds, 1000);
+  setTimeout(populateCategoryIds, 2000);
 });
 
 // Context Templates Library loaded successfully

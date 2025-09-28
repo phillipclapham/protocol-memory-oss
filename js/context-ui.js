@@ -256,6 +256,11 @@ class ContextUI {
 
             // Categories loaded successfully
             this.populateCategoryDropdown();
+
+            // Populate category IDs in templates after categories are loaded
+            if (window.populateCategoryIds) {
+                await window.populateCategoryIds();
+            }
         } catch (error) {
             console.error('❌ Error in loadCategories:', error);
         }
