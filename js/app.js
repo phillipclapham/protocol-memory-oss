@@ -30,8 +30,8 @@ class App {
             },
             operate: {
                 name: 'Operate',
-                tabs: ['workspace', 'commands', 'session-notes', 'contexts'],
-                defaultTab: 'workspace'
+                tabs: ['seeds', 'commands', 'contexts'],
+                defaultTab: 'seeds'
             },
             relate: {
                 name: 'Relate',
@@ -87,14 +87,14 @@ class App {
 
         // Initialize conversation seeds manager
         this.seedsManager = new ConversationSeedsManager();
-        this.seedsManager.storageManager = this.storageManager;
+        this.seedsManager.storageManager = this.storage;
 
-        // TODO: Session 18b - Initialize conversation seeds UI
-        // this.initConversationSeeds();
+        // Initialize conversation seeds UI
+        this.seedsUI = new ConversationSeedsUI();
+        this.seedsUI.seedsManager = this.seedsManager;
 
-        // Temporarily disabled - will be removed in Session 18c
-        // this.initTaskManagement();
-        // this.initNotesManagement();
+        // Initialize conversation seeds
+        this.initConversationSeeds();
 
         // Initialize responsive energy button text handling
         this.setupEnergyButtonResponsive();
@@ -814,6 +814,15 @@ class App {
         `).join('');
     }
 
+    initConversationSeeds() {
+        // Seeds system is initialized via UI manager
+        // Load any existing seeds
+        if (this.seedsUI) {
+            this.seedsUI.loadSeeds();
+        }
+    }
+
+    // DEPRECATED: Old task management - to be removed in Session 18c
     initTaskManagement() {
         const addButton = document.getElementById('add-task');
         if (addButton) {

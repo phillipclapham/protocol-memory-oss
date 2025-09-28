@@ -1,0 +1,422 @@
+// Protocol Memory - Conversation Seeds UI Manager
+// Session 18b: UI implementation for conversation continuity system
+
+class ConversationSeedsUI {
+    constructor() {
+        this.seedsManager = null; // Will be set by app.js
+        this.currentFilter = 'all';
+        this.editingSeedId = null;
+        this.initialize();
+    }
+
+    initialize() {
+        // Cache DOM elements
+        this.elements = {
+            // Main containers
+            list: document.getElementById('seeds-list'),
+            quickAddInput: document.getElementById('seeds-quick-add-input'),
+            quickAddBtn: document.getElementById('seeds-quick-add-btn'),
+            createBtn: document.getElementById('create-seed-btn'),
+
+            // Filter pills
+            filterPills: document.querySelectorAll('.filter-pill'),
+
+            // Modal elements
+            modal: document.getElementById('seed-detail-modal'),
+            modalTitle: document.getElementById('seed-modal-title'),
+            modalClose: document.getElementById('seed-modal-close'),
+            seedText: document.getElementById('seed-text'),
+            seedType: document.getElementById('seed-type'),
+            seedPriority: document.getElementById('seed-priority'),
+            seedEnergy: document.getElementById('seed-energy'),
+            seedStatus: document.getElementById('seed-status'),
+            seedTags: document.getElementById('seed-tags'),
+            saveBtn: document.getElementById('seed-save'),
+            cancelBtn: document.getElementById('seed-cancel')
+        };
+
+        // Only set up if elements exist (we're in Seeds tab)
+        if (this.elements.list) {
+            this.setupEventListeners();
+            this.setupModalListeners();
+            this.loadSeeds();
+        }
+
+        // Set up tab change listener to load seeds when tab is shown
+        this.setupTabChangeListener();
+    }
+
+    setupEventListeners() {
+        // Quick add
+        if (this.elements.quickAddBtn) {
+            this.elements.quickAddBtn.addEventListener('click', () => this.quickAddSeed());
+        }
+
+        if (this.elements.quickAddInput) {
+            this.elements.quickAddInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.quickAddSeed();
+                }
+            });
+        }
+
+        // Create button
+        if (this.elements.createBtn) {
+            this.elements.createBtn.addEventListener('click', () => this.showCreateModal());
+        }
+
+        // Filter pills
+        this.elements.filterPills.forEach(pill => {
+            pill.addEventListener('click', (e) => {
+                this.setFilter(e.target.closest('.filter-pill').dataset.filter);
+            });
+        });
+
+        // Event delegation for dynamic seed items
+        if (this.elements.list) {
+            this.elements.list.addEventListener('click', (e) => {
+                // Edit button
+                if (e.target.closest('.edit-seed')) {
+                    const seedId = e.target.closest('.seed-item').dataset.seedId;
+                    this.showEditModal(seedId);
+                    return;
+                }
+
+                // Delete button
+                if (e.target.closest('.delete-seed')) {
+                    const seedId = e.target.closest('.seed-item').dataset.seedId;
+                    this.deleteSeed(seedId);
+                    return;
+                }
+
+                // Status toggle
+                if (e.target.closest('.seed-status')) {
+                    const seedId = e.target.closest('.seed-item').dataset.seedId;
+                    this.toggleStatus(seedId);
+                    return;
+                }
+            });
+        }
+    }
+
+    setupModalListeners() {
+        if (!this.elements.modal) return;
+
+        // Close button
+        if (this.elements.modalClose) {
+            this.elements.modalClose.addEventListener('click', () => this.closeModal());
+        }
+
+        // Cancel button
+        if (this.elements.cancelBtn) {
+            this.elements.cancelBtn.addEventListener('click', () => this.closeModal());
+        }
+
+        // Save button
+        if (this.elements.saveBtn) {
+            this.elements.saveBtn.addEventListener('click', () => this.saveSeed());
+        }
+
+        // Click outside to close
+        this.elements.modal.addEventListener('click', (e) => {
+            if (e.target === this.elements.modal) {
+                this.closeModal();
+            }
+        });
+
+        // ESC key to close
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.elements.modal.classList.contains('visible')) {
+                this.closeModal();
+            }
+        });
+    }
+
+    setupTabChangeListener() {
+        // Listen for when Seeds tab is shown
+        const seedsTab = document.getElementById('tab-seeds');
+        if (seedsTab) {
+            seedsTab.addEventListener('change', () => {
+                if (seedsTab.checked) {
+                    this.loadSeeds();
+                }
+            });
+        }
+    }
+
+    quickAddSeed() {
+        const input = this.elements.quickAddInput;
+        if (!input || !input.value.trim()) return;
+
+        if (!this.seedsManager) {
+            console.error('Seeds manager not initialized');
+            return;
+        }
+
+        // Create seed using smart parsing
+        const seed = this.seedsManager.createSeed(input.value);
+
+        if (seed) {
+            input.value = '';
+            this.loadSeeds();
+            this.showNotification('Seed added successfully');
+        }
+    }
+
+    showCreateModal() {
+        this.editingSeedId = null;
+        this.elements.modalTitle.textContent = 'Create Seed';
+
+        // Clear form
+        this.elements.seedText.value = '';
+        this.elements.seedType.value = 'action';
+        this.elements.seedPriority.value = 'medium';
+        this.elements.seedEnergy.value = '';
+        this.elements.seedStatus.value = 'active';
+        this.elements.seedTags.value = '';
+
+        this.elements.modal.classList.add('visible');
+        this.elements.seedText.focus();
+    }
+
+    showEditModal(seedId) {
+        const seeds = this.seedsManager.getAllSeeds();
+        const seed = seeds.find(s => s.id === seedId);
+
+        if (!seed) return;
+
+        this.editingSeedId = seedId;
+        this.elements.modalTitle.textContent = 'Edit Seed';
+
+        // Populate form
+        this.elements.seedText.value = seed.text;
+        this.elements.seedType.value = seed.type;
+        this.elements.seedPriority.value = seed.priority;
+        this.elements.seedEnergy.value = seed.energy || '';
+        this.elements.seedStatus.value = seed.status;
+        this.elements.seedTags.value = seed.tags ? seed.tags.join(', ') : '';
+
+        this.elements.modal.classList.add('visible');
+        this.elements.seedText.focus();
+    }
+
+    closeModal() {
+        this.elements.modal.classList.remove('visible');
+        this.editingSeedId = null;
+    }
+
+    saveSeed() {
+        const text = this.elements.seedText.value.trim();
+        if (!text) {
+            this.showNotification('Please enter seed text', 'error');
+            return;
+        }
+
+        const tags = this.elements.seedTags.value
+            .split(',')
+            .map(tag => tag.trim())
+            .filter(tag => tag);
+
+        if (this.editingSeedId) {
+            // Update existing seed
+            const updated = this.seedsManager.updateSeed(this.editingSeedId, {
+                text: text,
+                type: this.elements.seedType.value,
+                priority: this.elements.seedPriority.value,
+                energy: this.elements.seedEnergy.value || null,
+                status: this.elements.seedStatus.value,
+                tags: tags
+            });
+
+            if (updated) {
+                this.showNotification('Seed updated successfully');
+            }
+        } else {
+            // Create new seed
+            const seed = this.seedsManager.createSeed(
+                text,
+                this.elements.seedType.value,
+                this.elements.seedPriority.value,
+                this.elements.seedEnergy.value || null
+            );
+
+            if (seed && tags.length > 0) {
+                // Update with tags
+                this.seedsManager.updateSeed(seed.id, { tags: tags });
+            }
+
+            if (seed) {
+                this.showNotification('Seed created successfully');
+            }
+        }
+
+        this.closeModal();
+        this.loadSeeds();
+    }
+
+    deleteSeed(seedId) {
+        if (confirm('Are you sure you want to delete this seed?')) {
+            if (this.seedsManager.deleteSeed(seedId)) {
+                this.showNotification('Seed deleted');
+                this.loadSeeds();
+            }
+        }
+    }
+
+    toggleStatus(seedId) {
+        if (this.seedsManager.toggleSeedStatus(seedId)) {
+            this.loadSeeds();
+        }
+    }
+
+    setFilter(filter) {
+        this.currentFilter = filter;
+
+        // Update pill active states
+        this.elements.filterPills.forEach(pill => {
+            if (pill.dataset.filter === filter) {
+                pill.classList.add('active');
+            } else {
+                pill.classList.remove('active');
+            }
+        });
+
+        this.renderSeeds();
+    }
+
+    loadSeeds() {
+        if (!this.seedsManager) return;
+
+        // Run auto-maintenance
+        this.seedsManager.autoMaintenance();
+
+        // Update counts
+        this.updateCounts();
+
+        // Render seeds
+        this.renderSeeds();
+    }
+
+    updateCounts() {
+        const seeds = this.seedsManager.getAllSeeds();
+
+        const counts = {
+            all: seeds.length,
+            actions: seeds.filter(s => s.type === 'action').length,
+            questions: seeds.filter(s => s.type === 'question').length,
+            thoughts: seeds.filter(s => s.type === 'thought').length,
+            blocked: seeds.filter(s => s.status === 'blocked').length
+        };
+
+        this.elements.filterPills.forEach(pill => {
+            const filter = pill.dataset.filter;
+            const countSpan = pill.querySelector('.count');
+            if (countSpan) {
+                countSpan.textContent = counts[filter] || 0;
+            }
+        });
+    }
+
+    renderSeeds() {
+        if (!this.elements.list || !this.seedsManager) return;
+
+        let seeds = this.seedsManager.getAllSeeds();
+
+        // Apply filter
+        if (this.currentFilter !== 'all') {
+            if (this.currentFilter === 'blocked') {
+                seeds = seeds.filter(s => s.status === 'blocked');
+            } else {
+                seeds = seeds.filter(s => s.type === this.currentFilter.slice(0, -1)); // Remove 's' from plurals
+            }
+        }
+
+        if (seeds.length === 0) {
+            this.elements.list.innerHTML = `
+                <div class="empty-state">
+                    <p>No seeds yet. Start by adding one above!</p>
+                </div>
+            `;
+            return;
+        }
+
+        // Sort seeds: active first, then by priority
+        const priorityOrder = { high: 0, medium: 1, low: 2 };
+        seeds.sort((a, b) => {
+            if (a.status !== b.status) {
+                if (a.status === 'active') return -1;
+                if (b.status === 'active') return 1;
+                if (a.status === 'blocked') return -1;
+                if (b.status === 'blocked') return 1;
+            }
+            return priorityOrder[a.priority] - priorityOrder[b.priority];
+        });
+
+        this.elements.list.innerHTML = seeds.map(seed => this.renderSeedItem(seed)).join('');
+    }
+
+    renderSeedItem(seed) {
+        const typeIcon = {
+            action: '⚡',
+            question: '❓',
+            thought: '💭'
+        }[seed.type];
+
+        const priorityClass = `priority-${seed.priority}`;
+        const statusClass = `status-${seed.status}`;
+
+        const energyBadge = seed.energy ?
+            `<span class="energy-badge energy-${seed.energy}">${seed.energy.toUpperCase()}</span>` : '';
+
+        const tags = seed.tags && seed.tags.length > 0 ?
+            seed.tags.map(tag => `<span class="seed-tag">#${tag}</span>`).join(' ') : '';
+
+        return `
+            <div class="seed-item ${priorityClass} ${statusClass}" data-seed-id="${seed.id}">
+                <button class="seed-status" title="Toggle status">
+                    ${seed.status === 'completed' ? '✓' : seed.status === 'blocked' ? '⚠' : '○'}
+                </button>
+                <div class="seed-content">
+                    <span class="seed-type-icon">${typeIcon}</span>
+                    <span class="seed-text">${this.escapeHtml(seed.text)}</span>
+                    ${energyBadge}
+                    ${tags}
+                </div>
+                <div class="seed-actions">
+                    <button class="edit-seed" title="Edit">✏️</button>
+                    <button class="delete-seed" title="Delete">🗑️</button>
+                </div>
+            </div>
+        `;
+    }
+
+    escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    showNotification(message, type = 'success') {
+        // Create notification element
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.textContent = message;
+
+        // Add to page
+        document.body.appendChild(notification);
+
+        // Animate in
+        setTimeout(() => notification.classList.add('visible'), 10);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+            notification.classList.remove('visible');
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+}
+
+// Export for global access
+window.ConversationSeedsUI = ConversationSeedsUI;
+
+console.log('🌱 Conversation Seeds UI Manager loaded');

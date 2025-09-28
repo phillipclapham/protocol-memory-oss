@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="css/profile-modal.css" />
     <link rel="stylesheet" href="css/profile-management.css" />
     <link rel="stylesheet" href="css/contexts.css" />
+    <link rel="stylesheet" href="css/conversation-seeds.css" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -108,9 +109,8 @@
       <input type="radio" id="tab-identity" name="tabs" checked />
       <input type="radio" id="tab-thinking-style" name="tabs" />
       <input type="radio" id="tab-settings" name="tabs" />
-      <input type="radio" id="tab-workspace" name="tabs" />
+      <input type="radio" id="tab-seeds" name="tabs" />
       <input type="radio" id="tab-commands" name="tabs" />
-      <input type="radio" id="tab-session-notes" name="tabs" />
       <input type="radio" id="tab-contexts" name="tabs" />
       <input type="radio" id="tab-current-state" name="tabs" />
       <input type="radio" id="tab-relationship" name="tabs" />
@@ -133,11 +133,10 @@
             <label for="tab-settings">Settings</label>
           </div>
 
-          <!-- Operate sub-tabs (Workspace, Commands, Session Notes, Contexts) -->
+          <!-- Operate sub-tabs (Seeds, Commands, Contexts) -->
           <div class="sub-tabs operate-tabs">
-            <label for="tab-workspace">Workspace</label>
+            <label for="tab-seeds">Seeds</label>
             <label for="tab-commands">Commands</label>
-            <label for="tab-session-notes">Session Notes</label>
             <label for="tab-contexts">Contexts</label>
           </div>
 
@@ -355,27 +354,44 @@
           </div>
         </div>
 
-        <div id="workspace-content" class="tab-content">
+        <div id="seeds-content" class="tab-content">
+          <!-- Quick add bar -->
+          <div class="seeds-quick-add">
+            <input type="text"
+                   id="seeds-quick-add-input"
+                   placeholder="Quick add: ! for priority, ? for questions, #h/m/l for energy..."
+                   class="seeds-quick-input">
+            <button type="button" id="seeds-quick-add-btn" class="seeds-add-btn">Add Seed</button>
+          </div>
+
+          <!-- Filter pills -->
+          <div class="seeds-filters">
+            <button class="filter-pill active" data-filter="all">All <span class="count">0</span></button>
+            <button class="filter-pill" data-filter="actions">Actions <span class="count">0</span></button>
+            <button class="filter-pill" data-filter="questions">Questions <span class="count">0</span></button>
+            <button class="filter-pill" data-filter="thoughts">Thoughts <span class="count">0</span></button>
+            <button class="filter-pill" data-filter="blocked">Blocked <span class="count">0</span></button>
+          </div>
+
+          <!-- Seeds list -->
+          <div id="seeds-list" class="seeds-list">
+            <!-- Seeds will be rendered here dynamically -->
+          </div>
+
+          <!-- Create button -->
+          <button type="button" id="create-seed-btn" class="create-seed-btn">
+            + Create Detailed Seed
+          </button>
+
+          <!-- Active Projects and Decisions remain -->
           <div class="form-group">
-            <label class="field-label" for="activeProjects"
-              >Active Projects</label
-            >
+            <label class="field-label" for="activeProjects">Active Projects</label>
             <textarea
               id="activeProjects"
               data-section="workspace"
               data-field="activeProjects"
               placeholder="Current projects and their status"
             ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label">Tasks</label>
-            <div id="tasks-container" class="tasks-list">
-              <!-- Tasks will be rendered here dynamically -->
-            </div>
-            <button type="button" id="add-task" class="add-task-btn">
-              + Add Task
-            </button>
           </div>
 
           <div class="form-group">
@@ -386,18 +402,6 @@
               data-field="decisions"
               placeholder="Key decisions and their dates"
             ></textarea>
-          </div>
-        </div>
-
-        <div id="session-notes-content" class="tab-content">
-          <div class="form-group">
-            <label class="field-label">Session Notes</label>
-            <div id="notes-container" class="notes-list">
-              <!-- Notes will be rendered here dynamically -->
-            </div>
-            <button type="button" id="add-note" class="add-note-btn">
-              + Add Note
-            </button>
           </div>
         </div>
 
@@ -921,6 +925,74 @@
       </div>
     </div>
 
+    <!-- Seed Detail Modal -->
+    <div id="seed-detail-modal" class="modal-overlay">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="seed-modal-title">Create Seed</h3>
+          <button class="modal-close" id="seed-modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Seed Text</label>
+            <textarea id="seed-text"
+                      placeholder="What needs attention? Start with ! for priority, ? for questions..."
+                      rows="3"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Type</label>
+              <select id="seed-type">
+                <option value="action">Action</option>
+                <option value="question">Question</option>
+                <option value="thought">Thought</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Priority</label>
+              <select id="seed-priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Energy Required</label>
+              <select id="seed-energy">
+                <option value="">None</option>
+                <option value="l">Low</option>
+                <option value="m">Medium</option>
+                <option value="h">High</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Status</label>
+              <select id="seed-status">
+                <option value="active">Active</option>
+                <option value="blocked">Blocked</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tags (comma separated)</label>
+            <input type="text" id="seed-tags" placeholder="e.g., urgent, project-x, bug">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="seed-cancel">Cancel</button>
+          <button class="btn-primary" id="seed-save">Save Seed</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Mobile Navigation (hidden on desktop) -->
     <nav class="bottom-nav">
       <button class="nav-button" data-mode="configure">CONFIGURE</button>
@@ -932,6 +1004,7 @@
     <script src="js/storage.js"></script>
     <script src="js/context-manager.js"></script>
     <script src="js/conversation-seeds.js"></script>
+    <script src="js/conversation-seeds-ui.js"></script>
     <script src="js/storage-manager.js"></script>
     <script src="js/profile-manager.js"></script>
     <script src="js/persona-presets.js"></script>

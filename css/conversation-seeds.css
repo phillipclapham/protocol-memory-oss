@@ -1,0 +1,407 @@
+/* Conversation Seeds Styles */
+/* Session 18b: UI styling for conversation continuity system */
+
+/* Quick Add Bar */
+.seeds-quick-add {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.seeds-quick-input {
+    flex: 1;
+    padding: 10px 15px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.seeds-quick-input:focus {
+    outline: none;
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 3px var(--accent-color-faint);
+}
+
+.seeds-add-btn {
+    padding: 10px 20px;
+    background: var(--accent-color);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.seeds-add-btn:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(74, 158, 255, 0.3);
+}
+
+/* Filter Pills */
+.seeds-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-pill {
+    padding: 6px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.filter-pill:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.filter-pill.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: white;
+}
+
+.filter-pill .count {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.filter-pill.active .count {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+/* Seeds List */
+.seeds-list {
+    margin: 20px 0;
+    max-height: 500px;
+    overflow-y: auto;
+}
+
+.seed-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+}
+
+.seed-item:hover {
+    border-color: var(--accent-color-faint);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+/* Priority styles */
+.seed-item.priority-high {
+    border-left: 3px solid #ff5252;
+}
+
+.seed-item.priority-medium {
+    border-left: 3px solid #ffa726;
+}
+
+.seed-item.priority-low {
+    border-left: 3px solid #66bb6a;
+}
+
+/* Status styles */
+.seed-item.status-completed {
+    opacity: 0.6;
+}
+
+.seed-item.status-blocked {
+    background: rgba(255, 152, 0, 0.05);
+}
+
+/* Seed Status Button */
+.seed-status {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.seed-status:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+}
+
+.status-completed .seed-status {
+    background: var(--success-color);
+    border-color: var(--success-color);
+    color: white;
+}
+
+.status-blocked .seed-status {
+    background: var(--warning-color);
+    border-color: var(--warning-color);
+    color: white;
+}
+
+/* Seed Content */
+.seed-content {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.seed-type-icon {
+    font-size: 16px;
+}
+
+.seed-text {
+    color: var(--text-primary);
+    font-size: 14px;
+    flex: 1;
+    min-width: 200px;
+}
+
+.status-completed .seed-text {
+    text-decoration: line-through;
+    color: var(--text-tertiary);
+}
+
+/* Energy Badge */
+.energy-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.energy-badge.energy-h {
+    background: rgba(255, 82, 82, 0.15);
+    color: #ff5252;
+}
+
+.energy-badge.energy-m {
+    background: rgba(255, 167, 38, 0.15);
+    color: #ffa726;
+}
+
+.energy-badge.energy-l {
+    background: rgba(102, 187, 106, 0.15);
+    color: #66bb6a;
+}
+
+/* Tags */
+.seed-tag {
+    padding: 2px 6px;
+    background: var(--accent-color-faint);
+    color: var(--accent-color);
+    border-radius: 4px;
+    font-size: 11px;
+}
+
+/* Seed Actions */
+.seed-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.seed-actions button {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    opacity: 0.3;
+    transition: opacity 0.2s ease;
+    padding: 4px;
+}
+
+.seed-item:hover .seed-actions button {
+    opacity: 0.6;
+}
+
+.seed-actions button:hover {
+    opacity: 1 !important;
+}
+
+/* Create Button */
+.create-seed-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: transparent;
+    border: 2px dashed var(--border-color);
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.create-seed-btn:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: var(--accent-color-faint);
+}
+
+/* Empty State */
+.seeds-list .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-tertiary);
+}
+
+.seeds-list .empty-state p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Modal Form Row */
+#seed-detail-modal .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+#seed-detail-modal textarea {
+    width: 100%;
+    padding: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 80px;
+}
+
+#seed-detail-modal select,
+#seed-detail-modal input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 14px;
+}
+
+#seed-detail-modal label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Notifications */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 12px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: all 0.3s ease;
+    z-index: 10000;
+}
+
+.notification.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.notification-success {
+    border-left: 4px solid var(--success-color);
+}
+
+.notification-error {
+    border-left: 4px solid var(--danger-color);
+}
+
+/* Dark mode specific */
+.dark .seeds-quick-input {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .filter-pill {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .seed-item {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.dark .seed-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .seeds-quick-add {
+        flex-direction: column;
+    }
+
+    .seeds-add-btn {
+        width: 100%;
+    }
+
+    #seed-detail-modal .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .seed-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .seeds-list {
+        max-height: 400px;
+    }
+}
+
+/* CSS Variables (ensure these are defined in base.css) */
+:root {
+    --success-color: #66bb6a;
+    --warning-color: #ff9800;
+    --danger-color: #ff5252;
+    --accent-color-faint: rgba(74, 158, 255, 0.1);
+}

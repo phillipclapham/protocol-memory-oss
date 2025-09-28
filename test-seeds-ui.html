@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Seeds UI</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/conversation-seeds.css">
+    <style>
+        body {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        h1 { color: #4a9eff; margin-bottom: 30px; }
+        .test-section {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            background: rgba(102, 187, 106, 0.1);
+            border-radius: 4px;
+            color: #66bb6a;
+        }
+    </style>
+</head>
+<body>
+    <h1>🌱 Seeds UI Test</h1>
+
+    <div class="test-section">
+        <div id="seeds-content" class="tab-content">
+            <!-- Quick add bar -->
+            <div class="seeds-quick-add">
+                <input type="text"
+                       id="seeds-quick-add-input"
+                       placeholder="Quick add: ! for priority, ? for questions, #h/m/l for energy..."
+                       class="seeds-quick-input">
+                <button type="button" id="seeds-quick-add-btn" class="seeds-add-btn">Add Seed</button>
+            </div>
+
+            <!-- Filter pills -->
+            <div class="seeds-filters">
+                <button class="filter-pill active" data-filter="all">All <span class="count">0</span></button>
+                <button class="filter-pill" data-filter="actions">Actions <span class="count">0</span></button>
+                <button class="filter-pill" data-filter="questions">Questions <span class="count">0</span></button>
+                <button class="filter-pill" data-filter="thoughts">Thoughts <span class="count">0</span></button>
+                <button class="filter-pill" data-filter="blocked">Blocked <span class="count">0</span></button>
+            </div>
+
+            <!-- Seeds list -->
+            <div id="seeds-list" class="seeds-list">
+                <!-- Seeds will be rendered here dynamically -->
+            </div>
+
+            <!-- Create button -->
+            <button type="button" id="create-seed-btn" class="create-seed-btn">
+                + Create Detailed Seed
+            </button>
+        </div>
+
+        <div class="status" id="test-status">Ready to test</div>
+    </div>
+
+    <!-- Seed Detail Modal -->
+    <div id="seed-detail-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="seed-modal-title">Create Seed</h3>
+                <button class="modal-close" id="seed-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Seed Text</label>
+                    <textarea id="seed-text"
+                              placeholder="What needs attention? Start with ! for priority, ? for questions..."
+                              rows="3"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="seed-type">
+                            <option value="action">Action</option>
+                            <option value="question">Question</option>
+                            <option value="thought">Thought</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="seed-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Energy Required</label>
+                        <select id="seed-energy">
+                            <option value="">None</option>
+                            <option value="l">Low</option>
+                            <option value="m">Medium</option>
+                            <option value="h">High</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="seed-status">
+                            <option value="active">Active</option>
+                            <option value="blocked">Blocked</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input type="text" id="seed-tags" placeholder="e.g., urgent, project-x, bug">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="seed-cancel">Cancel</button>
+                <button class="btn-primary" id="seed-save">Save Seed</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/conversation-seeds.js"></script>
+    <script src="js/conversation-seeds-ui.js"></script>
+    <script src="js/storage-manager.js"></script>
+
+    <script>
+        // Initialize storage and seeds system
+        const storageManager = new ProtocolStorageManager();
+        storageManager.load();
+
+        const seedsManager = new ConversationSeedsManager();
+        seedsManager.storageManager = storageManager;
+
+        const seedsUI = new ConversationSeedsUI();
+        seedsUI.seedsManager = seedsManager;
+
+        // Load any existing seeds
+        seedsUI.loadSeeds();
+
+        // Update status
+        document.getElementById('test-status').textContent = 'Seeds UI initialized successfully!';
+
+        // Add some test seeds
+        function addTestSeeds() {
+            seedsManager.createSeed('!Implement user authentication');
+            seedsManager.createSeed('?How should we handle edge cases in the parser');
+            seedsManager.createSeed('thought: Consider using TypeScript for better type safety');
+            seedsManager.createSeed('[blocked] Waiting for API documentation');
+            seedsManager.createSeed('Low priority task #l');
+            seedsManager.createSeed('High energy required task #h');
+            seedsUI.loadSeeds();
+            document.getElementById('test-status').textContent = 'Test seeds added!';
+        }
+
+        // Add button to create test seeds
+        const testBtn = document.createElement('button');
+        testBtn.textContent = 'Add Test Seeds';
+        testBtn.onclick = addTestSeeds;
+        testBtn.style.marginTop = '20px';
+        document.querySelector('.test-section').appendChild(testBtn);
+    </script>
+</body>
+</html>
