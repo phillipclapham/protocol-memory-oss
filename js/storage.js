@@ -17,7 +17,8 @@ let protocolMemory = {
             informationDensity: "medium",
             responseDepth: "standard",
             challengeLevel: "balanced",
-            useProfanity: false
+            useProfanity: false,
+            cognitiveMode: "custom"
         },
         settings: {
             contextWindowMonitoring: true
@@ -438,10 +439,8 @@ const ProtocolMemory = {
             const section = select.dataset.section;
             const field = select.dataset.field;
             if (section && field) {
-                // Skip cognitiveMode as it's a UI helper, not stored data
-                if (field !== 'cognitiveMode') {
-                    this.data.base[section][field] = select.value;
-                }
+                // Store ALL select values including cognitiveMode
+                this.data.base[section][field] = select.value;
             }
         });
 
@@ -511,12 +510,9 @@ const ProtocolMemory = {
             const section = select.dataset.section;
             const field = select.dataset.field;
             if (section && field) {
-                // Skip cognitiveMode as it's a UI helper, not stored data
-                if (field !== 'cognitiveMode') {
-                    const value = this.data.base[section]?.[field];
-                    if (value) {
-                        select.value = value;
-                    }
+                const value = this.data.base[section]?.[field];
+                if (value) {
+                    select.value = value;
                 }
             }
         });

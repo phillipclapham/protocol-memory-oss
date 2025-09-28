@@ -44,6 +44,13 @@ class ConversationSeedsUI {
 
         // Set up tab change listener to load seeds when tab is shown
         this.setupTabChangeListener();
+
+        // Listen for profile changes to reload seeds
+        window.addEventListener('profile-changed', () => {
+            // Clear current seeds display and reload
+            this.loadSeeds();
+            this.updateFilterCounts();
+        });
     }
 
     setupEventListeners() {

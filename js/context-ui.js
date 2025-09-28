@@ -48,14 +48,14 @@ class ContextUI {
         // Set up event delegation for buttons (works even when tab is hidden)
         this.setupEventDelegation();
 
-        // Only set up if elements exist (we're in Operate mode with Contexts tab)
-        if (this.elements.list) {
-            this.setupEventListeners();
-            // Load categories first, then contexts
-            this.loadCategories().then(() => {
+        // Always load categories for dropdown (needed for modal)
+        this.loadCategories().then(() => {
+            // Only set up list-specific things if list exists
+            if (this.elements.list) {
+                this.setupEventListeners();
                 this.loadContexts();
-            });
-        }
+            }
+        });
 
         // Set up modal listeners if modal exists
         if (this.elements.modal) {
