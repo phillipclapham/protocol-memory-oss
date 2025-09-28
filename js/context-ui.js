@@ -236,7 +236,6 @@ class ContextUI {
             // Check if Supabase is available
             if (!window.supabase) {
                 console.warn('⚠️ Supabase not available, keeping default categories');
-                // Categories already initialized with defaults, just populate dropdown
                 this.populateCategoryDropdown();
                 return;
             }
@@ -250,18 +249,22 @@ class ContextUI {
             if (error) {
                 console.error('❌ Error loading categories:', error);
                 console.warn('⚠️ Keeping default categories due to query error');
-                // Categories already initialized with defaults, just populate dropdown
                 this.populateCategoryDropdown();
                 return;
             }
 
-            // Store categories with uncategorized option
-            this.categories = [
-                { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
-                ...categories
-            ];
+            // CRITICAL FIX: Only overwrite if we got actual categories
+            if (categories && categories.length > 0) {
+                this.categories = [
+                    { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
+                    ...categories
+                ];
+                console.log('✅ Categories loaded from database:', this.categories.length);
+            } else {
+                console.warn('⚠️ No categories from database, keeping defaults');
+                // Keep the defaults that were initialized in constructor
+            }
 
-            // Categories loaded successfully
             this.populateCategoryDropdown();
 
             // Populate category IDs in templates after categories are loaded
@@ -270,20 +273,22 @@ class ContextUI {
             }
         } catch (error) {
             console.error('❌ Error in loadCategories:', error);
+            // Keep defaults on error
+            this.populateCategoryDropdown();
         }
     }
 
     populateCategoryDropdown() {
-        // Always process categories, even if dropdown doesn't exist yet
-        // This ensures categories are available when modal opens
+        // ALWAYS re-query the element fresh - don't rely on cached reference
+        const contextCategory = document.getElementById('context-category');
 
-        if (!this.elements.contextCategory) {
-            // Element doesn't exist yet, but categories are still loaded
+        if (!contextCategory) {
+            // Element not in DOM yet, that's fine - it will be populated when modal opens
             return;
         }
 
-        // Clear existing options except the first (Uncategorized)
-        this.elements.contextCategory.innerHTML = '<option value="">Uncategorized</option>';
+        // Clear existing options and rebuild
+        contextCategory.innerHTML = '<option value="">Uncategorized</option>';
 
         // Add categories as options
         this.categories.forEach(category => {
@@ -291,9 +296,11 @@ class ContextUI {
                 const option = document.createElement('option');
                 option.value = category.id;
                 option.textContent = `${category.icon} ${category.name}`;
-                this.elements.contextCategory.appendChild(option);
+                contextCategory.appendChild(option);
             }
         });
+
+        console.log('✅ Dropdown populated with', this.categories.length, 'categories');
     }
 
     async loadContexts() {
@@ -647,13 +654,9 @@ class ContextUI {
         this.elements.modal.classList.add('visible');
         document.body.style.overflow = 'hidden'; // Prevent background scroll
 
-        // Re-query for the category dropdown element (in case it wasn't available at init)
-        this.elements.contextCategory = document.getElementById('context-category');
-
-        // Populate category dropdown if categories are loaded
-        if (this.elements.contextCategory && this.categories.length > 0) {
-            this.populateCategoryDropdown();
-        }
+        // Don't cache the element - just populate directly
+        // This ensures fresh reference every time modal opens
+        this.populateCategoryDropdown();
     }
 
     closeModal() {
@@ -667,7 +670,11 @@ class ContextUI {
     clearForm() {
         if (this.elements.contextName) this.elements.contextName.value = '';
         if (this.elements.contextType) this.elements.contextType.value = 'reference';
-        if (this.elements.contextCategory) this.elements.contextCategory.value = ''; // Clear category
+
+        // Use fresh reference for category dropdown
+        const contextCategory = document.getElementById('context-category');
+        if (contextCategory) contextCategory.value = ''; // Clear category
+
         if (this.elements.referenceContent) this.elements.referenceContent.value = '';
         if (this.elements.commandSyntax) this.elements.commandSyntax.value = '';
         if (this.elements.commandDefinition) this.elements.commandDefinition.value = '';
@@ -691,9 +698,10 @@ class ContextUI {
         if (this.elements.contextName) this.elements.contextName.value = context.name || '';
         if (this.elements.contextType) this.elements.contextType.value = context.type || 'reference';
 
-        // Set the category dropdown - use the category_id directly
-        if (this.elements.contextCategory) {
-            this.elements.contextCategory.value = context.category_id || '';
+        // Set the category dropdown - use a fresh element reference
+        const contextCategory = document.getElementById('context-category');
+        if (contextCategory) {
+            contextCategory.value = context.category_id || '';
         }
 
         // Set the correct fields based on type
