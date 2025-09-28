@@ -530,7 +530,8 @@ class ContextUI {
                     contextData.name,
                     contextData.type,
                     contextData.content,
-                    type === 'command' ? commandData : null
+                    type === 'command' ? commandData : null,
+                    tags
                 );
             }
 

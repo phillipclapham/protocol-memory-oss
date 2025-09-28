@@ -74,7 +74,7 @@ class ContextManager {
     // CONTEXT CRUD OPERATIONS
     // ============================================================================
 
-    async createContext(name, type = 'reference', content, commandData = {}) {
+    async createContext(name, type = 'reference', content, commandData = {}, tags = []) {
         const validation = this.validateSession();
         if (!validation.success) return validation;
 
@@ -101,7 +101,7 @@ class ContextManager {
                 type,
                 content: content.trim(),
                 is_active: true,
-                tags: commandData.tags || [],
+                tags: tags || [],
                 usage_count: 0
             };
 
