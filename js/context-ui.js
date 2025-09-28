@@ -655,7 +655,7 @@ class ContextUI {
         card.dataset.templateKey = template.key;
 
         // Check if user is authenticated
-        const isAuthenticated = window.ProtocolMemoryApp?.user || false;
+        const isAuthenticated = window.ProtocolMemoryApp?.profileManager?.isAuthenticated() || false;
 
         if (!isAuthenticated) {
             card.classList.add('locked');
