@@ -45,11 +45,18 @@ class ConversationSeedsUI {
         // Set up tab change listener to load seeds when tab is shown
         this.setupTabChangeListener();
 
+        // Check if Seeds tab is already visible on load
+        const seedsTab = document.getElementById('tab-seeds');
+        if (seedsTab && seedsTab.checked) {
+            // Seeds tab is already selected, load seeds immediately
+            this.loadSeeds();
+        }
+
         // Listen for profile changes to reload seeds
         window.addEventListener('profile-changed', () => {
             // Clear cache in the manager to ensure fresh data
-            if (window.ConversationSeedsManager) {
-                window.ConversationSeedsManager.clearCache();
+            if (window.ProtocolMemoryApp?.seedsManager) {
+                window.ProtocolMemoryApp.seedsManager.clearCache();
             }
             // Clear current seeds display and reload from new profile
             this.loadSeeds();

@@ -640,7 +640,10 @@ class ContextUI {
         this.elements.modal.classList.add('visible');
         document.body.style.overflow = 'hidden'; // Prevent background scroll
 
-        // Populate category dropdown if it hasn't been populated yet
+        // Re-query for the category dropdown element (in case it wasn't available at init)
+        this.elements.contextCategory = document.getElementById('context-category');
+
+        // Populate category dropdown if categories are loaded
         if (this.elements.contextCategory && this.categories.length > 0) {
             this.populateCategoryDropdown();
         }
