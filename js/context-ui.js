@@ -358,6 +358,14 @@ class ContextUI {
     }
 
     showCreateModal() {
+        // Check authentication first
+        const isAuthenticated = window.ProtocolMemoryApp?.profileManager?.isAuthenticated();
+
+        if (!isAuthenticated) {
+            this.showAuthRequiredModal();
+            return;
+        }
+
         this.currentEditingId = null;
         this.openModal('Create Context');
         this.clearForm();
@@ -440,6 +448,22 @@ class ContextUI {
     }
 
     async saveContext() {
+        // Check authentication first
+        if (!window.ProtocolMemoryApp?.profileManager?.isAuthenticated()) {
+            this.showError('Please sign in to save contexts. Your work will be lost if you close this modal.');
+            // Also show a sign-in button in the modal
+            const modalFooter = this.elements.modal?.querySelector('.modal-footer');
+            if (modalFooter && !modalFooter.querySelector('.auth-prompt')) {
+                const authPrompt = document.createElement('button');
+                authPrompt.className = 'btn-primary auth-prompt';
+                authPrompt.textContent = '🔐 Sign In to Save';
+                authPrompt.style.marginRight = 'auto';
+                authPrompt.onclick = () => window.ProtocolMemoryApp.showAuthModal();
+                modalFooter.insertBefore(authPrompt, modalFooter.firstChild);
+            }
+            return;
+        }
+
         // Validate form
         const name = this.elements.contextName?.value.trim();
         if (!name) {
@@ -558,10 +582,32 @@ class ContextUI {
         // Enhanced error display
         const errorDiv = document.createElement('div');
         errorDiv.className = 'error-message';
-        errorDiv.style.cssText = 'background: #ff4444; color: white; padding: 10px; margin: 10px 0; border-radius: 4px; font-weight: bold;';
-        errorDiv.textContent = '⚠️ ' + message;
+        errorDiv.style.cssText = 'background: #fee2e2; color: #991b1b; padding: 12px; margin: 10px 0; border-radius: 6px; border: 1px solid #fca5a5; font-weight: 500;';
+        errorDiv.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 18px;">⚠️</span>
+                <span>${message}</span>
+            </div>
+        `;
 
-        // Try multiple locations to display the error
+        // Check if modal is open and visible
+        if (this.elements.modal?.classList.contains('visible')) {
+            // Show error inside modal body
+            const modalBody = this.elements.modal.querySelector('.modal-body');
+            if (modalBody) {
+                // Remove any existing error messages in modal
+                modalBody.querySelectorAll('.error-message').forEach(el => el.remove());
+
+                // Insert error at the top of modal body
+                modalBody.insertBefore(errorDiv, modalBody.firstChild);
+
+                // Auto-remove after 5 seconds
+                setTimeout(() => errorDiv.remove(), 5000);
+                return;
+            }
+        }
+
+        // Fallback to showing error in page (current behavior)
         const targetElement = this.elements.list?.parentElement ||
                             document.querySelector('#contexts-content') ||
                             document.querySelector('.contexts-container');
@@ -782,6 +828,38 @@ class ContextUI {
                         </button>
                         <button class="btn-secondary" onclick="this.parentElement.parentElement.parentElement.parentElement.remove()">
                             Browse More Templates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+    }
+
+    showAuthRequiredModal() {
+        // Create authentication required modal
+        const modal = document.createElement('div');
+        modal.className = 'signup-prompt-modal visible';
+        modal.innerHTML = `
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>🔐 Sign In Required</h3>
+                    <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p>You need to be signed in to create custom contexts. Sign in to unlock:</p>
+                    <div class="signup-benefits">
+                        <div class="benefit">✓ Create unlimited custom contexts</div>
+                        <div class="benefit">✓ Access 19 starter templates</div>
+                        <div class="benefit">✓ Organize contexts by profile</div>
+                        <div class="benefit">✓ Sync across all your devices</div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn-primary" onclick="window.ProtocolMemoryApp.showAuthModal()">
+                            Sign In / Create Account
+                        </button>
+                        <button class="btn-secondary" onclick="window.contextUI.showTemplateLibrary(); this.parentElement.parentElement.parentElement.parentElement.remove()">
+                            Browse Templates Instead
                         </button>
                     </div>
                 </div>
