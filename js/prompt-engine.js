@@ -192,29 +192,20 @@ class PromptEngine {
         if (data.workspace.activeProjects?.trim()) workFields.push(`- **Active Projects**: ${data.workspace.activeProjects}`);
         if (data.workspace.decisions?.trim()) workFields.push(`- **Recent Decisions**: ${data.workspace.decisions}`);
 
-        // Add tasks if any exist
-        const activeTasks = data.workspace.tasks?.filter(t => !t.completed) || [];
-        const completedTasks = data.workspace.tasks?.filter(t => t.completed) || [];
-        if (activeTasks.length > 0) {
-            workFields.push(`- **Active Tasks**: ${activeTasks.map(t => t.text).join(', ')}`);
-        }
-        if (completedTasks.length > 0) {
-            workFields.push(`- **Recently Completed**: ${completedTasks.slice(-3).map(t => t.text).join(', ')}`);
+        // Add conversation seeds if any exist
+        if (window.ProtocolMemoryApp?.seedsManager) {
+            const currentEnergy = data.current_state?.mental || null;
+            const seedsForPrompt = window.ProtocolMemoryApp.seedsManager.getSeedsForPrompt(false, currentEnergy);
+            if (seedsForPrompt && seedsForPrompt.length > 0) {
+                workFields.push(`\n${seedsForPrompt.join('\n')}`);
+            }
         }
 
         if (workFields.length > 0) {
             prompt += '## Current Workspace\n' + workFields.join('\n') + '\n\n';
         }
 
-        // Session Notes - only if has notes
-        if (data.session_notes.notes && data.session_notes.notes.length > 0) {
-            prompt += `## Session Notes\n`;
-            data.session_notes.notes.forEach(note => {
-                const timestamp = new Date(note.timestamp).toLocaleDateString();
-                prompt += `- **${timestamp}**: ${note.text}\n`;
-            });
-            prompt += `\n`;
-        }
+        // Session notes removed - replaced by conversation seeds system
 
         // Current State section - only include fields with values
         const stateFields = [];

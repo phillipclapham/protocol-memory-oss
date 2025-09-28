@@ -418,5 +418,3 @@ class ConversationSeedsUI {
 
 // Export for global access
 window.ConversationSeedsUI = ConversationSeedsUI;
-
-console.log('🌱 Conversation Seeds UI Manager loaded');

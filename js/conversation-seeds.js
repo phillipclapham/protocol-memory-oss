@@ -21,7 +21,6 @@ class ConversationSeedsManager {
         this.autoMaintenance = this.autoMaintenance.bind(this);
         this.clearCache = this.clearCache.bind(this);
 
-        console.log('🌱 Conversation Seeds Manager initialized');
     }
 
     // Clear cache
@@ -164,7 +163,6 @@ class ConversationSeedsManager {
         // Save
         if (this.saveSeeds(seeds)) {
             this.clearCache();
-            console.log('✅ Seed created:', seed.id);
             return seed;
         }
 
@@ -194,7 +192,6 @@ class ConversationSeedsManager {
         // Save
         if (this.saveSeeds(seeds)) {
             this.clearCache();
-            console.log('✅ Seed updated:', seedId);
             return true;
         }
 
@@ -216,7 +213,6 @@ class ConversationSeedsManager {
         // Save
         if (this.saveSeeds(filteredSeeds)) {
             this.clearCache();
-            console.log('✅ Seed deleted:', seedId);
             return true;
         }
 
@@ -379,7 +375,6 @@ class ConversationSeedsManager {
 
         if (maintained.length < seeds.length) {
             const removed = seeds.length - maintained.length;
-            console.log(`🧹 Auto-maintenance: removed ${removed} old completed seeds`);
             this.saveSeeds(maintained);
             this.clearCache();
         }
@@ -389,4 +384,3 @@ class ConversationSeedsManager {
 // Export for global access
 window.ConversationSeedsManager = ConversationSeedsManager;
 
-console.log('✨ Conversation Seeds Manager module loaded');
