@@ -290,7 +290,57 @@
 .contexts-list {
     display: flex;
     flex-direction: column;
+    gap: 24px;
+}
+
+/* Category Sections */
+.context-category-section {
+    display: flex;
+    flex-direction: column;
     gap: 12px;
+}
+
+.context-category-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: linear-gradient(to right, #f9fafb, transparent);
+    border-left: 3px solid #3b82f6;
+    margin-bottom: 8px;
+}
+
+.category-icon {
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+}
+
+.category-name {
+    font-weight: 600;
+    color: #374151;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    flex: 1;
+}
+
+.category-count {
+    background: #e5e7eb;
+    color: #6b7280;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    min-width: 24px;
+    text-align: center;
+}
+
+.category-contexts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-left: 12px;
 }
 
 /* Context Item */
@@ -302,11 +352,58 @@
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     transition: all 0.15s ease;
+    position: relative;
 }
 
 .context-item:hover {
     border-color: #9ca3af;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Locked Template Styles */
+.context-item.template-locked {
+    background: linear-gradient(to right, #fef3c7, white);
+    border-color: #fbbf24;
+    opacity: 0.9;
+}
+
+.context-lock-icon {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    font-size: 12px;
+    opacity: 0.7;
+}
+
+.template-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.unlock-template {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.unlock-template:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
 }
 
 .context-include {
@@ -750,4 +847,28 @@
     .context-actions button {
         width: 100%;
     }
+}
+
+/* Unlock Template Modal */
+#unlock-template-modal.modal-overlay {
+    display: none;
+    opacity: 0;
+    visibility: hidden;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1001;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+#unlock-template-modal.modal-overlay.visible {
+    display: flex;
+    opacity: 1;
+    visibility: visible;
 }

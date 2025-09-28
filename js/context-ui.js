@@ -98,6 +98,13 @@ class ContextUI {
                 this.deleteContext(contextId);
                 return;
             }
+
+            // Check for unlock template button
+            if (e.target.closest('.unlock-template')) {
+                e.preventDefault();
+                this.showUnlockTemplateModal();
+                return;
+            }
         });
 
         // Handle checkbox changes for context inclusion
@@ -267,7 +274,82 @@ class ContextUI {
             return;
         }
 
-        const html = this.filteredContexts.map(context => this.renderContextItem(context)).join('');
+        // Define categories with their display properties
+        const categories = [
+            { id: 'professional', name: 'Professional', icon: '💼', order: 1 },
+            { id: 'creative', name: 'Creative', icon: '🎨', order: 2 },
+            { id: 'technical', name: 'Technical', icon: '⚙️', order: 3 },
+            { id: 'personal', name: 'Personal', icon: '👤', order: 4 },
+            { id: 'cognitive', name: 'Cognitive', icon: '🧠', order: 5 },
+            { id: 'uncategorized', name: 'Uncategorized', icon: '📦', order: 6 }
+        ];
+
+        // Group contexts by category
+        const contextsByCategory = {};
+        categories.forEach(cat => {
+            contextsByCategory[cat.id] = [];
+        });
+
+        // Sort contexts into categories based on their tags or type
+        this.filteredContexts.forEach(context => {
+            let assigned = false;
+
+            // Check if context has category-matching tags
+            if (context.tags && context.tags.length > 0) {
+                const tagString = context.tags.join(' ').toLowerCase();
+
+                if (tagString.includes('professional') || tagString.includes('meeting') ||
+                    tagString.includes('project') || tagString.includes('work')) {
+                    contextsByCategory['professional'].push(context);
+                    assigned = true;
+                } else if (tagString.includes('creative') || tagString.includes('brainstorm') ||
+                           tagString.includes('story') || tagString.includes('poet')) {
+                    contextsByCategory['creative'].push(context);
+                    assigned = true;
+                } else if (tagString.includes('technical') || tagString.includes('debug') ||
+                           tagString.includes('code') || tagString.includes('architecture')) {
+                    contextsByCategory['technical'].push(context);
+                    assigned = true;
+                } else if (tagString.includes('personal') || tagString.includes('journal') ||
+                           tagString.includes('health') || tagString.includes('life')) {
+                    contextsByCategory['personal'].push(context);
+                    assigned = true;
+                } else if (tagString.includes('cognitive') || tagString.includes('focus') ||
+                           tagString.includes('learn') || tagString.includes('think')) {
+                    contextsByCategory['cognitive'].push(context);
+                    assigned = true;
+                }
+            }
+
+            // If not assigned to any category, put in uncategorized
+            if (!assigned) {
+                contextsByCategory['uncategorized'].push(context);
+            }
+        });
+
+        // Build HTML with category sections
+        let html = '';
+        categories.forEach(category => {
+            const contexts = contextsByCategory[category.id];
+            if (contexts.length === 0 && category.id === 'uncategorized') {
+                // Don't show empty uncategorized section
+                return;
+            }
+
+            html += `
+                <div class="context-category-section" data-category="${category.id}">
+                    <div class="context-category-header">
+                        <span class="category-icon">${category.icon}</span>
+                        <span class="category-name">${category.name}</span>
+                        <span class="category-count">${contexts.length}</span>
+                    </div>
+                    <div class="category-contexts">
+                        ${contexts.map(context => this.renderContextItem(context)).join('')}
+                    </div>
+                </div>
+            `;
+        });
+
         this.elements.list.innerHTML = html;
 
         // Event listeners are handled by event delegation, no need to attach individually
@@ -278,20 +360,31 @@ class ContextUI {
         // is_included is NULL if context not linked to profile, treat as unchecked
         const isIncluded = context.is_included === true; // Only checked if explicitly true
 
+        // Check if this is a template and user is demo
+        const isAuthenticated = window.ProtocolMemoryApp?.profileManager?.isAuthenticated() || false;
+        const isTemplate = context.is_template || (context.tags && context.tags.includes('template'));
+        const isLocked = isTemplate && !isAuthenticated;
+
         return `
-            <div class="context-item" data-context-id="${context.id}">
+            <div class="context-item ${isLocked ? 'template-locked' : ''}" data-context-id="${context.id}">
+                ${isLocked ? '<span class="context-lock-icon">🔒</span>' : ''}
                 <input type="checkbox"
                        class="context-include"
                        ${isIncluded ? 'checked' : ''}
+                       ${isLocked ? 'disabled' : ''}
                        data-context-id="${context.id}">
                 <div class="context-info">
                     <span class="context-name">${this.escapeHtml(context.name)}</span>
                     <span class="context-type-badge ${typeClass}">${context.type}</span>
+                    ${isTemplate ? '<span class="template-badge">Template</span>' : ''}
                     ${context.usage_count ? `<span class="context-usage">Used ${context.usage_count} times</span>` : ''}
                 </div>
                 <div class="context-actions">
-                    <button class="edit-context" data-context-id="${context.id}">Edit</button>
-                    <button class="delete-context" data-context-id="${context.id}">Delete</button>
+                    ${isLocked ?
+                        '<button class="unlock-template" data-context-id="' + context.id + '">Unlock</button>' :
+                        `<button class="edit-context" data-context-id="${context.id}">Edit</button>
+                         <button class="delete-context" data-context-id="${context.id}">Delete</button>`
+                    }
                 </div>
             </div>
         `;
@@ -866,6 +959,49 @@ class ContextUI {
             </div>
         `;
         document.body.appendChild(modal);
+    }
+
+    // Show modal for demo users trying to unlock templates
+    showUnlockTemplateModal() {
+        // Create modal if it doesn't exist
+        let modal = document.getElementById('unlock-template-modal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'unlock-template-modal';
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-content modal-compact">
+                    <div class="modal-header">
+                        <h3>🔒 Premium Templates</h3>
+                        <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.classList.remove('visible')">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p style="margin-bottom: 20px;">
+                            Sign in to unlock all templates and create unlimited custom contexts.
+                        </p>
+
+                        <h4 style="margin-bottom: 12px;">✨ With a free account you get:</h4>
+                        <ul style="list-style: none; padding: 0; margin-bottom: 24px;">
+                            <li style="margin-bottom: 8px;">✅ All 19 professional templates</li>
+                            <li style="margin-bottom: 8px;">✅ Create unlimited custom contexts</li>
+                            <li style="margin-bottom: 8px;">✅ Sync across devices</li>
+                            <li style="margin-bottom: 8px;">✅ Automatic backups</li>
+                        </ul>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn-secondary" onclick="this.parentElement.parentElement.parentElement.classList.remove('visible')">
+                            Continue Browsing
+                        </button>
+                        <button class="btn-primary" onclick="window.ProtocolMemoryApp.showAuthModal(); this.parentElement.parentElement.parentElement.classList.remove('visible')">
+                            Sign In Free
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        modal.classList.add('visible');
     }
 
     // Refresh the context list (called when profile changes, etc.)
