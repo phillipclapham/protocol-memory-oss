@@ -561,30 +561,85 @@ class App {
                     return;
                 }
 
-                // Restore all data
-                if (backup.data.profiles) {
-                    for (const profile of backup.data.profiles) {
-                        await this.profileManager.importProfile(profile);
+                // For demo/unauthenticated users, we can only restore localStorage data
+                // Profiles and contexts are managed differently for authenticated users
+                const isAuthenticated = this.profileManager.isAuthenticated();
+
+                if (!isAuthenticated) {
+                    // Demo mode: Only restore the localStorage data (base memory)
+                    if (backup.data.localStorage) {
+                        this.storage.data = backup.data.localStorage;
+                        this.storage.save();
+                        this.showToast('✅ Memory data restored! Refreshing...');
+                    } else {
+                        this.showToast('⚠️ No memory data found in backup');
                     }
-                }
+                } else {
+                    // Authenticated mode: Restore profiles and contexts
+                    let profilesRestored = 0;
+                    let contextsRestored = 0;
 
-                if (backup.data.contexts) {
-                    for (const context of backup.data.contexts) {
-                        await this.storage.createContext(context);
+                    // Restore profiles (create new ones with the backed up data)
+                    if (backup.data.profiles && backup.data.profiles.length > 0) {
+                        for (const profile of backup.data.profiles) {
+                            try {
+                                // Skip the demo profile if it exists
+                                if (profile.id === 'demo-profile') continue;
+
+                                // Create a new profile with the backed up data
+                                await this.profileManager.createProfile(
+                                    profile.name || 'Restored Profile',
+                                    profile.type || 'custom',
+                                    {
+                                        color: profile.color,
+                                        icon: profile.icon,
+                                        preferences: profile.preferences
+                                    }
+                                );
+                                profilesRestored++;
+                            } catch (err) {
+                                console.error('Failed to restore profile:', err);
+                            }
+                        }
                     }
+
+                    // Restore contexts
+                    if (backup.data.contexts && backup.data.contexts.length > 0) {
+                        for (const context of backup.data.contexts) {
+                            try {
+                                const commandData = context.type === 'command' ? {
+                                    syntax: context.command_syntax,
+                                    definition: context.command_definition
+                                } : null;
+
+                                await this.storage.createContext(
+                                    context.name,
+                                    context.type,
+                                    context.content,
+                                    commandData,
+                                    context.tags,
+                                    context.category_id
+                                );
+                                contextsRestored++;
+                            } catch (err) {
+                                console.error('Failed to restore context:', err);
+                            }
+                        }
+                    }
+
+                    // Restore localStorage data
+                    if (backup.data.localStorage) {
+                        this.storage.data = backup.data.localStorage;
+                        this.storage.save();
+                    }
+
+                    this.showToast(`✅ Restored ${profilesRestored} profiles, ${contextsRestored} contexts. Refreshing...`);
                 }
 
-                if (backup.data.localStorage) {
-                    // Restore the base memory data
-                    this.storage.data = backup.data.localStorage;
-                    this.storage.save();
-                }
-
-                this.showToast('✅ Restore complete! Refreshing...');
                 setTimeout(() => location.reload(), 1500);
 
             } catch (error) {
-                this.showToast('❌ Invalid backup file');
+                this.showToast('❌ Restore failed: ' + error.message);
                 console.error('Restore failed:', error);
             }
         };
