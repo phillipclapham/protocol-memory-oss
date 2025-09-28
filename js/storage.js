@@ -24,7 +24,7 @@ let protocolMemory = {
         },
         workspace: {
             activeProjects: "",
-            tasks: [],
+            conversation_seeds: [],
             decisions: ""
         },
         commands: {
@@ -35,9 +35,6 @@ let protocolMemory = {
                 { name: "[!deeper]", description: "Comprehensive recursive analysis" },
                 { name: "[!breakthrough]", description: "Synthesize multiple approaches" }
             ]
-        },
-        session_notes: {
-            notes: []
         },
         current_state: {
             physical: "m",
@@ -108,7 +105,7 @@ function migrateOldStructure(data) {
     if (migrated.base.current_work && !migrated.base.workspace) {
         migrated.base.workspace = {
             activeProjects: migrated.base.current_work.active_projects || "",
-            tasks: [],
+            conversation_seeds: [],
             decisions: migrated.base.current_work.recent_decisions || ""
         };
         // Also migrate next_actions to decisions if decisions is empty
@@ -116,6 +113,66 @@ function migrateOldStructure(data) {
             migrated.base.workspace.decisions = migrated.base.current_work.next_actions;
         }
         delete migrated.base.current_work;
+    }
+
+    // Migrate tasks -> conversation_seeds (Session 18 migration)
+    if (migrated.base.workspace && migrated.base.workspace.tasks && !migrated.base.workspace.conversation_seeds) {
+        migrated.base.workspace.conversation_seeds = [];
+
+        // Convert each task to a conversation seed
+        if (Array.isArray(migrated.base.workspace.tasks)) {
+            migrated.base.workspace.tasks.forEach(task => {
+                const seed = {
+                    id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                    text: task.text || task.title || task,
+                    type: 'action',
+                    status: task.completed ? 'completed' : 'active',
+                    priority: 'medium',
+                    energy: null,
+                    created_at: task.created_at || new Date().toISOString(),
+                    completed_at: task.completed_at || (task.completed ? new Date().toISOString() : null),
+                    tags: []
+                };
+                migrated.base.workspace.conversation_seeds.push(seed);
+            });
+        }
+
+        delete migrated.base.workspace.tasks;
+    }
+
+    // Migrate session_notes -> conversation_seeds as thoughts
+    if (migrated.base.session_notes && migrated.base.session_notes.notes) {
+        if (!migrated.base.workspace) {
+            migrated.base.workspace = {
+                activeProjects: "",
+                conversation_seeds: [],
+                decisions: ""
+            };
+        }
+        if (!migrated.base.workspace.conversation_seeds) {
+            migrated.base.workspace.conversation_seeds = [];
+        }
+
+        // Convert each note to a thought-type seed
+        if (Array.isArray(migrated.base.session_notes.notes)) {
+            migrated.base.session_notes.notes.forEach(note => {
+                const seed = {
+                    id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                    text: note.text || note,
+                    type: 'thought',
+                    status: 'active',
+                    priority: null,
+                    energy: null,
+                    created_at: note.timestamp || note.created_at || new Date().toISOString(),
+                    completed_at: null,
+                    tags: []
+                };
+                migrated.base.workspace.conversation_seeds.push(seed);
+            });
+        }
+
+        // Remove session_notes entirely
+        delete migrated.base.session_notes;
     }
 
     // Migrate energy_state -> current_state
@@ -156,34 +213,39 @@ function migrateOldStructure(data) {
         };
     }
 
-    // Migrate communicationBus -> session_notes
-    if (migrated.base.communicationBus && !migrated.base.session_notes) {
-        migrated.base.session_notes = {
-            entries: migrated.base.communicationBus.entries || ""
-        };
-        delete migrated.base.communicationBus;
-    }
+    // Migrate communicationBus -> conversation_seeds as thoughts
+    if (migrated.base.communicationBus) {
+        if (!migrated.base.workspace) {
+            migrated.base.workspace = {
+                activeProjects: "",
+                conversation_seeds: [],
+                decisions: ""
+            };
+        }
+        if (!migrated.base.workspace.conversation_seeds) {
+            migrated.base.workspace.conversation_seeds = [];
+        }
 
-    // Migrate session_notes.entries (string) -> session_notes.notes (array)
-    if (migrated.base.session_notes && migrated.base.session_notes.entries && !migrated.base.session_notes.notes) {
-        const entries = migrated.base.session_notes.entries.trim();
-        migrated.base.session_notes.notes = [];
-
-        if (entries) {
-            // Split by lines and create notes with timestamps
+        const entries = migrated.base.communicationBus.entries || "";
+        if (entries.trim()) {
+            // Split by lines and create thought-type seeds
             const lines = entries.split('\n').filter(line => line.trim());
             lines.forEach((line, index) => {
-                const noteId = `note_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`;
-                migrated.base.session_notes.notes.push({
-                    id: noteId,
-                    timestamp: new Date().toISOString(), // Current time as migration timestamp
-                    text: line.trim()
+                const seedId = `seed_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`;
+                migrated.base.workspace.conversation_seeds.push({
+                    id: seedId,
+                    text: line.trim(),
+                    type: 'thought',
+                    status: 'active',
+                    priority: null,
+                    energy: null,
+                    created_at: new Date().toISOString(),
+                    completed_at: null,
+                    tags: []
                 });
             });
         }
-
-        // Remove old entries field
-        delete migrated.base.session_notes.entries;
+        delete migrated.base.communicationBus;
     }
 
     // Migrate networkStatus -> energy_state
@@ -351,8 +413,7 @@ const ProtocolMemory = {
         // CRITICAL FIX: Preserve dynamic arrays before form processing
         // These arrays are managed by app.js directly and aren't form fields
         const preservedArrays = {
-            workspaceTasks: this.data.base.workspace?.tasks || [],
-            sessionNotes: this.data.base.session_notes?.notes || []
+            conversationSeeds: this.data.base.workspace?.conversation_seeds || []
         };
 
         // Text inputs and textareas
@@ -413,17 +474,13 @@ const ProtocolMemory = {
         }
 
         // CRITICAL FIX: Restore preserved dynamic arrays after form processing
-        // Ensure workspace and session_notes objects exist
+        // Ensure workspace object exists
         if (!this.data.base.workspace) {
-            this.data.base.workspace = { activeProjects: '', tasks: [], decisions: '' };
-        }
-        if (!this.data.base.session_notes) {
-            this.data.base.session_notes = { notes: [] };
+            this.data.base.workspace = { activeProjects: '', conversation_seeds: [], decisions: '' };
         }
 
         // Restore the preserved arrays
-        this.data.base.workspace.tasks = preservedArrays.workspaceTasks;
-        this.data.base.session_notes.notes = preservedArrays.sessionNotes;
+        this.data.base.workspace.conversation_seeds = preservedArrays.conversationSeeds;
     },
     
     // Populate form fields from data

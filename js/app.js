@@ -85,11 +85,16 @@ class App {
         // Initialize mobile navigation active state
         this.initializeMobileNav();
 
-        // Initialize task management
-        this.initTaskManagement();
+        // Initialize conversation seeds manager
+        this.seedsManager = new ConversationSeedsManager();
+        this.seedsManager.storageManager = this.storageManager;
 
-        // Initialize notes management
-        this.initNotesManagement();
+        // TODO: Session 18b - Initialize conversation seeds UI
+        // this.initConversationSeeds();
+
+        // Temporarily disabled - will be removed in Session 18c
+        // this.initTaskManagement();
+        // this.initNotesManagement();
 
         // Initialize responsive energy button text handling
         this.setupEnergyButtonResponsive();
