@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Context Templates Test - Session 17b</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 20px;
+      background: #1a1a1a;
+      color: #e0e0e0;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .test-header {
+      background: #2a2a2a;
+      padding: 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .category-section {
+      background: #2a2a2a;
+      padding: 15px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+      border: 1px solid #3a3a3a;
+    }
+    .category-header {
+      font-size: 1.2em;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #4fc3f7;
+    }
+    .template-card {
+      background: #3a3a3a;
+      padding: 15px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+      border: 1px solid #4a4a4a;
+    }
+    .template-card:hover {
+      background: #454545;
+      cursor: pointer;
+    }
+    .template-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .template-name {
+      font-weight: bold;
+      color: #81c784;
+    }
+    .template-type {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.85em;
+      background: #424242;
+    }
+    .type-reference {
+      background: #1565c0;
+    }
+    .type-command {
+      background: #d84315;
+    }
+    .template-content {
+      background: #2a2a2a;
+      padding: 10px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.9em;
+      white-space: pre-wrap;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+      display: none;
+    }
+    .template-content.expanded {
+      display: block;
+    }
+    .template-tags {
+      margin-top: 10px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      margin: 2px;
+      background: #424242;
+      border-radius: 3px;
+      font-size: 0.85em;
+      color: #90caf9;
+    }
+    .stats {
+      background: #3a3a3a;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .success {
+      color: #81c784;
+    }
+    .error {
+      color: #e57373;
+    }
+    button {
+      background: #4fc3f7;
+      color: #1a1a1a;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #29b6f6;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-header">
+    <h1>Context Templates Test - Session 17b</h1>
+    <p>Testing template library structure and category organization</p>
+    <button onclick="testCategoryPopulation()">Test Category IDs</button>
+    <button onclick="expandAll()">Expand All</button>
+    <button onclick="collapseAll()">Collapse All</button>
+  </div>
+
+  <div id="template-display">Loading templates...</div>
+
+  <div class="stats" id="stats">
+    <h3>Statistics</h3>
+    <div id="stats-content"></div>
+  </div>
+
+  <!-- Load required scripts -->
+  <script src="js/context-templates.js"></script>
+  <script type="module" src="js/supabase.js"></script>
+
+  <script>
+    // Wait for scripts to load
+    setTimeout(() => {
+      displayTemplates();
+      displayStats();
+    }, 500);
+
+    function displayTemplates() {
+      const container = document.getElementById('template-display');
+      const templates = window.contextTemplates;
+
+      if (!templates) {
+        container.innerHTML = '<div class="error">Templates not loaded!</div>';
+        return;
+      }
+
+      // Group templates by category
+      const categories = {
+        professional: [],
+        creative: [],
+        technical: [],
+        personal: [],
+        cognitive: []
+      };
+
+      Object.entries(templates).forEach(([key, template]) => {
+        if (template.category && categories[template.category] !== undefined) {
+          categories[template.category].push({ key, ...template });
+        }
+      });
+
+      // Generate HTML
+      let html = '';
+      Object.entries(categories).forEach(([category, categoryTemplates]) => {
+        if (categoryTemplates.length === 0) return;
+
+        html += `
+          <div class="category-section">
+            <div class="category-header">
+              ${getCategoryIcon(category)} ${capitalize(category)} (${categoryTemplates.length} templates)
+            </div>
+            ${categoryTemplates.map(template => renderTemplate(template)).join('')}
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function renderTemplate(template) {
+      const typeClass = template.type === 'command' ? 'type-command' : 'type-reference';
+
+      return `
+        <div class="template-card" onclick="toggleContent('${template.key}')">
+          <div class="template-header">
+            <span class="template-name">${template.icon} ${template.name}</span>
+            <span class="template-type ${typeClass}">${template.type}</span>
+          </div>
+          <div>${template.description}</div>
+          ${template.type === 'command' ? `
+            <div>Command: <code>[!${template.command_syntax}]</code></div>
+            <div>Definition: ${template.command_definition}</div>
+          ` : ''}
+          <div class="template-tags">
+            ${template.tags.map(tag => `<span class="tag">#${tag}</span>`).join('')}
+          </div>
+          <div class="template-content" id="content-${template.key}">
+            ${template.content}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleContent(key) {
+      const element = document.getElementById(`content-${key}`);
+      if (element) {
+        element.classList.toggle('expanded');
+      }
+    }
+
+    function expandAll() {
+      document.querySelectorAll('.template-content').forEach(el => {
+        el.classList.add('expanded');
+      });
+    }
+
+    function collapseAll() {
+      document.querySelectorAll('.template-content').forEach(el => {
+        el.classList.remove('expanded');
+      });
+    }
+
+    function getCategoryIcon(category) {
+      const icons = {
+        professional: '💼',
+        creative: '🎨',
+        technical: '⚙️',
+        personal: '👤',
+        cognitive: '🧠'
+      };
+      return icons[category] || '📁';
+    }
+
+    function capitalize(str) {
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function displayStats() {
+      const stats = document.getElementById('stats-content');
+      const templates = window.contextTemplates;
+
+      if (!templates) {
+        stats.innerHTML = '<div class="error">No templates to analyze</div>';
+        return;
+      }
+
+      const counts = window.getTemplateCategoryCounts ?
+        window.getTemplateCategoryCounts() :
+        { professional: 0, creative: 0, technical: 0, personal: 0, cognitive: 0 };
+
+      const totalTemplates = Object.keys(templates).length;
+      const commandTemplates = Object.values(templates)
+        .filter(t => t.type === 'command').length;
+      const referenceTemplates = totalTemplates - commandTemplates;
+
+      stats.innerHTML = `
+        <div>Total Templates: <span class="success">${totalTemplates}</span></div>
+        <div>Command Templates: ${commandTemplates}</div>
+        <div>Reference Templates: ${referenceTemplates}</div>
+        <hr>
+        <div>Categories:</div>
+        ${Object.entries(counts).map(([cat, count]) =>
+          `<div>- ${capitalize(cat)}: ${count}</div>`
+        ).join('')}
+        <hr>
+        <div>Template Keys:</div>
+        <div style="font-family: monospace; font-size: 0.9em;">
+          ${Object.keys(templates).join(', ')}
+        </div>
+      `;
+    }
+
+    async function testCategoryPopulation() {
+      console.log('Testing category ID population...');
+
+      // Call the populate function
+      if (window.populateCategoryIds) {
+        await window.populateCategoryIds();
+
+        // Check results
+        const templates = window.contextTemplates;
+        let hasIds = 0;
+        let missingIds = 0;
+
+        Object.values(templates).forEach(template => {
+          if (template.categoryId) {
+            hasIds++;
+            console.log(`✅ ${template.name} has category ID:`, template.categoryId);
+          } else {
+            missingIds++;
+            console.log(`⚠️ ${template.name} missing category ID`);
+          }
+        });
+
+        alert(`Category test complete!\n✅ With IDs: ${hasIds}\n⚠️ Missing IDs: ${missingIds}\n\nCheck console for details.`);
+
+        // Refresh display
+        displayTemplates();
+      } else {
+        alert('populateCategoryIds function not found!');
+      }
+    }
+  </script>
+</body>
+</html>
