@@ -99,6 +99,9 @@ class App {
         // Initialize responsive energy button text handling
         this.setupEnergyButtonResponsive();
 
+        // Initialize energy trends display
+        this.initializeEnergyTrends();
+
         // Initialize profile creation modal
         this.initProfileModal();
 
@@ -269,6 +272,12 @@ class App {
                 // Add active class to clicked button
                 btn.classList.add('active');
 
+                // Track energy history before saving
+                this.trackEnergyHistory();
+
+                // Update trends based on history
+                this.updateEnergyTrends();
+
                 // Save immediately
                 this.storage.updateFromForms();
                 this.storage.save().then(saved => {
@@ -278,8 +287,36 @@ class App {
                 });
             });
         });
+
+        // Handle energy trend clicks (cycle through up → stable → down)
+        document.querySelectorAll('.energy-trend').forEach(indicator => {
+            indicator.addEventListener('click', () => {
+                const dim = indicator.dataset.dim;
+                const currentTrend = indicator.getAttribute('data-trend') || 'stable';
+
+                // Cycle: up → stable → down → up
+                const trendCycle = { 'up': 'stable', 'stable': 'down', 'down': 'up' };
+                const newTrend = trendCycle[currentTrend] || 'stable';
+
+                // Update UI
+                indicator.setAttribute('data-trend', newTrend);
+
+                // Update data
+                if (!this.storage.data.base.current_state.energy_trends) {
+                    this.storage.data.base.current_state.energy_trends = {};
+                }
+                this.storage.data.base.current_state.energy_trends[dim] = newTrend;
+
+                // Save
+                this.storage.save().then(saved => {
+                    if (saved) {
+                        this.updateStatus('Trend updated');
+                    }
+                });
+            });
+        });
     }
-    
+
     // Initialize mobile navigation active state
     initializeMobileNav() {
         // Set the initial active state for mobile navigation
@@ -1526,6 +1563,104 @@ class App {
         };
 
         window.addEventListener('resize', handleResize, { passive: true });
+    }
+
+    // Track energy history (keeps exactly 5 states)
+    trackEnergyHistory() {
+        // Get current energy state
+        const currentState = {
+            timestamp: new Date().toISOString(),
+            p: this.storage.data.base.current_state?.physical || 'm',
+            m: this.storage.data.base.current_state?.mental || 'm',
+            s: this.storage.data.base.current_state?.social || 'm'
+        };
+
+        // Initialize history array if it doesn't exist
+        if (!this.storage.data.base.current_state.energy_history) {
+            this.storage.data.base.current_state.energy_history = [];
+        }
+
+        const history = this.storage.data.base.current_state.energy_history;
+
+        // Don't add if the state hasn't changed from the most recent entry
+        if (history.length > 0) {
+            const lastState = history[0];
+            if (lastState.p === currentState.p &&
+                lastState.m === currentState.m &&
+                lastState.s === currentState.s) {
+                return; // No change, don't add duplicate
+            }
+        }
+
+        // Add new state at the beginning
+        history.unshift(currentState);
+
+        // Keep only 5 most recent states
+        if (history.length > 5) {
+            history.splice(5);
+        }
+    }
+
+    // Calculate and update energy trends based on history
+    updateEnergyTrends() {
+        const history = this.storage.data.base.current_state?.energy_history || [];
+
+        if (history.length < 2) {
+            // Not enough history to determine trends
+            this.setTrendIndicators('stable', 'stable', 'stable');
+            return;
+        }
+
+        // Compare current state (index 0) to previous state (index 1)
+        const current = history[0];
+        const previous = history[1];
+
+        const trends = {
+            physical: this.calculateTrend(current.p, previous.p),
+            mental: this.calculateTrend(current.m, previous.m),
+            social: this.calculateTrend(current.s, previous.s)
+        };
+
+        // Store trends in data
+        if (!this.storage.data.base.current_state.energy_trends) {
+            this.storage.data.base.current_state.energy_trends = {};
+        }
+        Object.assign(this.storage.data.base.current_state.energy_trends, trends);
+
+        // Update UI indicators
+        this.setTrendIndicators(trends.physical, trends.mental, trends.social);
+    }
+
+    // Calculate trend between two energy levels
+    calculateTrend(current, previous) {
+        const levelMap = { 'l': 1, 'm': 2, 'h': 3 };
+        const currentNum = levelMap[current] || 2;
+        const previousNum = levelMap[previous] || 2;
+
+        if (currentNum > previousNum) return 'up';
+        if (currentNum < previousNum) return 'down';
+        return 'stable';
+    }
+
+    // Set trend indicators in UI
+    setTrendIndicators(physical, mental, social) {
+        const physicalIndicator = document.querySelector('.energy-trend[data-dim="physical"]');
+        const mentalIndicator = document.querySelector('.energy-trend[data-dim="mental"]');
+        const socialIndicator = document.querySelector('.energy-trend[data-dim="social"]');
+
+        if (physicalIndicator) physicalIndicator.setAttribute('data-trend', physical);
+        if (mentalIndicator) mentalIndicator.setAttribute('data-trend', mental);
+        if (socialIndicator) socialIndicator.setAttribute('data-trend', social);
+    }
+
+    // Initialize trend indicators on load
+    initializeEnergyTrends() {
+        const trends = this.storage.data.base.current_state?.energy_trends || {};
+        this.setTrendIndicators(
+            trends.physical || 'stable',
+            trends.mental || 'stable',
+            trends.social || 'stable'
+        );
     }
 }
 

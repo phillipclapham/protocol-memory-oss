@@ -170,6 +170,42 @@ input[type="checkbox"] {
   box-shadow: none;
 }
 
+/* Energy trend indicators */
+.energy-trend {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 16px;
+  font-weight: normal;
+  transition: color 0.2s ease;
+  cursor: pointer;
+  user-select: none;
+  min-width: 20px;
+  text-align: center;
+}
+
+.energy-trend[data-trend="up"]::after {
+  content: "↑";
+  color: #10b981;
+}
+
+.energy-trend[data-trend="stable"]::after {
+  content: "→";
+  color: #fbbf24;
+}
+
+.energy-trend[data-trend="down"]::after {
+  content: "↓";
+  color: #ef4444;
+}
+
+.energy-trend:hover {
+  opacity: 0.7;
+}
+
+.energy-trend:active {
+  transform: scale(0.95);
+}
+
 /* Select dropdowns styling */
 select {
   width: 100%;

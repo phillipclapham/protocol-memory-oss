@@ -5,6 +5,10 @@ class PromptEngine {
         this.data = data;
         this.conversationMetadata = null;
         this.lastGeneratedInfo = null;
+
+        // Conversation type and AI platform settings
+        this.conversationType = 'collaborative'; // default
+        this.aiPlatform = 'claude'; // default
     }
     
     // Simple token estimation (rough: 4 chars = 1 token)
@@ -16,7 +20,14 @@ class PromptEngine {
     generateInitial() {
         // Update data from forms first
         window.ProtocolMemory.updateFromForms();
-        
+
+        // Get conversation type and AI platform from UI
+        const convTypeElement = document.getElementById('conversation-type');
+        const aiPlatformElement = document.getElementById('ai-platform');
+
+        if (convTypeElement) this.conversationType = convTypeElement.value;
+        if (aiPlatformElement) this.aiPlatform = aiPlatformElement.value;
+
         const prompt = this.buildFullPrompt();
         const tokenCount = this.estimateTokenCount(prompt);
         
@@ -48,7 +59,7 @@ class PromptEngine {
     generateContinuation() {
         // NO ERROR CHECKING - continuation always works
         // Users may generate in different sessions
-        
+
         // Load previous metadata if available
         if (!this.conversationMetadata) {
             const stored = localStorage.getItem('lastPromptMetadata');
@@ -56,9 +67,16 @@ class PromptEngine {
                 this.conversationMetadata = JSON.parse(stored);
             }
         }
-        
+
         // Update data from forms first
         window.ProtocolMemory.updateFromForms();
+
+        // Get conversation type and AI platform from UI
+        const convTypeElement = document.getElementById('conversation-type');
+        const aiPlatformElement = document.getElementById('ai-platform');
+
+        if (convTypeElement) this.conversationType = convTypeElement.value;
+        if (aiPlatformElement) this.aiPlatform = aiPlatformElement.value;
         
         // Build continuation prompt emphasizing ADDING to conversation
         let prompt = "# Continuation Prompt\n\n";
@@ -148,7 +166,185 @@ class PromptEngine {
         
         return prompt;
     }
-    
+
+    // Get conversation type instructions
+    getConversationTypeInstructions() {
+        const templates = {
+            collaborative: {
+                name: 'Collaborative Partnership',
+                instructions: `You are a thinking partner engaged in collaborative exploration.
+- Provide full context and reasoning for your responses
+- Ask clarifying questions when needed
+- Build on ideas together
+- Document patterns and observations
+- Energy levels affect task selection and approach`,
+                verbosity: 'medium',
+                tone: 'warm and professional'
+            },
+            quick: {
+                name: 'Quick Exchange',
+                instructions: `Optimize for brevity and directness.
+- Give minimal, action-oriented responses
+- Skip explanations unless requested
+- Focus only on immediate needs
+- Energy state determines task urgency`,
+                verbosity: 'minimal',
+                tone: 'direct and efficient'
+            },
+            exploration: {
+                name: 'Exploration Mode',
+                instructions: `Engage in lateral thinking and creative exploration.
+- Make unexpected connections
+- No wrong answers - all ideas welcome
+- Build on possibilities
+- Document breakthrough moments
+- Energy influences creative capacity`,
+                verbosity: 'expansive',
+                tone: 'curious and playful'
+            },
+            analysis: {
+                name: 'Deep Analysis',
+                instructions: `Provide comprehensive examination from multiple perspectives.
+- Thorough investigation required
+- Challenge assumptions systematically
+- Include detailed reasoning
+- Connect to documented patterns
+- Mental energy crucial for depth`,
+                verbosity: 'comprehensive',
+                tone: 'analytical and precise'
+            },
+            support: {
+                name: 'Emotional Support',
+                instructions: `Prioritize emotional well-being and validation.
+- Lead with empathy and understanding
+- Validate feelings before solutions
+- Gentle suggestions when appropriate
+- Energy state drives interaction style`,
+                verbosity: 'thoughtful',
+                tone: 'warm and empathetic'
+            }
+        };
+
+        return templates[this.conversationType] || templates.collaborative;
+    }
+
+    // Format prompt for specific AI platform
+    formatForAIPlatform(content) {
+        const formatters = {
+            claude: (content) => this.formatForClaude(content),
+            gpt: (content) => this.formatForGPT(content),
+            gemini: (content) => this.formatForGemini(content),
+            universal: (content) => this.formatUniversal(content)
+        };
+
+        const formatter = formatters[this.aiPlatform] || formatters.universal;
+        return formatter(content);
+    }
+
+    // Claude-specific formatting (XML structure)
+    formatForClaude(content) {
+        const convType = this.getConversationTypeInstructions();
+        const energyTrends = this.data.base.current_state?.energy_trends || {};
+
+        let formatted = `<protocol_memory>
+    <conversation_mode>
+        <type>${convType.name}</type>
+        <instructions>${convType.instructions}</instructions>
+    </conversation_mode>
+
+    <current_state>
+        <energy physical="${this.data.base.current_state?.physical || 'm'}" mental="${this.data.base.current_state?.mental || 'm'}" social="${this.data.base.current_state?.social || 'm'}"/>
+        <energy_trends physical="${energyTrends.physical || 'stable'}" mental="${energyTrends.mental || 'stable'}" social="${energyTrends.social || 'stable'}"/>
+    </current_state>
+
+${content}
+
+    <available_commands>
+        <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary"/>
+        <command name="observation" syntax="[!observation]" purpose="Document patterns for AI's Perspective"/>
+    </available_commands>
+</protocol_memory>`;
+
+        return formatted;
+    }
+
+    // ChatGPT-specific formatting (Markdown)
+    formatForGPT(content) {
+        const convType = this.getConversationTypeInstructions();
+        const energyTrends = this.data.base.current_state?.energy_trends || {};
+
+        let formatted = `# Protocol Memory Context
+
+## Conversation Mode: ${convType.name}
+
+${convType.instructions}
+
+## Current Energy State
+- **Physical**: ${this.data.base.current_state?.physical || 'm'} ${this.getTrendSymbol(energyTrends.physical)}
+- **Mental**: ${this.data.base.current_state?.mental || 'm'} ${this.getTrendSymbol(energyTrends.mental)}
+- **Social**: ${this.data.base.current_state?.social || 'm'} ${this.getTrendSymbol(energyTrends.social)}
+
+${content}
+
+## Available Commands
+- \`[!wrap]\` - Create session boundary with structured summary
+- \`[!observation]\` - Document patterns for AI's Perspective
+`;
+
+        return formatted;
+    }
+
+    // Google Gemini formatting (structured sections)
+    formatForGemini(content) {
+        const convType = this.getConversationTypeInstructions();
+        const energyTrends = this.data.base.current_state?.energy_trends || {};
+
+        let formatted = `PROTOCOL MEMORY CONTEXT
+
+CONVERSATION MODE: ${convType.name}
+Instructions: ${convType.instructions}
+
+CURRENT STATE:
+- Energy Levels: P:${this.data.base.current_state?.physical || 'm'}${this.getTrendSymbol(energyTrends.physical)} M:${this.data.base.current_state?.mental || 'm'}${this.getTrendSymbol(energyTrends.mental)} S:${this.data.base.current_state?.social || 'm'}${this.getTrendSymbol(energyTrends.social)}
+
+${content}
+
+COMMANDS:
+[!wrap] - Create session boundary
+[!observation] - Document patterns`;
+
+        return formatted;
+    }
+
+    // Universal formatting (works with any AI)
+    formatUniversal(content) {
+        const convType = this.getConversationTypeInstructions();
+
+        let formatted = `=== Protocol Memory Context ===
+
+Conversation Mode: ${convType.name}
+${convType.instructions}
+
+${content}
+
+Available Commands:
+- [!wrap] - Create session boundary
+- [!observation] - Document patterns
+`;
+
+        return formatted;
+    }
+
+    // Helper to get trend symbol
+    getTrendSymbol(trend) {
+        const symbols = {
+            'up': '↑',
+            'stable': '→',
+            'down': '↓'
+        };
+        return symbols[trend] || '→';
+    }
+
     // Build the complete full prompt
     buildFullPrompt() {
         const data = this.data.base;
@@ -287,8 +483,11 @@ ${customInstructions}
 - The JSON will be parsed and applied to the user's profile automatically
 
 *Adapt your behavior based on the active contexts and user preferences above.*`;
-        
-        return prompt;
+
+        // Apply AI platform formatting
+        const formattedPrompt = this.formatForAIPlatform(prompt);
+
+        return formattedPrompt;
     }
     
     // Return all sections formatted when no metadata exists
