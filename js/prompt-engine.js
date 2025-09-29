@@ -260,9 +260,20 @@ class PromptEngine {
 ${content}
 
     <available_commands>
-        <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary"/>
-        <command name="observation" syntax="[!observation]" purpose="Document patterns for AI's Perspective"/>
+        <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary">
+            <format>SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS</format>
+            <usage>Use at session boundaries or when requested</usage>
+        </command>
+        <command name="observation" syntax="[!observation]" purpose="Document patterns for AI's Perspective">
+            <usage>When you notice a pattern after 3+ instances</usage>
+        </command>
     </available_commands>
+
+    <wrap_instructions>
+        Energy trends must be included (↑=rising, →=stable, ↓=falling)
+        All fields required even if empty (use "None")
+        Creates automatic Protocol Memory updates
+    </wrap_instructions>
 </protocol_memory>`;
 
         return formatted;
@@ -288,7 +299,11 @@ ${content}
 
 ## Available Commands
 - \`[!wrap]\` - Create session boundary with structured summary
+  - Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  - All fields required (use "None" if empty)
+  - Energy trends required: ↑=rising, →=stable, ↓=falling
 - \`[!observation]\` - Document patterns for AI's Perspective
+  - Use when you notice a pattern after 3+ instances
 `;
 
         return formatted;
@@ -310,8 +325,9 @@ CURRENT STATE:
 ${content}
 
 COMMANDS:
-[!wrap] - Create session boundary
-[!observation] - Document patterns`;
+[!wrap] - Create session boundary (FORMAT: SESSION_SUMMARY, DECISIONS, ENERGY_STATE p:l↓ m:m→ s:h↑, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS)
+[!observation] - Document patterns (use after 3+ instances)
+Note: All wrap fields required (use "None" if empty), energy trends mandatory`;
 
         return formatted;
     }
@@ -329,7 +345,9 @@ ${content}
 
 Available Commands:
 - [!wrap] - Create session boundary
-- [!observation] - Document patterns
+  Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  All fields required (use "None" if empty), include energy trends
+- [!observation] - Document patterns (use after noticing 3+ instances)
 `;
 
         return formatted;
@@ -478,9 +496,52 @@ ${customInstructions}
 - Multiple commands can be combined: [!audit] [!research] executes both in sequence
 - Commands modify how you approach tasks, not what you know
 
+### Session Management with [!wrap]
+
+When the user requests [!wrap] or you sense a natural session boundary (end of conversation, major task completion, energy shift), create a structured summary using the [!wrap] command.
+
+**Format EXACTLY as shown** (field names in CAPS with colons):
+
+[!wrap]
+SESSION_SUMMARY: {2-3 sentences of what was accomplished}
+DECISIONS: {bullet points of key decisions made, or "None"}
+ENERGY_STATE: p:{l/m/h}{↑/→/↓} m:{l/m/h}{↑/→/↓} s:{l/m/h}{↑/→/↓}
+NEXT_ACTIONS: {3-5 specific next steps as bullet points, or "None"}
+BLOCKERS: {anything preventing progress, or "None"}
+OBSERVATIONS: {patterns noticed about the user, or "None"}
+[/wrap]
+
+**Example:**
+[!wrap]
+SESSION_SUMMARY: Implemented two-tier parser for Protocol Memory wrap commands and added fuzzy parsing for informal energy updates
+DECISIONS: Use strict patterns for wrap blocks, fuzzy fallback for general responses
+ENERGY_STATE: p:m↓ m:l→ s:h↑
+NEXT_ACTIONS:
+- Test parser with various malformed inputs
+- Add wrap instructions to all AI formatters
+- Verify seed creation with proper metadata
+BLOCKERS: None
+OBSERVATIONS: User prefers maximum subtraction approach - simpler solutions over complex ones
+[/wrap]
+
+**Important:**
+- Energy state MUST include trends (↑=rising, →=stable, ↓=falling)
+- Use lowercase letters for levels (l/m/h not L/M/H)
+- Include ALL fields even if empty (use "None" for empty fields)
+- This creates a clean handoff for next session and updates Protocol Memory automatically
+
+### Pattern Recognition with [!observation]
+
+When you notice a consistent pattern (3+ instances), document it:
+[!observation] User is most creative when physical energy is low but mental is high [/observation]
+
+These observations help build our working relationship over time.
+
 ### Response Updates
-- If you need to update any user information based on our conversation, provide the updates in a JSON code block
-- The JSON will be parsed and applied to the user's profile automatically
+- For structured updates, use [!wrap] blocks (preferred)
+- For simple observations, use [!observation] blocks
+- For other updates, provide JSON in a code block
+- All formats will be parsed and applied to the user's profile automatically
 
 *Adapt your behavior based on the active contexts and user preferences above.*`;
 
