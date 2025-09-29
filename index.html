@@ -352,6 +352,30 @@
               </label>
             </div>
           </div>
+
+          <!-- Conversation Intelligence Settings -->
+          <div class="form-group">
+            <label class="field-label">Conversation Type</label>
+            <select id="conversation-type" data-section="settings" data-field="conversation_type" class="form-control">
+              <option value="collaborative" selected>Collaborative Partnership</option>
+              <option value="quick">Quick Exchange</option>
+              <option value="exploration">Exploration Mode</option>
+              <option value="analysis">Deep Analysis</option>
+              <option value="support">Emotional Support</option>
+            </select>
+            <small class="form-text text-muted">How the AI should engage in this conversation</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label">AI Platform</label>
+            <select id="ai-platform" data-section="settings" data-field="ai_platform" class="form-control">
+              <option value="claude" selected>Claude (Anthropic)</option>
+              <option value="gpt">ChatGPT (OpenAI)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="universal">Any AI</option>
+            </select>
+            <small class="form-text text-muted">Optimizes prompt format for specific AI</small>
+          </div>
         </div>
 
         <div id="seeds-content" class="tab-content">
@@ -553,30 +577,6 @@
                 </div>
               </div>
             </div>
-          </div>
-
-          <!-- Conversation Intelligence Controls -->
-          <div class="form-group">
-            <label class="field-label">Conversation Type</label>
-            <select id="conversation-type" data-section="current_state" data-field="conversation_type" class="form-control">
-              <option value="collaborative" selected>Collaborative Partnership</option>
-              <option value="quick">Quick Exchange</option>
-              <option value="exploration">Exploration Mode</option>
-              <option value="analysis">Deep Analysis</option>
-              <option value="support">Emotional Support</option>
-            </select>
-            <small class="form-text text-muted">How the AI should engage in this conversation</small>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label">AI Platform</label>
-            <select id="ai-platform" data-section="current_state" data-field="ai_platform" class="form-control">
-              <option value="claude" selected>Claude (Anthropic)</option>
-              <option value="gpt">ChatGPT (OpenAI)</option>
-              <option value="gemini">Google Gemini</option>
-              <option value="universal">Any AI</option>
-            </select>
-            <small class="form-text text-muted">Optimizes prompt format for specific AI</small>
           </div>
 
           <div class="form-group">
