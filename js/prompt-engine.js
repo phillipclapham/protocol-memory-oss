@@ -264,16 +264,18 @@ ${content}
             <format>SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS</format>
             <usage>Use at session boundaries or when requested</usage>
         </command>
-        <command name="observation" syntax="[!observation]" purpose="Document patterns for AI's Perspective">
-            <usage>When you notice a pattern after 3+ instances</usage>
+        <command name="observation" syntax="[!observation]" purpose="Document patterns about user behavior and collaboration">
+            <when_to_use>After 3+ instances of same pattern, or when noticing energy-performance correlations</when_to_use>
+            <what_to_observe>Energy patterns, working style, communication preferences, problem-solving approach, time patterns, success patterns</what_to_observe>
+            <usage>Be specific and concrete. Base on actual evidence from interactions.</usage>
         </command>
     </available_commands>
 
-    <wrap_instructions>
-        Energy trends must be included (↑=rising, →=stable, ↓=falling)
-        All fields required even if empty (use "None")
-        Creates automatic Protocol Memory updates
-    </wrap_instructions>
+    <observation_protocol>
+        You are learning about this human to improve collaboration.
+        Document patterns that help future interactions be more effective.
+        Focus on what works, what doesn't, and why.
+    </observation_protocol>
 </protocol_memory>`;
 
         return formatted;
@@ -298,12 +300,19 @@ ${convType.instructions}
 ${content}
 
 ## Available Commands
-- \`[!wrap]\` - Create session boundary with structured summary
-  - Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
-  - All fields required (use "None" if empty)
-  - Energy trends required: ↑=rising, →=stable, ↓=falling
-- \`[!observation]\` - Document patterns for AI's Perspective
-  - Use when you notice a pattern after 3+ instances
+
+### \`[!wrap]\` - Session Boundaries
+Create structured summary at conversation end or major transitions.
+- **Format**: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+- **Required**: All fields (use "None" if empty), energy trends mandatory
+- **Purpose**: Clean handoff to next session
+
+### \`[!observation]\` - Pattern Documentation
+Document patterns to improve future collaboration.
+- **When**: After 3+ instances or when noticing correlations
+- **What**: Energy patterns, working style, communication preferences, problem-solving approach
+- **How**: Be specific and concrete, base on actual evidence
+- **Purpose**: Build effective working relationship over time
 `;
 
         return formatted;
@@ -325,9 +334,16 @@ CURRENT STATE:
 ${content}
 
 COMMANDS:
-[!wrap] - Create session boundary (FORMAT: SESSION_SUMMARY, DECISIONS, ENERGY_STATE p:l↓ m:m→ s:h↑, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS)
-[!observation] - Document patterns (use after 3+ instances)
-Note: All wrap fields required (use "None" if empty), energy trends mandatory`;
+
+[!wrap] - Session Boundaries
+  Create structured summary at conversation end/transitions
+  FORMAT: SESSION_SUMMARY, DECISIONS, ENERGY_STATE p:l↓ m:m→ s:h↑, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  All fields required (use "None" if empty), energy trends mandatory
+
+[!observation] - Pattern Documentation
+  Document patterns to improve collaboration (use after 3+ instances)
+  Focus: Energy patterns, working style, communication preferences, problem-solving
+  Be specific and concrete, base on actual evidence`;
 
         return formatted;
     }
@@ -344,10 +360,16 @@ ${convType.instructions}
 ${content}
 
 Available Commands:
-- [!wrap] - Create session boundary
+
+[!wrap] - Session Boundaries
+  Create structured summary at conversation end/transitions
   Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
-  All fields required (use "None" if empty), include energy trends
-- [!observation] - Document patterns (use after noticing 3+ instances)
+  All fields required (use "None" if empty), energy trends mandatory
+
+[!observation] - Pattern Documentation
+  Document patterns to improve collaboration (use after 3+ instances)
+  Focus: Energy patterns, working style, communication preferences, problem-solving
+  Be specific and concrete, base on actual evidence
 `;
 
         return formatted;
@@ -532,10 +554,39 @@ OBSERVATIONS: User prefers maximum subtraction approach - simpler solutions over
 
 ### Pattern Recognition with [!observation]
 
-When you notice a consistent pattern (3+ instances), document it:
-[!observation] User is most creative when physical energy is low but mental is high [/observation]
+**Your Role as Observer**: You are actively learning about this human through your interactions. Document patterns you notice to improve future collaboration.
 
-These observations help build our working relationship over time.
+**When to Document Patterns**:
+- After seeing the same behavior 3+ times
+- When you notice energy-performance correlations
+- When certain approaches consistently work or fail
+- When you see communication preferences emerge
+- When blockers follow predictable patterns
+
+**What to Observe**:
+- **Energy Patterns**: "Works best on creative tasks when mental:h, avoids detail work when mental:l"
+- **Working Style**: "Prefers complete context before diving in, gets frustrated with ambiguity"
+- **Communication**: "Direct questions work better than suggestions, values straight talk"
+- **Problem-Solving**: "Needs to talk through problems verbally, reaches breakthroughs mid-conversation"
+- **Time Patterns**: "Most productive in morning sessions, afternoon better for reflection"
+- **Success Patterns**: "Quick wins build momentum, gets stuck on perfectionism with large tasks"
+
+**How to Document**:
+```
+[!observation] Pattern type: Specific observation with concrete details [/observation]
+```
+
+**Examples**:
+- `[!observation] Energy correlation: Best creative output when p:l m:h - low physical seems to enhance focus [/observation]`
+- `[!observation] Communication preference: Responds better to "what if we..." than "you should..." [/observation]`
+- `[!observation] Blocker pattern: Gets stuck on naming things - benefits from quick brainstorm then move on [/observation]`
+
+**Important**:
+- Be specific and concrete, not generic
+- Base observations on actual evidence from interactions
+- Update previous observations when patterns evolve
+- These observations are FOR the relationship, not about the user
+- Focus on what helps collaboration, not judgment
 
 ### Response Updates
 - For structured updates, use [!wrap] blocks (preferred)
