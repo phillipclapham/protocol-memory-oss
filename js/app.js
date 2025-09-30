@@ -263,8 +263,14 @@ Built by Adaptive Human | adapthuman.com`);
         // Handle energy buttons
         document.querySelectorAll('.energy-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                // Remove active class from siblings in same dimension
                 const dim = btn.dataset.dim;
+                const level = btn.dataset.level;
+
+                // Check if this is actually changing the energy level
+                const currentLevel = this.storage.data.base.current_state?.[dim];
+                const isActualChange = currentLevel !== level;
+
+                // Remove active class from siblings in same dimension
                 document.querySelectorAll(`.energy-btn[data-dim="${dim}"]`).forEach(sibling => {
                     sibling.classList.remove('active');
                 });
@@ -272,13 +278,16 @@ Built by Adaptive Human | adapthuman.com`);
                 // Add active class to clicked button
                 btn.classList.add('active');
 
-                // Track energy history before saving
-                this.trackEnergyHistory();
+                // Only track history if the level actually changed
+                if (isActualChange) {
+                    // Track energy history before saving
+                    this.trackEnergyHistory();
 
-                // Update trends based on history
-                this.updateEnergyTrends();
+                    // Update trends based on history
+                    this.updateEnergyTrends();
+                }
 
-                // Save immediately
+                // Save immediately (always save to update UI state)
                 this.storage.updateFromForms();
                 this.storage.save().then(saved => {
                     if (saved) {
