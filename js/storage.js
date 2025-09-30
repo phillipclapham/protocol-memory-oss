@@ -9,7 +9,9 @@ let protocolMemory = {
             philosophy: "",
             communicationPreferences: "",
             currentFocus: "",
-            activeInterests: ""
+            activeInterests: "",
+            about_public: "",
+            about_private: ""
         },
         thinking_style: {
             analyticalMethod: "read_the_room",

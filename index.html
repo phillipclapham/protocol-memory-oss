@@ -214,6 +214,31 @@
               placeholder="Current interests and explorations"
             ></textarea>
           </div>
+
+          <div class="form-group">
+            <label class="field-label" for="about_public"
+              >About (Public)</label
+            >
+            <textarea
+              id="about_public"
+              data-section="identity"
+              data-field="about_public"
+              placeholder="Public-facing information (tagline, headline, bio)"
+            ></textarea>
+            <small class="field-hint">This field will be available for your public profile</small>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="about_private"
+              >About (Private)</label
+            >
+            <textarea
+              id="about_private"
+              data-section="identity"
+              data-field="about_private"
+              placeholder="Private context and notes"
+            ></textarea>
+          </div>
         </div>
 
         <div id="thinking-style-content" class="tab-content">
@@ -653,8 +678,9 @@
 
     <div class="actions">
       <button id="generate-prompt">Generate Prompt</button>
-      <button id="generate-continuation">Generate Continuation</button>
+      <button id="generate-continuation">Add Context</button>
     </div>
+    <small class="field-hint" style="display: block; margin-top: -8px; margin-bottom: 16px;">Use "Add Context" to supplement an ongoing conversation without re-sending instructions</small>
 
     <div class="output-section">
       <div class="prompt-header">

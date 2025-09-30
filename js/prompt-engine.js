@@ -172,7 +172,7 @@ class PromptEngine {
         const templates = {
             collaborative: {
                 name: 'Collaborative Partnership',
-                instructions: `You are a thinking partner engaged in collaborative exploration.
+                instructions: `As the AI assistant, your role is to act as a thinking partner engaged in collaborative exploration.
 - Provide full context and reasoning for your responses
 - Ask clarifying questions when needed
 - Build on ideas together
@@ -183,7 +183,7 @@ class PromptEngine {
             },
             quick: {
                 name: 'Quick Exchange',
-                instructions: `Optimize for brevity and directness.
+                instructions: `As the AI assistant, optimize for brevity and directness.
 - Give minimal, action-oriented responses
 - Skip explanations unless requested
 - Focus only on immediate needs
@@ -193,7 +193,7 @@ class PromptEngine {
             },
             exploration: {
                 name: 'Exploration Mode',
-                instructions: `Engage in lateral thinking and creative exploration.
+                instructions: `As the AI assistant, engage in lateral thinking and creative exploration.
 - Make unexpected connections
 - No wrong answers - all ideas welcome
 - Build on possibilities
@@ -204,7 +204,7 @@ class PromptEngine {
             },
             analysis: {
                 name: 'Deep Analysis',
-                instructions: `Provide comprehensive examination from multiple perspectives.
+                instructions: `As the AI assistant, provide comprehensive examination from multiple perspectives.
 - Thorough investigation required
 - Challenge assumptions systematically
 - Include detailed reasoning
@@ -215,7 +215,7 @@ class PromptEngine {
             },
             support: {
                 name: 'Emotional Support',
-                instructions: `Prioritize emotional well-being and validation.
+                instructions: `As the AI assistant, prioritize emotional well-being and validation.
 - Lead with empathy and understanding
 - Validate feelings before solutions
 - Gentle suggestions when appropriate
@@ -647,6 +647,8 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (data.identity.communicationPreferences?.trim()) identityFields.push(`- **Communication Preferences**: ${data.identity.communicationPreferences}`);
         if (data.identity.currentFocus?.trim()) identityFields.push(`- **Current Focus**: ${data.identity.currentFocus}`);
         if (data.identity.activeInterests?.trim()) identityFields.push(`- **Active Interests**: ${data.identity.activeInterests}`);
+        if (data.identity.about_public?.trim()) identityFields.push(`- **About (Public)**: ${data.identity.about_public}`);
+        if (data.identity.about_private?.trim()) identityFields.push(`- **About (Private)**: ${data.identity.about_private}`);
 
         if (identityFields.length > 0) {
             prompt += '## Identity\n' + identityFields.join('\n') + '\n\n';
@@ -849,7 +851,7 @@ Format: [!observation] Pattern type: Specific observation with concrete details 
     
     // Return all sections formatted when no metadata exists
     getAllSectionsFormatted() {
-        const sections = ['identity', 'thinking_style', 'settings', 'workspace', 'session_notes', 'current_state', 'relationship'];
+        const sections = ['identity', 'thinking_style', 'settings', 'workspace', 'current_state', 'relationship'];
         const changes = [];
 
         sections.forEach(sectionName => {
@@ -864,43 +866,31 @@ Format: [!observation] Pattern type: Specific observation with concrete details 
 
     // Return all section names (helper method)
     getAllSections() {
-        return ['identity', 'thinking_style', 'settings', 'workspace', 'session_notes', 'current_state', 'relationship'];
+        return ['identity', 'thinking_style', 'settings', 'workspace', 'current_state', 'relationship'];
     }
-    
+
     // Compare current state to what was sent and return only changes
     getChangedSections() {
         if (!this.conversationMetadata || !this.conversationMetadata.sentState) {
             return 'No previous state to compare against.';
         }
-        
+
         const changes = [];
         const current = this.data.base;
         const sent = this.conversationMetadata.sentState;
-        
+
         // Check each major section for changes
-        const sections = ['identity', 'thinking_style', 'settings', 'workspace', 'session_notes', 'current_state', 'relationship'];
-        
+        const sections = ['identity', 'thinking_style', 'settings', 'workspace', 'current_state', 'relationship'];
+
         sections.forEach(sectionName => {
             const currentSection = current[sectionName];
             const sentSection = sent[sectionName];
-            
+
             if (JSON.stringify(currentSection) !== JSON.stringify(sentSection)) {
                 changes.push(this.formatSectionChanges(sectionName, currentSection, sentSection));
             }
         });
-        
-        // Always include session notes if they exist (they're meant for continuation)
-        if (current.session_notes.notes && current.session_notes.notes.length > 0) {
-            // Only add if not already included in changes
-            if (!changes.some(change => change.includes('Session Notes'))) {
-                const notesText = current.session_notes.notes.map(note => {
-                    const timestamp = new Date(note.timestamp).toLocaleDateString();
-                    return `${timestamp}: ${note.text}`;
-                }).join('\n');
-                changes.push(this.formatSection('Session Notes Updates', notesText));
-            }
-        }
-        
+
         return changes.length > 0 ? changes.join('\n\n') : 'No significant changes detected.';
     }
     
