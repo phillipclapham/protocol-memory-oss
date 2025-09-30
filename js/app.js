@@ -366,12 +366,12 @@ Built by Adaptive Human | adapthuman.com`);
             const currLevel = current[dim];
 
             let trend = 'stable';
-            if (prevLevel === 'l' && currLevel === 'm') trend = 'rising';
-            else if (prevLevel === 'l' && currLevel === 'h') trend = 'rising';
-            else if (prevLevel === 'm' && currLevel === 'h') trend = 'rising';
-            else if (prevLevel === 'h' && currLevel === 'm') trend = 'falling';
-            else if (prevLevel === 'h' && currLevel === 'l') trend = 'falling';
-            else if (prevLevel === 'm' && currLevel === 'l') trend = 'falling';
+            if (prevLevel === 'l' && currLevel === 'm') trend = 'up';
+            else if (prevLevel === 'l' && currLevel === 'h') trend = 'up';
+            else if (prevLevel === 'm' && currLevel === 'h') trend = 'up';
+            else if (prevLevel === 'h' && currLevel === 'm') trend = 'down';
+            else if (prevLevel === 'h' && currLevel === 'l') trend = 'down';
+            else if (prevLevel === 'm' && currLevel === 'l') trend = 'down';
 
             // Update trend in storage
             if (!currentState.energy_trends) {
