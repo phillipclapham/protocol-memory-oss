@@ -110,6 +110,11 @@ class ResponseParser {
             updates.base.current_state.energy_trends.physical = this.parseTrendSymbol(energyMatch[2]);
             updates.base.current_state.energy_trends.mental = this.parseTrendSymbol(energyMatch[4]);
             updates.base.current_state.energy_trends.social = this.parseTrendSymbol(energyMatch[6]);
+
+            // Track energy history after parsing
+            if (window.ProtocolMemoryApp) {
+                window.ProtocolMemoryApp.trackEnergyHistory();
+            }
         }
 
         // Parse COMMANDS_USED - track which thinking mode commands were applied

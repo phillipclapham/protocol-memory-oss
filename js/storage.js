@@ -45,7 +45,13 @@ let protocolMemory = {
             social: "m",
             location: "",
             availability: "",
-            focus: ""
+            focus: "",
+            energy_trends: {
+                physical: 'stable',
+                mental: 'stable',
+                social: 'stable'
+            },
+            energy_history: []
         },
         relationship: {
             ai_perspective: "",

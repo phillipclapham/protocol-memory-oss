@@ -102,6 +102,9 @@ class App {
         // Initialize energy trends display
         this.initializeEnergyTrends();
 
+        // Initialize energy history summary display
+        this.updateEnergyHistorySummary();
+
         // Initialize profile creation modal
         this.initProfileModal();
 
@@ -315,6 +318,116 @@ Built by Adaptive Human | adapthuman.com`);
                     }
                 });
             });
+        });
+    }
+
+    // Track energy history for pattern analysis
+    trackEnergyHistory() {
+        const currentState = this.storage.data.base.current_state;
+
+        // Initialize history array if needed
+        if (!currentState.energy_history) {
+            currentState.energy_history = [];
+        }
+
+        // Create history entry
+        const historyEntry = {
+            timestamp: new Date().toISOString(),
+            physical: currentState.physical,
+            mental: currentState.mental,
+            social: currentState.social,
+            trends: { ...currentState.energy_trends }
+        };
+
+        // Add to history
+        currentState.energy_history.push(historyEntry);
+
+        // Keep only last 60 entries (rolling buffer)
+        if (currentState.energy_history.length > 60) {
+            currentState.energy_history.shift(); // Remove oldest
+        }
+
+        // Update history summary display
+        this.updateEnergyHistorySummary();
+    }
+
+    // Update energy trends based on historical pattern
+    updateEnergyTrends() {
+        const history = this.storage.data.base.current_state?.energy_history || [];
+        if (history.length < 2) return; // Need at least 2 entries to determine trend
+
+        const currentState = this.storage.data.base.current_state;
+        const previous = history[history.length - 2];
+        const current = history[history.length - 1];
+
+        // Calculate trends for each dimension
+        ['physical', 'mental', 'social'].forEach(dim => {
+            const prevLevel = previous[dim];
+            const currLevel = current[dim];
+
+            let trend = 'stable';
+            if (prevLevel === 'l' && currLevel === 'm') trend = 'rising';
+            else if (prevLevel === 'l' && currLevel === 'h') trend = 'rising';
+            else if (prevLevel === 'm' && currLevel === 'h') trend = 'rising';
+            else if (prevLevel === 'h' && currLevel === 'm') trend = 'falling';
+            else if (prevLevel === 'h' && currLevel === 'l') trend = 'falling';
+            else if (prevLevel === 'm' && currLevel === 'l') trend = 'falling';
+
+            // Update trend in storage
+            if (!currentState.energy_trends) {
+                currentState.energy_trends = {};
+            }
+            currentState.energy_trends[dim] = trend;
+
+            // Update UI trend indicator
+            const indicator = document.querySelector(`[data-dim="${dim}"] .trend-indicator`);
+            if (indicator) {
+                indicator.setAttribute('data-trend', trend);
+            }
+        });
+    }
+
+    // Update energy history summary display
+    updateEnergyHistorySummary() {
+        const history = this.storage.data.base.current_state?.energy_history || [];
+
+        // Get last 7 days
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+        const recentHistory = history.filter(entry =>
+            new Date(entry.timestamp) > sevenDaysAgo
+        );
+
+        if (recentHistory.length === 0) {
+            // Hide summary if no history
+            const summaryContainer = document.querySelector('.energy-history-summary');
+            if (summaryContainer) {
+                summaryContainer.style.display = 'none';
+            }
+            return;
+        }
+
+        // Show summary container
+        const summaryContainer = document.querySelector('.energy-history-summary');
+        if (summaryContainer) {
+            summaryContainer.style.display = 'block';
+        }
+
+        // Calculate summary for each dimension
+        ['physical', 'mental', 'social'].forEach(dim => {
+            const counts = { h: 0, m: 0, l: 0 };
+            recentHistory.forEach(entry => {
+                counts[entry[dim]]++;
+            });
+
+            const total = recentHistory.length;
+            const summary = `High: ${counts.h}/${total} | Med: ${counts.m}/${total} | Low: ${counts.l}/${total}`;
+
+            const element = document.getElementById(`${dim}-history-trend`);
+            if (element) {
+                element.textContent = summary;
+            }
         });
     }
 

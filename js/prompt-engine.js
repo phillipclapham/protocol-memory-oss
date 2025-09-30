@@ -248,6 +248,7 @@ class PromptEngine {
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
+        const energyHistorySummary = this.getEnergyHistorySummary();
 
         let formatted = `<protocol_memory>
     <conversation_mode>
@@ -258,6 +259,7 @@ class PromptEngine {
     <current_state>
         <energy physical="${this.data.base.current_state?.physical || 'm'}" mental="${this.data.base.current_state?.mental || 'm'}" social="${this.data.base.current_state?.social || 'm'}"/>
         <energy_trends physical="${energyTrends.physical || 'stable'}" mental="${energyTrends.mental || 'stable'}" social="${energyTrends.social || 'stable'}"/>
+        ${energyHistorySummary}
     </current_state>
 
     <about_system>
@@ -303,6 +305,7 @@ ${deviceContext}
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
+        const energyHistoryText = this.getEnergyHistoryText();
 
         let formatted = `# Protocol Memory Context
 
@@ -314,6 +317,7 @@ ${convType.instructions}
 - **Physical**: ${this.data.base.current_state?.physical || 'm'} ${this.getTrendSymbol(energyTrends.physical)}
 - **Mental**: ${this.data.base.current_state?.mental || 'm'} ${this.getTrendSymbol(energyTrends.mental)}
 - **Social**: ${this.data.base.current_state?.social || 'm'} ${this.getTrendSymbol(energyTrends.social)}
+${energyHistoryText}
 
 ${aboutProtocolMemory}
 
@@ -350,6 +354,7 @@ ${deviceContext}
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
+        const energyHistoryText = this.getEnergyHistoryText();
 
         let formatted = `PROTOCOL MEMORY CONTEXT
 
@@ -358,6 +363,7 @@ Instructions: ${convType.instructions}
 
 CURRENT STATE:
 - Energy Levels: P:${this.data.base.current_state?.physical || 'm'}${this.getTrendSymbol(energyTrends.physical)} M:${this.data.base.current_state?.mental || 'm'}${this.getTrendSymbol(energyTrends.mental)} S:${this.data.base.current_state?.social || 'm'}${this.getTrendSymbol(energyTrends.social)}
+${energyHistoryText}
 
 ${aboutProtocolMemory}
 
@@ -389,11 +395,13 @@ ${deviceContext}`;
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
+        const energyHistoryText = this.getEnergyHistoryText();
 
         let formatted = `=== Protocol Memory Context ===
 
 Conversation Mode: ${convType.name}
 ${convType.instructions}
+${energyHistoryText}
 
 ${aboutProtocolMemory}
 
@@ -996,6 +1004,105 @@ Format: [!observation] Pattern type: Specific observation with concrete details 
             }
             throw new Error('Failed to copy to clipboard');
         }
+    }
+
+    // Get energy history summary for XML format (Claude)
+    getEnergyHistorySummary() {
+        const history = this.data.base.current_state?.energy_history || [];
+        if (history.length === 0) return '';
+
+        // Get last 7 days
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        const recentHistory = history.filter(entry =>
+            new Date(entry.timestamp) > sevenDaysAgo
+        );
+
+        if (recentHistory.length < 3) return ''; // Not enough data
+
+        // Calculate pattern summary
+        const pattern = {
+            physical: this.getEnergyPattern(recentHistory, 'physical'),
+            mental: this.getEnergyPattern(recentHistory, 'mental'),
+            social: this.getEnergyPattern(recentHistory, 'social')
+        };
+
+        return `
+        <energy_history_7d>
+            <physical pattern="${pattern.physical}"/>
+            <mental pattern="${pattern.mental}"/>
+            <social pattern="${pattern.social}"/>
+            <note>User typically: ${this.describeEnergyPattern(pattern)}</note>
+        </energy_history_7d>`;
+    }
+
+    // Get energy history text for Markdown/Text formats (GPT, Gemini, Universal)
+    getEnergyHistoryText() {
+        const history = this.data.base.current_state?.energy_history || [];
+        if (history.length === 0) return '';
+
+        // Get last 7 days
+        const sevenDaysAgo = new Date();
+        sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+        const recentHistory = history.filter(entry =>
+            new Date(entry.timestamp) > sevenDaysAgo
+        );
+
+        if (recentHistory.length < 3) return ''; // Not enough data
+
+        // Calculate pattern summary
+        const pattern = {
+            physical: this.getEnergyPattern(recentHistory, 'physical'),
+            mental: this.getEnergyPattern(recentHistory, 'mental'),
+            social: this.getEnergyPattern(recentHistory, 'social')
+        };
+
+        return `
+- **Energy Pattern (7d)**: ${this.describeEnergyPattern(pattern)}`;
+    }
+
+    // Calculate energy pattern for a dimension
+    getEnergyPattern(history, dimension) {
+        const levels = history.map(entry => entry[dimension]);
+        const counts = { h: 0, m: 0, l: 0 };
+        levels.forEach(level => counts[level]++);
+
+        const total = levels.length;
+        const highPct = Math.round((counts.h / total) * 100);
+        const medPct = Math.round((counts.m / total) * 100);
+        const lowPct = Math.round((counts.l / total) * 100);
+
+        // Determine dominant pattern
+        if (highPct > 60) return `mostly-high (${highPct}%)`;
+        if (lowPct > 60) return `mostly-low (${lowPct}%)`;
+        if (medPct > 60) return `mostly-medium (${medPct}%)`;
+        return `variable (h:${highPct}% m:${medPct}% l:${lowPct}%)`;
+    }
+
+    // Describe energy pattern in natural language
+    describeEnergyPattern(pattern) {
+        const descriptions = [];
+        if (pattern.physical.startsWith('mostly-high')) {
+            descriptions.push('high physical energy');
+        } else if (pattern.physical.startsWith('mostly-low')) {
+            descriptions.push('low physical energy');
+        }
+
+        if (pattern.mental.startsWith('mostly-high')) {
+            descriptions.push('sharp mentally');
+        } else if (pattern.mental.startsWith('mostly-low')) {
+            descriptions.push('mentally drained');
+        }
+
+        if (pattern.social.startsWith('mostly-high')) {
+            descriptions.push('socially engaged');
+        } else if (pattern.social.startsWith('mostly-low')) {
+            descriptions.push('socially withdrawn');
+        }
+
+        return descriptions.length > 0
+            ? descriptions.join(', ')
+            : 'variable energy levels';
     }
 }
 

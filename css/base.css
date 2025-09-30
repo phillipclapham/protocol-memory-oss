@@ -742,3 +742,42 @@ button:active {
 .dark .site-footer a {
   color: #fff;
 }
+
+/* Energy History Summary */
+.energy-history-summary {
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: #f5f5f5;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.energy-history-summary > div {
+  margin-bottom: 0.5rem;
+}
+
+.energy-history-summary > div:last-child {
+  margin-bottom: 0;
+}
+
+.history-label {
+  font-weight: 500;
+  color: #666;
+}
+
+.history-trend {
+  margin-left: 0.5rem;
+  color: #111;
+}
+
+.dark .energy-history-summary {
+  background: #2a2a2a;
+}
+
+.dark .history-label {
+  color: #999;
+}
+
+.dark .history-trend {
+  color: #fff;
+}
