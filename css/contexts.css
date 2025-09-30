@@ -875,8 +875,11 @@
 
 /* Dynamic Command Styles */
 .command.dynamic {
-    background: var(--bg-secondary);
-    border-left: 3px solid var(--accent-color);
+    margin-bottom: 1.5rem;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border-radius: 3px;
+    border-left: 3px solid #111;
 }
 
 .context-source {
