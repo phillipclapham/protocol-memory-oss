@@ -112,6 +112,33 @@ class ResponseParser {
             updates.base.current_state.energy_trends.social = this.parseTrendSymbol(energyMatch[6]);
         }
 
+        // Parse COMMANDS_USED - track which thinking mode commands were applied
+        const commandsMatch = content.match(/COMMANDS_USED:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
+        if (commandsMatch && commandsMatch[1].trim() && commandsMatch[1].trim().toLowerCase() !== 'none') {
+            const commandsText = commandsMatch[1].trim();
+            if (!updates.base.workspace) updates.base.workspace = {};
+
+            // Store in workspace as last_commands_used for reference
+            const timestamp = new Date().toISOString().split('T')[0];
+            updates.base.workspace.last_commands_used = timestamp + ': ' + commandsText;
+
+            // Also create a reflection seed to track this in conversation history
+            if (!updates.base.workspace.conversation_seeds) {
+                updates.base.workspace.conversation_seeds = this.getExistingSeeds();
+            }
+            updates.base.workspace.conversation_seeds.push({
+                id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                text: `Commands used: ${commandsText}`,
+                type: 'reflection',
+                status: 'active',
+                priority: 'normal',
+                energy: null,
+                created_at: new Date().toISOString(),
+                completed_at: null,
+                tags: ['wrap-commands']
+            });
+        }
+
         // Parse NEXT_ACTIONS - creates action seeds
         const nextMatch = content.match(/NEXT_ACTIONS:\s*([\s\S]+?)(?=\n[A-Z_]+:|$)/s);
         if (nextMatch && nextMatch[1].trim() && nextMatch[1].trim().toLowerCase() !== 'none') {

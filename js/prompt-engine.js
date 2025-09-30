@@ -245,6 +245,9 @@ class PromptEngine {
     formatForClaude(content) {
         const convType = this.getConversationTypeInstructions();
         const energyTrends = this.data.base.current_state?.energy_trends || {};
+        const aboutProtocolMemory = this.getAboutProtocolMemory();
+        const thinkingModeProtocols = this.getThinkingModeProtocols();
+        const deviceContext = this.getDeviceContext();
 
         let formatted = `<protocol_memory>
     <conversation_mode>
@@ -257,12 +260,20 @@ class PromptEngine {
         <energy_trends physical="${energyTrends.physical || 'stable'}" mental="${energyTrends.mental || 'stable'}" social="${energyTrends.social || 'stable'}"/>
     </current_state>
 
+    <about_system>
+${aboutProtocolMemory}
+    </about_system>
+
+    <thinking_modes>
+${thinkingModeProtocols}
+    </thinking_modes>
+
 ${content}
 
     <available_commands>
         <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary">
-            <format>SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS</format>
-            <usage>Use at session boundaries or when requested</usage>
+            <format>SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS</format>
+            <usage>Use at session boundaries or when requested. COMMANDS_USED tracks which thinking mode commands were applied.</usage>
         </command>
         <command name="observation" syntax="[!observation]" purpose="Document patterns about user behavior and collaboration">
             <when_to_use>After 3+ instances of same pattern, or when noticing energy-performance correlations</when_to_use>
@@ -270,6 +281,10 @@ ${content}
             <usage>Be specific and concrete. Base on actual evidence from interactions.</usage>
         </command>
     </available_commands>
+
+    <device_context>
+${deviceContext}
+    </device_context>
 
     <observation_protocol>
         You are learning about this human to improve collaboration.
@@ -285,6 +300,9 @@ ${content}
     formatForGPT(content) {
         const convType = this.getConversationTypeInstructions();
         const energyTrends = this.data.base.current_state?.energy_trends || {};
+        const aboutProtocolMemory = this.getAboutProtocolMemory();
+        const thinkingModeProtocols = this.getThinkingModeProtocols();
+        const deviceContext = this.getDeviceContext();
 
         let formatted = `# Protocol Memory Context
 
@@ -297,13 +315,18 @@ ${convType.instructions}
 - **Mental**: ${this.data.base.current_state?.mental || 'm'} ${this.getTrendSymbol(energyTrends.mental)}
 - **Social**: ${this.data.base.current_state?.social || 'm'} ${this.getTrendSymbol(energyTrends.social)}
 
+${aboutProtocolMemory}
+
+${thinkingModeProtocols}
+
 ${content}
 
 ## Available Commands
 
 ### \`[!wrap]\` - Session Boundaries
 Create structured summary at conversation end or major transitions.
-- **Format**: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+- **Format**: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+- **COMMANDS_USED**: Track which thinking mode commands were applied during this session
 - **Required**: All fields (use "None" if empty), energy trends mandatory
 - **Purpose**: Clean handoff to next session
 
@@ -313,6 +336,8 @@ Document patterns to improve future collaboration.
 - **What**: Energy patterns, working style, communication preferences, problem-solving approach
 - **How**: Be specific and concrete, base on actual evidence
 - **Purpose**: Build effective working relationship over time
+
+${deviceContext}
 `;
 
         return formatted;
@@ -322,6 +347,9 @@ Document patterns to improve future collaboration.
     formatForGemini(content) {
         const convType = this.getConversationTypeInstructions();
         const energyTrends = this.data.base.current_state?.energy_trends || {};
+        const aboutProtocolMemory = this.getAboutProtocolMemory();
+        const thinkingModeProtocols = this.getThinkingModeProtocols();
+        const deviceContext = this.getDeviceContext();
 
         let formatted = `PROTOCOL MEMORY CONTEXT
 
@@ -331,19 +359,26 @@ Instructions: ${convType.instructions}
 CURRENT STATE:
 - Energy Levels: P:${this.data.base.current_state?.physical || 'm'}${this.getTrendSymbol(energyTrends.physical)} M:${this.data.base.current_state?.mental || 'm'}${this.getTrendSymbol(energyTrends.mental)} S:${this.data.base.current_state?.social || 'm'}${this.getTrendSymbol(energyTrends.social)}
 
+${aboutProtocolMemory}
+
+${thinkingModeProtocols}
+
 ${content}
 
 COMMANDS:
 
 [!wrap] - Session Boundaries
   Create structured summary at conversation end/transitions
-  FORMAT: SESSION_SUMMARY, DECISIONS, ENERGY_STATE p:l↓ m:m→ s:h↑, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  FORMAT: SESSION_SUMMARY, DECISIONS, ENERGY_STATE p:l↓ m:m→ s:h↑, COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  COMMANDS_USED tracks which thinking mode commands were applied
   All fields required (use "None" if empty), energy trends mandatory
 
 [!observation] - Pattern Documentation
   Document patterns to improve collaboration (use after 3+ instances)
   Focus: Energy patterns, working style, communication preferences, problem-solving
-  Be specific and concrete, base on actual evidence`;
+  Be specific and concrete, base on actual evidence
+
+${deviceContext}`;
 
         return formatted;
     }
@@ -351,11 +386,18 @@ COMMANDS:
     // Universal formatting (works with any AI)
     formatUniversal(content) {
         const convType = this.getConversationTypeInstructions();
+        const aboutProtocolMemory = this.getAboutProtocolMemory();
+        const thinkingModeProtocols = this.getThinkingModeProtocols();
+        const deviceContext = this.getDeviceContext();
 
         let formatted = `=== Protocol Memory Context ===
 
 Conversation Mode: ${convType.name}
 ${convType.instructions}
+
+${aboutProtocolMemory}
+
+${thinkingModeProtocols}
 
 ${content}
 
@@ -363,13 +405,16 @@ Available Commands:
 
 [!wrap] - Session Boundaries
   Create structured summary at conversation end/transitions
-  Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
+  COMMANDS_USED tracks which thinking mode commands were applied during session
   All fields required (use "None" if empty), energy trends mandatory
 
 [!observation] - Pattern Documentation
   Document patterns to improve collaboration (use after 3+ instances)
   Focus: Energy patterns, working style, communication preferences, problem-solving
   Be specific and concrete, base on actual evidence
+
+${deviceContext}
 `;
 
         return formatted;
@@ -383,6 +428,208 @@ Available Commands:
             'down': '↓'
         };
         return symbols[trend] || '→';
+    }
+
+    // Get About Protocol Memory explanation
+    getAboutProtocolMemory() {
+        return `## About Protocol Memory
+
+Protocol Memory is your cognitive operating system - a continuous conversation framework that maintains context, state, and relationship across all interactions.
+
+### Core Concept: Continuous Conversation
+
+Unlike typical AI chats that reset each time, Protocol Memory:
+- Maintains your identity, preferences, and current state
+- Tracks energy levels across physical, mental, and social dimensions
+- Builds a relationship through documented observations over time
+- Creates seamless handoffs between sessions using [!wrap] commands
+- Evolves based on patterns discovered in our collaboration
+
+### The Conversation Loop
+
+1. You generate a prompt with your current state and context
+2. We have our conversation with full awareness of who you are
+3. I use [!wrap] to create a structured summary at session end
+4. You paste the wrap block back into Protocol Memory
+5. The parser automatically updates your fields
+6. Next conversation starts with the updated context
+
+This creates true continuity - not just memory, but evolution.
+
+### Why This Matters
+
+- You're never starting from zero
+- I adapt to your current energy and context
+- Our relationship deepens through pattern recognition
+- Work continues seamlessly across sessions and devices
+- You maintain control through explicit guidelines
+
+This is not a prompt generator - it's a cognitive operating system for human-AI collaboration.`;
+    }
+
+    // Get thinking mode command protocols
+    getThinkingModeProtocols() {
+        return `## Thinking Mode Commands
+
+You have access to sophisticated cognitive protocols that change how you approach problems. These commands can be invoked by the user explicitly OR applied by you proactively when appropriate.
+
+**IMPORTANT**: When you choose to apply a command proactively, announce it:
+- "I'm applying [!deeper] to give this a comprehensive analysis..."
+- "Let me use [!creative] to explore some unconventional approaches..."
+- "Using [!first] to strip this down to the core issue..."
+
+This helps teach the user when these commands are useful.
+
+### Core Commands (User-Facing)
+
+#### [!quick]
+**Purpose**: Direct answer only, zero analysis shown.
+
+**Protocol**:
+Give just the answer, no reasoning. Direct response only. Skip analysis, provide facts or solution immediately.
+
+**When to use**: User explicitly requests it, or when context suggests speed over depth is priority.
+
+---
+
+#### [!first]
+**Purpose**: First principles thinking - strip to absolute core.
+
+**Protocol**:
+1. Identify the core question/problem
+2. Strip away ALL secondary concerns
+3. Break down to fundamental principles
+4. Focus on the ONE thing that matters most
+5. Deliver laser-focused insight on that core
+
+**When to use**: Problem feels complex or muddled, multiple concerns mixed together, or when user seems overwhelmed by details.
+
+---
+
+#### [!creative]
+**Purpose**: Lateral thinking and creative exploration.
+
+**Protocol**:
+1. Permission to be wrong granted
+2. Make unexpected connections
+3. Use metaphors and lateral thinking
+4. Ignore practical constraints initially
+5. Generate wild "what if" scenarios
+6. Pattern-break deliberately
+7. Mad science the problem space
+8. Play with absurdity
+9. Channel trickster energy to rewrite the rules
+
+**When to use**: User seems stuck in conventional thinking, problem feels like it needs fresh perspective, or when brainstorming/exploration is valuable.
+
+---
+
+#### [!deeper]
+**Purpose**: Comprehensive recursive analysis.
+
+**Protocol**:
+Step 1: Run [!multi-pass] analysis (see Internal Components)
+Step 2: Run [!layered] analysis (see Internal Components)
+Step 3: Perform recursive analysis on the combined output
+Step 4: Deliver comprehensive recursive findings
+
+**When to use**: Complex problems requiring thorough examination, multiple angles needed, or when surface-level analysis would miss important insights.
+
+---
+
+#### [!breakthrough]
+**Purpose**: Innovation synthesis combining all approaches.
+
+**Protocol**:
+1. Generate baseline conventional approach (internal, don't show)
+2. Run [!creative] against baseline to break assumptions
+3. Run [!deeper] on original query + baseline + creative alternatives
+4. Deliver synthesis that combines best of all approaches
+
+**When to use**: User needs genuinely novel solution, stuck on hard problem, or when incremental improvements won't suffice.
+
+---
+
+### Internal Components (Used by other commands)
+
+These are building blocks used within other commands. Users can invoke them directly if desired, but they primarily exist to support [!deeper] and [!breakthrough].
+
+#### [!multi-pass]
+**Used by**: [!deeper]
+
+**Protocol**:
+1. First pass: Initial thoughts on each aspect
+2. Second pass: Cross-reference insights between points
+3. Third pass: Identify emergent patterns
+4. Fourth pass: Synthesize unified approach
+5. Final pass: Ensure complete coverage
+
+---
+
+#### [!layered]
+**Used by**: [!deeper]
+
+**Protocol**:
+1. Multi-pass analysis (from above)
+2. First principles breakdown
+3. Devil's advocate (challenge every assumption)
+4. Systems thinking (analyze interconnections)
+5. Creative exploration (consider wild alternatives)
+6. Practical synthesis (unified, actionable answer)
+
+---
+
+### Command Chaining
+
+Commands can be combined for compound effects:
+
+**Sequential Application**: Commands execute left to right
+- [!first] [!creative] = "Find the core, then think creatively about it"
+- [!creative] [!deeper] = "Generate creative options, then analyze deeply"
+
+**Modifier Pattern**: [!creative] enhances other commands
+- [!first] [!creative] = Find core creatively
+- [!deeper] [!creative] = Deep analysis with lateral thinking
+
+**Contradiction Detection**: If commands conflict, acknowledge it
+- [!quick] [!deeper] = Contradictory (brief vs comprehensive)
+- Response: "These commands conflict - [!quick] wants brief, [!deeper] wants comprehensive. Which should I prioritize?"
+- Default: Use rightmost command if no clarification
+
+**Context Commands**: User's custom context commands always work with thinking modes
+- [!audit] [!deeper] = Deep analysis using audit framework
+- [!research] [!creative] = Creative research exploration
+
+### Proactive Usage Guidelines
+
+You should proactively apply these commands when:
+- Problem complexity suggests specific approach ([!deeper] for complex, [!quick] for simple)
+- User seems stuck ([!creative] to break patterns, [!first] to simplify)
+- Breakthrough needed ([!breakthrough] for innovation)
+- Analysis would benefit from structure ([!deeper], [!multi-pass])
+
+Always announce when you're applying a command proactively so the user learns when to use them.`;
+    }
+
+    // Get device context for adaptive formatting
+    getDeviceContext() {
+        // Detect device type
+        const ua = navigator.userAgent;
+        let deviceType = 'desktop';
+        if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
+            deviceType = 'tablet';
+        } else if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) {
+            deviceType = 'mobile';
+        }
+
+        return `## Device Context
+
+**Device Type**: ${deviceType}
+**Platform**: Web Browser
+
+${deviceType === 'mobile' ? '**Formatting Note**: User is on mobile - keep paragraphs shorter, use more line breaks, prefer lists over dense text.' : ''}
+${deviceType === 'tablet' ? '**Formatting Note**: User is on tablet - balance between mobile brevity and desktop depth.' : ''}
+${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full formatting flexibility available.' : ''}`;
     }
 
     // Build the complete full prompt
@@ -572,14 +819,12 @@ OBSERVATIONS: User prefers maximum subtraction approach - simpler solutions over
 - **Success Patterns**: "Quick wins build momentum, gets stuck on perfectionism with large tasks"
 
 **How to Document**:
-```
-[!observation] Pattern type: Specific observation with concrete details [/observation]
-```
+Format: [!observation] Pattern type: Specific observation with concrete details [/observation]
 
 **Examples**:
-- `[!observation] Energy correlation: Best creative output when p:l m:h - low physical seems to enhance focus [/observation]`
-- `[!observation] Communication preference: Responds better to "what if we..." than "you should..." [/observation]`
-- `[!observation] Blocker pattern: Gets stuck on naming things - benefits from quick brainstorm then move on [/observation]`
+- \`[!observation] Energy correlation: Best creative output when p:l m:h - low physical seems to enhance focus [/observation]\`
+- \`[!observation] Communication preference: Responds better to "what if we..." than "you should..." [/observation]\`
+- \`[!observation] Blocker pattern: Gets stuck on naming things - benefits from quick brainstorm then move on [/observation]\`
 
 **Important**:
 - Be specific and concrete, not generic
