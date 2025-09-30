@@ -634,7 +634,14 @@ class ContextUI {
     }
 
     async deleteContext(contextId) {
-        if (!confirm('Are you sure you want to delete this context?')) {
+        const confirmed = await window.confirmModal.show(
+            'Delete Context?',
+            'Delete this context? It\'ll be removed from all profiles that use it. No undo button here.',
+            'Delete',
+            'Cancel'
+        );
+
+        if (!confirmed) {
             return;
         }
 

@@ -185,7 +185,11 @@ class App {
         const aboutBtn = document.getElementById('settings-about');
         if (aboutBtn) {
             aboutBtn.addEventListener('click', () => {
-                this.showToast('Protocol Memory v1.0 - AI Conversation Context Manager');
+                this.showToast(`[!Protocol_Memory] v1.0 - Your cognitive OS for AI conversations.
+
+The missing layer between humans and AI. Maintain context, state, and relationship across all interactions. Multiple workspaces for work, creative, personal. Commands that inject capabilities. Memory that persists.
+
+Built by Adaptive Human | adapthuman.com`);
             });
         }
         
@@ -464,9 +468,14 @@ class App {
         if (!file) return;
         
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = async (e) => {
             try {
-                const replace = confirm('Replace current data with imported data? (Cancel to merge)');
+                const replace = await window.confirmModal.show(
+                    'Import Data',
+                    'Replace everything with imported data? Your current data will be overwritten. (You did back it up first, right?)',
+                    'Replace',
+                    'Cancel'
+                );
                 const success = this.storage.import(e.target.result, replace);
                 
                 if (success) {
@@ -542,7 +551,14 @@ class App {
                     throw new Error('Invalid backup file');
                 }
 
-                if (!confirm(`This will replace ALL current data with the backup from ${new Date(backup.created).toLocaleDateString()}. Continue?`)) {
+                const confirmed = await window.confirmModal.show(
+                    'Restore Backup?',
+                    `Restore from backup? This will replace ALL current data with the backup from ${new Date(backup.created).toLocaleDateString()}. Make sure you're cool with that.`,
+                    'Restore',
+                    'Cancel'
+                );
+
+                if (!confirmed) {
                     event.target.value = '';
                     return;
                 }
@@ -2611,7 +2627,21 @@ class ProfileManagementModal {
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         window.ProtocolMemoryApp = new App();
+
+        // Show welcome modal for first-time visitors
+        if (window.welcomeModal && window.welcomeModal.constructor.shouldShow()) {
+            setTimeout(() => {
+                window.welcomeModal.show();
+            }, 500);
+        }
     });
 } else {
     window.ProtocolMemoryApp = new App();
+
+    // Show welcome modal for first-time visitors
+    if (window.welcomeModal && window.welcomeModal.constructor.shouldShow()) {
+        setTimeout(() => {
+            window.welcomeModal.show();
+        }, 500);
+    }
 }

@@ -329,10 +329,10 @@
     top: 20px;
     right: 20px;
     padding: 12px 20px;
-    background: var(--card-bg);
-    border: 1px solid var(--border-color);
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
     border-radius: 8px;
-    color: var(--text-primary);
+    color: #111;
     font-size: 14px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     opacity: 0;
@@ -355,6 +355,12 @@
 }
 
 /* Dark mode specific */
+.dark .notification {
+    background: #1f1f1f;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+
 .dark .seeds-quick-input {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.1);

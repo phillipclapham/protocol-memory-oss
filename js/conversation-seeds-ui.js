@@ -272,8 +272,15 @@ class ConversationSeedsUI {
         this.loadSeeds();
     }
 
-    deleteSeed(seedId) {
-        if (confirm('Are you sure you want to delete this seed?')) {
+    async deleteSeed(seedId) {
+        const confirmed = await window.confirmModal.show(
+            'Delete Seed?',
+            'Delete this seed? Once deleted, it\'s gone forever. (But you probably have it written down somewhere, right?)',
+            'Delete',
+            'Cancel'
+        );
+
+        if (confirmed) {
             if (this.seedsManager.deleteSeed(seedId)) {
                 this.showNotification('Seed deleted');
                 this.loadSeeds();

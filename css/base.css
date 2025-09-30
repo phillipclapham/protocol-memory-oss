@@ -585,7 +585,9 @@ button:active {
   transform: translateY(20px);
   transition: all 0.3s ease;
   z-index: 10000;
-  max-width: 400px;
+  max-width: 500px;
+  white-space: pre-line;
+  line-height: 1.5;
 }
 
 .toast-notification.visible {
@@ -700,4 +702,43 @@ button:active {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 4rem;
+  padding: 2rem 0 1rem;
+  border-top: 1px solid #e5e7eb;
+  text-align: center;
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+  font-family: "Source Code Pro", monospace;
+}
+
+.site-footer a {
+  color: #111;
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s ease;
+}
+
+.site-footer a:hover {
+  opacity: 0.7;
+}
+
+/* Dark mode footer */
+.dark .site-footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .site-footer p {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.dark .site-footer a {
+  color: #fff;
 }
