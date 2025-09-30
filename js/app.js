@@ -395,8 +395,8 @@ Built by Adaptive Human | adapthuman.com`);
             new Date(entry.timestamp) > sevenDaysAgo
         );
 
-        if (recentHistory.length === 0) {
-            // Hide summary if no history
+        // Progressive disclosure: Hide if < 3 entries
+        if (recentHistory.length < 3) {
             const summaryContainer = document.querySelector('.energy-history-summary');
             if (summaryContainer) {
                 summaryContainer.style.display = 'none';
@@ -418,7 +418,34 @@ Built by Adaptive Human | adapthuman.com`);
             });
 
             const total = recentHistory.length;
-            const summary = `High: ${counts.h}/${total} | Med: ${counts.m}/${total} | Low: ${counts.l}/${total}`;
+            let summary;
+
+            // Progressive disclosure based on data quantity
+            if (total <= 10) {
+                // 3-10 entries: Simple count format
+                const parts = [];
+                if (counts.h > 0) parts.push(`High (${counts.h}x)`);
+                if (counts.m > 0) parts.push(`Med (${counts.m}x)`);
+                if (counts.l > 0) parts.push(`Low (${counts.l}x)`);
+                summary = parts.join(', ');
+            } else {
+                // 10+ entries: Pattern insight with confidence
+                const highPct = Math.round((counts.h / total) * 100);
+                const medPct = Math.round((counts.m / total) * 100);
+                const lowPct = Math.round((counts.l / total) * 100);
+
+                // Determine dominant pattern (>60% = strong signal)
+                if (highPct >= 60) {
+                    summary = `Typically high energy (${highPct}%)`;
+                } else if (lowPct >= 60) {
+                    summary = `Typically low energy (${lowPct}%)`;
+                } else if (medPct >= 60) {
+                    summary = `Typically medium energy (${medPct}%)`;
+                } else {
+                    // Variable pattern - show distribution
+                    summary = `Variable (H:${highPct}% M:${medPct}% L:${lowPct}%)`;
+                }
+            }
 
             const element = document.getElementById(`${dim}-history-trend`);
             if (element) {

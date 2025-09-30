@@ -743,13 +743,14 @@ button:active {
   color: #fff;
 }
 
-/* Energy History Summary */
+/* Energy History Summary - Progressive Disclosure Natural Language */
 .energy-history-summary {
   margin-top: 1rem;
   padding: 0.75rem;
   background: #f5f5f5;
   border-radius: 6px;
   font-size: 13px;
+  line-height: 1.6;
 }
 
 .energy-history-summary > div {
@@ -763,11 +764,14 @@ button:active {
 .history-label {
   font-weight: 500;
   color: #666;
+  display: inline-block;
+  min-width: 90px;
 }
 
 .history-trend {
   margin-left: 0.5rem;
   color: #111;
+  font-style: italic;
 }
 
 .dark .energy-history-summary {
@@ -779,5 +783,5 @@ button:active {
 }
 
 .dark .history-trend {
-  color: #fff;
+  color: #e5e5e5;
 }
