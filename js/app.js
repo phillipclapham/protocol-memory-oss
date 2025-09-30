@@ -99,11 +99,7 @@ class App {
         // Initialize responsive energy button text handling
         this.setupEnergyButtonResponsive();
 
-        // Initialize energy trends display
-        this.initializeEnergyTrends();
-
-        // Initialize energy history summary display
-        this.updateEnergyHistorySummary();
+        // Note: Energy trends and history are initialized AFTER data loads in initAuth()
 
         // Initialize profile creation modal
         this.initProfileModal();
@@ -878,11 +874,22 @@ Built by Adaptive Human | adapthuman.com`);
                     console.log('📚 Context categories reloaded after authentication');
                 }
 
+                // Initialize energy trends now that data is loaded
+                this.initializeEnergyTrends();
+
+                // Update energy history summary
+                this.updateEnergyHistorySummary();
+
                 if (profileInitialized) {
                     this.updateStatus('Profile loaded - data synced');
                 } else {
                     this.updateStatus('Loaded from cloud storage');
                 }
+            } else {
+                // Demo mode - data already loaded from localStorage
+                // Initialize energy trends for demo mode
+                this.initializeEnergyTrends();
+                this.updateEnergyHistorySummary();
             }
             this.updateAuthBar(session);
 
@@ -920,6 +927,10 @@ Built by Adaptive Human | adapthuman.com`);
                             await window.contextUI.reloadCategories();
                             console.log('📚 Context categories reloaded after sign-in');
                         }
+
+                        // Initialize energy trends after sign-in
+                        this.initializeEnergyTrends();
+                        this.updateEnergyHistorySummary();
 
                         if (success) {
                             if (profileInitialized) {
