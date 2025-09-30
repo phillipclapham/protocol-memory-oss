@@ -558,22 +558,33 @@ class ContextUI {
 
         // Create or update context commands section
         if (!contextSection) {
+            // Create new section
             contextSection = document.createElement('div');
             contextSection.className = 'commands-section context-commands-section';
             contextSection.innerHTML = '<h4>Context Commands (Active)</h4>';
 
             // Insert between Session Commands and Command Chaining
-            // Find the command chaining section (it's the last commands-section)
-            const allSections = commandsContainer.querySelectorAll('.commands-section');
-            const chainingSection = allSections[allSections.length - 1]; // Last section is Command Chaining
+            // Find all commands-section elements (not inside the context section itself)
+            const commandsReference = commandsContainer.querySelector('.commands-reference');
+            const allSections = commandsReference ?
+                Array.from(commandsReference.querySelectorAll('.commands-section')) :
+                Array.from(commandsContainer.querySelectorAll('.commands-section:not(.context-commands-section)'));
+
+            const chainingSection = allSections[allSections.length - 1]; // Last section should be Command Chaining
 
             if (chainingSection) {
-                commandsContainer.insertBefore(contextSection, chainingSection);
+                // Insert before the chaining section
+                chainingSection.parentNode.insertBefore(contextSection, chainingSection);
             } else {
-                commandsContainer.appendChild(contextSection);
+                // Fallback: append to commands-reference or commandsContainer
+                if (commandsReference) {
+                    commandsReference.appendChild(contextSection);
+                } else {
+                    commandsContainer.appendChild(contextSection);
+                }
             }
         } else {
-            // Clear existing commands but keep header
+            // Section already exists, just clear the commands (keep header)
             const header = contextSection.querySelector('h4');
             contextSection.innerHTML = '';
             if (header) {
