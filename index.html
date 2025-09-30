@@ -496,42 +496,44 @@
             </div>
 
             <div class="commands-section">
-              <h4>Command Chaining</h4>
-              <div class="command-chaining-info">
-                <p>Commands can be combined for compound effects:</p>
+              <details class="command-chaining-details">
+                <summary><h4>Command Chaining</h4></summary>
+                <div class="command-chaining-info">
+                  <p>Commands can be combined for compound effects:</p>
 
-                <div class="chaining-example">
-                  <strong>Sequential Application</strong> (left to right):
-                  <ul>
-                    <li><code>[!first] [!creative]</code> - Find the core, then think creatively about it</li>
-                    <li><code>[!creative] [!deeper]</code> - Generate creative options, then analyze deeply</li>
-                  </ul>
-                </div>
+                  <div class="chaining-example">
+                    <strong>Sequential Application</strong> (left to right):
+                    <ul>
+                      <li><code>[!first] [!creative]</code> - Find the core, then think creatively about it</li>
+                      <li><code>[!creative] [!deeper]</code> - Generate creative options, then analyze deeply</li>
+                    </ul>
+                  </div>
 
-                <div class="chaining-example">
-                  <strong>Modifier Pattern</strong> ([!creative] enhances other commands):
-                  <ul>
-                    <li><code>[!first] [!creative]</code> - Find core creatively</li>
-                    <li><code>[!deeper] [!creative]</code> - Deep analysis with lateral thinking</li>
-                  </ul>
-                </div>
+                  <div class="chaining-example">
+                    <strong>Modifier Pattern</strong> ([!creative] enhances other commands):
+                    <ul>
+                      <li><code>[!first] [!creative]</code> - Find core creatively</li>
+                      <li><code>[!deeper] [!creative]</code> - Deep analysis with lateral thinking</li>
+                    </ul>
+                  </div>
 
-                <div class="chaining-example">
-                  <strong>With Context Commands</strong>:
-                  <ul>
-                    <li><code>[!audit] [!deeper]</code> - Deep analysis using audit framework</li>
-                    <li><code>[!research] [!creative]</code> - Creative research exploration</li>
-                  </ul>
-                </div>
+                  <div class="chaining-example">
+                    <strong>With Context Commands</strong>:
+                    <ul>
+                      <li><code>[!audit] [!deeper]</code> - Deep analysis using audit framework</li>
+                      <li><code>[!research] [!creative]</code> - Creative research exploration</li>
+                    </ul>
+                  </div>
 
-                <div class="chaining-example">
-                  <strong>Contradiction Handling</strong>:
-                  <ul>
-                    <li><code>[!quick] [!deeper]</code> - Conflicts (brief vs comprehensive)</li>
-                    <li>AI will ask for clarification or default to rightmost command</li>
-                  </ul>
+                  <div class="chaining-example">
+                    <strong>Contradiction Handling</strong>:
+                    <ul>
+                      <li><code>[!quick] [!deeper]</code> - Conflicts (brief vs comprehensive)</li>
+                      <li>AI will ask for clarification or default to rightmost command</li>
+                    </ul>
+                  </div>
                 </div>
-              </div>
+              </details>
             </div>
           </div>
         </div>

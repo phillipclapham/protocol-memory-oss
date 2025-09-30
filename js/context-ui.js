@@ -561,7 +561,17 @@ class ContextUI {
             contextSection = document.createElement('div');
             contextSection.className = 'commands-section context-commands-section';
             contextSection.innerHTML = '<h4>Context Commands (Active)</h4>';
-            commandsContainer.appendChild(contextSection);
+
+            // Insert between Session Commands and Command Chaining
+            // Find the command chaining section (it's the last commands-section)
+            const allSections = commandsContainer.querySelectorAll('.commands-section');
+            const chainingSection = allSections[allSections.length - 1]; // Last section is Command Chaining
+
+            if (chainingSection) {
+                commandsContainer.insertBefore(contextSection, chainingSection);
+            } else {
+                commandsContainer.appendChild(contextSection);
+            }
         } else {
             // Clear existing commands but keep header
             const header = contextSection.querySelector('h4');
@@ -577,8 +587,12 @@ class ContextUI {
         activeContexts.forEach(context => {
             const commandDiv = document.createElement('div');
             commandDiv.className = 'command dynamic';
+            // Format command syntax with brackets if not already present
+            const commandSyntax = context.command_syntax
+                ? (context.command_syntax.startsWith('[!') ? context.command_syntax : `[!${context.command_syntax}]`)
+                : '[!unknown]';
             commandDiv.innerHTML = `
-                <code>${context.command_syntax || '[!unknown]'}</code>
+                <code>${commandSyntax}</code>
                 <p>${context.command_definition || context.command_content || 'No description'}</p>
                 <small class="context-source">From context: ${context.name}</small>
             `;
