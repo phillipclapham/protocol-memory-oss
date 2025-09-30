@@ -872,3 +872,17 @@
     opacity: 1;
     visibility: visible;
 }
+
+/* Dynamic Command Styles */
+.command.dynamic {
+    background: var(--bg-secondary);
+    border-left: 3px solid var(--accent-color);
+}
+
+.context-source {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-style: italic;
+}

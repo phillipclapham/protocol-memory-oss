@@ -526,10 +526,64 @@ class ContextUI {
                     context.is_included = included;
                 }
                 // Context inclusion updated
+
+                // Update commands display if context is command type
+                await this.updateCommandsDisplay();
             }
         } catch (error) {
             console.error('Error toggling context inclusion:', error);
         }
+    }
+
+    async updateCommandsDisplay() {
+        // Get commands container
+        const commandsContainer = document.getElementById('commands-content');
+        if (!commandsContainer) return;
+
+        // Get all active command contexts for current profile
+        const activeContexts = this.contexts.filter(c =>
+            c.is_included && c.type === 'command'
+        );
+
+        // Remove existing dynamic commands section
+        let contextSection = commandsContainer.querySelector('.context-commands-section');
+
+        if (activeContexts.length === 0) {
+            // No active command contexts, remove section if it exists
+            if (contextSection) {
+                contextSection.remove();
+            }
+            return;
+        }
+
+        // Create or update context commands section
+        if (!contextSection) {
+            contextSection = document.createElement('div');
+            contextSection.className = 'commands-section context-commands-section';
+            contextSection.innerHTML = '<h4>Context Commands (Active)</h4>';
+            commandsContainer.appendChild(contextSection);
+        } else {
+            // Clear existing commands but keep header
+            const header = contextSection.querySelector('h4');
+            contextSection.innerHTML = '';
+            if (header) {
+                contextSection.appendChild(header);
+            } else {
+                contextSection.innerHTML = '<h4>Context Commands (Active)</h4>';
+            }
+        }
+
+        // Inject active context commands
+        activeContexts.forEach(context => {
+            const commandDiv = document.createElement('div');
+            commandDiv.className = 'command dynamic';
+            commandDiv.innerHTML = `
+                <code>${context.command_syntax || '[!unknown]'}</code>
+                <p>${context.command_definition || context.command_content || 'No description'}</p>
+                <small class="context-source">From context: ${context.name}</small>
+            `;
+            contextSection.appendChild(commandDiv);
+        });
     }
 
     async deleteContext(contextId) {

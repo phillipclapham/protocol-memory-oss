@@ -226,9 +226,6 @@ class App {
         
         // Dead-simple swipe gesture detection
         this.setupSwipeGestures();
-
-        // Set up keyboard shortcuts for profile switching
-        this.setupKeyboardShortcuts();
     }
     
     // Set up auto-save functionality
@@ -369,59 +366,6 @@ class App {
         }, { passive: true });
     }
 
-    // Set up keyboard shortcuts for profile switching and management
-    setupKeyboardShortcuts() {
-        document.addEventListener('keydown', async (e) => {
-            // Only enable shortcuts for authenticated users
-            if (!this.profileManager?.isAuthenticated()) {
-                return; // No keyboard shortcuts in demo mode
-            }
-
-            // Check for modifier key (Cmd on Mac, Ctrl on Windows/Linux)
-            const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-            const isModifierPressed = isMac ? e.metaKey : e.ctrlKey;
-
-            if (!isModifierPressed) return;
-
-            // Profile switching shortcuts (Cmd/Ctrl + 1-9)
-            if (e.key >= '1' && e.key <= '9') {
-                e.preventDefault();
-                const profileNumber = parseInt(e.key);
-                await this.switchToProfileByNumber(profileNumber);
-            }
-
-            // New profile shortcut (Cmd/Ctrl + N)
-            else if (e.key === 'n' || e.key === 'N') {
-                // Don't interfere with browser's new window
-                if (!e.shiftKey) {
-                    e.preventDefault();
-                    this.showCreateProfileDialog();
-                }
-            }
-
-            // Profile management shortcut (Cmd/Ctrl + ,)
-            else if (e.key === ',') {
-                e.preventDefault();
-                this.showProfileManagement();
-            }
-        });
-    }
-
-    // Switch to profile by number (1-9)
-    async switchToProfileByNumber(number) {
-        try {
-            const profiles = await this.profileManager.getAllProfiles();
-            const index = number - 1; // Convert to 0-based index
-
-            if (profiles && profiles[index]) {
-                const profile = profiles[index];
-                // Quick switch to profile activated
-                await this.switchToProfile(profile.id);
-            }
-        } catch (error) {
-            console.error('⌨️ Keyboard shortcut failed:', error);
-        }
-    }
 
     // Show profile management modal
     showProfileManagement() {
@@ -1296,6 +1240,11 @@ class App {
             // Force form population to ensure UI is updated
             console.log('  - Force-populating forms...');
             this.storage.populateForms();
+
+            // Update commands display if context UI is available
+            if (window.contextUI) {
+                await window.contextUI.updateCommandsDisplay();
+            }
 
             // Success feedback
             if (profileButton) {

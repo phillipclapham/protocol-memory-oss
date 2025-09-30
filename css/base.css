@@ -600,3 +600,51 @@ button:active {
     bottom: 1rem;
   }
 }
+
+/* Commands Section Styles */
+.commands-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.commands-section h4 {
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+}
+
+.command-chaining-info {
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.chaining-example {
+  margin: 1rem 0;
+  padding: 0.75rem;
+  background: var(--bg-secondary);
+  border-radius: 4px;
+}
+
+.chaining-example strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--text-primary);
+}
+
+.chaining-example ul {
+  margin: 0.5rem 0 0 1.5rem;
+}
+
+.chaining-example li {
+  margin: 0.25rem 0;
+}
+
+.chaining-example code {
+  background: var(--bg-primary);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 0.85rem;
+}
