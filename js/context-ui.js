@@ -72,8 +72,20 @@ class ContextUI {
         // Listen for tab changes to load contexts when tab is shown
         this.setupTabChangeListener();
 
+        // Listen for Commands tab changes to update command display
+        this.setupCommandsTabListener();
+
         // Listen for profile changes to reload contexts
         this.setupProfileChangeListener();
+
+        // Check if Commands tab is already active on page load
+        // Need to wait for contexts to load first
+        setTimeout(() => {
+            const commandsTab = document.getElementById('tab-commands');
+            if (commandsTab && commandsTab.checked) {
+                this.updateCommandsDisplay();
+            }
+        }, 200);
     }
 
     setupEventDelegation() {
@@ -218,6 +230,16 @@ class ContextUI {
         });
     }
 
+    setupCommandsTabListener() {
+        // Listen for tab changes to update Commands tab when shown
+        document.addEventListener('change', (e) => {
+            if (e.target.matches('input[name="tabs"]') && e.target.id === 'tab-commands' && e.target.checked) {
+                // Update commands display when Commands tab is selected
+                this.updateCommandsDisplay();
+            }
+        });
+    }
+
     setupProfileChangeListener() {
         // Listen for profile changes to reload contexts
         window.addEventListener('profile-changed', (e) => {
@@ -336,6 +358,12 @@ class ContextUI {
                 this.renderContextList();
                 this.contextsLoaded = true; // Mark contexts as loaded
                 // Contexts loaded with profile state
+
+                // Update Commands tab if it's currently visible
+                const commandsTab = document.getElementById('tab-commands');
+                if (commandsTab && commandsTab.checked) {
+                    this.updateCommandsDisplay();
+                }
             }
         } catch (error) {
             console.error('Error loading contexts:', error);
@@ -563,25 +591,19 @@ class ContextUI {
             contextSection.className = 'commands-section context-commands-section';
             contextSection.innerHTML = '<h4>Context Commands (Active)</h4>';
 
-            // Insert between Session Commands and Command Chaining
-            // Find all commands-section elements (not inside the context section itself)
+            // Insert before Command Chaining section using stable ID
+            const chainingSection = document.getElementById('command-chaining-section');
             const commandsReference = commandsContainer.querySelector('.commands-reference');
-            const allSections = commandsReference ?
-                Array.from(commandsReference.querySelectorAll('.commands-section')) :
-                Array.from(commandsContainer.querySelectorAll('.commands-section:not(.context-commands-section)'));
 
-            const chainingSection = allSections[allSections.length - 1]; // Last section should be Command Chaining
-
-            if (chainingSection) {
-                // Insert before the chaining section
-                chainingSection.parentNode.insertBefore(contextSection, chainingSection);
+            if (chainingSection && commandsReference) {
+                // Insert before the chaining section within commands-reference
+                commandsReference.insertBefore(contextSection, chainingSection);
+            } else if (commandsReference) {
+                // Fallback: append to commands-reference
+                commandsReference.appendChild(contextSection);
             } else {
-                // Fallback: append to commands-reference or commandsContainer
-                if (commandsReference) {
-                    commandsReference.appendChild(contextSection);
-                } else {
-                    commandsContainer.appendChild(contextSection);
-                }
+                // Last resort: append to commandsContainer
+                commandsContainer.appendChild(contextSection);
             }
         } else {
             // Section already exists, just clear the commands (keep header)
