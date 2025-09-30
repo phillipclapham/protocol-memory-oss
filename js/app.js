@@ -1370,6 +1370,12 @@ Built by Adaptive Human | adapthuman.com`);
             console.log('  - Force-populating forms...');
             this.storage.populateForms();
 
+            // Reinitialize energy trends for new profile
+            this.initializeEnergyTrends();
+
+            // Update energy history summary for new profile
+            this.updateEnergyHistorySummary();
+
             // Update commands display if context UI is available
             if (window.contextUI) {
                 await window.contextUI.updateCommandsDisplay();
@@ -1726,6 +1732,9 @@ Built by Adaptive Human | adapthuman.com`);
         const mentalIndicator = document.querySelector('.energy-trend[data-dim="mental"]');
         const socialIndicator = document.querySelector('.energy-trend[data-dim="social"]');
 
+        console.log('🎯 Setting trend indicators:', { physical, mental, social });
+        console.log('🎯 Found elements:', { physicalIndicator, mentalIndicator, socialIndicator });
+
         if (physicalIndicator) physicalIndicator.setAttribute('data-trend', physical);
         if (mentalIndicator) mentalIndicator.setAttribute('data-trend', mental);
         if (socialIndicator) socialIndicator.setAttribute('data-trend', social);
@@ -1734,6 +1743,7 @@ Built by Adaptive Human | adapthuman.com`);
     // Initialize trend indicators on load
     initializeEnergyTrends() {
         const trends = this.storage.data.base.current_state?.energy_trends || {};
+        console.log('🔄 Initializing energy trends:', trends);
         this.setTrendIndicators(
             trends.physical || 'stable',
             trends.mental || 'stable',
