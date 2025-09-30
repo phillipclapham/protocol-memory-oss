@@ -49,7 +49,10 @@ class App {
         this.importContext = this.importContext.bind(this);
         this.parseResponse = this.parseResponse.bind(this);
         this.switchMode = this.switchMode.bind(this);
-        
+
+        // Energy history tracking debounce timer
+        this.energyHistoryTimer = null;
+
         this.init();
     }
     
@@ -260,15 +263,11 @@ Built by Adaptive Human | adapthuman.com`);
             }
         });
 
-        // Handle energy buttons
+        // Handle energy buttons with debounced history tracking
         document.querySelectorAll('.energy-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const dim = btn.dataset.dim;
                 const level = btn.dataset.level;
-
-                // Check if this is actually changing the energy level
-                const currentLevel = this.storage.data.base.current_state?.[dim];
-                const isActualChange = currentLevel !== level;
 
                 // Remove active class from siblings in same dimension
                 document.querySelectorAll(`.energy-btn[data-dim="${dim}"]`).forEach(sibling => {
@@ -278,15 +277,6 @@ Built by Adaptive Human | adapthuman.com`);
                 // Add active class to clicked button
                 btn.classList.add('active');
 
-                // Only track history if the level actually changed
-                if (isActualChange) {
-                    // Track energy history before saving
-                    this.trackEnergyHistory();
-
-                    // Update trends based on history
-                    this.updateEnergyTrends();
-                }
-
                 // Save immediately (always save to update UI state)
                 this.storage.updateFromForms();
                 this.storage.save().then(saved => {
@@ -294,6 +284,17 @@ Built by Adaptive Human | adapthuman.com`);
                         this.updateStatus('Saved');
                     }
                 });
+
+                // Debounce energy history tracking - wait 800ms after last click
+                // This prevents multiple history entries when user clicks through buttons
+                clearTimeout(this.energyHistoryTimer);
+                this.energyHistoryTimer = setTimeout(() => {
+                    // Track energy history after user is done clicking
+                    this.trackEnergyHistory();
+
+                    // Update trends based on history
+                    this.updateEnergyTrends();
+                }, 800);
             });
         });
 
