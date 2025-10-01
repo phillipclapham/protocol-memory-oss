@@ -194,7 +194,26 @@ The missing layer between humans and AI. Maintain context, state, and relationsh
 Built by Adaptive Human | adapthuman.com`);
             });
         }
-        
+
+        // Help button handlers
+        const helpBtnDemo = document.getElementById('help-button-demo');
+        if (helpBtnDemo) {
+            helpBtnDemo.addEventListener('click', () => {
+                if (window.helpModal) {
+                    window.helpModal.show();
+                }
+            });
+        }
+
+        const helpBtnUser = document.getElementById('help-button-user');
+        if (helpBtnUser) {
+            helpBtnUser.addEventListener('click', () => {
+                if (window.helpModal) {
+                    window.helpModal.show();
+                }
+            });
+        }
+
         const parseBtn = document.getElementById('parse-response');
         if (parseBtn) {
             parseBtn.addEventListener('click', this.parseResponse);
@@ -1312,26 +1331,6 @@ Built by Adaptive Human | adapthuman.com`);
 
             // Update dropdown content
             this.updateProfileDropdown();
-
-            // Add keyboard shortcut hints to action buttons
-            this.updateActionButtonShortcuts();
-        }
-    }
-
-    updateActionButtonShortcuts() {
-        const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-        const modifierKey = isMac ? '⌘' : 'Ctrl';
-
-        // Update New Profile button
-        const createBtn = document.querySelector('#create-profile-btn .action-shortcut');
-        if (createBtn) {
-            createBtn.textContent = `${modifierKey}N`;
-        }
-
-        // Update Manage Profiles button
-        const manageBtn = document.querySelector('#manage-profiles-btn .action-shortcut');
-        if (manageBtn) {
-            manageBtn.textContent = `${modifierKey},`;
         }
     }
 

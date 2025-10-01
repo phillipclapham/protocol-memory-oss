@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/conversation-seeds.css" />
     <link rel="stylesheet" href="css/confirmation-modal.css" />
     <link rel="stylesheet" href="css/welcome-modal.css" />
+    <link rel="stylesheet" href="css/help-modal.css" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -25,6 +26,9 @@
         <span class="warning-icon">⚠️</span>
         <span class="warning-text">Demo Mode - Changes save locally only</span>
         <div class="auth-actions">
+          <button id="help-button-demo" class="help-button" title="How to use Protocol Memory">
+            ❓
+          </button>
           <input type="email"
                  id="auth-email"
                  class="auth-email-input"
@@ -68,6 +72,11 @@
             </div>
           </div>
         </div>
+
+        <!-- Help Button -->
+        <button id="help-button-user" class="help-button-user" title="How to use Protocol Memory">
+          ❓
+        </button>
 
         <!-- Settings Dropdown -->
         <div class="settings-dropdown" id="settings-dropdown">
@@ -1129,6 +1138,7 @@
     <!-- Load scripts at the end -->
     <script src="js/confirmation-modal.js"></script>
     <script src="js/welcome-modal.js"></script>
+    <script src="js/help-modal.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/context-manager.js"></script>
     <script src="js/conversation-seeds.js"></script>
