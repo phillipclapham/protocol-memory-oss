@@ -275,9 +275,9 @@
 /* Help Button Styles */
 .help-button,
 .help-button-user {
-  background: transparent;
-  border: 1px solid rgba(0, 0, 0, 0.2);
-  border-radius: 50%;
+  background: none;
+  border: none;
+  border-radius: 8px;
   width: 36px;
   height: 36px;
   display: flex;
@@ -290,24 +290,12 @@
   flex-shrink: 0;
 }
 
-.help-button {
-  color: #92400e;
-  border-color: #d97706;
-}
-
 .help-button:hover {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: #f59e0b;
-}
-
-.help-button-user {
-  color: #15803d;
-  border-color: #22c55e;
+  background: rgba(245, 158, 11, 0.15);
 }
 
 .help-button-user:hover {
-  background: rgba(34, 197, 94, 0.1);
-  border-color: #16a34a;
+  background: rgba(34, 197, 94, 0.15);
 }
 
 .help-button:focus,
