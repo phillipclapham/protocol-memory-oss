@@ -23,6 +23,7 @@
     <div id="auth-bar" class="auth-bar">
       <!-- Demo mode bar (default visible) -->
       <div class="demo-mode-bar" id="demo-mode-bar">
+        <span class="brand-title">[!Protocol_Memory]</span>
         <span class="warning-icon">⚠️</span>
         <span class="warning-text">Demo Mode - Changes save locally only</span>
         <div class="auth-actions">
@@ -41,6 +42,7 @@
 
       <!-- Authenticated mode bar (hidden by default) -->
       <div class="user-bar" id="user-bar" style="display: none;">
+        <span class="brand-title">[!Protocol_Memory]</span>
         <div class="user-info">
           <span class="user-email" id="user-email"></span>
           <span class="sync-status" id="sync-status">
@@ -107,8 +109,6 @@
            accept=".json"
            style="display:none"
            onchange="window.ProtocolMemoryApp.restoreBackup(event)">
-
-    <h1>[!Protocol_Memory]</h1>
 
     <div class="tab-container">
       <!-- Mode radio inputs -->

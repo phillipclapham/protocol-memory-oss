@@ -14,6 +14,24 @@
   transition: all 0.3s ease;
 }
 
+/* Brand Title */
+.brand-title {
+  font-family: "Syne", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  flex-shrink: 0;
+  margin-right: 16px;
+}
+
+.demo-mode-bar .brand-title {
+  color: #92400e;
+}
+
+.user-bar .brand-title {
+  color: #15803d;
+}
+
 /* Push body content down to avoid overlap */
 .has-auth-bar {
   padding-top: 80px !important; /* Override base.css padding */
@@ -156,10 +174,42 @@
 
 /* Responsive Design - Tablet and below: increase padding for auth bar */
 @media (max-width: 768px) {
-  /* Increase padding to prevent logo overlap */
-  .has-auth-bar {
-    padding-top: 150px !important;
+  /* Abbreviated brand on mobile */
+  .brand-title {
+    font-size: 18px;
   }
+
+  .brand-title::after {
+    content: '[!]';
+  }
+
+  .brand-title::before {
+    content: '';
+    display: none;
+  }
+
+  /* Hide the full text, show only [!] via ::after */
+  .demo-mode-bar .brand-title,
+  .user-bar .brand-title {
+    font-size: 0;
+  }
+
+  .demo-mode-bar .brand-title::after,
+  .user-bar .brand-title::after {
+    font-size: 18px;
+  }
+
+  /* Hide email and sync status on mobile */
+  .user-email,
+  .sync-status {
+    display: none !important;
+  }
+
+  /* Reduced padding now that header is integrated */
+  .has-auth-bar {
+    padding-top: 70px !important;
+  }
+
   .auth-bar {
     padding: 8px 16px;
   }
@@ -200,16 +250,7 @@
   }
 
   .user-info {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    gap: 8px;
-  }
-
-  .sync-status {
-    order: 0;
-    margin-left: auto;
+    display: none; /* Completely hide user-info container since email+sync are hidden */
   }
 
   /* Profile switcher takes full width row on mobile */
@@ -225,11 +266,6 @@
     width: auto;
     min-width: 80px;
   }
-
-  /* Adjust body padding for mobile stacked layout */
-  .has-auth-bar {
-    padding-top: 100px !important;
-  }
 }
 
 @media (max-width: 480px) {
@@ -241,18 +277,7 @@
     font-size: 12px;
   }
 
-  .user-email {
-    font-size: 13px;
-  }
-
-  .sync-status {
-    font-size: 13px;
-  }
-
-  /* Even more padding for very small screens */
-  .has-auth-bar {
-    padding-top: 110px !important;
-  }
+  /* Brand and padding stay consistent with 768px breakpoint */
 }
 
 /* State transitions */
