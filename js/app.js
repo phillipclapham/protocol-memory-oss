@@ -1101,20 +1101,12 @@ Built by Adaptive Human | adapthuman.com`);
     }
 
     showSignInModal() {
-        // Placeholder modal for Sign In flow
-        // Sessions 21-23 will replace this with proper login modal + magic link flow
-        if (window.confirmationModal) {
-            window.confirmationModal.show(
-                'Sign In Coming Soon',
-                'Authentication and cloud sync will be available in the next update.\n\nFor now, enjoy full Protocol Memory functionality in demo mode - all your changes are saved locally in your browser.',
-                {
-                    confirmText: 'Got it',
-                    cancelText: null,
-                    onConfirm: () => {}
-                }
-            );
+        // Show sign-in modal
+        // Sessions 21-23 will add conversion copy and Pro tier messaging
+        if (window.signInModal) {
+            window.signInModal.show();
         } else {
-            alert('Authentication coming soon! For now, all your changes save locally in your browser.');
+            console.error('Sign-in modal not loaded');
         }
     }
 
