@@ -147,3 +147,10 @@
 #tab-relationship:checked ~ .tab-panels #relationship-content {
   display: block;
 }
+
+/* Responsive - Add breathing room below auth bar on mobile */
+@media (max-width: 768px) {
+  .tab-container {
+    margin-top: 20px;
+  }
+}
