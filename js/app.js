@@ -1082,7 +1082,11 @@ Built by Adaptive Human | adapthuman.com`);
         // Sign In button - shows placeholder modal for now (Sessions 21-23 will add real auth)
         const signInBtn = document.getElementById('sign-in-button');
         if (signInBtn) {
-            signInBtn.addEventListener('click', () => {
+            // Remove existing listeners first to prevent double-binding
+            signInBtn.replaceWith(signInBtn.cloneNode(true));
+            const newSignInBtn = document.getElementById('sign-in-button');
+
+            newSignInBtn.addEventListener('click', () => {
                 this.showSignInModal();
             });
         }
