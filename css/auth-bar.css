@@ -42,72 +42,71 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  flex-wrap: wrap;
 }
 
-.warning-icon {
-  font-size: 18px;
+.demo-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(146, 64, 14, 0.1);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(146, 64, 14, 0.2);
+  cursor: help;
+  transition: all 0.2s ease;
+}
+
+.demo-badge:hover {
+  background: rgba(146, 64, 14, 0.15);
+  border-color: rgba(146, 64, 14, 0.3);
+}
+
+.demo-icon {
+  font-size: 14px;
   flex-shrink: 0;
 }
 
-.warning-text {
+.demo-text {
   font-weight: 500;
   color: #92400e;
-  flex-shrink: 0;
   font-size: 14px;
+  white-space: nowrap;
 }
 
-.auth-actions {
+.demo-actions {
   display: flex;
   gap: 8px;
   margin-left: auto;
   align-items: center;
 }
 
-.auth-email-input {
-  padding: 8px 12px;
-  border: 1px solid #d97706;
-  border-radius: 3px;
-  background: white;
-  font-size: 14px;
-  width: 240px;
-  font-family: "Plus Jakarta Sans", sans-serif;
-  color: #111;
-  transition: border-color 0.15s ease;
-}
-
-.auth-email-input:focus {
-  outline: none;
-  border-color: #f59e0b;
-  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
-}
-
-.auth-email-input::placeholder {
-  color: #9ca3af;
-  font-size: 13px;
-}
-
-.auth-button {
+.sign-in-button {
   padding: 8px 16px;
   background: #f59e0b;
   color: white;
   border: none;
-  border-radius: 3px;
+  border-radius: 6px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s;
+  transition: all 0.2s;
   font-family: "Plus Jakarta Sans", sans-serif;
   font-size: 14px;
   white-space: nowrap;
 }
 
-.auth-button:hover {
+.sign-in-button:hover {
   background: #d97706;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-.auth-button:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
+.sign-in-button:active {
+  transform: translateY(0);
+}
+
+.sign-in-button:focus {
+  outline: 2px solid #1f2937;
+  outline-offset: 2px;
 }
 
 /* User Bar (Authenticated) */
@@ -189,7 +188,7 @@
   /* Abbreviated brand on mobile */
   .brand-title {
     font-size: 18px;
-    order: -2; /* Put brand BEFORE profile switcher */
+    order: -2; /* Put brand BEFORE other elements */
   }
 
   .brand-title::after {
@@ -214,37 +213,44 @@
 
   /* Reduced padding now that header is integrated */
   .has-auth-bar {
-    padding-top: 70px !important;
+    padding-top: 56px !important;
   }
 
   .auth-bar {
     padding: 8px 16px;
   }
 
+  /* Demo mode bar as horizontal row (matches user bar) */
   .demo-mode-bar {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     gap: 8px;
+    min-height: 48px;
   }
 
-  .warning-text {
-    text-align: center;
+  /* Demo badge - abbreviated on mobile */
+  .demo-badge {
+    order: -1; /* Put demo badge after brand but before actions */
+    padding: 4px 8px;
+  }
+
+  .demo-text {
+    font-size: 0; /* Hide "Mode" text */
+  }
+
+  .demo-text::before {
+    content: 'Demo';
     font-size: 13px;
   }
 
-  .auth-actions {
-    margin-left: 0;
-    flex-direction: column;
-    gap: 8px;
+  .demo-actions {
+    margin-left: auto;
+    gap: 6px;
   }
 
-  .auth-email-input {
-    width: 100%;
-  }
-
-  .auth-button {
-    width: 100%;
-    padding: 10px 16px;
+  .sign-in-button {
+    padding: 6px 12px;
+    font-size: 13px;
   }
 
   /* User bar as horizontal row */
@@ -254,7 +260,7 @@
     gap: 8px;
     margin: -8px -16px;
     padding: 8px 16px;
-    min-height: 64px;
+    min-height: 48px;
   }
 
   /* Profile switcher */
@@ -272,11 +278,16 @@
 }
 
 @media (max-width: 480px) {
-  .warning-text {
+  .demo-badge {
+    gap: 4px;
+    padding: 3px 6px;
+  }
+
+  .demo-icon {
     font-size: 12px;
   }
 
-  .auth-email-input::placeholder {
+  .demo-text::before {
     font-size: 12px;
   }
 }

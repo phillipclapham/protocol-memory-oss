@@ -255,8 +255,8 @@ Built by Adaptive Human | adapthuman.com`);
     
     // Set up auto-save functionality
     setupAutoSave() {
-        // Handle regular inputs, textareas, and selects (excluding auth inputs)
-        document.querySelectorAll('input:not(#auth-email), textarea, select').forEach(input => {
+        // Handle regular inputs, textareas, and selects
+        document.querySelectorAll('input, textarea, select').forEach(input => {
             // Immediate save on change (for checkboxes, selects, etc.)
             input.addEventListener('change', async () => {
                 this.storage.updateFromForms();
@@ -1079,42 +1079,11 @@ Built by Adaptive Human | adapthuman.com`);
     }
 
     bindAuthEvents() {
-        const sendBtn = document.getElementById('send-magic-link');
-        const emailInput = document.getElementById('auth-email');
-
-        if (sendBtn && emailInput) {
-            // Remove existing listeners first to prevent double-binding
-            sendBtn.replaceWith(sendBtn.cloneNode(true));
-            const newSendBtn = document.getElementById('send-magic-link');
-
-            newSendBtn.addEventListener('click', async () => {
-                if (!this.authManager) {
-                    console.error('🔐 The gatekeepers are confused:');
-                    this.showAuthMessage('Authentication not available', 'error');
-                    return;
-                }
-
-                const email = emailInput.value.trim();
-
-                if (!this.validateEmail(email)) {
-                    this.showAuthMessage('Please enter a valid email', 'error');
-                    return;
-                }
-
-                newSendBtn.disabled = true;
-                newSendBtn.textContent = 'Sending...';
-
-                const result = await this.authManager.sendMagicLink(email);
-
-                if (result.success) {
-                    this.showAuthMessage('Check your email for the magic link!', 'success');
-                    emailInput.value = '';
-                } else {
-                    this.showAuthMessage('Failed to send magic link', 'error');
-                }
-
-                newSendBtn.disabled = false;
-                newSendBtn.textContent = 'Get Started Free';
+        // Sign In button - shows placeholder modal for now (Sessions 21-23 will add real auth)
+        const signInBtn = document.getElementById('sign-in-button');
+        if (signInBtn) {
+            signInBtn.addEventListener('click', () => {
+                this.showSignInModal();
             });
         }
 
@@ -1124,6 +1093,24 @@ Built by Adaptive Human | adapthuman.com`);
             signOutBtn.addEventListener('click', async () => {
                 await this.authManager.signOut();
             });
+        }
+    }
+
+    showSignInModal() {
+        // Placeholder modal for Sign In flow
+        // Sessions 21-23 will replace this with proper login modal + magic link flow
+        if (window.confirmationModal) {
+            window.confirmationModal.show(
+                'Sign In Coming Soon',
+                'Authentication and cloud sync will be available in the next update.\n\nFor now, enjoy full Protocol Memory functionality in demo mode - all your changes are saved locally in your browser.',
+                {
+                    confirmText: 'Got it',
+                    cancelText: null,
+                    onConfirm: () => {}
+                }
+            );
+        } else {
+            alert('Authentication coming soon! For now, all your changes save locally in your browser.');
         }
     }
 
@@ -1193,20 +1180,6 @@ Built by Adaptive Human | adapthuman.com`);
         return saved;
     }
 
-    validateEmail(email) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
-    showAuthMessage(message, type) {
-        const emailInput = document.getElementById('auth-email');
-        if (emailInput) {
-            emailInput.style.borderColor = type === 'error' ? '#ef4444' : '#22c55e';
-
-            setTimeout(() => {
-                emailInput.style.borderColor = '#d97706';
-            }, 3000);
-        }
-    }
 
     // Update status message
     updateStatus(message) {

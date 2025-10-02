@@ -24,18 +24,16 @@
       <!-- Demo mode bar (default visible) -->
       <div class="demo-mode-bar" id="demo-mode-bar">
         <span class="brand-title">[!Protocol_Memory]</span>
-        <span class="warning-icon">⚠️</span>
-        <span class="warning-text">Demo Mode - Changes save locally only</span>
-        <div class="auth-actions">
+        <span class="demo-badge" title="Changes save locally only">
+          <span class="demo-icon">🔓</span>
+          <span class="demo-text">Demo Mode</span>
+        </span>
+        <div class="demo-actions">
           <button id="help-button-demo" class="help-button" title="How to use Protocol Memory">
             ℹ️
           </button>
-          <input type="email"
-                 id="auth-email"
-                 class="auth-email-input"
-                 placeholder="Enter email for magic link">
-          <button id="send-magic-link" class="auth-button">
-            Get Started Free
+          <button id="sign-in-button" class="sign-in-button">
+            Sign In
           </button>
         </div>
       </div>
