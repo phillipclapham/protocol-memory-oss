@@ -86,6 +86,11 @@
             <span class="gear-icon">⚙️</span>
           </button>
           <div class="settings-menu" id="settings-menu" style="display: none;">
+            <button class="settings-menu-item" id="theme-toggle">
+              <span class="theme-icon">🌙</span>
+              <span class="theme-text">Dark Mode</span>
+            </button>
+            <div class="settings-divider"></div>
             <button class="settings-menu-item" id="backup-everything">
               📥 Backup Everything
             </button>
@@ -1136,6 +1141,7 @@
     </footer>
 
     <!-- Load scripts at the end -->
+    <script src="js/theme-manager.js"></script>
     <script src="js/confirmation-modal.js"></script>
     <script src="js/welcome-modal.js"></script>
     <script src="js/help-modal.js"></script>

@@ -2767,6 +2767,17 @@ if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
         window.ProtocolMemoryApp = new App();
 
+        // Initialize theme manager
+        const themeManager = new window.ThemeManager();
+
+        // Wire up theme toggle button
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                themeManager.toggle();
+            });
+        }
+
         // Show welcome modal for first-time visitors
         if (window.welcomeModal && window.welcomeModal.constructor.shouldShow()) {
             setTimeout(() => {
@@ -2776,6 +2787,17 @@ if (document.readyState === 'loading') {
     });
 } else {
     window.ProtocolMemoryApp = new App();
+
+    // Initialize theme manager
+    const themeManager = new window.ThemeManager();
+
+    // Wire up theme toggle button
+    const themeToggle = document.getElementById('theme-toggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            themeManager.toggle();
+        });
+    }
 
     // Show welcome modal for first-time visitors
     if (window.welcomeModal && window.welcomeModal.constructor.shouldShow()) {

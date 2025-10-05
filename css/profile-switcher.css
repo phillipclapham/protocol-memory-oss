@@ -5,23 +5,23 @@
   position: relative;
   display: flex;
   align-items: center;
-  margin-left: 12px;
+  margin-left: var(--space-3);
 }
 
 /* Profile Button - Main Interface */
 .profile-button {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 12px;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
   background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  border-radius: 6px;
-  color: #15803d;
+  border: var(--border-width) solid rgba(34, 197, 94, 0.3);
+  border-radius: var(--radius-md);
+  color: var(--auth-user-text);
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 14px;
-  font-weight: 500;
+  transition: var(--transition-all-normal);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
   min-width: 140px;
   backdrop-filter: blur(4px);
 }
@@ -30,44 +30,44 @@
   background: rgba(255, 255, 255, 0.8);
   border-color: rgba(34, 197, 94, 0.5);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 .profile-button.open {
   background: rgba(255, 255, 255, 0.9);
-  border-color: #22c55e;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  border-color: var(--auth-user-border);
+  box-shadow: var(--shadow-md);
 }
 
 /* Profile Avatar in Button */
 .profile-avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #22c55e;
+  width: var(--size-sm);
+  height: var(--size-sm);
+  border-radius: var(--radius-full);
+  background: var(--auth-user-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 10px;
+  color: var(--bg-secondary);
+  font-size: var(--text-xs);
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: var(--border-width) solid rgba(255, 255, 255, 0.3);
 }
 
 .profile-name {
-  font-weight: 500;
+  font-weight: var(--font-medium);
   flex: 1;
   text-align: left;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #15803d;
+  color: var(--auth-user-text);
 }
 
 .dropdown-arrow {
-  font-size: 10px;
-  color: #15803d;
-  opacity: 0.7;
+  font-size: var(--text-xs);
+  color: var(--auth-user-text);
+  opacity: var(--opacity-hover);
   transition: transform 0.2s ease;
   flex-shrink: 0;
 }
@@ -82,16 +82,16 @@
   top: calc(100% + 4px);
   left: 0;
   right: 0;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-  z-index: 1001;
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-modal-nested);
   min-width: 220px;
   opacity: 0;
   visibility: hidden;
   transform: translateY(-8px);
-  transition: all 0.2s ease;
+  transition: var(--transition-all-normal);
 }
 
 .profile-dropdown.open {
@@ -103,33 +103,33 @@
 /* Profile List */
 .profile-list {
   padding: 8px 0;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--bg-tertiary);
 }
 
 .profile-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  color: #374151;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.15s ease;
   border: none;
   background: none;
   width: 100%;
   text-align: left;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .profile-item:hover {
-  background: #f9fafb;
+  background: var(--bg-hover);
   transform: translateX(2px);
 }
 
 .profile-item.active {
   background: #ecfdf5;
-  color: #059669;
-  border-right: 3px solid #10b981;
+  color: var(--color-success);
+  border-right: 3px solid var(--color-success);
 }
 
 .profile-item.active:hover {
@@ -140,11 +140,11 @@
 .profile-item-avatar {
   width: 24px;
   height: 24px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--bg-secondary);
   font-size: 12px;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -162,7 +162,7 @@
 }
 
 .profile-item-name {
-  font-weight: 500;
+  font-weight: var(--font-medium);
   margin-bottom: 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -171,10 +171,10 @@
 
 .profile-item-type {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--text-tertiary);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .profile-item-type::before {
@@ -182,7 +182,7 @@
   display: inline-block;
   width: 4px;
   height: 4px;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   flex-shrink: 0;
 }
 
@@ -205,28 +205,28 @@
 .create-profile-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   width: 100%;
   padding: 8px 12px;
   background: transparent;
-  border: 1px dashed #d1d5db;
-  border-radius: 6px;
-  color: #6b7280;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-tertiary);
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 14px;
-  font-weight: 500;
+  transition: var(--transition-all-normal);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
 }
 
 .create-profile-btn:hover {
-  background: #f9fafb;
-  border-color: #9ca3af;
-  color: #374151;
+  background: var(--bg-hover);
+  border-color: var(--border-dark);
+  color: var(--text-secondary);
 }
 
 .plus-icon {
   font-weight: bold;
-  color: #10b981;
+  color: var(--color-success);
 }
 
 /* Visual Feedback States */
@@ -238,7 +238,7 @@
 
 .profile-button.switched {
   background: rgba(16, 185, 129, 0.1);
-  border-color: #10b981;
+  border-color: var(--color-success);
   animation: switch-success 0.6s ease-out;
 }
 
@@ -267,17 +267,17 @@
 .profile-error, .no-profiles {
   padding: 16px;
   text-align: center;
-  font-size: 14px;
-  color: #6b7280;
+  font-size: var(--text-base);
+  color: var(--text-tertiary);
 }
 
 .profile-error {
-  color: #dc2626;
+  color: var(--color-error);
 }
 
 /* Loading State */
 .profile-switcher.loading .profile-button {
-  opacity: 0.7;
+  opacity: var(--opacity-hover);
   cursor: not-allowed;
 }
 
@@ -288,7 +288,7 @@
   width: 6px;
   height: 6px;
   background: #10b981;
-  border-radius: 50%;
+  border-radius: var(--radius-full);
   margin-right: 6px;
   vertical-align: middle;
 }
@@ -306,7 +306,7 @@
     width: 100%;
     min-width: unset;
     padding: 10px 12px;
-    font-size: 14px;
+    font-size: var(--text-base);
     justify-content: space-between;
   }
 
@@ -324,18 +324,18 @@
   }
 
   .profile-item-avatar {
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
+    width: var(--size-sm);
+    height: var(--size-sm);
+    font-size: var(--text-xs);
   }
 
   .profile-item {
-    padding: 12px 16px;
-    font-size: 14px;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-base);
   }
 
   .profile-item-name {
-    font-size: 14px;
+    font-size: var(--text-base);
   }
 
   .profile-item-type {

@@ -119,7 +119,7 @@
   .nav-button {
     flex: 1;
     padding: 20px 10px;
-    background: white;
+    background: var(--bg-secondary);
     color: #555;
     border: none;
     font-family: "Plus Jakarta Sans", sans-serif;

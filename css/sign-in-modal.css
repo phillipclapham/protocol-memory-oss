@@ -20,9 +20,9 @@
 }
 
 .sign-in-modal {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    background: var(--bg-secondary);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-2xl);
     max-width: 480px;
     width: 90%;
     max-height: 90vh;
@@ -40,22 +40,22 @@
     align-items: center;
     justify-content: space-between;
     padding: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: var(--border-width) solid var(--border-light);
 }
 
 .sign-in-title {
     margin: 0;
-    font-size: 18px;
-    font-weight: 600;
-    color: #111;
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
     font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 .sign-in-close {
     background: none;
     border: none;
-    font-size: 24px;
-    color: #6b7280;
+    font-size: var(--text-2xl);
+    color: var(--text-tertiary);
     cursor: pointer;
     padding: 0;
     width: 32px;
@@ -63,13 +63,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 6px;
-    transition: all 0.2s ease;
+    border-radius: var(--radius-md);
+    transition: var(--transition-all-normal);
 }
 
 .sign-in-close:hover {
-    background: #f3f4f6;
-    color: #111;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
 }
 
 .sign-in-body {
@@ -79,8 +79,8 @@
 .sign-in-description {
     margin: 0 0 1.5rem 0;
     font-size: 15px;
-    line-height: 1.6;
-    color: #374151;
+    line-height: var(--line-relaxed);
+    color: var(--text-secondary);
 }
 
 .sign-in-form {
@@ -91,12 +91,12 @@
 
 .sign-in-email-input {
     padding: 0.75rem 1rem;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
+    border: var(--border-width) solid #d1d5db;
+    border-radius: var(--radius-lg);
     font-size: 15px;
     font-family: "Plus Jakarta Sans", sans-serif;
-    color: #111;
-    transition: all 0.2s ease;
+    color: var(--text-primary);
+    transition: var(--transition-all-normal);
 }
 
 .sign-in-email-input:focus {
@@ -106,19 +106,19 @@
 }
 
 .sign-in-email-input::placeholder {
-    color: #9ca3af;
+    color: var(--text-tertiary);
 }
 
 .sign-in-submit-btn {
     padding: 0.75rem 1.25rem;
     background: #f59e0b;
-    color: #ffffff;
+    color: var(--bg-secondary);
     border: none;
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     font-size: 15px;
-    font-weight: 500;
+    font-weight: var(--font-medium);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: var(--transition-all-normal);
     font-family: "Plus Jakarta Sans", sans-serif;
 }
 
@@ -142,33 +142,33 @@
 .sign-in-message {
     margin-top: 1rem;
     padding: 0.75rem 1rem;
-    border-radius: 8px;
-    font-size: 14px;
-    line-height: 1.5;
-    font-weight: 500;
+    border-radius: var(--radius-lg);
+    font-size: var(--text-base);
+    line-height: var(--line-normal);
+    font-weight: var(--font-medium);
 }
 
 .sign-in-message.success {
     background: #dcfce7;
     color: #15803d;
-    border: 1px solid #22c55e;
+    border: var(--border-width) solid #22c55e;
 }
 
 .sign-in-message.error {
     background: #fee2e2;
-    color: #dc2626;
-    border: 1px solid #ef4444;
+    color: var(--color-error);
+    border: var(--border-width) solid #ef4444;
 }
 
 .sign-in-message.info {
     background: #dbeafe;
     color: #1e40af;
-    border: 1px solid #3b82f6;
+    border: var(--border-width) solid #3b82f6;
 }
 
 /* Dark mode */
 .dark .sign-in-modal {
-    background: #1f1f1f;
+    background: var(--bg-secondary);
 }
 
 .dark .sign-in-header {
@@ -176,7 +176,7 @@
 }
 
 .dark .sign-in-title {
-    color: #fff;
+    color: var(--bg-secondary);
 }
 
 .dark .sign-in-close {
@@ -185,7 +185,7 @@
 
 .dark .sign-in-close:hover {
     background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    color: var(--bg-secondary);
 }
 
 .dark .sign-in-description {
@@ -195,7 +195,7 @@
 .dark .sign-in-email-input {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    color: var(--bg-secondary);
 }
 
 .dark .sign-in-email-input:focus {
@@ -209,7 +209,7 @@
 
 .dark .sign-in-submit-btn {
     background: #f59e0b;
-    color: #fff;
+    color: var(--bg-secondary);
 }
 
 .dark .sign-in-submit-btn:hover {
@@ -246,15 +246,15 @@
     }
 
     .sign-in-title {
-        font-size: 16px;
+        font-size: var(--text-md);
     }
 
     .sign-in-description {
-        font-size: 14px;
+        font-size: var(--text-base);
     }
 
     .sign-in-email-input,
     .sign-in-submit-btn {
-        font-size: 14px;
+        font-size: var(--text-base);
     }
 }

@@ -6,30 +6,30 @@
   top: 0;
   left: 0;
   right: 0;
-  background: #fef3c7;
-  border-bottom: 1px solid #f59e0b;
-  padding: 12px 32px;
+  background: var(--auth-demo-bg);
+  border-bottom: var(--border-width) solid var(--auth-demo-border);
+  padding: var(--space-3) var(--space-8);
   z-index: 1000;
   font-family: "Plus Jakarta Sans", sans-serif;
-  transition: all 0.3s ease;
+  transition: var(--transition-all-slow);
 }
 
 /* Brand Title */
 .brand-title {
   font-family: "Syne", sans-serif;
-  font-weight: 700;
-  font-size: 20px;
+  font-weight: var(--font-bold);
+  font-size: var(--text-xl);
   letter-spacing: -0.4px;
   flex-shrink: 0;
-  margin-right: 16px;
+  margin-right: var(--space-4);
 }
 
 .demo-mode-bar .brand-title {
-  color: #92400e;
+  color: var(--auth-demo-text);
 }
 
 .user-bar .brand-title {
-  color: #15803d;
+  color: var(--auth-user-text);
 }
 
 /* Push body content down to avoid overlap */
@@ -41,7 +41,7 @@
 .demo-mode-bar {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .demo-badge {
@@ -49,11 +49,11 @@
   align-items: center;
   gap: 6px;
   background: rgba(146, 64, 14, 0.1);
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid rgba(146, 64, 14, 0.2);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-md);
+  border: var(--border-width) solid rgba(146, 64, 14, 0.2);
   cursor: help;
-  transition: all 0.2s ease;
+  transition: var(--transition-all-normal) ease;
 }
 
 .demo-badge:hover {
@@ -62,42 +62,42 @@
 }
 
 .demo-icon {
-  font-size: 14px;
+  font-size: var(--text-base);
   flex-shrink: 0;
 }
 
 .demo-text {
-  font-weight: 500;
-  color: #92400e;
-  font-size: 14px;
+  font-weight: var(--font-medium);
+  color: var(--auth-demo-text);
+  font-size: var(--text-base);
   white-space: nowrap;
 }
 
 .demo-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   margin-left: auto;
   align-items: center;
 }
 
 .sign-in-button {
-  padding: 8px 16px;
-  background: #f59e0b;
-  color: white;
+  padding: var(--space-2) var(--space-4);
+  background: var(--auth-demo-border);
+  color: var(--bg-secondary);
   border: none;
-  border-radius: 6px;
-  font-weight: 500;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-medium);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-all-normal);
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 14px;
+  font-size: var(--text-base);
   white-space: nowrap;
 }
 
 .sign-in-button:hover {
-  background: #d97706;
+  background: var(--auth-demo-border);
   transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-sm);
 }
 
 .sign-in-button:active {
@@ -105,34 +105,34 @@
 }
 
 .sign-in-button:focus {
-  outline: 2px solid #1f2937;
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--text-primary);
+  outline-offset: var(--space-1);
 }
 
 /* User Bar (Authenticated) */
 .user-bar {
   display: flex;
   align-items: center;
-  gap: 16px;
-  background: #dcfce7;
-  margin: -12px -32px;
-  padding: 12px 32px;
-  border-bottom: 1px solid #22c55e;
+  gap: var(--space-4);
+  background: var(--auth-user-bg);
+  margin: -12px calc(var(--space-8) * -1);
+  padding: var(--space-3) var(--space-8);
+  border-bottom: var(--border-width) solid var(--auth-user-border);
   min-height: 56px; /* Ensure consistent height */
 }
 
 .user-info {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   flex: 1;
   min-width: 0; /* Allow flex shrinking */
 }
 
 .user-email {
-  font-weight: 500;
-  color: #15803d;
-  font-size: 14px;
+  font-weight: var(--font-medium);
+  color: var(--auth-user-text);
+  font-size: var(--text-base);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -142,33 +142,33 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #15803d;
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--auth-user-text);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
   white-space: nowrap;
 }
 
 .sync-icon {
-  font-size: 14px;
-  color: #22c55e;
+  font-size: var(--text-base);
+  color: var(--auth-user-border);
 }
 
 .sign-out-button {
-  padding: 6px 12px;
+  padding: 6px var(--space-3);
   background: transparent;
-  color: #15803d;
-  border: 1px solid #22c55e;
-  border-radius: 3px;
-  font-size: 14px;
+  color: var(--auth-user-text);
+  border: var(--border-width) solid var(--auth-user-border);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-all-normal);
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-weight: 500;
+  font-weight: var(--font-medium);
 }
 
 .sign-out-button:hover {
-  background: #22c55e;
-  color: white;
+  background: var(--auth-user-border);
+  color: var(--bg-secondary);
 }
 
 /* Responsive Design - Hide email/sync before they get pinched */
@@ -187,7 +187,7 @@
 @media (max-width: 768px) {
   /* Abbreviated brand on mobile */
   .brand-title {
-    font-size: 18px;
+    font-size: var(--text-lg);
     order: -2; /* Put brand BEFORE other elements */
   }
 
@@ -208,7 +208,7 @@
 
   .demo-mode-bar .brand-title::after,
   .user-bar .brand-title::after {
-    font-size: 18px;
+    font-size: var(--text-lg);
   }
 
   /* Reduced padding now that header is integrated */
@@ -217,14 +217,14 @@
   }
 
   .auth-bar {
-    padding: 8px 16px;
+    padding: var(--space-2) var(--space-4);
   }
 
   /* Demo mode bar as horizontal row (matches user bar) */
   .demo-mode-bar {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     min-height: 48px;
   }
 
@@ -240,7 +240,7 @@
 
   .demo-text::before {
     content: 'Demo';
-    font-size: 13px;
+    font-size: var(--text-sm);
   }
 
   .demo-actions {
@@ -249,17 +249,17 @@
   }
 
   .sign-in-button {
-    padding: 6px 12px;
-    font-size: 13px;
+    padding: 6px var(--space-3);
+    font-size: var(--text-sm);
   }
 
   /* User bar as horizontal row */
   .user-bar {
     flex-direction: row;
     align-items: center;
-    gap: 8px;
-    margin: -8px -16px;
-    padding: 8px 16px;
+    gap: var(--space-2);
+    margin: -8px calc(var(--space-4) * -1);
+    padding: var(--space-2) var(--space-4);
     min-height: 48px;
   }
 
@@ -279,16 +279,16 @@
 
 @media (max-width: 480px) {
   .demo-badge {
-    gap: 4px;
+    gap: var(--space-1);
     padding: 3px 6px;
   }
 
   .demo-icon {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 
   .demo-text::before {
-    font-size: 12px;
+    font-size: var(--text-xs);
   }
 }
 
@@ -307,13 +307,13 @@
 /* Focus states for accessibility */
 .auth-button:focus,
 .sign-out-button:focus {
-  outline: 2px solid #1f2937;
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--text-primary);
+  outline-offset: var(--space-1);
 }
 
 .auth-email-input:focus {
-  outline: 2px solid #1f2937;
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--text-primary);
+  outline-offset: var(--space-1);
 }
 
 /* Help Button Styles */
@@ -321,15 +321,15 @@
 .help-button-user {
   background: none;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   width: 36px;
   height: 36px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 18px;
+  transition: var(--transition-all-normal) ease;
+  font-size: var(--text-lg);
   padding: 0;
   flex-shrink: 0;
 }
@@ -344,8 +344,8 @@
 
 .help-button:focus,
 .help-button-user:focus {
-  outline: 2px solid #1f2937;
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--text-primary);
+  outline-offset: var(--space-1);
 }
 
 /* Settings Dropdown Styles */
@@ -355,15 +355,15 @@
 
 .settings-button {
   background: none;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 8px;
+  border: var(--border-width) solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius-lg);
   padding: 0.5rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: var(--transition-all-normal);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--bg-secondary);
 }
 
 .settings-button:hover {
@@ -381,10 +381,10 @@
   top: 100%;
   right: 0;
   margin-top: 0.5rem;
-  background: white;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
   min-width: 200px;
   z-index: 1000;
   overflow: hidden;
@@ -398,19 +398,19 @@
   text-align: left;
   cursor: pointer;
   transition: background 0.2s;
-  color: #333;
+  color: var(--text-primary);
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 14px;
+  font-size: var(--text-base);
 }
 
 .settings-menu-item:hover {
-  background: #f5f5f5;
+  background: var(--bg-hover);
 }
 
 .settings-divider {
   height: 1px;
-  background: #e0e0e0;
+  background: var(--border-light);
   margin: 0.25rem 0;
 }

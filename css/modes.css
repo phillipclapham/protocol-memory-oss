@@ -1,7 +1,7 @@
 /* Mode/Tab Navigation Styles */
 
 .tab-container {
-  margin-bottom: 40px;
+  margin-bottom: var(--space-10);
 }
 
 .tab-container input[type="radio"] {
@@ -10,53 +10,53 @@
 
 /* Mode-level navigation */
 .mode-container {
-  border-radius: 6px;
-  margin-bottom: 24px;
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-6);
   overflow: hidden;
 }
 
 .mode-nav {
   display: flex;
   gap: 1px;
-  background: #f9fafb;
+  background: var(--bg-hover);
   padding: 2px;
-  border: 1px solid #d1d5db;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  border-radius: 6px;
+  border: var(--border-width) solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
 }
 
 .mode-btn {
   flex: 1;
-  padding: 16px 24px;
-  font-size: 16px;
-  font-weight: 600;
-  background: white;
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  background: var(--bg-secondary);
   border: none;
   cursor: pointer;
   text-align: center;
-  transition: all 0.15s ease;
-  letter-spacing: 0.4px;
-  color: #555;
-  border-radius: 4px;
+  transition: var(--transition-all-fast);
+  letter-spacing: var(--tracking-wide);
+  color: var(--text-secondary);
+  border-radius: var(--radius-base);
 }
 
 .mode-btn:hover {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
 }
 
 /* Active mode styles */
 #mode-configure:checked ~ .mode-container .mode-btn[for="mode-configure"],
 #mode-operate:checked ~ .mode-container .mode-btn[for="mode-operate"],
 #mode-relate:checked ~ .mode-container .mode-btn[for="mode-relate"] {
-  background: #353635;
-  color: white;
-  box-shadow: 0 2px 4px rgba(53, 54, 53, 0.2);
+  background: var(--border-focus);
+  color: var(--bg-secondary);
+  box-shadow: var(--shadow-md);
 }
 
 /* Sub-tab navigation */
 .sub-nav {
-  background: #f9fafb;
+  background: var(--bg-hover);
   padding: 15px 10px;
 }
 
@@ -64,27 +64,27 @@
   display: none;
   border-bottom: none;
   padding-bottom: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .sub-tabs label {
   display: inline-block;
-  padding: 8px 16px;
-  font-size: 13px;
-  font-weight: 500;
-  background: white;
-  border: 1px solid #d1d5db;
-  border-radius: 4px;
-  margin-right: 4px;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-base);
+  margin-right: var(--space-1);
   cursor: pointer;
-  transition: all 0.15s ease;
-  color: #555;
+  transition: var(--transition-all-fast);
+  color: var(--text-secondary);
 }
 
 .sub-tabs label:hover {
-  background: #d1d5db;
-  color: #374151;
-  border-color: #9ca3af;
+  background: var(--border-color);
+  color: var(--text-secondary);
+  border-color: var(--border-dark);
 }
 
 /* Show appropriate sub-tabs based on active mode */
@@ -118,19 +118,19 @@
 #tab-contexts:checked ~ .mode-container .sub-tabs label[for="tab-contexts"],
 #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"],
 #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
-  background: #353635;
-  color: white;
-  border-color: #353635;
-  font-weight: 600;
-  box-shadow: 0 2px 4px rgba(53, 54, 53, 0.2);
+  background: var(--border-focus);
+  color: var(--bg-secondary);
+  border-color: var(--border-focus);
+  font-weight: var(--font-semibold);
+  box-shadow: var(--shadow-md);
 }
 
 .tab-panels {
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  padding: 32px;
-  background: white;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: var(--space-8);
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow-sm);
 }
 
 .tab-content {
@@ -151,6 +151,6 @@
 /* Responsive - Add breathing room below auth bar on mobile */
 @media (max-width: 768px) {
   .tab-container {
-    margin-top: 20px;
+    margin-top: var(--space-5);
   }
 }

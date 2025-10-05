@@ -13,10 +13,10 @@
     padding: 10px 15px;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     color: var(--text-primary);
-    font-size: 14px;
-    transition: all 0.2s ease;
+    font-size: var(--text-base);
+    transition: var(--transition-all-normal);
 }
 
 .seeds-quick-input:focus {
@@ -28,13 +28,13 @@
 .seeds-add-btn {
     padding: 10px 20px;
     background: var(--accent-color);
-    color: white;
+    color: var(--bg-secondary);
     border: none;
-    border-radius: 6px;
-    font-size: 14px;
-    font-weight: 500;
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: var(--transition-all-normal);
     white-space: nowrap;
 }
 
@@ -47,7 +47,7 @@
 /* Filter Pills */
 .seeds-filters {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
     margin-bottom: 20px;
     flex-wrap: wrap;
 }
@@ -60,7 +60,7 @@
     color: var(--text-secondary);
     font-size: 13px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: var(--transition-all-normal);
     display: flex;
     align-items: center;
     gap: 5px;
@@ -74,7 +74,7 @@
 .filter-pill.active {
     background: #000;
     border-color: #000;
-    color: white;
+    color: var(--bg-secondary);
 }
 
 .filter-pill .count {
@@ -99,13 +99,13 @@
 .seed-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3);
     padding: 12px;
     background: var(--card-bg);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     margin-bottom: 8px;
-    transition: all 0.2s ease;
+    transition: var(--transition-all-normal);
 }
 
 .seed-item:hover {
@@ -139,7 +139,7 @@
 .seed-status {
     width: 24px;
     height: 24px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     border: 2px solid var(--border-color);
     background: transparent;
     color: var(--text-secondary);
@@ -147,8 +147,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
-    transition: all 0.2s ease;
+    font-size: var(--text-base);
+    transition: var(--transition-all-normal);
 }
 
 .seed-status:hover {
@@ -159,13 +159,13 @@
 .status-completed .seed-status {
     background: var(--success-color);
     border-color: var(--success-color);
-    color: white;
+    color: var(--bg-secondary);
 }
 
 .status-blocked .seed-status {
     background: var(--warning-color);
     border-color: var(--warning-color);
-    color: white;
+    color: var(--bg-secondary);
 }
 
 /* Seed Content */
@@ -173,7 +173,7 @@
     flex: 1;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2);
     flex-wrap: wrap;
 }
 
@@ -183,7 +183,7 @@
 
 .seed-text {
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--text-base);
     flex: 1;
     min-width: 200px;
 }
@@ -229,7 +229,7 @@
 /* Seed Actions */
 .seed-actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2);
 }
 
 .seed-actions button {
@@ -257,12 +257,12 @@
     margin-top: 20px;
     background: transparent;
     border: 2px dashed var(--border-color);
-    border-radius: 8px;
+    border-radius: var(--radius-lg);
     color: var(--text-secondary);
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: var(--transition-all-normal);
 }
 
 .create-seed-btn:hover {
@@ -280,7 +280,7 @@
 
 .seeds-list .empty-state p {
     margin: 0;
-    font-size: 14px;
+    font-size: var(--text-base);
 }
 
 /* Modal Form Row */
@@ -296,10 +296,10 @@
     padding: 10px;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 14px;
+    font-size: var(--text-base);
     resize: vertical;
     min-height: 80px;
 }
@@ -310,9 +310,9 @@
     padding: 10px;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
-    border-radius: 6px;
+    border-radius: var(--radius-md);
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--text-base);
 }
 
 #seed-detail-modal label {
@@ -320,7 +320,7 @@
     margin-bottom: 6px;
     color: var(--text-secondary);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: var(--font-medium);
 }
 
 /* Notifications */
@@ -329,11 +329,11 @@
     top: 20px;
     right: 20px;
     padding: 12px 20px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
+    background: var(--bg-secondary);
+    border: var(--border-width) solid var(--border-light);
+    border-radius: var(--radius-lg);
     color: #111;
-    font-size: 14px;
+    font-size: var(--text-base);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
     opacity: 0;
     transform: translateY(-20px);
@@ -356,9 +356,9 @@
 
 /* Dark mode specific */
 .dark .notification {
-    background: #1f1f1f;
+    background: var(--bg-secondary);
     border-color: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    color: var(--bg-secondary);
 }
 
 .dark .seeds-quick-input {
@@ -372,8 +372,8 @@
 }
 
 .dark .filter-pill.active {
-    background: #fff;
-    border-color: #fff;
+    background: var(--bg-secondary);
+    border-color: var(--bg-secondary);
     color: #000;
 }
 
