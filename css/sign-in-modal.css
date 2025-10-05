@@ -6,13 +6,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: var(--overlay-bg);
     display: flex;
     align-items: center;
     justify-content: center;
     z-index: 10001;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity var(--transition-medium) var(--ease-out);
 }
 
 .sign-in-overlay.visible {
@@ -27,12 +27,14 @@
     width: 90%;
     max-height: 90vh;
     overflow: hidden;
-    transform: scale(0.9);
-    transition: transform 0.2s ease;
+    transform: scale(0.95) translateY(20px);
+    transition: transform var(--transition-medium) var(--ease-out), opacity var(--transition-medium) var(--ease-out);
+    opacity: 0;
 }
 
 .sign-in-overlay.visible .sign-in-modal {
-    transform: scale(1);
+    transform: scale(1) translateY(0);
+    opacity: 1;
 }
 
 .sign-in-header {

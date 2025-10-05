@@ -10,7 +10,7 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(0, 0, 0, 0.75);
+  background: var(--overlay-bg);
   backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
@@ -18,7 +18,7 @@
   z-index: 1000;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.3s ease;
+  transition: opacity var(--transition-slow) var(--ease-out), visibility var(--transition-slow) var(--ease-out);
 }
 
 .modal-overlay.visible {
@@ -30,18 +30,20 @@
 .modal-content {
   background: var(--bg-secondary);
   border: var(--border-width) solid var(--border-color);
-  border-radius: 16px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-2xl);
   width: 90vw;
   max-width: 600px;
   max-height: 90vh;
   overflow: hidden;
-  transform: scale(0.9) translateY(20px);
-  transition: all 0.3s ease;
+  transform: scale(0.95) translateY(20px);
+  transition: transform var(--transition-slow) var(--ease-out), opacity var(--transition-slow) var(--ease-out);
+  opacity: 0;
 }
 
 .modal-overlay.visible .modal-content {
   transform: scale(1) translateY(0);
+  opacity: 1;
 }
 
 /* Modal Header */

@@ -54,7 +54,7 @@ textarea {
   border-radius: var(--radius-sm);
   font-size: var(--text-base);
   background: var(--bg-secondary);
-  transition: var(--transition-all-fast);
+  transition: all var(--transition-normal) var(--ease-out);
   color: var(--text-primary);
   font-family: var(--font-mono);
   font-optical-sizing: auto;
@@ -67,6 +67,7 @@ textarea:focus {
   outline: none;
   border-color: var(--border-focus);
   box-shadow: var(--shadow-focus);
+  transform: translateY(-1px);
 }
 
 /* Better focus management for touch devices */
@@ -74,6 +75,31 @@ input[type="text"]:focus-visible,
 textarea:focus-visible {
   outline: var(--border-width-thick) solid var(--border-focus);
   outline-offset: var(--space-1);
+}
+
+/* Error state with shake animation */
+input[type="text"].error,
+textarea.error {
+  border-color: var(--color-error);
+  animation: shake 0.4s var(--ease-in-out);
+}
+
+input[type="text"].error:focus,
+textarea.error:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.15);
+}
+
+/* Valid/success state */
+input[type="text"].valid,
+textarea.valid {
+  border-color: var(--color-success);
+}
+
+input[type="text"].valid:focus,
+textarea.valid:focus {
+  border-color: var(--color-success);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
 }
 
 /* Remove tap highlight on all touch elements */
@@ -248,15 +274,8 @@ button {
   font-weight: var(--font-medium);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
-  transition: var(--transition-all-fast);
+  transition: all var(--transition-normal) var(--ease-out);
   box-shadow: var(--shadow-sm);
-}
-
-/* Touch feedback for all devices */
-button:active {
-  background: var(--text-primary);
-  transform: translateY(1px);
-  box-shadow: var(--shadow-xs);
 }
 
 /* Hover only for devices with hover capability */
@@ -265,8 +284,43 @@ button:active {
     background: var(--border-focus);
     border-color: var(--border-focus);
     box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
   }
+}
+
+/* Touch feedback for all devices */
+button:active {
+  background: var(--text-primary);
+  transform: translateY(0px);
+  box-shadow: var(--shadow-xs);
+  transition: all var(--transition-fast) var(--ease-in);
+}
+
+/* Disabled state */
+button:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+button:disabled:hover {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  transform: none;
+  box-shadow: none;
+}
+
+/* Success state with pulse animation */
+button.success {
+  background: var(--color-success);
+  border-color: var(--color-success);
+  animation: pulseGlow 0.6s var(--ease-out);
+}
+
+button.success:hover {
+  background: var(--color-success);
+  border-color: var(--color-success);
 }
 
 .output-section {
