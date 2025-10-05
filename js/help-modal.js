@@ -110,11 +110,38 @@ class HelpModal {
                 </section>
 
                 <section class="help-section">
+                    <h3>Combining Features for Power</h3>
+                    <p>Protocol Memory's strength is how features work together. Here's how to leverage combinations:</p>
+
+                    <div class="help-feature">
+                        <h4>Understanding the Layers</h4>
+                        <ul>
+                            <li><strong>Conversation Type:</strong> HOW the AI thinks (behavioral mode)</li>
+                            <li><strong>Contexts:</strong> WHAT the AI focuses on (domain knowledge)</li>
+                            <li><strong>Thinking Style:</strong> Your cognitive preferences</li>
+                            <li><strong>Commands:</strong> On-demand mode shifts</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-feature">
+                        <h4>Powerful Combinations</h4>
+                        <ul>
+                            <li><strong>Analytical + [!code-review]</strong> = Systematic code analysis with custom checklist</li>
+                            <li><strong>Creative + [!brainstorm]</strong> = Unrestricted idea generation in specific domain</li>
+                            <li><strong>Directive + [!execute]</strong> = Direct action on clear tasks</li>
+                            <li><strong>Supportive + [!mentor]</strong> = Patient guidance with domain expertise</li>
+                            <li><strong>Collaborative + [!research]</strong> = Joint exploration with methodology</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="help-section">
                     <h3>Pro Tips</h3>
                     <ul class="help-tips">
                         <li>Update your <strong>Current State</strong> before each conversation - AI adapts to your capacity</li>
                         <li>Use <strong>[!wrap]</strong> consistently to maintain continuity</li>
                         <li>Keep <strong>Seeds</strong> fresh - archive or delete completed items</li>
+                        <li>Combine <strong>Conversation Types + Contexts</strong> for specialized AI behavior</li>
                         <li>Create <strong>custom contexts</strong> for frequently used instructions</li>
                         <li>Start with one profile, add more when you need different AI relationships</li>
                         <li>Energy tracking becomes more valuable over time as patterns emerge</li>

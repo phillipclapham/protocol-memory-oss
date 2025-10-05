@@ -472,6 +472,25 @@ This creates true continuity - not just memory, but evolution.
 - Work continues seamlessly across sessions and devices
 - You maintain control through explicit guidelines
 
+### Energy-Aware Task Management
+
+Conversation seeds (tasks/questions/thoughts) can be tagged with energy requirements:
+- **[HIGH]**: Complex cognitive work, requires sharp mental state
+- **[MED]**: Moderate difficulty, standard mental capacity
+- **[LOW]**: Simple tasks, can do when tired
+
+When mental energy filtering is active, only tasks matching the user's current mental state appear. This helps tackle appropriate work for their energy level.
+
+### Conversation Seeds System
+
+Seeds are items that need attention in future conversations:
+- **Actions** (🔴⚪🔵): Tasks to complete - color indicates priority (red=high, white=normal, blue=low)
+- **Questions** (❓): Open questions to explore
+- **Thoughts** (💭): Notes, observations, ideas to develop
+- **Blocked** (🚫): Items waiting on external factors
+
+Seeds create conversation continuity - they persist across sessions and help ensure nothing gets lost between conversations.
+
 This is not a prompt generator - it's a cognitive operating system for human-AI collaboration.`;
     }
 
