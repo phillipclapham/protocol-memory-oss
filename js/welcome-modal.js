@@ -63,9 +63,9 @@ class WelcomeModal {
                 <div class="welcome-power-tip">
                     <p><strong>💡 Power Move:</strong> Combine features for specialized AI behavior</p>
                     <ul class="welcome-examples">
-                        <li><strong>Analytical</strong> mode + <code>[!code-review]</code> context = Systematic code analysis</li>
-                        <li><strong>Creative</strong> mode + <code>[!brainstorm]</code> context = Unrestricted idea generation</li>
-                        <li><strong>Supportive</strong> mode + <code>[!mentor]</code> context = Patient guidance with expertise</li>
+                        <li><strong>Analytical</strong> + <code>[!review]</code> = Systematic code/doc reviews</li>
+                        <li><strong>Creative</strong> + <code>[!brainstorm]</code> = Unrestricted ideation</li>
+                        <li><strong>Your Type</strong> + custom context = Build your own</li>
                     </ul>
                     <p class="welcome-hint">→ Conversation Types set HOW AI thinks, Contexts set WHAT it focuses on</p>
                 </div>

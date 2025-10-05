@@ -52,7 +52,7 @@ class HelpModal {
                         <h4>⚡ OPERATE</h4>
                         <p><strong>Seeds:</strong> Tasks and notes that grow into conversations. Use <code>!</code> for urgent, <code>?</code> for questions, <code>[blocked]</code> for blockers. Filter by energy level.</p>
                         <p><strong>Commands:</strong> View all available [!commands] you can use in your AI conversations</p>
-                        <p><strong>Contexts:</strong> Reusable context snippets you can inject with [!command] syntax. Create custom contexts for repeated needs.</p>
+                        <p><strong>Contexts:</strong> Two types - Reference contexts (auto-included in prompts) and Command contexts (activated with [!command] syntax). Create custom contexts for repeated needs.</p>
                     </div>
                     <div class="help-mode">
                         <h4>🤝 RELATE</h4>
@@ -77,12 +77,12 @@ class HelpModal {
 
                     <div class="help-feature">
                         <h4>Context System</h4>
-                        <p>Create reusable context snippets you can inject into prompts:</p>
+                        <p>Two types of reusable contexts:</p>
                         <ul>
-                            <li>Define contexts with unique names (e.g., "project_alpha")</li>
-                            <li>Inject with <code>[!context_name]</code> in any text field</li>
+                            <li><strong>Reference:</strong> Always included in prompts (project info, guidelines, background)</li>
+                            <li><strong>Command:</strong> Activate on-demand with <code>[!command]</code> syntax (workflows, checklists)</li>
                             <li>19 built-in templates across 5 categories</li>
-                            <li>Perfect for repeated instructions or project details</li>
+                            <li>Create custom contexts for your specific needs</li>
                         </ul>
                     </div>
 
@@ -124,14 +124,15 @@ class HelpModal {
                     </div>
 
                     <div class="help-feature">
-                        <h4>Powerful Combinations</h4>
+                        <h4>Powerful Combinations (Examples)</h4>
                         <ul>
-                            <li><strong>Analytical + [!code-review]</strong> = Systematic code analysis with custom checklist</li>
-                            <li><strong>Creative + [!brainstorm]</strong> = Unrestricted idea generation in specific domain</li>
-                            <li><strong>Directive + [!execute]</strong> = Direct action on clear tasks</li>
-                            <li><strong>Supportive + [!mentor]</strong> = Patient guidance with domain expertise</li>
-                            <li><strong>Collaborative + [!research]</strong> = Joint exploration with methodology</li>
+                            <li><strong>Analytical + [!review]</strong> = Systematic code/document review</li>
+                            <li><strong>Creative + [!brainstorm]</strong> = Unrestricted ideation session</li>
+                            <li><strong>Directive + [!decision]</strong> = Fast decision-making framework</li>
+                            <li><strong>Analytical + [!debug]</strong> = Methodical troubleshooting</li>
+                            <li><strong>Your Type + custom context</strong> = Build your own combinations</li>
                         </ul>
+                        <p style="margin-top: 0.5rem; font-size: 14px; color: #6b7280; font-style: italic;">→ Create custom contexts in the Contexts tab to build specialized workflows</p>
                     </div>
                 </section>
 
