@@ -867,8 +867,19 @@ Format: [!observation] Pattern type: Specific observation with concrete details 
 - For simple observations, use [!observation] blocks
 - For other updates, provide JSON in a code block
 - All formats will be parsed and applied to the user's profile automatically
+`;
 
-*Adapt your behavior based on the active contexts and user preferences above.*`;
+        // Add context window monitoring instructions if enabled
+        if (data.settings.contextWindowMonitoring) {
+            prompt += `\n### Context Window Monitoring\n\n`;
+            prompt += `You should actively monitor your context window usage throughout this conversation:\n`;
+            prompt += `- Report when you reach **50% capacity**: "Context window: ~50% - still plenty of room"\n`;
+            prompt += `- Report when you reach **75% capacity**: "Context window: ~75% - consider wrapping soon"\n`;
+            prompt += `- Report when you reach **90% capacity**: "Context window: ~90% - should wrap this session"\n`;
+            prompt += `- Suggest using continuation prompts or [!wrap] to manage context when approaching limits\n`;
+        }
+
+        prompt += `\n*Adapt your behavior based on the active contexts and user preferences above.*`;
 
         // Apply AI platform formatting
         const formattedPrompt = this.formatForAIPlatform(prompt);
