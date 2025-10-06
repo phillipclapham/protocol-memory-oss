@@ -1177,19 +1177,48 @@ Built by Adaptive Human | adapthuman.com`);
     }
 
 
-    // Update status message
+    // Update status message with smart toast system
     updateStatus(message) {
         const statusElement = document.getElementById('status');
-        if (statusElement) {
-            statusElement.textContent = `Status: ${message}`;
+        if (!statusElement) return;
 
-            // Clear status after 3 seconds for non-error messages
-            if (!message.toLowerCase().includes('error') && !message.toLowerCase().includes('failed')) {
-                setTimeout(() => {
-                    statusElement.textContent = '';
-                }, 3000);
-            }
+        // Skip "Ready" messages - toast should be hidden by default
+        if (message === 'Ready' || message.toLowerCase() === 'ready') {
+            statusElement.classList.remove('active', 'syncing', 'success', 'error');
+            statusElement.textContent = '';
+            return;
         }
+
+        // Set message (remove "Status:" prefix if present)
+        statusElement.textContent = message.replace(/^Status:\s*/i, '');
+
+        // Determine toast type and apply appropriate classes
+        const isError = message.toLowerCase().includes('error') || message.toLowerCase().includes('failed');
+        const isSyncing = message.toLowerCase().includes('sync') || message.toLowerCase().includes('saving');
+        const isSuccess = message.toLowerCase().includes('saved') || message.toLowerCase().includes('success');
+
+        // Reset all state classes
+        statusElement.classList.remove('syncing', 'success', 'error');
+
+        // Add appropriate state class
+        if (isError) {
+            statusElement.classList.add('error');
+        } else if (isSyncing) {
+            statusElement.classList.add('syncing');
+        } else if (isSuccess) {
+            statusElement.classList.add('success');
+        }
+
+        // Show the toast
+        statusElement.classList.add('active');
+
+        // Auto-dismiss after delay (errors stay longer)
+        const dismissDelay = isError ? 5000 : 2000;
+        if (this.statusTimeout) clearTimeout(this.statusTimeout);
+
+        this.statusTimeout = setTimeout(() => {
+            statusElement.classList.remove('active', 'syncing', 'success', 'error');
+        }, dismissDelay);
     }
 
     // Initialize profile creation modal

@@ -51,7 +51,11 @@
 #mode-relate:checked ~ .mode-container .mode-btn[for="mode-relate"] {
   background: var(--border-focus);
   color: var(--bg-secondary);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    0 0 0 1px rgba(74, 158, 255, 0.3),
+    0 4px 12px rgba(74, 158, 255, 0.15),
+    var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 /* Sub-tab navigation */
@@ -122,7 +126,11 @@
   color: var(--bg-secondary);
   border-color: var(--border-focus);
   font-weight: var(--font-semibold);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    0 0 0 1px rgba(74, 158, 255, 0.3),
+    0 2px 8px rgba(74, 158, 255, 0.15),
+    var(--shadow-md);
+  transform: translateY(-0.5px);
 }
 
 .tab-panels {

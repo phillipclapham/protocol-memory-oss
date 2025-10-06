@@ -42,6 +42,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  transition: background var(--transition-slow) ease, border-color var(--transition-slow) ease;
 }
 
 .demo-badge {
@@ -119,6 +120,7 @@
   padding: var(--space-3) var(--space-8);
   border-bottom: var(--border-width) solid var(--auth-user-border);
   min-height: 56px; /* Ensure consistent height */
+  transition: background var(--transition-slow) ease, border-color var(--transition-slow) ease;
 }
 
 .user-info {
@@ -169,6 +171,12 @@
 .sign-out-button:hover {
   background: var(--auth-user-border);
   color: var(--bg-secondary);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.sign-out-button:active {
+  transform: translateY(0);
 }
 
 /* Responsive Design - Hide email/sync before they get pinched */
