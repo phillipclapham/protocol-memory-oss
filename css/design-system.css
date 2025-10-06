@@ -53,9 +53,9 @@
   --auth-demo-bg: #fef3c7;
   --auth-demo-border: #f59e0b;
   --auth-demo-text: #92400e;
-  --auth-user-bg: #d1fae5;
-  --auth-user-border: #10b981;
-  --auth-user-text: #15803d;
+  --auth-user-bg: rgba(0, 0, 0, 0.03);
+  --auth-user-border: #4a9eff;
+  --auth-user-text: #374151;
 
   /* Special colors */
   --overlay-bg: rgba(0, 0, 0, 0.7);
@@ -254,12 +254,12 @@ body.dark-mode {
   --border-focus: #4a9eff;
 
   /* Auth bar colors (dark mode variants) */
-  --auth-demo-bg: rgba(251, 191, 36, 0.08);
-  --auth-demo-border: rgba(251, 191, 36, 0.25);
+  --auth-demo-bg: #1a1d29;
+  --auth-demo-border: rgba(251, 191, 36, 0.3);
   --auth-demo-text: #fbbf24;
-  --auth-user-bg: rgba(74, 158, 255, 0.08);
-  --auth-user-border: rgba(74, 158, 255, 0.25);
-  --auth-user-text: #93c5fd;
+  --auth-user-bg: #1a1d29;
+  --auth-user-border: rgba(74, 158, 255, 0.4);
+  --auth-user-text: #d1d5db;
 
   /* Special colors */
   --overlay-bg: rgba(0, 0, 0, 0.8);

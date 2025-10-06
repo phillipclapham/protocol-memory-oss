@@ -12,6 +12,8 @@
   z-index: 1000;
   font-family: "Plus Jakarta Sans", sans-serif;
   transition: var(--transition-all-slow);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* Brand Title */
