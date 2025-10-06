@@ -454,7 +454,7 @@ class PublicProfilesManager {
     }
 }
 
-// Initialize global instance
-window.publicProfilesManager = new PublicProfilesManager();
+// Export class to window (App will instantiate)
+window.PublicProfilesManager = PublicProfilesManager;
 
 console.log('🌐 PublicProfilesManager loaded');
