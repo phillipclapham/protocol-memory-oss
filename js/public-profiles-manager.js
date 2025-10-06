@@ -1,0 +1,460 @@
+// Protocol Memory - Public Profiles Manager
+// Session 21a: Database & Backend Core
+// Handles public profile visibility and field-level privacy controls
+
+class PublicProfilesManager {
+    constructor() {
+        this.supabase = null;
+        this.session = null;
+        this.profileManager = null;
+
+        // Initialize when Supabase is available
+        this.initSupabase();
+    }
+
+    // Initialize Supabase client
+    initSupabase() {
+        if (typeof window.supabase !== 'undefined') {
+            this.supabase = window.supabase;
+            console.log('🌐 PublicProfilesManager: Supabase initialized');
+        }
+    }
+
+    // Set authentication session
+    setSession(session) {
+        this.session = session;
+    }
+
+    // Set reference to profile manager
+    setProfileManager(profileManager) {
+        this.profileManager = profileManager;
+    }
+
+    // Check if user is authenticated
+    isAuthenticated() {
+        return !!(this.session?.user?.id);
+    }
+
+    // ========================================================================
+    // PUBLIC PROFILE TOGGLE
+    // ========================================================================
+
+    /**
+     * Toggle profile public/private
+     * Enforces one public profile per user (others become private automatically)
+     *
+     * @param {string} profileId - UUID of profile to toggle
+     * @param {boolean} isPublic - Make public (true) or private (false)
+     * @returns {Promise<{success: boolean, error?: string}>}
+     */
+    async togglePublic(profileId, isPublic) {
+        if (!this.isAuthenticated()) {
+            return { success: false, error: 'Must be authenticated to modify public profiles' };
+        }
+
+        if (!this.supabase) {
+            return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        try {
+            // If making this profile public, first make all other user's profiles private
+            // (Enforces one public profile per user at application level)
+            if (isPublic) {
+                const { error: clearError } = await this.supabase
+                    .from('profiles')
+                    .update({ is_public: false })
+                    .eq('user_id', this.session.user.id)
+                    .neq('id', profileId);
+
+                if (clearError) {
+                    console.error('⚠️ Failed to clear other public profiles:', clearError);
+                }
+            }
+
+            // Toggle the target profile
+            const { data, error } = await this.supabase
+                .from('profiles')
+                .update({ is_public: isPublic })
+                .eq('id', profileId)
+                .eq('user_id', this.session.user.id) // Security: only owner can modify
+                .select()
+                .single();
+
+            if (error) {
+                console.error('❌ PublicProfiles: Toggle failed:', error);
+                return { success: false, error: error.message };
+            }
+
+            console.log(`✅ Profile ${isPublic ? 'published' : 'unpublished'}:`, data.name);
+            return { success: true, data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Toggle exception:', e);
+            return { success: false, error: e.message };
+        }
+    }
+
+    // ========================================================================
+    // PUBLIC USERNAME
+    // ========================================================================
+
+    /**
+     * Check if username is available
+     *
+     * @param {string} username - Username to check
+     * @returns {Promise<{available: boolean, error?: string}>}
+     */
+    async checkUsernameAvailable(username) {
+        if (!this.supabase) {
+            return { available: false, error: 'Cloud connection unavailable' };
+        }
+
+        // Validate username format
+        const validation = this.validateUsername(username);
+        if (!validation.valid) {
+            return { available: false, error: validation.error };
+        }
+
+        try {
+            // Call database function to check availability
+            const { data, error } = await this.supabase
+                .rpc('is_username_available', { username });
+
+            if (error) {
+                console.error('❌ PublicProfiles: Username check failed:', error);
+                return { available: false, error: error.message };
+            }
+
+            return { available: data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Username check exception:', e);
+            return { available: false, error: e.message };
+        }
+    }
+
+    /**
+     * Validate username format (client-side)
+     *
+     * @param {string} username - Username to validate
+     * @returns {object} {valid: boolean, error?: string}
+     */
+    validateUsername(username) {
+        if (!username || username.trim().length === 0) {
+            return { valid: false, error: 'Username cannot be empty' };
+        }
+
+        if (username.length < 3) {
+            return { valid: false, error: 'Username must be at least 3 characters' };
+        }
+
+        if (username.length > 50) {
+            return { valid: false, error: 'Username must be 50 characters or less' };
+        }
+
+        // Only allow alphanumeric, hyphens, underscores
+        if (!/^[a-zA-Z0-9_-]+$/.test(username)) {
+            return { valid: false, error: 'Username can only contain letters, numbers, hyphens, and underscores' };
+        }
+
+        return { valid: true };
+    }
+
+    /**
+     * Set public username for profile
+     *
+     * @param {string} profileId - UUID of profile
+     * @param {string} username - Desired username
+     * @returns {Promise<{success: boolean, error?: string}>}
+     */
+    async setPublicUsername(profileId, username) {
+        if (!this.isAuthenticated()) {
+            return { success: false, error: 'Must be authenticated to set public username' };
+        }
+
+        if (!this.supabase) {
+            return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        // Validate username format
+        const validation = this.validateUsername(username);
+        if (!validation.valid) {
+            return { success: false, error: validation.error };
+        }
+
+        // Check availability
+        const availability = await this.checkUsernameAvailable(username);
+        if (!availability.available) {
+            return { success: false, error: availability.error || 'Username already taken' };
+        }
+
+        try {
+            const { data, error } = await this.supabase
+                .from('profiles')
+                .update({ public_username: username.toLowerCase() }) // Store lowercase
+                .eq('id', profileId)
+                .eq('user_id', this.session.user.id) // Security: only owner can modify
+                .select()
+                .single();
+
+            if (error) {
+                console.error('❌ PublicProfiles: Set username failed:', error);
+                return { success: false, error: error.message };
+            }
+
+            console.log('✅ Public username set:', username);
+            return { success: true, data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Set username exception:', e);
+            return { success: false, error: e.message };
+        }
+    }
+
+    // ========================================================================
+    // PUBLIC FIELDS (Privacy Controls)
+    // ========================================================================
+
+    /**
+     * Update public fields for profile (field-level privacy controls)
+     *
+     * @param {string} profileId - UUID of profile
+     * @param {object} fields - Public fields object
+     * @returns {Promise<{success: boolean, error?: string}>}
+     */
+    async updatePublicFields(profileId, fields) {
+        if (!this.isAuthenticated()) {
+            return { success: false, error: 'Must be authenticated to modify public fields' };
+        }
+
+        if (!this.supabase) {
+            return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        try {
+            const { data, error } = await this.supabase
+                .from('profiles')
+                .update({ public_fields: fields })
+                .eq('id', profileId)
+                .eq('user_id', this.session.user.id) // Security: only owner can modify
+                .select()
+                .single();
+
+            if (error) {
+                console.error('❌ PublicProfiles: Update fields failed:', error);
+                return { success: false, error: error.message };
+            }
+
+            console.log('✅ Public fields updated');
+            return { success: true, data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Update fields exception:', e);
+            return { success: false, error: e.message };
+        }
+    }
+
+    /**
+     * Set custom bio for public profile
+     *
+     * @param {string} profileId - UUID of profile
+     * @param {string} bio - Custom bio text
+     * @returns {Promise<{success: boolean, error?: string}>}
+     */
+    async setCustomBio(profileId, bio) {
+        if (!this.isAuthenticated()) {
+            return { success: false, error: 'Must be authenticated to set custom bio' };
+        }
+
+        if (!this.supabase) {
+            return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        try {
+            const { data, error } = await this.supabase
+                .from('profiles')
+                .update({ custom_bio: bio })
+                .eq('id', profileId)
+                .eq('user_id', this.session.user.id) // Security: only owner can modify
+                .select()
+                .single();
+
+            if (error) {
+                console.error('❌ PublicProfiles: Set bio failed:', error);
+                return { success: false, error: error.message };
+            }
+
+            console.log('✅ Custom bio updated');
+            return { success: true, data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Set bio exception:', e);
+            return { success: false, error: e.message };
+        }
+    }
+
+    // ========================================================================
+    // GET PUBLIC PROFILE (Read-only)
+    // ========================================================================
+
+    /**
+     * Get public profile by username (read-only, no auth required)
+     *
+     * @param {string} username - Public username to fetch
+     * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+     */
+    async getPublicProfile(username) {
+        if (!this.supabase) {
+            return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        try {
+            // Call database function (enforces is_public = true check)
+            const { data, error } = await this.supabase
+                .rpc('get_public_profile_by_username', { username: username.toLowerCase() });
+
+            if (error) {
+                console.error('❌ PublicProfiles: Get profile failed:', error);
+                return { success: false, error: error.message };
+            }
+
+            if (!data || data.length === 0) {
+                return { success: false, error: 'Profile not found or not public' };
+            }
+
+            console.log('✅ Public profile retrieved:', username);
+            return { success: true, data: data[0] };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Get profile exception:', e);
+            return { success: false, error: e.message };
+        }
+    }
+
+    /**
+     * Get public profile data for current user's public profile
+     *
+     * @returns {Promise<{success: boolean, data?: object, error?: string}>}
+     */
+    async getMyPublicProfile() {
+        if (!this.isAuthenticated()) {
+            return { success: false, error: 'Must be authenticated' };
+        }
+
+        if (!this.supabase) {
+            return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        try {
+            const { data, error } = await this.supabase
+                .from('profiles')
+                .select('id, name, is_public, public_username, public_fields, custom_bio')
+                .eq('user_id', this.session.user.id)
+                .eq('is_public', true)
+                .maybeSingle(); // Returns null if no public profile, doesn't error
+
+            if (error) {
+                console.error('❌ PublicProfiles: Get my public profile failed:', error);
+                return { success: false, error: error.message };
+            }
+
+            if (!data) {
+                return { success: true, data: null }; // No public profile set
+            }
+
+            return { success: true, data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Get my public profile exception:', e);
+            return { success: false, error: e.message };
+        }
+    }
+
+    // ========================================================================
+    // HELPER METHODS
+    // ========================================================================
+
+    /**
+     * Build public fields object from profile data
+     * Maps internal profile data to public-facing structure
+     *
+     * @param {object} profileData - Full profile data from storage
+     * @param {object} selectedFields - Which fields to include {current_state: true, about: true, ...}
+     * @returns {object} Public fields object
+     */
+    buildPublicFields(profileData, selectedFields = {}) {
+        const publicFields = {};
+
+        // Current State
+        if (selectedFields.current_state && profileData.current_state) {
+            publicFields.current_state = {
+                focus: profileData.current_state.focus || '',
+                energy: profileData.current_state.energy || { display: 'Unknown' },
+                location: profileData.current_state.location || '',
+                availability: profileData.current_state.availability || ''
+            };
+        }
+
+        // About
+        if (selectedFields.about && profileData.identity) {
+            publicFields.about = {
+                tagline: profileData.identity.tagline || '',
+                current_work: profileData.identity.current_work || '',
+                role: profileData.identity.role || ''
+            };
+        }
+
+        // Recent Activity
+        if (selectedFields.recent_activity) {
+            publicFields.recent_activity = {
+                last_updated: new Date().toISOString(),
+                active_projects: this.extractActiveProjects(profileData)
+            };
+        }
+
+        return publicFields;
+    }
+
+    /**
+     * Extract active projects from profile data
+     *
+     * @param {object} profileData - Full profile data
+     * @returns {Array<string>} Active project names
+     */
+    extractActiveProjects(profileData) {
+        const projects = [];
+
+        // Extract from current state focus
+        if (profileData.current_state?.focus) {
+            projects.push(profileData.current_state.focus);
+        }
+
+        // Extract from conversation seeds (active, high priority)
+        if (profileData.conversation_seeds?.length > 0) {
+            const activeSeeds = profileData.conversation_seeds
+                .filter(seed => seed.status === 'active' && seed.priority === 'high')
+                .slice(0, 3) // Top 3
+                .map(seed => seed.title);
+
+            projects.push(...activeSeeds);
+        }
+
+        return projects;
+    }
+
+    /**
+     * Generate public profile URL
+     *
+     * @param {string} username - Public username
+     * @returns {string} Full URL to public profile
+     */
+    getPublicProfileUrl(username) {
+        const baseUrl = window.location.origin;
+        return `${baseUrl}/u/${username}`;
+    }
+}
+
+// Initialize global instance
+window.publicProfilesManager = new PublicProfilesManager();
+
+console.log('🌐 PublicProfilesManager loaded');

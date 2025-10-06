@@ -5,9 +5,11 @@ class App {
         // Initialize modules
         this.storage = new window.ProtocolStorageManager();
         this.profileManager = new window.ProfileManager();
+        this.publicProfilesManager = new window.PublicProfilesManager();
 
-        // Connect profile manager to storage manager
+        // Connect managers
         this.profileManager.setStorageManager(this.storage);
+        this.publicProfilesManager.setProfileManager(this.profileManager);
 
         // Ensure storage data is available before initializing prompt engine
         if (!this.storage.data || Object.keys(this.storage.data).length === 0) {
@@ -911,6 +913,7 @@ Built by Adaptive Human | adapthuman.com`);
             if (session) {
                 // User is already authenticated, initialize profiles first
                 this.profileManager.setSession(session);
+                this.publicProfilesManager.setSession(session);
 
                 // Initialize profiles for user BEFORE setting cloud mode
                 const profileInitialized = await this.profileManager.initializeForUser();
@@ -966,6 +969,7 @@ Built by Adaptive Human | adapthuman.com`);
 
                         // Initialize profile manager with session
                         this.profileManager.setSession(session);
+                        this.publicProfilesManager.setSession(session);
 
                         // Initialize profiles BEFORE setting cloud mode
                         const profileInitialized = await this.profileManager.initializeForUser();
@@ -1045,6 +1049,7 @@ Built by Adaptive Human | adapthuman.com`);
 
                     // Switch to demo mode
                     this.profileManager.setSession(null);
+                    this.publicProfilesManager.setSession(null);
                     this.storage.setMode('demo', null);
 
                     // Set storage to demo profile and load demo data
