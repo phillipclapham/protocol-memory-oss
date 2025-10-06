@@ -3,27 +3,6 @@
  * Beautiful interface for managing profiles
  */
 
-/* Keyboard Shortcut Indicators */
-.profile-shortcut {
-  position: absolute;
-  right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 2px 6px;
-  background: rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-  font-size: 11px;
-  font-family: 'Courier New', monospace;
-  color: #4b5563;
-  font-weight: var(--font-medium);
-  opacity: var(--opacity-hover);
-  transition: opacity 0.2s ease;
-}
-
-.profile-item:hover .profile-shortcut {
-  opacity: 1;
-}
 
 /* Profile switching animation */
 .profile-button.switching {
@@ -88,7 +67,7 @@
   font-weight: var(--font-medium);
   cursor: pointer;
   transition: var(--transition-all-normal);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 .btn-import:hover {
@@ -119,7 +98,7 @@
   font-weight: var(--font-medium);
   cursor: pointer;
   transition: var(--transition-all-normal);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 .btn-file-select:hover {
@@ -146,7 +125,7 @@
   font-weight: 600;
   color: #4b5563;
   margin-bottom: 16px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 .import-preview-content {
@@ -204,7 +183,7 @@
   font-weight: 600;
   color: #4b5563;
   margin-bottom: 8px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 #import-profile-name {
@@ -213,7 +192,7 @@
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-lg);
   font-size: var(--text-base);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
   transition: var(--transition-all-normal);
 }
 
@@ -239,7 +218,7 @@
   border-top: 1px solid #d1d5db;
   color: var(--text-tertiary);
   font-size: var(--text-base);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
   text-align: left;
   cursor: pointer;
   transition: var(--transition-all-normal);
@@ -345,7 +324,7 @@
   font-size: 12px;
   cursor: pointer;
   transition: var(--transition-all-normal);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 .profile-action-btn:hover {
@@ -389,7 +368,7 @@
   font-weight: 600;
   color: #4b5563;
   margin-bottom: 12px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 .profile-edit-section .form-group {
@@ -402,7 +381,7 @@
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-lg);
   font-size: var(--text-base);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
   transition: var(--transition-all-normal);
 }
 
@@ -486,7 +465,7 @@
   font-weight: var(--font-medium);
   cursor: pointer;
   transition: var(--transition-all-normal);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-body);
 }
 
 .btn-danger:hover {

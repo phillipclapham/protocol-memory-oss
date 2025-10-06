@@ -1360,15 +1360,9 @@ Built by Adaptive Human | adapthuman.com`);
                 const avatarClass = `profile-item-avatar ${profile.type}`;
                 const itemClass = `profile-item ${profile.type} ${isActive ? 'active' : ''}`;
 
-                // Show keyboard shortcut for first 9 profiles
-                const shortcutNumber = index < 9 ? (index + 1) : null;
-                const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-                const modifierKey = isMac ? '⌘' : 'Ctrl';
-
                 return `
                     <button class="${itemClass}"
-                            onclick="window.ProtocolMemoryApp.switchToProfile('${profile.id}')"
-                            title="${shortcutNumber ? `${modifierKey}+${shortcutNumber}` : ''}">
+                            onclick="window.ProtocolMemoryApp.switchToProfile('${profile.id}')">
                         <div class="${avatarClass}" style="background-color: ${profile.avatar_color}">
                             ${this.getProfileIcon(profile.avatar_icon)}
                         </div>
@@ -1376,7 +1370,6 @@ Built by Adaptive Human | adapthuman.com`);
                             <div class="profile-item-name">${profile.name}</div>
                             <div class="profile-item-type">${this.formatProfileType(profile.type)}</div>
                         </div>
-                        ${shortcutNumber ? `<span class="profile-shortcut">${modifierKey}${shortcutNumber}</span>` : ''}
                     </button>
                 `;
             }).join('');

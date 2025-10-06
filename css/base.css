@@ -259,6 +259,14 @@ select:focus {
   transform: translateY(-1px);
 }
 
+/* Helper text below form elements */
+.cognitive-mode-description {
+  margin-top: 5px;
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  line-height: var(--line-normal);
+}
+
 /* Placeholder styling */
 input[type="text"]::placeholder,
 textarea::placeholder {
