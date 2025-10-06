@@ -351,13 +351,17 @@
     background: var(--bg-secondary);
     border: var(--border-width) solid var(--border-light);
     border-radius: var(--radius-lg);
-    transition: all 0.15s ease;
+    transition: all var(--transition-normal) var(--ease-out);
     position: relative;
+    cursor: pointer;
 }
 
-.context-item:hover {
-    border-color: var(--border-dark);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+@media (hover: hover) {
+    .context-item:hover {
+        border-color: var(--accent-color);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
+    }
 }
 
 /* Locked Template Styles */
@@ -510,8 +514,29 @@
 /* Empty State */
 .empty-state {
     text-align: center;
-    padding: 60px 20px;
+    padding: var(--space-16) var(--space-8);
     color: var(--text-tertiary);
+}
+
+.empty-state .empty-icon {
+    font-size: 48px;
+    margin-bottom: var(--space-4);
+    opacity: 0.5;
+    display: block;
+}
+
+.empty-state .empty-title {
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--text-secondary);
+    margin: 0 0 var(--space-2) 0;
+}
+
+.empty-state .empty-description {
+    margin: 0 0 var(--space-6) 0;
+    font-size: var(--text-base);
+    color: var(--text-tertiary);
+    line-height: var(--line-relaxed);
 }
 
 .empty-state p {
@@ -520,20 +545,23 @@
 }
 
 .empty-state .btn-secondary {
-    padding: 10px 24px;
-    background: var(--bg-secondary);
-    color: var(--border-focus);
-    border: 2px solid var(--border-focus);
+    padding: var(--space-3) var(--space-6);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: var(--border-width) solid var(--border-color);
     border-radius: var(--radius-md);
-    font-size: var(--text-base);
+    font-size: var(--text-sm);
     font-weight: var(--font-medium);
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all var(--transition-normal) var(--ease-out);
 }
 
 .empty-state .btn-secondary:hover {
-    background: var(--border-focus);
+    background: var(--accent-color);
     color: var(--bg-secondary);
+    border-color: var(--accent-color);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
 }
 
 /* Error Messages */

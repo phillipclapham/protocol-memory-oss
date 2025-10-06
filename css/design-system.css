@@ -16,6 +16,16 @@
   --color-accent: #4a9eff;
   --color-accent-hover: #3a8edf;
 
+  /* Legacy aliases (for backward compatibility) */
+  --accent-color: var(--color-accent);
+  --accent-hover: var(--color-accent-hover);
+  --accent-color-faint: rgba(74, 158, 255, 0.1);
+  --card-bg: var(--bg-secondary);
+  --input-bg: var(--bg-secondary);
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --danger-color: var(--color-error);
+
   /* Status colors */
   --color-success: #10b981;
   --color-error: #ef4444;
@@ -209,6 +219,16 @@ body.dark-mode {
   /* Accent colors (same as light mode) */
   --color-accent: #4a9eff;
   --color-accent-hover: #5aa9ff;
+
+  /* Legacy aliases (for backward compatibility) */
+  --accent-color: var(--color-accent);
+  --accent-hover: var(--color-accent-hover);
+  --accent-color-faint: rgba(74, 158, 255, 0.15);
+  --card-bg: var(--bg-secondary);
+  --input-bg: var(--bg-secondary);
+  --success-color: var(--color-success);
+  --warning-color: var(--color-warning);
+  --danger-color: var(--color-error);
 
   /* Status colors (adjusted for dark backgrounds) */
   --color-success: #10b981;

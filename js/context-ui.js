@@ -401,12 +401,19 @@ class ContextUI {
             : this.filteredContexts;
 
         if (this.filteredContexts.length === 0) {
+            // Check if we're filtering or truly empty
+            const isFiltered = this.elements.searchInput?.value ||
+                              (this.elements.typeFilter?.value && this.elements.typeFilter.value !== 'all');
+
             this.elements.list.innerHTML = `
                 <div class="empty-state">
-                    <p>No contexts found</p>
-                    <button class="btn-secondary">
-                        Create your first context
-                    </button>
+                    <span class="empty-icon">${isFiltered ? '🔍' : '📝'}</span>
+                    <h3 class="empty-title">${isFiltered ? 'No matching contexts' : 'No contexts yet'}</h3>
+                    <p class="empty-description">${isFiltered
+                        ? 'Try adjusting your search or filter to find what you\'re looking for.'
+                        : 'Contexts are reusable snippets you can inject into prompts. Create your first context to get started.'
+                    }</p>
+                    ${!isFiltered ? '<button class="btn-secondary">Create your first context</button>' : ''}
                 </div>
             `;
             return;

@@ -309,6 +309,39 @@ class ConversationSeedsUI {
         this.renderSeeds();
     }
 
+    getEmptyStateMessage() {
+        // Return different messages based on active filter
+        const messages = {
+            all: {
+                icon: '🌱',
+                title: 'No seeds yet',
+                description: 'Seeds help you track tasks, questions, and thoughts. Use the quick add above to create your first seed.'
+            },
+            actions: {
+                icon: '✓',
+                title: 'No action seeds',
+                description: 'Action seeds track things you need to do. Create one to get started.'
+            },
+            questions: {
+                icon: '?',
+                title: 'No question seeds',
+                description: 'Question seeds capture things you want to explore. Add one to begin your inquiry.'
+            },
+            thoughts: {
+                icon: '💭',
+                title: 'No thought seeds',
+                description: 'Thought seeds preserve ideas and insights. Record your first thought.'
+            },
+            blocked: {
+                icon: '🚧',
+                title: 'No blocked seeds',
+                description: 'When seeds get stuck, mark them blocked. Nothing is blocked right now - nice work!'
+            }
+        };
+
+        return messages[this.currentFilter] || messages.all;
+    }
+
     loadSeeds() {
         if (!this.seedsManager) return;
 
@@ -357,9 +390,12 @@ class ConversationSeedsUI {
         }
 
         if (seeds.length === 0) {
+            const emptyMessage = this.getEmptyStateMessage();
             this.elements.list.innerHTML = `
                 <div class="empty-state">
-                    <p>No seeds yet. Start by adding one above!</p>
+                    <span class="empty-icon">${emptyMessage.icon}</span>
+                    <h3 class="empty-title">${emptyMessage.title}</h3>
+                    <p class="empty-description">${emptyMessage.description}</p>
                 </div>
             `;
             return;

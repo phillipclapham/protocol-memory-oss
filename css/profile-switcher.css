@@ -115,17 +115,23 @@
   padding: var(--space-2) var(--space-4);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all var(--transition-fast) var(--ease-out);
+  transition: all var(--transition-normal) var(--ease-out);
   border: none;
   background: none;
   width: 100%;
   text-align: left;
   font-size: var(--text-base);
+  border-radius: var(--radius-md);
+  margin: 0 var(--space-2);
+  width: calc(100% - var(--space-4));
 }
 
-.profile-item:hover {
-  background: var(--bg-hover);
-  transform: translateX(3px);
+@media (hover: hover) {
+  .profile-item:hover {
+    background: var(--bg-hover);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-sm);
+  }
 }
 
 .profile-item.active {
