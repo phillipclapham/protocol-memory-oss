@@ -258,7 +258,7 @@
 .create-seed-btn {
     width: 100%;
     padding: 12px;
-    margin-top: 20px;
+    margin: 20px 0;
     background: transparent;
     border: 2px dashed var(--border-color);
     border-radius: var(--radius-lg);
