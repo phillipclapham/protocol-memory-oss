@@ -283,12 +283,14 @@
     transition: var(--transition-all-normal);
     border: none;
     font-family: "Plus Jakarta Sans", sans-serif;
-    background: var(--text-primary);
+    background: var(--color-accent);
     color: var(--bg-secondary);
 }
 
 .help-close-btn:hover {
-    background: #374151;
+    background: var(--color-accent-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px var(--accent-color-faint);
 }
 
 /* Dark mode */

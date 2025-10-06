@@ -67,8 +67,9 @@
 }
 
 .filter-pill:hover {
-    border-color: var(--accent-color);
-    color: var(--accent-color);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--bg-secondary);
 }
 
 .filter-pill.active {
