@@ -190,8 +190,8 @@ input[type="checkbox"] {
   color: var(--bg-secondary);
   border-color: var(--border-focus);
   box-shadow:
-    0 0 0 1px rgba(74, 158, 255, 0.3),
-    0 2px 6px rgba(74, 158, 255, 0.15);
+    0 0 0 1px var(--accent-color-faint),
+    0 2px 6px var(--accent-color-faint);
 }
 
 .energy-btn:active {
@@ -281,9 +281,9 @@ textarea:focus::placeholder {
 
 button {
   padding: 14px var(--space-6);
-  background: var(--text-primary);
+  background: var(--color-accent);
   color: var(--bg-secondary);
-  border: var(--border-width) solid var(--text-primary);
+  border: var(--border-width) solid var(--color-accent);
   border-radius: var(--radius-sm);
   cursor: pointer;
   font-family: inherit;
@@ -298,11 +298,11 @@ button {
 /* Hover only for devices with hover capability */
 @media (hover: hover) {
   button:hover {
-    background: var(--border-focus);
-    border-color: var(--border-focus);
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
     box-shadow:
-      0 0 0 1px rgba(74, 158, 255, 0.3),
-      0 4px 12px rgba(74, 158, 255, 0.15),
+      0 0 0 1px var(--accent-color-faint),
+      0 4px 12px var(--accent-color-faint),
       var(--shadow-md);
     transform: translateY(-2px);
   }
@@ -310,7 +310,7 @@ button {
 
 /* Touch feedback for all devices */
 button:active {
-  background: var(--text-primary);
+  background: var(--color-accent);
   transform: translateY(0px);
   box-shadow: var(--shadow-xs);
   transition: all var(--transition-fast) var(--ease-in);
@@ -325,8 +325,8 @@ button:disabled {
 }
 
 button:disabled:hover {
-  background: var(--text-primary);
-  border-color: var(--text-primary);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
   transform: none;
   box-shadow: none;
 }

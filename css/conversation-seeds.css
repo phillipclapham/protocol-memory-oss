@@ -72,8 +72,8 @@
 }
 
 .filter-pill.active {
-    background: #000;
-    border-color: #000;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
     color: var(--bg-secondary);
 }
 

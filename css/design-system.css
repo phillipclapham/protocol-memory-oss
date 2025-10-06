@@ -13,13 +13,13 @@
   --color-tertiary: #9ca3af;
 
   /* Accent colors */
-  --color-accent: #4a9eff;
-  --color-accent-hover: #3a8edf;
+  --color-accent: #006b6d;
+  --color-accent-hover: #008c8f;
 
   /* Legacy aliases (for backward compatibility) */
   --accent-color: var(--color-accent);
   --accent-hover: var(--color-accent-hover);
-  --accent-color-faint: rgba(74, 158, 255, 0.1);
+  --accent-color-faint: rgba(0, 107, 109, 0.1);
   --card-bg: var(--bg-secondary);
   --input-bg: var(--bg-secondary);
   --success-color: var(--color-success);
@@ -47,14 +47,14 @@
   --border-color: #d1d5db;
   --border-light: #e5e7eb;
   --border-dark: #9ca3af;
-  --border-focus: #4a9eff;
+  --border-focus: #006b6d;
 
   /* Auth bar colors */
   --auth-demo-bg: #fef3c7;
   --auth-demo-border: #f59e0b;
   --auth-demo-text: #92400e;
-  --auth-user-bg: rgba(0, 0, 0, 0.03);
-  --auth-user-border: #4a9eff;
+  --auth-user-bg: rgba(0, 106, 109, 0.03);
+  --auth-user-border: #006b6d;
   --auth-user-text: #374151;
 
   /* Special colors */
@@ -137,8 +137,8 @@
   --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
 
   /* Focus shadows */
-  --shadow-focus: 0 0 0 2px rgba(53, 54, 53, 0.15);
-  --shadow-focus-ring: 0 0 0 3px rgba(53, 54, 53, 0.05);
+  --shadow-focus: 0 0 0 2px rgba(0, 107, 109, 0.15);
+  --shadow-focus-ring: 0 0 0 3px rgba(0, 107, 109, 0.05);
 
   /* ==================== TRANSITIONS ==================== */
 
@@ -217,13 +217,13 @@ body.dark-mode {
   --color-tertiary: #6b7280;
 
   /* Accent colors (same as light mode) */
-  --color-accent: #4a9eff;
-  --color-accent-hover: #5aa9ff;
+  --color-accent: #00a8ab;
+  --color-accent-hover: #00c5c9;
 
   /* Legacy aliases (for backward compatibility) */
   --accent-color: var(--color-accent);
   --accent-hover: var(--color-accent-hover);
-  --accent-color-faint: rgba(74, 158, 255, 0.15);
+  --accent-color-faint: rgba(0, 168, 171, 0.15);
   --card-bg: var(--bg-secondary);
   --input-bg: var(--bg-secondary);
   --success-color: var(--color-success);
@@ -251,14 +251,14 @@ body.dark-mode {
   --border-color: #374151;
   --border-light: #4b5563;
   --border-dark: #1f2937;
-  --border-focus: #4a9eff;
+  --border-focus: #00a8ab;
 
   /* Auth bar colors (dark mode variants) */
   --auth-demo-bg: #1a1d29;
   --auth-demo-border: rgba(251, 191, 36, 0.3);
   --auth-demo-text: #fbbf24;
   --auth-user-bg: #1a1d29;
-  --auth-user-border: rgba(74, 158, 255, 0.4);
+  --auth-user-border: rgba(0, 168, 171, 0.4);
   --auth-user-text: #d1d5db;
 
   /* Special colors */
@@ -277,8 +277,8 @@ body.dark-mode {
   --shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.3);
 
   /* Focus shadows for dark mode */
-  --shadow-focus: 0 0 0 2px rgba(74, 158, 255, 0.3);
-  --shadow-focus-ring: 0 0 0 3px rgba(74, 158, 255, 0.15);
+  --shadow-focus: 0 0 0 2px rgba(0, 168, 171, 0.3);
+  --shadow-focus-ring: 0 0 0 3px rgba(0, 168, 171, 0.15);
 }
 
 

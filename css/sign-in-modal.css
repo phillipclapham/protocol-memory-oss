@@ -165,7 +165,7 @@
 .sign-in-message.info {
     background: #dbeafe;
     color: #1e40af;
-    border: var(--border-width) solid #3b82f6;
+    border: var(--border-width) solid var(--color-accent);
 }
 
 /* Dark mode */

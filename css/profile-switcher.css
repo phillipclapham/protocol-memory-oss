@@ -264,8 +264,8 @@ body.dark-mode .dropdown-arrow {
 
 /* Visual Feedback States */
 .profile-button.switching {
-  background: rgba(59, 130, 246, 0.1);
-  border-color: #3b82f6;
+  background: var(--accent-color-faint);
+  border-color: var(--color-accent);
   transform: scale(0.98);
 }
 
@@ -288,7 +288,7 @@ body.dark-mode .dropdown-arrow {
 
 .create-profile-btn.creating {
   background: #f0f9ff;
-  border-color: #3b82f6;
+  border-color: var(--color-accent);
   color: #1d4ed8;
 }
 
@@ -420,7 +420,7 @@ body.dark-mode .dropdown-arrow {
 .profile-button:focus,
 .profile-item:focus,
 .create-profile-btn:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
 

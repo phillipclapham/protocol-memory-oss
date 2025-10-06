@@ -306,7 +306,7 @@
     gap: var(--space-2);
     padding: 8px 12px;
     background: linear-gradient(to right, #f9fafb, transparent);
-    border-left: 3px solid #3b82f6;
+    border-left: 3px solid var(--color-accent);
     margin-bottom: 8px;
 }
 

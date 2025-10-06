@@ -6,7 +6,6 @@
   top: 0;
   left: 0;
   right: 0;
-  background: var(--auth-demo-bg);
   border-bottom: var(--border-width) solid var(--auth-demo-border);
   padding: var(--space-3) var(--space-8);
   z-index: 1000;
@@ -14,6 +13,19 @@
   transition: var(--transition-all-slow);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+}
+
+/* Demo mode gets yellow background */
+.auth-bar:has(.demo-mode-bar) {
+  background: var(--auth-demo-bg);
+  border-bottom-color: var(--auth-demo-border);
+}
+
+/* User mode gets primary background with subtle teal tint */
+.auth-bar:has(.user-bar) {
+  background: var(--bg-primary);
+  border-bottom-color: var(--auth-user-border);
+  box-shadow: inset 0 -1px 0 0 var(--auth-user-border);
 }
 
 /* Brand Title */
@@ -117,12 +129,15 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  background: var(--auth-user-bg);
+  background: var(--bg-primary);
   margin: -12px calc(var(--space-8) * -1);
   padding: var(--space-3) var(--space-8);
   border-bottom: var(--border-width) solid var(--auth-user-border);
   min-height: 56px; /* Ensure consistent height */
   transition: background var(--transition-slow) ease, border-color var(--transition-slow) ease;
+
+  /* Override parent .auth-bar background */
+  position: relative;
 }
 
 .user-info {

@@ -115,16 +115,16 @@
 }
 
 .template-card:hover {
-  border-color: #3b82f6;
+  border-color: var(--color-accent);
   background: var(--bg-hover);
   transform: translateY(-2px);
   box-shadow: 0 8px 25px -8px rgba(0, 0, 0, 0.1);
 }
 
 .template-card.selected {
-  border-color: #3b82f6;
+  border-color: var(--color-accent);
   background: var(--bg-hover);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 2px var(--accent-color-faint);
 }
 
 .template-card-header {
@@ -191,8 +191,8 @@
 
 .profile-customization input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--accent-color-faint);
 }
 
 /* Color Picker */
@@ -220,7 +220,7 @@
 
 .color-option.selected {
   border-color: #111;
-  box-shadow: 0 0 0 2px white, 0 0 0 4px #3b82f6;
+  box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-accent);
 }
 
 .color-option.selected::after {
@@ -258,16 +258,16 @@
 }
 
 .icon-option:hover {
-  border-color: #3b82f6;
+  border-color: var(--color-accent);
   background: var(--bg-secondary);
   transform: scale(1.05);
 }
 
 .icon-option.selected {
-  border-color: #3b82f6;
-  background: #3b82f6;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
   color: var(--bg-secondary);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+  box-shadow: 0 0 0 2px var(--accent-color-faint);
 }
 
 /* Modal Footer */
@@ -290,14 +290,14 @@
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: var(--color-accent);
   color: var(--bg-secondary);
 }
 
 .btn-primary:hover {
-  background: #2563eb;
+  background: var(--color-accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 4px 12px var(--accent-color-faint);
 }
 
 .btn-primary:disabled {
@@ -315,7 +315,7 @@
 
 .btn-secondary:hover {
   background: var(--bg-secondary);
-  border-color: #3b82f6;
+  border-color: var(--color-accent);
 }
 
 /* Mobile Responsive */
