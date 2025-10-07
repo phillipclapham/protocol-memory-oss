@@ -166,12 +166,18 @@ class PublicProfilesManager {
         }
 
         try {
+            // Only pass currentProfileId if it's a valid UUID
+            // This prevents "invalid input syntax for type uuid" errors
+            const excludingProfileId = (currentProfileId && this.isValidUUID(currentProfileId))
+                ? currentProfileId
+                : null;
+
             // Call database function to check availability
             // Pass excluding_profile_id to allow editing existing username
             const { data, error } = await this.supabase
                 .rpc('is_username_available', {
                     username,
-                    excluding_profile_id: currentProfileId
+                    excluding_profile_id: excludingProfileId  // Always UUID or null
                 });
 
             if (error) {
