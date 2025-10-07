@@ -4,7 +4,8 @@
 
 class PublicProfileViewer {
     constructor() {
-        this.apiUrl = 'https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile';
+        // WORKAROUND: Edge Function not deployed, use direct RPC instead
+        this.supabase = window.supabase;
         this.username = this.extractUsername();
         this.init();
     }
@@ -39,13 +40,24 @@ class PublicProfileViewer {
         const error = document.getElementById('profile-error');
 
         try {
-            const response = await fetch(`${this.apiUrl}/${this.username}`);
+            // WORKAROUND: Call RPC function directly instead of Edge Function
+            const { data: rpcData, error: rpcError } = await this.supabase
+                .rpc('get_public_profile_by_username', { username: this.username.toLowerCase() });
 
-            if (!response.ok) {
+            if (rpcError || !rpcData || rpcData.length === 0) {
+                console.error('RPC error:', rpcError);
                 throw new Error('Profile not found');
             }
 
-            const data = await response.json();
+            const profile = rpcData[0];
+
+            // Transform to match Edge Function format
+            const data = {
+                username: profile.profile_name,
+                fields: profile.public_fields || {},
+                custom_bio: profile.custom_bio || '',
+                last_updated: profile.last_updated
+            };
 
             // Hide loading, show content
             loading.style.display = 'none';
