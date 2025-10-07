@@ -959,6 +959,12 @@ Built by Adaptive Human | adapthuman.com`);
                 // Initialize profiles for user BEFORE setting cloud mode
                 const profileInitialized = await this.profileManager.initializeForUser();
 
+                // CRITICAL: Update UI with restored profile (event listener not ready yet)
+                const currentProfile = this.profileManager.getCurrentProfile();
+                if (currentProfile) {
+                    this.updateProfileUI(currentProfile);
+                }
+
                 // Now set up cloud mode with profile context available
                 await this.storage.setMode('cloud', session);
 

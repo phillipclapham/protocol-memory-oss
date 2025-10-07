@@ -473,8 +473,8 @@ class PublicProfilesManager {
         // Identity section
         if (selectedSections.identity && base.identity) {
             publicFields.identity = {
-                name: base.identity.name || '',
-                role: base.identity.role || '',
+                name: base.identity.name || '',  // Note: name field doesn't exist in current structure
+                role: base.identity.currentRole || '',  // FIXED: Use currentRole not role
                 philosophy: base.identity.philosophy || '',
                 additionalContext: base.identity.additionalContext || ''
             };
@@ -495,7 +495,7 @@ class PublicProfilesManager {
             publicFields.about = {
                 tagline: this.extractTagline(base.identity),
                 current_work: base.identity.currentFocus || '',
-                role: base.identity.role || ''
+                role: base.identity.currentRole || ''  // FIXED: Use currentRole not role
             };
         }
 
