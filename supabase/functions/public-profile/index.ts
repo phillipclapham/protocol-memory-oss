@@ -82,23 +82,31 @@ serve(async (req) => {
     );
 
     // Fetch public profile using database function
+    const normalizedUsername = username.toLowerCase();
+    console.log('🔍 Fetching profile for username:', normalizedUsername);
+
     const { data, error } = await supabase
-      .rpc('get_public_profile_by_username', { username: username.toLowerCase() });
+      .rpc('get_public_profile_by_username', { username: normalizedUsername });
+
+    console.log('📊 RPC Response:', { data, error, dataLength: data?.length });
 
     if (error) {
-      console.error('Database error:', error);
+      console.error('❌ Database error:', error);
       return new Response(
-        JSON.stringify({ error: 'Profile not found' }),
+        JSON.stringify({ error: 'Profile not found', debug: error.message }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
 
     if (!data || data.length === 0) {
+      console.log('⚠️ No profile found for username:', normalizedUsername);
       return new Response(
         JSON.stringify({ error: 'Profile not found or not public' }),
         { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
+
+    console.log('✅ Profile found:', { username: normalizedUsername, profileName: data[0].profile_name });
 
     const profile = data[0];
 

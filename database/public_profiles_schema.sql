@@ -82,6 +82,7 @@ BEGIN
     SELECT 1 FROM profiles
     WHERE public_username = username
     AND public_username IS NOT NULL
+    AND is_public = true  -- CRITICAL: Only check public profiles
     AND (excluding_profile_id IS NULL OR id != excluding_profile_id)
   );
 END;
@@ -101,12 +102,13 @@ BEGIN
   SELECT
     p.id as profile_id,
     p.name as profile_name,
-    p.public_fields,
+    COALESCE(p.public_fields, '{}'::jsonb) as public_fields,  -- Handle empty gracefully
     p.custom_bio,
     p.updated_at as last_updated
   FROM profiles p
-  WHERE p.public_username = username
+  WHERE LOWER(p.public_username) = LOWER(username)  -- Case-insensitive search
     AND p.is_public = true
+    AND p.public_username IS NOT NULL
   LIMIT 1;
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;

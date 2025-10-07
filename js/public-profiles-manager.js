@@ -85,9 +85,16 @@ class PublicProfilesManager {
             }
 
             // Toggle the target profile
+            // IMPORTANT: Clear username when making private to free it for reuse
+            const updateData = { is_public: isPublic };
+            if (!isPublic) {
+                // When making private, clear username to free it for reuse
+                updateData.public_username = null;
+            }
+
             const { data, error } = await this.supabase
                 .from('profiles')
-                .update({ is_public: isPublic })
+                .update(updateData)
                 .eq('id', profileId)
                 .eq('user_id', this.session.user.id) // Security: only owner can modify
                 .select()
