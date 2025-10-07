@@ -253,6 +253,19 @@ class PublicProfileUI {
 
         try {
             const profileId = this.currentProfile.id;
+
+            // DEFENSIVE: Validate profile ID before database operations
+            if (!profileId || profileId === 'demo-profile') {
+                throw new Error('Invalid profile. Please refresh the page and try again.');
+            }
+
+            // Additional validation: Must be a UUID
+            const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+            if (!uuidRegex.test(profileId)) {
+                console.error('❌ Invalid profile ID:', profileId);
+                throw new Error('Invalid profile ID format. Please refresh the page.');
+            }
+
             const isPublic = this.publicToggle?.checked || false;
             const username = this.usernameInput?.value.trim() || '';
             const customBio = this.customBioInput?.value.trim() || '';

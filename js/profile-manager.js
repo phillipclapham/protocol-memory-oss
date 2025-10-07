@@ -389,7 +389,12 @@ class ProfileManager {
 
                     // Clear the demo key to avoid confusion
                     localStorage.removeItem(demoKey);
+
+                    // CRITICAL: Also remove demo profile object
+                    localStorage.removeItem('protocol-memory-demo-profile');
+
                     console.log('✨ Demo data migrated to Personal profile');
+                    console.log('🧹 Demo profile cleaned up');
 
                     // Populate forms with migrated data
                     this.storageManager.populateForms();

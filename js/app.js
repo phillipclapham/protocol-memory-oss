@@ -1015,6 +1015,12 @@ Built by Adaptive Human | adapthuman.com`);
                         // Initialize profiles BEFORE setting cloud mode
                         const profileInitialized = await this.profileManager.initializeForUser();
 
+                        // CRITICAL: Reload public profile UI with authenticated profile
+                        if (this.publicProfileUI) {
+                            await this.publicProfileUI.loadPublicSettings();
+                            console.log('🔄 Public profile UI reloaded after signin');
+                        }
+
                         const success = await this.storage.setMode('cloud', session);
 
                         // Set session on ContextManager directly after authentication
