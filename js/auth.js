@@ -54,6 +54,10 @@ export class AuthManager {
       }
 
       this.currentSession = null;
+
+      // CRITICAL: Clear saved profile to prevent cross-user contamination
+      localStorage.removeItem('protocol-memory-current-profile');
+
       return { success: true };
     } catch (error) {
       console.error('👋 Departure ceremony failed:', error);

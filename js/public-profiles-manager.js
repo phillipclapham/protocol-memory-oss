@@ -467,32 +467,35 @@ class PublicProfilesManager {
     buildPublicFields(profileData, selectedSections = {}) {
         const publicFields = {};
 
+        // CRITICAL: profileData has structure { base: { identity: {...}, current_state: {...} } }
+        const base = profileData.base || {};
+
         // Identity section
-        if (selectedSections.identity && profileData.identity) {
+        if (selectedSections.identity && base.identity) {
             publicFields.identity = {
-                name: profileData.identity.name || '',
-                role: profileData.identity.currentRole || '',
-                philosophy: profileData.identity.philosophy || '',
-                additionalContext: profileData.identity.additionalContext || ''
+                name: base.identity.name || '',
+                role: base.identity.role || '',
+                philosophy: base.identity.philosophy || '',
+                additionalContext: base.identity.additionalContext || ''
             };
         }
 
         // Current State section
-        if (selectedSections.current_state && profileData.current_state) {
+        if (selectedSections.current_state && base.current_state) {
             publicFields.current_state = {
-                focus: profileData.current_state.focus || '',
-                energy: profileData.current_state.energy || { display: 'Unknown' },
-                location: profileData.current_state.location || '',
-                availability: profileData.current_state.availability || ''
+                focus: base.current_state.focus || '',
+                energy: base.current_state.energy || { display: 'Unknown' },
+                location: base.current_state.location || '',
+                availability: base.current_state.availability || ''
             };
         }
 
         // About section (derived from identity fields)
-        if (selectedSections.about && profileData.identity) {
+        if (selectedSections.about && base.identity) {
             publicFields.about = {
-                tagline: this.extractTagline(profileData.identity),
-                current_work: profileData.identity.currentFocus || '',
-                role: profileData.identity.currentRole || ''
+                tagline: this.extractTagline(base.identity),
+                current_work: base.identity.currentFocus || '',
+                role: base.identity.role || ''
             };
         }
 

@@ -315,6 +315,9 @@ class ProfileManager {
 
             console.log('🎭 Mask switch complete:', targetProfile.name);
 
+            // CRITICAL: Persist current profile to prevent unwanted switching on page reload
+            localStorage.setItem('protocol-memory-current-profile', profileId);
+
             // Emit event for UI updates
             this.emitProfileChange(targetProfile);
 
@@ -402,10 +405,25 @@ class ProfileManager {
 
                 return true;
             } else {
-                // Existing user - switch to default profile
-                const defaultProfile = await this.getDefaultProfile();
-                if (defaultProfile) {
-                    await this.switchProfile(defaultProfile.id);
+                // Existing user - restore last active profile or use default
+                const savedProfileId = localStorage.getItem('protocol-memory-current-profile');
+
+                // Check if saved profile still exists in user's profiles
+                let targetProfile = null;
+                if (savedProfileId) {
+                    targetProfile = profiles.find(p => p.id === savedProfileId);
+                }
+
+                // If no saved profile or saved profile doesn't exist, use default
+                if (!targetProfile) {
+                    targetProfile = await this.getDefaultProfile();
+                    console.log('🎭 No saved profile, using default:', targetProfile?.name);
+                } else {
+                    console.log('🎭 Restoring saved profile:', targetProfile.name);
+                }
+
+                if (targetProfile) {
+                    await this.switchProfile(targetProfile.id);
                 }
 
                 return true;
