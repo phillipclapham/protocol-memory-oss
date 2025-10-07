@@ -88,6 +88,9 @@ class PublicProfileUI {
 
         this.currentProfile = profile;
 
+        // Store original username for comparison (to skip validation if unchanged)
+        this.originalUsername = profile.public_username || '';
+
         // Check user tier (from profile or user metadata)
         const userTier = await this.getUserTier();
 
@@ -195,13 +198,27 @@ class PublicProfileUI {
             return;
         }
 
+        // Skip uniqueness check if username hasn't changed from original
+        if (username.toLowerCase() === this.originalUsername.toLowerCase()) {
+            if (validationMsg) {
+                validationMsg.textContent = '✅ Current username';
+                validationMsg.className = 'field-hint validation-message success';
+            }
+            if (usernamePreview) usernamePreview.textContent = username;
+            return;
+        }
+
         // Server-side uniqueness check
         if (validationMsg) {
             validationMsg.textContent = '⏳ Checking availability...';
             validationMsg.className = 'field-hint validation-message checking';
         }
 
-        const availability = await this.publicProfilesManager.checkUsernameAvailable(username);
+        // Pass current profile ID to exclude from check
+        const availability = await this.publicProfilesManager.checkUsernameAvailable(
+            username,
+            this.currentProfile?.id
+        );
 
         if (availability.available) {
             if (validationMsg) {
@@ -306,8 +323,23 @@ class PublicProfileUI {
         // Reload saved settings (reverts any unsaved changes)
         this.loadPublicSettings();
 
-        // Explicitly handle toggle state to ensure config section visibility is correct
-        this.handlePublicToggle();
+        // Clear validation messages
+        const validationMsg = document.getElementById('username-validation');
+        if (validationMsg) {
+            validationMsg.textContent = '';
+            validationMsg.className = 'field-hint validation-message';
+        }
+
+        // Reset username preview to original
+        const usernamePreview = document.getElementById('username-preview');
+        if (usernamePreview && this.originalUsername) {
+            usernamePreview.textContent = this.originalUsername;
+        } else if (usernamePreview) {
+            usernamePreview.textContent = 'yourname';
+        }
+
+        // handlePublicToggle() is already called in loadPublicSettings (line 128)
+        // No need to call it again here - that was causing the reopen bug
 
         this.app.updateStatus('Changes cancelled');
     }

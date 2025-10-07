@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "description": "Cloudflare Pages routing optimization - invoke Functions only for /u/* paths",
+  "include": ["/u/*"],
+  "exclude": [
+    "/css/*",
+    "/js/*",
+    "/index.html",
+    "/public-profile.html",
+    "/favicon.ico",
+    "/*.png",
+    "/*.jpg",
+    "/*.svg",
+    "/*.ico",
+    "/*.webp"
+  ]
+}

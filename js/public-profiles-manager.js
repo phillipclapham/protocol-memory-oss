@@ -35,6 +35,12 @@ class PublicProfilesManager {
         return !!(this.session?.user?.id);
     }
 
+    // Helper: Check if string is a valid UUID
+    isValidUUID(str) {
+        const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+        return uuidRegex.test(str);
+    }
+
     // ========================================================================
     // PUBLIC PROFILE TOGGLE
     // ========================================================================
@@ -64,7 +70,8 @@ class PublicProfilesManager {
         try {
             // If making this profile public, first make all other user's profiles private
             // (Enforces one public profile per user at application level)
-            if (isPublic) {
+            // Only run this if profileId is a valid UUID (skip for demo-profile)
+            if (isPublic && this.isValidUUID(profileId)) {
                 const { error: clearError } = await this.supabase
                     .from('profiles')
                     .update({ is_public: false })
@@ -144,9 +151,10 @@ class PublicProfilesManager {
      * Check if username is available
      *
      * @param {string} username - Username to check
+     * @param {string|null} currentProfileId - UUID of current profile (exclude from check when editing)
      * @returns {Promise<{available: boolean, error?: string}>}
      */
-    async checkUsernameAvailable(username) {
+    async checkUsernameAvailable(username, currentProfileId = null) {
         if (!this.supabase) {
             return { available: false, error: 'Cloud connection unavailable' };
         }
@@ -159,8 +167,12 @@ class PublicProfilesManager {
 
         try {
             // Call database function to check availability
+            // Pass excluding_profile_id to allow editing existing username
             const { data, error } = await this.supabase
-                .rpc('is_username_available', { username });
+                .rpc('is_username_available', {
+                    username,
+                    excluding_profile_id: currentProfileId
+                });
 
             if (error) {
                 console.error('❌ PublicProfiles: Username check failed:', error);
@@ -229,8 +241,8 @@ class PublicProfilesManager {
             return { success: false, error: validation.error };
         }
 
-        // Check availability
-        const availability = await this.checkUsernameAvailable(username);
+        // Check availability (exclude current profile from check)
+        const availability = await this.checkUsernameAvailable(username, profileId);
         if (!availability.available) {
             return { success: false, error: availability.error || 'Username already taken' };
         }

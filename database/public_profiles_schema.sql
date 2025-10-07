@@ -71,13 +71,18 @@ CREATE POLICY "Public profiles are viewable by anyone"
 -- ============================================================================
 
 -- Function to check if username is available
-CREATE OR REPLACE FUNCTION is_username_available(username VARCHAR(50))
+-- Updated in Session 21e to support excluding current profile (for edit scenarios)
+CREATE OR REPLACE FUNCTION is_username_available(
+  username VARCHAR(50),
+  excluding_profile_id UUID DEFAULT NULL
+)
 RETURNS BOOLEAN AS $$
 BEGIN
   RETURN NOT EXISTS (
     SELECT 1 FROM profiles
     WHERE public_username = username
     AND public_username IS NOT NULL
+    AND (excluding_profile_id IS NULL OR id != excluding_profile_id)
   );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;

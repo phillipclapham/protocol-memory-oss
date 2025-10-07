@@ -11,14 +11,15 @@ class PublicProfileViewer {
 
     extractUsername() {
         // Extract username from URL path
-        const pathParts = window.location.pathname.split('/');
-        // URL format: /u/username or /public-profile.html?u=username
-        const usernameIndex = pathParts.indexOf('u') + 1;
-        if (usernameIndex > 0 && pathParts[usernameIndex]) {
-            return pathParts[usernameIndex];
+        const pathParts = window.location.pathname.split('/').filter(Boolean);
+
+        // Production (Cloudflare Pages Function): /u/username
+        // pathParts = ['u', 'username']
+        if (pathParts[0] === 'u' && pathParts[1]) {
+            return pathParts[1];
         }
 
-        // Fallback: check query params
+        // Fallback for local dev: /public-profile.html?u=username
         const urlParams = new URLSearchParams(window.location.search);
         return urlParams.get('u') || urlParams.get('username');
     }
