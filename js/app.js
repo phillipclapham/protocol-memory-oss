@@ -1465,6 +1465,11 @@ Built by Adaptive Human | adapthuman.com`);
                 await window.contextUI.updateCommandsDisplay();
             }
 
+            // Reload public profile settings for new profile
+            if (this.publicProfileUI) {
+                await this.publicProfileUI.loadPublicSettings();
+            }
+
             // Success feedback
             if (profileButton) {
                 profileButton.classList.remove('switching');

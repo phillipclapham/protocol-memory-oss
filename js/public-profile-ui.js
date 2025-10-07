@@ -67,7 +67,7 @@ class PublicProfileUI {
 
         // Cancel button
         this.cancelBtn?.addEventListener('click', () => {
-            this.loadPublicSettings(); // Revert to saved state
+            this.cancelPublicProfile();
         });
 
         // Copy URL button
@@ -277,6 +277,16 @@ class PublicProfileUI {
             if (btnLoading) btnLoading.style.display = 'none';
             this.saveBtn.disabled = false;
         }
+    }
+
+    cancelPublicProfile() {
+        // Reload saved settings (reverts any unsaved changes)
+        this.loadPublicSettings();
+
+        // Explicitly handle toggle state to ensure config section visibility is correct
+        this.handlePublicToggle();
+
+        this.app.updateStatus('Changes cancelled');
     }
 
     async copyPublicUrl() {

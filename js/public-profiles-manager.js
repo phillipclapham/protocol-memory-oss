@@ -56,6 +56,11 @@ class PublicProfilesManager {
             return { success: false, error: 'Cloud connection unavailable' };
         }
 
+        // Demo profile cannot be made public (not in database)
+        if (profileId === 'demo-profile') {
+            return { success: false, error: 'Demo profile cannot be made public. Please sign in to use public profiles.' };
+        }
+
         try {
             // If making this profile public, first make all other user's profiles private
             // (Enforces one public profile per user at application level)
@@ -176,6 +181,11 @@ class PublicProfilesManager {
             return { success: false, error: 'Cloud connection unavailable' };
         }
 
+        // Demo profile cannot be made public
+        if (profileId === 'demo-profile') {
+            return { success: false, error: 'Demo profile cannot be made public. Please sign in to use public profiles.' };
+        }
+
         // Validate username format
         const validation = this.validateUsername(username);
         if (!validation.valid) {
@@ -231,6 +241,11 @@ class PublicProfilesManager {
             return { success: false, error: 'Cloud connection unavailable' };
         }
 
+        // Demo profile cannot be made public
+        if (profileId === 'demo-profile') {
+            return { success: false, error: 'Demo profile cannot be made public. Please sign in to use public profiles.' };
+        }
+
         try {
             const { data, error } = await this.supabase
                 .from('profiles')
@@ -268,6 +283,11 @@ class PublicProfilesManager {
 
         if (!this.supabase) {
             return { success: false, error: 'Cloud connection unavailable' };
+        }
+
+        // Demo profile cannot be made public
+        if (profileId === 'demo-profile') {
+            return { success: false, error: 'Demo profile cannot be made public. Please sign in to use public profiles.' };
         }
 
         try {
@@ -474,7 +494,7 @@ class PublicProfilesManager {
      * @returns {string} Full URL to public profile
      */
     getPublicProfileUrl(username) {
-        const baseUrl = window.location.origin;
+        const baseUrl = 'https://protocolmemory.com';
         return `${baseUrl}/u/${username}`;
     }
 }
