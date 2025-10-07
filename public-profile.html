@@ -90,6 +90,16 @@
     </div>
   </main>
 
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Initialize Supabase client for public profile viewer
+    const { createClient } = supabase;
+    window.supabase = createClient(
+      'https://urfuxifxphtqsrkuoifn.supabase.co',
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Mjc4MTI0NTMsImV4cCI6MjA0MzM4ODQ1M30.uUGCTujJKxLu15b5BkKrJLSgzxp59jRiMK_nzzrB5Ds'
+    );
+  </script>
   <script src="js/public-profile-viewer.js"></script>
 </body>
 </html>
