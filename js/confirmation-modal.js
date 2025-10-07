@@ -67,13 +67,21 @@ class ConfirmationModal {
         });
     }
 
-    show(title, message, confirmText = 'Confirm', cancelText = 'Cancel') {
+    show(title, message, confirmText = 'Confirm', cancelText = 'Cancel', options = {}) {
         return new Promise((resolve) => {
             this.resolve = resolve;
 
             // Set content
             this.modal.querySelector('.confirmation-title').textContent = title;
-            this.modal.querySelector('.confirmation-message').textContent = message;
+
+            // Support HTML in message if specified
+            const messageEl = this.modal.querySelector('.confirmation-message');
+            if (options.isHtml) {
+                messageEl.innerHTML = message;
+            } else {
+                messageEl.textContent = message;
+            }
+
             this.modal.querySelector('.confirmation-confirm-btn').textContent = confirmText;
             this.modal.querySelector('.confirmation-cancel-btn').textContent = cancelText;
 

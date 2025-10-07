@@ -2650,6 +2650,29 @@ class ProfileManagementModal {
     deleteProfile(profile) {
         this.profileToDelete = profile;
         this.deleteProfileName.textContent = profile.name;
+
+        // If this is a public profile, show enhanced warning
+        const deleteWarning = document.getElementById('delete-profile-warning');
+        if (profile.is_public && profile.public_username) {
+            if (deleteWarning) {
+                deleteWarning.innerHTML = `
+                    <p><strong>⚠️ This profile is currently PUBLIC</strong></p>
+                    <p>Public URL: <code>protocolmemory.com/u/${profile.public_username}</code></p>
+                    <p>Deleting it will:</p>
+                    <ul style="margin-left: 20px; text-align: left;">
+                        <li>Remove your public profile from the web</li>
+                        <li>Free up the username "${profile.public_username}"</li>
+                        <li>Allow you to make a different profile public</li>
+                    </ul>
+                `;
+                deleteWarning.style.display = 'block';
+            }
+        } else {
+            if (deleteWarning) {
+                deleteWarning.style.display = 'none';
+            }
+        }
+
         this.deleteModalOverlay?.classList.add('visible');
     }
 
@@ -2665,6 +2688,9 @@ class ProfileManagementModal {
             this.deleteConfirm.disabled = true;
             this.deleteConfirm.textContent = 'Deleting...';
 
+            const wasPublic = this.profileToDelete.is_public;
+            const publicUsername = this.profileToDelete.public_username;
+
             await this.app.profileManager.deleteProfile(this.profileToDelete.id);
 
             // Reload profiles and refresh UI
@@ -2675,6 +2701,13 @@ class ProfileManagementModal {
             await this.app.updateProfileDropdown();
 
             this.closeDeleteModal();
+
+            // Show success message
+            if (wasPublic && publicUsername) {
+                this.app.updateStatus(`✅ Public profile deleted. Username "${publicUsername}" is now available. You can make another profile public.`);
+            } else {
+                this.app.updateStatus('✅ Profile deleted');
+            }
         } catch (error) {
             console.error('Failed to delete profile:', error);
             alert(error.message || 'Failed to delete profile. Please try again.');

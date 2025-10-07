@@ -128,12 +128,35 @@ class PublicProfileUI {
         this.handlePublicToggle();
     }
 
-    handlePublicToggle() {
+    async handlePublicToggle() {
         if (!this.publicToggle) return;
 
         const isPublic = this.publicToggle.checked;
         const usernameConfig = document.getElementById('public-username-config');
 
+        // If turning ON public, check if another profile is already public
+        if (isPublic) {
+            const result = await this.publicProfilesManager.getCurrentPublicProfile();
+
+            if (result.profile && result.profile.id !== this.currentProfile.id) {
+                // Another profile is already public, warn user
+                const confirmed = await window.confirmModal.show(
+                    '⚠️ One Public Profile Per User',
+                    `Your profile "${result.profile.name}" is already public. Making this profile public will automatically make "${result.profile.name}" private. Continue?`,
+                    'Yes, Switch Public Profile',
+                    'Cancel'
+                );
+
+                if (!confirmed) {
+                    // User cancelled, revert toggle
+                    this.publicToggle.checked = false;
+                    if (usernameConfig) usernameConfig.style.display = 'none';
+                    return;
+                }
+            }
+        }
+
+        // Show/hide username configuration
         if (usernameConfig) {
             usernameConfig.style.display = isPublic ? 'block' : 'none';
         }

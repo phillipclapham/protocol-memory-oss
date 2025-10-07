@@ -56,8 +56,8 @@ class PublicProfilesManager {
             return { success: false, error: 'Cloud connection unavailable' };
         }
 
-        // Demo profile cannot be made public (not in database)
-        if (profileId === 'demo-profile') {
+        // Public profiles require authentication (only database profiles can be public)
+        if (!this.session?.user?.id) {
             return { success: false, error: 'Demo profile cannot be made public. Please sign in to use public profiles.' };
         }
 
@@ -73,6 +73,7 @@ class PublicProfilesManager {
 
                 if (clearError) {
                     console.error('⚠️ Failed to clear other public profiles:', clearError);
+                    return { success: false, error: 'Failed to enforce one-public-profile rule. Please try again.' };
                 }
             }
 
@@ -96,6 +97,42 @@ class PublicProfilesManager {
         } catch (e) {
             console.error('❌ PublicProfiles: Toggle exception:', e);
             return { success: false, error: e.message };
+        }
+    }
+
+    /**
+     * Get the current public profile for the user (if any)
+     *
+     * @returns {Promise<{profile: object|null, error?: string}>}
+     */
+    async getCurrentPublicProfile() {
+        if (!this.isAuthenticated()) {
+            return { profile: null };
+        }
+
+        if (!this.supabase) {
+            return { profile: null, error: 'Cloud connection unavailable' };
+        }
+
+        try {
+            const { data, error } = await this.supabase
+                .from('profiles')
+                .select('id, name, public_username, is_public')
+                .eq('user_id', this.session.user.id)
+                .eq('is_public', true)
+                .limit(1)
+                .maybeSingle();
+
+            if (error) {
+                console.error('❌ PublicProfiles: Failed to get current public profile:', error);
+                return { profile: null, error: error.message };
+            }
+
+            return { profile: data };
+
+        } catch (e) {
+            console.error('❌ PublicProfiles: Get public profile exception:', e);
+            return { profile: null, error: e.message };
         }
     }
 
