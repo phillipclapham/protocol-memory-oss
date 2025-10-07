@@ -379,14 +379,24 @@ class PublicProfilesManager {
      * Maps internal profile data to public-facing structure
      *
      * @param {object} profileData - Full profile data from storage
-     * @param {object} selectedFields - Which fields to include {current_state: true, about: true, ...}
+     * @param {object} selectedSections - Which sections to include {identity: true, current_state: true, ...}
      * @returns {object} Public fields object
      */
-    buildPublicFields(profileData, selectedFields = {}) {
+    buildPublicFields(profileData, selectedSections = {}) {
         const publicFields = {};
 
-        // Current State
-        if (selectedFields.current_state && profileData.current_state) {
+        // Identity section
+        if (selectedSections.identity && profileData.identity) {
+            publicFields.identity = {
+                name: profileData.identity.name || '',
+                role: profileData.identity.currentRole || '',
+                philosophy: profileData.identity.philosophy || '',
+                additionalContext: profileData.identity.additionalContext || ''
+            };
+        }
+
+        // Current State section
+        if (selectedSections.current_state && profileData.current_state) {
             publicFields.current_state = {
                 focus: profileData.current_state.focus || '',
                 energy: profileData.current_state.energy || { display: 'Unknown' },
@@ -395,17 +405,17 @@ class PublicProfilesManager {
             };
         }
 
-        // About
-        if (selectedFields.about && profileData.identity) {
+        // About section (derived from identity fields)
+        if (selectedSections.about && profileData.identity) {
             publicFields.about = {
-                tagline: profileData.identity.tagline || '',
-                current_work: profileData.identity.current_work || '',
-                role: profileData.identity.role || ''
+                tagline: this.extractTagline(profileData.identity),
+                current_work: profileData.identity.currentFocus || '',
+                role: profileData.identity.currentRole || ''
             };
         }
 
-        // Recent Activity
-        if (selectedFields.recent_activity) {
+        // Recent Activity section
+        if (selectedSections.recent_activity) {
             publicFields.recent_activity = {
                 last_updated: new Date().toISOString(),
                 active_projects: this.extractActiveProjects(profileData)
@@ -413,6 +423,21 @@ class PublicProfilesManager {
         }
 
         return publicFields;
+    }
+
+    /**
+     * Extract tagline from identity data
+     *
+     * @param {object} identity - Identity section of profile data
+     * @returns {string} Tagline
+     */
+    extractTagline(identity) {
+        // Extract tagline from additionalContext or use currentFocus
+        if (identity.additionalContext) {
+            const firstLine = identity.additionalContext.split('\n')[0];
+            return firstLine.substring(0, 100); // Max 100 chars
+        }
+        return identity.currentFocus || '';
     }
 
     /**

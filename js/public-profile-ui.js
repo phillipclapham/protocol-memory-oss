@@ -1,0 +1,306 @@
+// Protocol Memory - Public Profile UI Controller
+// Session 21c: API & UI Integration
+// Handles public profile settings UI and user interactions
+
+class PublicProfileUI {
+    constructor(app) {
+        this.app = app;
+        this.publicProfilesManager = app.publicProfilesManager;
+        this.profileManager = app.profileManager;
+        this.currentProfile = null;
+        this.usernameValidationTimer = null;
+
+        this.init();
+    }
+
+    init() {
+        // Wait for DOM to be ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => this.bindElements());
+        } else {
+            this.bindElements();
+        }
+    }
+
+    bindElements() {
+        // Bind UI elements
+        this.publicToggle = document.getElementById('profile-public-toggle');
+        this.usernameInput = document.getElementById('public-username');
+        this.sectionCheckboxes = document.querySelectorAll('.public-section');
+        this.customBioInput = document.getElementById('custom-bio');
+        this.saveBtn = document.getElementById('save-public-profile-btn');
+        this.cancelBtn = document.getElementById('cancel-public-profile-btn');
+        this.copyUrlBtn = document.getElementById('copy-public-url-btn');
+        this.upgradeBtn = document.getElementById('upgrade-to-pro-btn');
+
+        // Bind events
+        this.bindEvents();
+
+        // Load current profile public settings
+        this.loadPublicSettings();
+    }
+
+    bindEvents() {
+        if (!this.publicToggle) return;
+
+        // Public toggle
+        this.publicToggle.addEventListener('change', () => {
+            this.handlePublicToggle();
+        });
+
+        // Username validation (debounced)
+        this.usernameInput?.addEventListener('input', () => {
+            this.debouncedUsernameValidation();
+        });
+
+        // Section checkboxes
+        this.sectionCheckboxes?.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                this.updatePublicFieldsPreview();
+            });
+        });
+
+        // Save button
+        this.saveBtn?.addEventListener('click', () => {
+            this.savePublicProfile();
+        });
+
+        // Cancel button
+        this.cancelBtn?.addEventListener('click', () => {
+            this.loadPublicSettings(); // Revert to saved state
+        });
+
+        // Copy URL button
+        this.copyUrlBtn?.addEventListener('click', () => {
+            this.copyPublicUrl();
+        });
+
+        // Upgrade button
+        this.upgradeBtn?.addEventListener('click', () => {
+            // TODO: Session 23 - Implement Stripe checkout
+            this.app.updateStatus('⚠️ Upgrade flow coming in Session 23');
+        });
+    }
+
+    async loadPublicSettings() {
+        const profile = this.profileManager.currentProfile;
+        if (!profile) return;
+
+        this.currentProfile = profile;
+
+        // Check user tier (from profile or user metadata)
+        const userTier = await this.getUserTier();
+
+        if (userTier === 'free') {
+            // Show upgrade prompt
+            const upgradePrompt = document.getElementById('public-profile-upgrade-prompt');
+            const configSection = document.getElementById('public-profile-config');
+            if (upgradePrompt) upgradePrompt.style.display = 'block';
+            if (configSection) configSection.style.display = 'none';
+            return;
+        }
+
+        // Pro user - show config
+        const upgradePrompt = document.getElementById('public-profile-upgrade-prompt');
+        const configSection = document.getElementById('public-profile-config');
+        if (upgradePrompt) upgradePrompt.style.display = 'none';
+        if (configSection) configSection.style.display = 'block';
+
+        // Load current public settings
+        if (this.publicToggle) {
+            this.publicToggle.checked = profile.is_public || false;
+        }
+        if (this.usernameInput) {
+            this.usernameInput.value = profile.public_username || '';
+        }
+        if (this.customBioInput) {
+            this.customBioInput.value = profile.custom_bio || '';
+        }
+
+        // Load section selections from public_fields
+        const publicFields = profile.public_fields || {};
+        this.sectionCheckboxes?.forEach(checkbox => {
+            const section = checkbox.dataset.section;
+            checkbox.checked = !!publicFields[section];
+        });
+
+        // Show/hide username config based on toggle
+        this.handlePublicToggle();
+    }
+
+    handlePublicToggle() {
+        if (!this.publicToggle) return;
+
+        const isPublic = this.publicToggle.checked;
+        const usernameConfig = document.getElementById('public-username-config');
+
+        if (usernameConfig) {
+            usernameConfig.style.display = isPublic ? 'block' : 'none';
+        }
+    }
+
+    debouncedUsernameValidation() {
+        clearTimeout(this.usernameValidationTimer);
+
+        this.usernameValidationTimer = setTimeout(() => {
+            this.validateUsername();
+        }, 500); // 500ms debounce
+    }
+
+    async validateUsername() {
+        const username = this.usernameInput?.value.trim();
+        const validationMsg = document.getElementById('username-validation');
+        const usernamePreview = document.getElementById('username-preview');
+
+        if (!username) {
+            if (validationMsg) {
+                validationMsg.textContent = '';
+                validationMsg.className = 'field-hint validation-message';
+            }
+            if (usernamePreview) usernamePreview.textContent = 'yourname';
+            return;
+        }
+
+        // Client-side format validation
+        const formatValidation = this.publicProfilesManager.validateUsername(username);
+        if (!formatValidation.valid) {
+            if (validationMsg) {
+                validationMsg.textContent = `❌ ${formatValidation.error}`;
+                validationMsg.className = 'field-hint validation-message error';
+            }
+            if (usernamePreview) usernamePreview.textContent = 'yourname';
+            return;
+        }
+
+        // Server-side uniqueness check
+        if (validationMsg) {
+            validationMsg.textContent = '⏳ Checking availability...';
+            validationMsg.className = 'field-hint validation-message checking';
+        }
+
+        const availability = await this.publicProfilesManager.checkUsernameAvailable(username);
+
+        if (availability.available) {
+            if (validationMsg) {
+                validationMsg.textContent = '✅ Username available';
+                validationMsg.className = 'field-hint validation-message success';
+            }
+            if (usernamePreview) usernamePreview.textContent = username;
+        } else {
+            if (validationMsg) {
+                validationMsg.textContent = `❌ ${availability.error || 'Username already taken'}`;
+                validationMsg.className = 'field-hint validation-message error';
+            }
+            if (usernamePreview) usernamePreview.textContent = 'yourname';
+        }
+    }
+
+    updatePublicFieldsPreview() {
+        // Update preview as user selects sections
+        // (Could add live preview of what will be public)
+    }
+
+    async savePublicProfile() {
+        if (!this.saveBtn) return;
+
+        const btnText = this.saveBtn.querySelector('.btn-text');
+        const btnLoading = this.saveBtn.querySelector('.btn-loading');
+
+        // Show loading state
+        if (btnText) btnText.style.display = 'none';
+        if (btnLoading) btnLoading.style.display = 'inline';
+        this.saveBtn.disabled = true;
+
+        try {
+            const profileId = this.currentProfile.id;
+            const isPublic = this.publicToggle?.checked || false;
+            const username = this.usernameInput?.value.trim() || '';
+            const customBio = this.customBioInput?.value.trim() || '';
+
+            // Step 1: Toggle public/private
+            const toggleResult = await this.publicProfilesManager.togglePublic(profileId, isPublic);
+            if (!toggleResult.success) {
+                throw new Error(toggleResult.error);
+            }
+
+            // Step 2: Set username (if public)
+            if (isPublic && username) {
+                const usernameResult = await this.publicProfilesManager.setPublicUsername(profileId, username);
+                if (!usernameResult.success) {
+                    throw new Error(usernameResult.error);
+                }
+            }
+
+            // Step 3: Build public_fields from selected sections
+            const selectedSections = {};
+            this.sectionCheckboxes?.forEach(checkbox => {
+                if (checkbox.checked) {
+                    selectedSections[checkbox.dataset.section] = true;
+                }
+            });
+
+            const publicFields = this.publicProfilesManager.buildPublicFields(
+                this.app.storage.data,
+                selectedSections
+            );
+
+            const fieldsResult = await this.publicProfilesManager.updatePublicFields(profileId, publicFields);
+            if (!fieldsResult.success) {
+                throw new Error(fieldsResult.error);
+            }
+
+            // Step 4: Set custom bio
+            const bioResult = await this.publicProfilesManager.setCustomBio(profileId, customBio);
+            if (!bioResult.success) {
+                throw new Error(bioResult.error);
+            }
+
+            // Success!
+            this.app.updateStatus('✅ Public profile saved');
+
+            // Show public URL if profile is public
+            const urlDisplay = document.getElementById('public-url-display');
+            const usernameDisplay = document.getElementById('public-username-display');
+            if (isPublic && username) {
+                if (urlDisplay) urlDisplay.style.display = 'block';
+                if (usernameDisplay) usernameDisplay.textContent = username;
+            } else {
+                if (urlDisplay) urlDisplay.style.display = 'none';
+            }
+
+        } catch (error) {
+            console.error('❌ Failed to save public profile:', error);
+            this.app.updateStatus(`❌ ${error.message}`);
+        } finally {
+            // Reset loading state
+            if (btnText) btnText.style.display = 'inline';
+            if (btnLoading) btnLoading.style.display = 'none';
+            this.saveBtn.disabled = false;
+        }
+    }
+
+    async copyPublicUrl() {
+        const username = this.usernameInput?.value.trim();
+        if (!username) return;
+
+        const url = this.publicProfilesManager.getPublicProfileUrl(username);
+
+        try {
+            await navigator.clipboard.writeText(url);
+            this.app.updateStatus('✅ Public URL copied to clipboard');
+        } catch (error) {
+            console.error('Failed to copy URL:', error);
+            this.app.updateStatus('❌ Failed to copy URL');
+        }
+    }
+
+    async getUserTier() {
+        // Check user subscription tier
+        // For now, return 'pro' (Session 23-25 will add tier enforcement)
+        // TODO: Session 23 - Check actual tier from Supabase user metadata
+        return 'pro';
+    }
+}
+
+// Export to window for use in app.js
+window.PublicProfileUI = PublicProfileUI;

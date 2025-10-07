@@ -80,7 +80,10 @@ class App {
 
         // Update prompt engine with current data
         this.promptEngine.data = this.storage.data;
-        
+
+        // Migrate old about_public/about_private fields to additionalContext
+        await this.migratePublicPrivateFields();
+
         // Set up event listeners
         this.bindEvents();
         
@@ -97,6 +100,9 @@ class App {
         // Initialize conversation seeds UI
         this.seedsUI = new ConversationSeedsUI();
         this.seedsUI.seedsManager = this.seedsManager;
+
+        // Initialize public profile UI
+        this.publicProfileUI = new window.PublicProfileUI(this);
 
         // Initialize conversation seeds
         this.initConversationSeeds();
@@ -254,7 +260,42 @@ Built by Adaptive Human | adapthuman.com`);
         // Dead-simple swipe gesture detection
         this.setupSwipeGestures();
     }
-    
+
+    // Migrate old about_public/about_private fields to new additionalContext field
+    async migratePublicPrivateFields() {
+        const data = this.storage.data;
+
+        if (!data.identity) return;
+
+        // Check if old fields exist
+        if (data.identity.about_public || data.identity.about_private) {
+            console.log('📦 Migrating about_public/about_private to additionalContext...');
+
+            // Merge old fields
+            const parts = [];
+
+            if (data.identity.about_public) {
+                parts.push(data.identity.about_public);
+            }
+
+            if (data.identity.about_private) {
+                parts.push(data.identity.about_private);
+            }
+
+            // Set new field
+            data.identity.additionalContext = parts.join('\n\n');
+
+            // Remove old fields
+            delete data.identity.about_public;
+            delete data.identity.about_private;
+
+            // Save migrated data
+            await this.storage.save();
+
+            console.log('✅ Migration complete');
+        }
+    }
+
     // Set up auto-save functionality
     setupAutoSave() {
         // Handle regular inputs, textareas, and selects
@@ -762,8 +803,8 @@ Built by Adaptive Human | adapthuman.com`);
                                     profile.name || 'Restored Profile',
                                     profile.type || 'custom',
                                     {
-                                        color: profile.color,
-                                        icon: profile.icon,
+                                        avatarColor: profile.avatar_color || profile.color,
+                                        avatarIcon: profile.avatar_icon || profile.icon,
                                         preferences: profile.preferences
                                     }
                                 );
@@ -1974,7 +2015,7 @@ class ProfileCreationModal {
                 <div class="template-card" data-template="${key}">
                     <div class="template-card-header">
                         <div class="template-icon" style="background-color: ${template.avatarColor}">
-                            ${this.getIconEmoji(template.icon)}
+                            ${this.getIconEmoji(template.avatarIcon || template.icon)}
                         </div>
                         <h5 class="template-name">${template.name}</h5>
                     </div>
@@ -2087,7 +2128,7 @@ class ProfileCreationModal {
         // Set default values from template (user can change these)
         this.profileNameInput.value = uniqueName;
         this.selectColor(template.avatarColor);
-        this.selectIcon(template.icon);
+        this.selectIcon(template.avatarIcon || template.icon);
 
         // Show customization section
         document.querySelector('.template-selection').style.display = 'none';
@@ -2184,7 +2225,7 @@ class ProfileCreationModal {
 
             // Get the actual user input values
             const customName = this.profileNameInput.value.trim();
-            const customIcon = this.selectedIcon || template.icon;
+            const customIcon = this.selectedIcon || template.avatarIcon || template.icon;
             const customColor = this.selectedColor || template.avatarColor;
 
             console.log('Creating profile with:', {
@@ -2405,8 +2446,8 @@ class ProfileManagementModal {
 
             const avatar = document.createElement('div');
             avatar.className = 'profile-avatar-management';
-            avatar.style.backgroundColor = profile.color || '#10b981';
-            avatar.innerHTML = `<span>${this.app.getProfileIcon(profile.icon)}</span>`;
+            avatar.style.backgroundColor = profile.avatar_color || '#10b981';
+            avatar.innerHTML = `<span>${this.app.getProfileIcon(profile.avatar_icon)}</span>`;
 
             const details = document.createElement('div');
             details.className = 'profile-details';
@@ -2468,17 +2509,17 @@ class ProfileManagementModal {
         });
 
         // Set selected color
-        const colorOption = this.editColorPicker.querySelector(`[data-color="${profile.color}"]`);
+        const colorOption = this.editColorPicker.querySelector(`[data-color="${profile.avatar_color}"]`);
         if (colorOption) {
             colorOption.classList.add('selected');
-            this.selectedEditColor = profile.color;
+            this.selectedEditColor = profile.avatar_color;
         }
 
         // Set selected icon
-        const iconOption = this.editIconPicker.querySelector(`[data-icon="${profile.icon}"]`);
+        const iconOption = this.editIconPicker.querySelector(`[data-icon="${profile.avatar_icon}"]`);
         if (iconOption) {
             iconOption.classList.add('selected');
-            this.selectedEditIcon = profile.icon;
+            this.selectedEditIcon = profile.avatar_icon;
         }
 
         this.editModalOverlay?.classList.add('visible');
@@ -2539,8 +2580,8 @@ class ProfileManagementModal {
 
             const updates = {
                 name: newName,
-                color: this.selectedEditColor || this.editingProfile.color,
-                icon: this.selectedEditIcon || this.editingProfile.icon
+                avatar_color: this.selectedEditColor || this.editingProfile.avatar_color,
+                avatar_icon: this.selectedEditIcon || this.editingProfile.avatar_icon
             };
 
             await this.app.profileManager.updateProfile(this.editingProfile.id, updates);
@@ -2579,8 +2620,8 @@ class ProfileManagementModal {
             exportData.version = '1.0';
             exportData.profileMetadata = {
                 ...exportData.profileMetadata,
-                color: profile.color || '#10b981',
-                icon: profile.icon || 'home'
+                avatar_color: profile.avatar_color || '#10b981',
+                avatar_icon: profile.avatar_icon || 'home'
             };
 
             // Create download
@@ -2696,8 +2737,8 @@ class ProfileManagementModal {
 
         // Show preview
         this.importPreview.style.display = 'block';
-        this.importPreviewIcon.textContent = this.app.getProfileIcon(data.profileMetadata.icon || 'home');
-        this.importPreviewIcon.style.backgroundColor = data.profileMetadata.color || '#10b981';
+        this.importPreviewIcon.textContent = this.app.getProfileIcon(data.profileMetadata.avatar_icon || data.profileMetadata.icon || 'home');
+        this.importPreviewIcon.style.backgroundColor = data.profileMetadata.avatar_color || data.profileMetadata.color || '#10b981';
         this.importPreviewName.textContent = data.profileMetadata.name || 'Unknown Profile';
         this.importPreviewType.textContent = `Type: ${data.profileMetadata.type || 'custom'}`;
 
@@ -2752,8 +2793,8 @@ class ProfileManagementModal {
 
             // Create new profile
             const newProfile = await this.app.profileManager.createProfile(profileName, profileType, {
-                avatarColor: this.importData.profileMetadata.color || '#10b981',
-                avatarIcon: this.importData.profileMetadata.icon || 'home'
+                avatarColor: this.importData.profileMetadata.avatar_color || this.importData.profileMetadata.color || '#10b981',
+                avatarIcon: this.importData.profileMetadata.avatar_icon || this.importData.profileMetadata.icon || 'home'
             });
 
             // Switch to new profile to load data

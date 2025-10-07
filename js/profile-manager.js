@@ -589,8 +589,8 @@ class ProfileManager {
                 profileMetadata: {
                     name: profile.name,
                     type: profile.type,
-                    color: profile.color,
-                    icon: profile.icon,
+                    avatar_color: profile.avatar_color,
+                    avatar_icon: profile.avatar_icon,
                     originalId: profile.id
                 },
                 data: {

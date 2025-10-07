@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="css/profile-management.css" />
     <link rel="stylesheet" href="css/contexts.css" />
     <link rel="stylesheet" href="css/conversation-seeds.css" />
+    <link rel="stylesheet" href="css/public-profiles.css" />
     <link rel="stylesheet" href="css/confirmation-modal.css" />
     <link rel="stylesheet" href="css/welcome-modal.css" />
     <link rel="stylesheet" href="css/help-modal.css" />
@@ -233,28 +234,16 @@
           </div>
 
           <div class="form-group">
-            <label class="field-label" for="about_public"
-              >About (Public)</label
+            <label class="field-label" for="additionalContext"
+              >Additional Information</label
             >
             <textarea
-              id="about_public"
+              id="additionalContext"
               data-section="identity"
-              data-field="about_public"
-              placeholder="Public-facing information (tagline, headline, bio)"
+              data-field="additionalContext"
+              placeholder="Additional information about yourself that doesn't fit other fields (achievements, current work, interests, etc.)"
             ></textarea>
-            <small class="field-hint">This field will be available for your public profile</small>
-          </div>
-
-          <div class="form-group">
-            <label class="field-label" for="about_private"
-              >About (Private)</label
-            >
-            <textarea
-              id="about_private"
-              data-section="identity"
-              data-field="about_private"
-              placeholder="Private context and notes"
-            ></textarea>
+            <small class="field-hint">Optional context that helps AI understand you better</small>
           </div>
         </div>
 
@@ -417,6 +406,104 @@
               <option value="universal">Any AI</option>
             </select>
             <small class="form-text text-muted">Optimizes prompt format for specific AI</small>
+          </div>
+
+          <!-- Public Profile Section -->
+          <div class="public-profile-section">
+            <h3 class="section-title">Public Profile</h3>
+
+            <!-- Pro-only feature gate -->
+            <div id="public-profile-upgrade-prompt" style="display: none;">
+              <div class="upgrade-callout">
+                <p>📣 Public Profiles are available on Pro ($25/month)</p>
+                <p>Share your AI personality publicly, power your personal website with your Protocol Memory profile.</p>
+                <button class="btn-primary" id="upgrade-to-pro-btn">Upgrade to Pro</button>
+              </div>
+            </div>
+
+            <!-- Pro users see this -->
+            <div id="public-profile-config" style="display: none;">
+              <div class="form-group">
+                <label class="toggle-label">
+                  <input type="checkbox" id="profile-public-toggle" />
+                  <span>Make this profile publicly viewable</span>
+                </label>
+                <small class="field-hint">Only one profile can be public at a time</small>
+              </div>
+
+              <!-- Username configuration (shown when public = true) -->
+              <div id="public-username-config" class="public-config-group" style="display: none;">
+                <div class="form-group">
+                  <label class="field-label" for="public-username">Public Username</label>
+                  <input
+                    type="text"
+                    id="public-username"
+                    placeholder="yourname"
+                    maxlength="50"
+                    autocomplete="off"
+                  />
+                  <small class="field-hint validation-message" id="username-validation"></small>
+                  <small class="field-hint">Your public URL: <code>protocol.memory/u/<span id="username-preview">yourname</span></code></small>
+                </div>
+
+                <!-- Section selection -->
+                <div class="form-group">
+                  <label class="field-label">What to share publicly:</label>
+
+                  <label class="checkbox-label">
+                    <input type="checkbox" class="public-section" data-section="identity" />
+                    <span>Identity (name, role, philosophy)</span>
+                  </label>
+
+                  <label class="checkbox-label">
+                    <input type="checkbox" class="public-section" data-section="current_state" />
+                    <span>Current State (focus, energy, location, availability)</span>
+                  </label>
+
+                  <label class="checkbox-label">
+                    <input type="checkbox" class="public-section" data-section="about" />
+                    <span>About (tagline, current work)</span>
+                  </label>
+
+                  <label class="checkbox-label">
+                    <input type="checkbox" class="public-section" data-section="recent_activity" />
+                    <span>Recent Activity (active projects)</span>
+                  </label>
+
+                  <small class="field-hint">Select which sections to include in your public profile</small>
+                </div>
+
+                <!-- Custom bio -->
+                <div class="form-group">
+                  <label class="field-label" for="custom-bio">Custom Bio (optional)</label>
+                  <textarea
+                    id="custom-bio"
+                    rows="3"
+                    placeholder="Add a custom bio for your public profile (this appears in addition to selected sections)"
+                  ></textarea>
+                </div>
+
+                <!-- Public URL display -->
+                <div class="public-url-display" id="public-url-display" style="display: none;">
+                  <div class="url-box">
+                    <span class="url-label">Your public profile:</span>
+                    <code id="public-url-code">protocol.memory/u/<span id="public-username-display"></span></code>
+                    <button class="btn-copy" id="copy-public-url-btn" title="Copy URL">
+                      📋 Copy
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Save/Cancel -->
+                <div class="form-actions">
+                  <button class="btn-primary" id="save-public-profile-btn">
+                    <span class="btn-text">Save Public Profile</span>
+                    <span class="btn-loading" style="display: none;">Saving...</span>
+                  </button>
+                  <button class="btn-secondary" id="cancel-public-profile-btn">Cancel</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1154,6 +1241,7 @@
     <script src="js/storage-manager.js"></script>
     <script src="js/profile-manager.js"></script>
     <script src="js/public-profiles-manager.js"></script>
+    <script src="js/public-profile-ui.js"></script>
     <script src="js/persona-presets.js"></script>
     <script src="js/profile-templates.js"></script>
     <script src="js/context-templates.js"></script>
