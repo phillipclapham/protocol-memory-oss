@@ -77,12 +77,12 @@ class PublicProfileViewer {
     }
 
     renderProfile(data) {
-        const { username, fields, custom_bio, last_updated } = data;
+        const { username, fields, custom_bio, last_updated, member_since, profile_type } = data;
 
-        // Profile name (from API response)
+        // Profile name - show @username from URL
         const profileName = document.getElementById('profile-name');
         if (profileName) {
-            profileName.textContent = username || this.username;
+            profileName.textContent = `@${this.username}`;
         }
 
         // Profile role (from identity section if available)
@@ -90,6 +90,9 @@ class PublicProfileViewer {
         if (profileRole && fields.identity?.role) {
             profileRole.textContent = fields.identity.role;
         }
+
+        // Profile metadata (member since, type)
+        this.renderMetadata(member_since, profile_type);
 
         // Render sections
         const sectionsContainer = document.getElementById('profile-sections');
@@ -138,7 +141,6 @@ class PublicProfileViewer {
         section.innerHTML = `
             <h2>Identity</h2>
             <div class="section-content">
-                ${identity.name ? `<p><strong>Name:</strong> ${this.escapeHtml(identity.name)}</p>` : ''}
                 ${identity.role ? `<p><strong>Role:</strong> ${this.escapeHtml(identity.role)}</p>` : ''}
                 ${identity.philosophy ? `<p><strong>Philosophy:</strong> ${this.escapeHtml(identity.philosophy)}</p>` : ''}
             </div>
@@ -149,16 +151,65 @@ class PublicProfileViewer {
     renderCurrentStateSection(state, container) {
         const section = document.createElement('div');
         section.className = 'profile-section current-state';
+
+        // Render rich energy display if dimensions are available
+        let energyHTML = '';
+        if (state.energy) {
+            if (state.energy.physical && state.energy.mental && state.energy.social) {
+                energyHTML = this.renderEnergyDisplay(state.energy);
+            } else if (state.energy.display) {
+                energyHTML = `<p><strong>Energy:</strong> ${this.escapeHtml(state.energy.display)}</p>`;
+            }
+        }
+
         section.innerHTML = `
             <h2>Current State</h2>
             <div class="section-content">
                 ${state.focus ? `<p><strong>Focus:</strong> ${this.escapeHtml(state.focus)}</p>` : ''}
-                ${state.energy?.display ? `<p><strong>Energy:</strong> ${this.escapeHtml(state.energy.display)}</p>` : ''}
+                ${energyHTML}
                 ${state.location ? `<p><strong>Location:</strong> ${this.escapeHtml(state.location)}</p>` : ''}
                 ${state.availability ? `<p><strong>Availability:</strong> ${this.escapeHtml(state.availability)}</p>` : ''}
             </div>
         `;
         container.appendChild(section);
+    }
+
+    renderEnergyDisplay(energy) {
+        const levels = {
+            'l': 'Low',
+            'm': 'Medium',
+            'h': 'High',
+            '?': 'Unknown'
+        };
+
+        const trends = {
+            'up': 'Climbing',
+            'stable': 'Stable',
+            'down': 'Declining'
+        };
+
+        return `
+            <div class="energy-breakdown">
+                <p><strong>Energy:</strong></p>
+                <div class="energy-dimensions">
+                    <div class="energy-item">
+                        <span class="energy-label">Physical:</span>
+                        <span class="energy-value">${levels[energy.physical] || levels['?']}</span>
+                        ${energy.trends?.physical ? `<span class="energy-trend">(${trends[energy.trends.physical]})</span>` : ''}
+                    </div>
+                    <div class="energy-item">
+                        <span class="energy-label">Mental:</span>
+                        <span class="energy-value">${levels[energy.mental] || levels['?']}</span>
+                        ${energy.trends?.mental ? `<span class="energy-trend">(${trends[energy.trends.mental]})</span>` : ''}
+                    </div>
+                    <div class="energy-item">
+                        <span class="energy-label">Social:</span>
+                        <span class="energy-value">${levels[energy.social] || levels['?']}</span>
+                        ${energy.trends?.social ? `<span class="energy-trend">(${trends[energy.trends.social]})</span>` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
     }
 
     renderAboutSection(about, container) {
@@ -190,6 +241,38 @@ class PublicProfileViewer {
             </div>
         `;
         container.appendChild(section);
+    }
+
+    renderMetadata(member_since, profile_type) {
+        const metadataContainer = document.getElementById('profile-metadata');
+        const memberSinceEl = document.getElementById('member-since');
+        const profileTypeEl = document.getElementById('profile-type');
+
+        if (!metadataContainer) return;
+
+        let hasMetadata = false;
+
+        // Member since
+        if (member_since && memberSinceEl) {
+            const date = new Date(member_since);
+            const monthYear = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+            memberSinceEl.textContent = `Member since ${monthYear}`;
+            document.getElementById('member-since-meta').style.display = 'flex';
+            hasMetadata = true;
+        }
+
+        // Profile type
+        if (profile_type && profileTypeEl) {
+            const typeLabel = profile_type.charAt(0).toUpperCase() + profile_type.slice(1);
+            profileTypeEl.textContent = `${typeLabel} Profile`;
+            document.getElementById('profile-type-meta').style.display = 'flex';
+            hasMetadata = true;
+        }
+
+        // Show metadata container if we have any metadata
+        if (hasMetadata) {
+            metadataContainer.style.display = 'flex';
+        }
     }
 
     updateMetaTags(data) {

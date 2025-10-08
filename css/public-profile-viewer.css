@@ -175,6 +175,26 @@ body {
   margin: 0;
 }
 
+.profile-metadata {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-tertiary);
+}
+
+.meta-item svg {
+  opacity: 0.7;
+}
+
 /* ============================================================================
    PROFILE SECTIONS
    ============================================================================ */
@@ -228,6 +248,45 @@ body {
   font-style: italic;
   color: var(--brand-primary);
   margin: 0 0 16px !important;
+}
+
+/* Energy Breakdown */
+.energy-breakdown {
+  margin: 8px 0;
+}
+
+.energy-breakdown > p {
+  margin: 8px 0 4px 0;
+}
+
+.energy-dimensions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 20px;
+}
+
+.energy-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.energy-label {
+  min-width: 70px;
+  color: var(--text-secondary);
+}
+
+.energy-value {
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 65px;
+}
+
+.energy-trend {
+  color: var(--text-tertiary);
+  font-size: 13px;
 }
 
 /* Current State Section */

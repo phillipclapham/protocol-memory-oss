@@ -494,7 +494,13 @@ class PublicProfilesManager {
 
             publicFields.current_state = {
                 focus: base.current_state.focus || '',
-                energy: { display: energyDisplay },
+                energy: {
+                    display: energyDisplay,
+                    physical: base.current_state.physical || '?',
+                    mental: base.current_state.mental || '?',
+                    social: base.current_state.social || '?',
+                    trends: base.current_state.energy_trends || {}
+                },
                 location: base.current_state.location || '',
                 availability: base.current_state.availability || ''
             };
@@ -527,12 +533,17 @@ class PublicProfilesManager {
      * @returns {string} Tagline
      */
     extractTagline(identity) {
-        // Extract tagline from additionalContext or use currentFocus
+        // Use dedicated tagline field if available
+        if (identity.tagline) {
+            return identity.tagline.substring(0, 100); // Max 100 chars
+        }
+        // Fallback: Extract from additionalContext
         if (identity.additionalContext) {
             const firstLine = identity.additionalContext.split('\n')[0];
-            return firstLine.substring(0, 100); // Max 100 chars
+            return firstLine.substring(0, 100);
         }
-        return identity.currentFocus || '';
+        // Last resort: empty (don't use currentFocus to avoid duplication)
+        return '';
     }
 
     /**

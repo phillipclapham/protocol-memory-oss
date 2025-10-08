@@ -95,7 +95,9 @@ RETURNS TABLE (
   profile_name VARCHAR(50),
   public_fields JSONB,
   custom_bio TEXT,
-  last_updated TIMESTAMPTZ
+  last_updated TIMESTAMPTZ,
+  member_since TIMESTAMPTZ,
+  profile_type VARCHAR(50)
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -104,7 +106,9 @@ BEGIN
     p.name as profile_name,
     COALESCE(p.public_fields, '{}'::jsonb) as public_fields,  -- Handle empty gracefully
     p.custom_bio,
-    p.updated_at as last_updated
+    p.updated_at as last_updated,
+    p.created_at as member_since,
+    p.type as profile_type
   FROM profiles p
   WHERE LOWER(p.public_username) = LOWER(username)  -- Case-insensitive search
     AND p.is_public = true

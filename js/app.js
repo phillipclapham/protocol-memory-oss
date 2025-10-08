@@ -986,6 +986,12 @@ Built by Adaptive Human | adapthuman.com`);
                 // Update energy history summary
                 this.updateEnergyHistorySummary();
 
+                // CRITICAL: Reload public profile UI with restored profile
+                if (this.publicProfileUI) {
+                    await this.publicProfileUI.loadPublicSettings();
+                    console.log('🔄 Public profile UI reloaded after profile restore');
+                }
+
                 if (profileInitialized) {
                     this.updateStatus('Profile loaded - data synced');
                 } else {
