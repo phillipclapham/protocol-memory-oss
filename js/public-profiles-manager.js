@@ -482,9 +482,19 @@ class PublicProfilesManager {
 
         // Current State section
         if (selectedSections.current_state && base.current_state) {
+            // CRITICAL: Build energy display from individual dimensions (physical/mental/social)
+            // Data structure has separate fields, not energy.display
+            let energyDisplay = 'Unknown';
+            if (base.current_state.physical && base.current_state.mental && base.current_state.social) {
+                const p = (base.current_state.physical || '?').toUpperCase();
+                const m = (base.current_state.mental || '?').toUpperCase();
+                const s = (base.current_state.social || '?').toUpperCase();
+                energyDisplay = `${p}/${m}/${s}`;
+            }
+
             publicFields.current_state = {
                 focus: base.current_state.focus || '',
-                energy: base.current_state.energy || { display: 'Unknown' },
+                energy: { display: energyDisplay },
                 location: base.current_state.location || '',
                 availability: base.current_state.availability || ''
             };
