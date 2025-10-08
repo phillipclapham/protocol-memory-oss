@@ -1274,7 +1274,9 @@ Built by Adaptive Human | adapthuman.com`);
 
         // Get the current public profile settings
         const result = await this.publicProfilesManager.getCurrentPublicProfile();
-        if (!result.success || !result.profile) {
+        console.log('🔄 getCurrentPublicProfile result:', result);
+
+        if (!result.profile) {
             console.log('🔄 Auto-update skipped: no public profile found');
             return; // No public profile or error, skip
         }

@@ -131,7 +131,7 @@ class PublicProfilesManager {
         try {
             const { data, error } = await this.supabase
                 .from('profiles')
-                .select('id, name, public_username, is_public')
+                .select('id, name, public_username, is_public, public_fields, custom_bio')
                 .eq('user_id', this.session.user.id)
                 .eq('is_public', true)
                 .limit(1)
