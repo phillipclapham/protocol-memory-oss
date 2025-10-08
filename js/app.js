@@ -300,12 +300,20 @@ Built by Adaptive Human | adapthuman.com`);
     setupAutoSave() {
         // Handle regular inputs, textareas, and selects
         document.querySelectorAll('input, textarea, select').forEach(input => {
+            // Skip public profile settings fields (these require manual save)
+            const isPublicProfileSetting = input.closest('#public-profile-settings');
+            if (isPublicProfileSetting) {
+                return; // Skip auto-save for public profile settings
+            }
+
             // Immediate save on change (for checkboxes, selects, etc.)
             input.addEventListener('change', async () => {
                 this.storage.updateFromForms();
                 const saved = await this.storage.save();
                 if (saved) {
                     this.updateStatus('Saved');
+                    // Auto-update public profile if enabled
+                    await this.autoUpdatePublicProfile();
                 }
             });
 
@@ -319,6 +327,8 @@ Built by Adaptive Human | adapthuman.com`);
                         const saved = await this.storage.save();
                         if (saved) {
                             this.updateStatus('Saved');
+                            // Auto-update public profile if enabled
+                            await this.autoUpdatePublicProfile();
                         }
                     }, 500);
                 });
@@ -341,9 +351,11 @@ Built by Adaptive Human | adapthuman.com`);
 
                 // Save immediately (always save to update UI state)
                 this.storage.updateFromForms();
-                this.storage.save().then(saved => {
+                this.storage.save().then(async (saved) => {
                     if (saved) {
                         this.updateStatus('Saved');
+                        // Auto-update public profile if enabled
+                        await this.autoUpdatePublicProfile();
                     }
                 });
 
@@ -1242,6 +1254,47 @@ Built by Adaptive Human | adapthuman.com`);
 
 
     // Update status message with smart toast system
+    // Auto-update public profile when profile data changes
+    async autoUpdatePublicProfile() {
+        // Only auto-update if user has a public profile enabled
+        if (!this.publicProfilesManager || !this.profileManager) {
+            return;
+        }
+
+        const currentProfile = this.profileManager.getCurrentProfile();
+        if (!currentProfile || !currentProfile.is_public) {
+            return; // Profile isn't public, skip
+        }
+
+        // Get the current public profile settings
+        const result = await this.publicProfilesManager.getCurrentPublicProfile();
+        if (!result.success || !result.profile) {
+            return; // No public profile or error, skip
+        }
+
+        const publicProfile = result.profile;
+
+        // Rebuild public fields from current profile data
+        const profileData = this.storage.data;
+        const selectedSections = {};
+
+        // Parse which sections are selected from public_fields
+        if (publicProfile.public_fields) {
+            selectedSections.identity = !!publicProfile.public_fields.identity;
+            selectedSections.current_state = !!publicProfile.public_fields.current_state;
+            selectedSections.about = !!publicProfile.public_fields.about;
+            selectedSections.recent_activity = !!publicProfile.public_fields.recent_activity;
+        }
+
+        // Build updated public fields
+        const updatedFields = this.publicProfilesManager.buildPublicFields(profileData, selectedSections);
+
+        // Update public fields in database
+        await this.publicProfilesManager.updatePublicFields(currentProfile.id, updatedFields);
+
+        // Silent update - no status message needed
+    }
+
     updateStatus(message) {
         const statusElement = document.getElementById('status');
         if (!statusElement) return;

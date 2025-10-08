@@ -46,6 +46,13 @@ label.field-label {
   color: var(--text-secondary);
 }
 
+.field-hint {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: var(--space-2);
+}
+
 input[type="text"],
 textarea {
   width: 100%;

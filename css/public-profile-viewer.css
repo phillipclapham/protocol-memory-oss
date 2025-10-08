@@ -46,7 +46,7 @@ body {
 .logo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   font-size: 20px;
   font-weight: 600;
   color: var(--text-primary);
@@ -54,12 +54,18 @@ body {
   transition: color var(--transition-fast);
 }
 
-.logo svg {
+.logo-bracket {
   color: var(--brand-primary);
+  font-weight: 700;
+  font-size: 22px;
 }
 
 .logo:hover {
   color: var(--brand-primary);
+}
+
+.logo:hover .logo-bracket {
+  color: var(--brand-accent);
 }
 
 /* ============================================================================

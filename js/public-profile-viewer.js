@@ -279,10 +279,10 @@ class PublicProfileViewer {
         const { username, fields } = data;
 
         // Update page title
-        document.title = `${username || this.username} - Protocol Memory`;
+        document.title = `${username || this.username} - [!Protocol_Memory]`;
 
         // Update meta description
-        const description = fields.about?.tagline || `${username}'s AI personality profile on Protocol Memory`;
+        const description = fields.about?.tagline || `${username}'s AI personality profile on [!Protocol_Memory]`;
         const metaDescription = document.querySelector('meta[name="description"]');
         if (metaDescription) {
             metaDescription.setAttribute('content', description);
@@ -291,7 +291,7 @@ class PublicProfileViewer {
         // Update OG tags
         const ogTitle = document.querySelector('meta[property="og:title"]');
         if (ogTitle) {
-            ogTitle.setAttribute('content', `${username} - Protocol Memory`);
+            ogTitle.setAttribute('content', `${username} - [!Protocol_Memory]`);
         }
 
         const ogDescription = document.querySelector('meta[property="og:description"]');
