@@ -71,13 +71,15 @@ supabase link --project-ref your-project-ref
 # Deploy the delete-account Edge Function
 supabase functions deploy delete-account
 
-# Set required secrets for Edge Function
-supabase secrets set SUPABASE_URL=your-supabase-url
-supabase secrets set SUPABASE_ANON_KEY=your-anon-key
-supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+# Set required secret for Edge Function
+# Note: SUPABASE_URL and SUPABASE_ANON_KEY are provided automatically by Supabase
+# Only need to set the service role key (without SUPABASE_ prefix)
+supabase secrets set SERVICE_ROLE_KEY=your-service-role-key
 ```
 
 **Security Note**: The service role key is used server-side only in the Edge Function and is never exposed to the client.
+
+**Where to find SERVICE_ROLE_KEY**: Supabase Dashboard → Project Settings → API → service_role key (click "Reveal")
 
 ### Verify Edge Function Deployment
 
