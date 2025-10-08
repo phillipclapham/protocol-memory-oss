@@ -4,16 +4,7 @@
 name = "protocol-memory"
 compatibility_date = "2024-10-08"
 
-# Build configuration
-pages_build_output_dir = "./dist"
-
-[build]
-command = "npm run build"
-
-# Production environment
-[env.production]
-pages_build_output_dir = "./dist"
-
-# Preview environment (optional - uses same settings)
-[env.preview]
+# Build output directory
+# Note: Build command must be set in Cloudflare Dashboard
+# Settings → Builds & deployments → Build command: npm run build
 pages_build_output_dir = "./dist"
