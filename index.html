@@ -531,6 +531,37 @@
               </div>
             </div>
           </div>
+
+          <!-- Account Management Section -->
+          <div class="account-management-section">
+            <h3 class="section-title">Account Management</h3>
+
+            <!-- Change Email -->
+            <div class="form-group">
+              <label class="field-label">Email Address</label>
+              <div class="email-change-controls">
+                <input
+                  type="email"
+                  id="new-email-input"
+                  placeholder="Enter new email address"
+                  class="form-control"
+                  style="display: none;"
+                />
+                <p id="current-email-display" class="text-muted" style="margin: 8px 0;"></p>
+                <button class="btn-secondary" id="change-email-btn">Change Email</button>
+                <button class="btn-primary" id="save-email-btn" style="display: none;">Save Email</button>
+                <button class="btn-secondary" id="cancel-email-btn" style="display: none;">Cancel</button>
+              </div>
+              <small class="field-hint">You'll receive a confirmation link at your new email address</small>
+            </div>
+
+            <!-- Delete Account -->
+            <div class="form-group danger-zone">
+              <label class="field-label">Danger Zone</label>
+              <p class="text-muted">Once you delete your account, there is no going back. All your profiles and data will be permanently deleted.</p>
+              <button class="btn-danger" id="delete-account-btn">Delete Account</button>
+            </div>
+          </div>
         </div>
 
         <div id="seeds-content" class="tab-content">

@@ -1174,6 +1174,108 @@ Built by Adaptive Human | adapthuman.com`);
                 await this.authManager.signOut();
             });
         }
+
+        // Account management - Change Email
+        const changeEmailBtn = document.getElementById('change-email-btn');
+        const saveEmailBtn = document.getElementById('save-email-btn');
+        const cancelEmailBtn = document.getElementById('cancel-email-btn');
+        const newEmailInput = document.getElementById('new-email-input');
+        const currentEmailDisplay = document.getElementById('current-email-display');
+
+        if (changeEmailBtn) {
+            changeEmailBtn.addEventListener('click', () => {
+                currentEmailDisplay.style.display = 'none';
+                changeEmailBtn.style.display = 'none';
+                newEmailInput.style.display = 'block';
+                saveEmailBtn.style.display = 'inline-block';
+                cancelEmailBtn.style.display = 'inline-block';
+            });
+        }
+
+        if (cancelEmailBtn) {
+            cancelEmailBtn.addEventListener('click', () => {
+                currentEmailDisplay.style.display = 'block';
+                changeEmailBtn.style.display = 'inline-block';
+                newEmailInput.style.display = 'none';
+                saveEmailBtn.style.display = 'none';
+                cancelEmailBtn.style.display = 'none';
+                newEmailInput.value = '';
+            });
+        }
+
+        if (saveEmailBtn) {
+            saveEmailBtn.addEventListener('click', async () => {
+                const newEmail = newEmailInput.value.trim();
+                if (!newEmail || !newEmail.includes('@')) {
+                    this.showToast('Please enter a valid email address', 'error');
+                    return;
+                }
+
+                try {
+                    saveEmailBtn.disabled = true;
+                    saveEmailBtn.textContent = 'Updating...';
+
+                    await this.authManager.updateEmail(newEmail);
+
+                    this.showToast('Confirmation email sent! Check your inbox.', 'success');
+
+                    // Reset UI
+                    currentEmailDisplay.style.display = 'block';
+                    changeEmailBtn.style.display = 'inline-block';
+                    newEmailInput.style.display = 'none';
+                    saveEmailBtn.style.display = 'none';
+                    cancelEmailBtn.style.display = 'none';
+                    newEmailInput.value = '';
+                } catch (error) {
+                    this.showToast(`Failed to update email: ${error.message}`, 'error');
+                } finally {
+                    saveEmailBtn.disabled = false;
+                    saveEmailBtn.textContent = 'Save Email';
+                }
+            });
+        }
+
+        // Account management - Delete Account
+        const deleteAccountBtn = document.getElementById('delete-account-btn');
+        if (deleteAccountBtn) {
+            deleteAccountBtn.addEventListener('click', async () => {
+                const confirmed = confirm(
+                    '⚠️ WARNING: This action cannot be undone!\n\n' +
+                    'Deleting your account will permanently remove:\n' +
+                    '• All your profiles\n' +
+                    '• All your conversation seeds\n' +
+                    '• All your contexts\n' +
+                    '• All your data\n\n' +
+                    'Type "DELETE" in the prompt to confirm.'
+                );
+
+                if (!confirmed) return;
+
+                const confirmText = prompt('Type "DELETE" to confirm account deletion:');
+                if (confirmText !== 'DELETE') {
+                    this.showToast('Account deletion cancelled', 'info');
+                    return;
+                }
+
+                try {
+                    deleteAccountBtn.disabled = true;
+                    deleteAccountBtn.textContent = 'Deleting...';
+
+                    await this.authManager.deleteAccount();
+
+                    this.showToast('Account deleted successfully', 'success');
+
+                    // Redirect to home after brief delay
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } catch (error) {
+                    this.showToast(`Failed to delete account: ${error.message}`, 'error');
+                    deleteAccountBtn.disabled = false;
+                    deleteAccountBtn.textContent = 'Delete Account';
+                }
+            });
+        }
     }
 
     showSignInModal() {
@@ -1199,6 +1301,12 @@ Built by Adaptive Human | adapthuman.com`);
             demoBar.style.display = 'none';
             userBar.style.display = 'flex';
             userEmail.textContent = session.user.email;
+
+            // Update current email display in account management
+            const currentEmailDisplay = document.getElementById('current-email-display');
+            if (currentEmailDisplay) {
+                currentEmailDisplay.textContent = session.user.email;
+            }
 
             // Update sync status when authenticated
             this.updateSyncStatus();

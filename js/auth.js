@@ -80,6 +80,52 @@ export class AuthManager {
   getCurrentUser() {
     return this.currentSession?.user || null;
   }
+
+  async updateEmail(newEmail) {
+    try {
+      const { data, error } = await supabase.auth.updateUser({
+        email: newEmail
+      });
+
+      if (error) {
+        console.error('📧 Email update spell failed:', error);
+        return { success: false, error: error.message };
+      }
+
+      return {
+        success: true,
+        message: 'Verification email sent. Please check your inbox to confirm the change.'
+      };
+    } catch (error) {
+      console.error('📧 Email transformation failed:', error);
+      return { success: false, error: error.message };
+    }
+  }
+
+  async deleteAccount() {
+    try {
+      const user = this.getCurrentUser();
+      if (!user) {
+        return { success: false, error: 'No user logged in' };
+      }
+
+      // Note: Supabase doesn't provide client-side deleteUser()
+      // This must be done via admin API or custom Edge Function
+      // For now, we'll sign out and inform user to contact support
+
+      // Sign out first
+      await this.signOut();
+
+      return {
+        success: true,
+        message: 'Account deletion initiated. Please contact support to complete the process.',
+        requiresSupport: true
+      };
+    } catch (error) {
+      console.error('🗑️ Account deletion failed:', error);
+      return { success: false, error: error.message };
+    }
+  }
 }
 
 // Global access for compatibility

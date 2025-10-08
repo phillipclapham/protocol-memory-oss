@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Metadata Migration</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <h1>Test Metadata Migration</h1>
+    <div id="results"></div>
+
+    <script type="module">
+        // Load config
+        const response = await fetch('config.json');
+        const config = await response.json();
+
+        const supabase = supabase.createClient(config.supabaseUrl, config.supabaseAnonKey);
+
+        const results = document.getElementById('results');
+
+        // Test the RPC function
+        console.log('Testing RPC function...');
+        results.innerHTML += '<p>Testing RPC function...</p>';
+
+        const { data, error } = await supabase
+            .rpc('get_public_profile_by_username', { username: 'phill' });
+
+        if (error) {
+            console.error('RPC Error:', error);
+            results.innerHTML += `<p style="color: red;">ERROR: ${error.message}</p>`;
+        } else {
+            console.log('RPC Result:', data);
+            results.innerHTML += '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+
+            if (data && data.length > 0) {
+                const profile = data[0];
+                if (profile.member_since && profile.profile_type) {
+                    results.innerHTML += '<p style="color: green;">✅ Migration successful! Metadata fields present.</p>';
+                } else {
+                    results.innerHTML += '<p style="color: orange;">⚠️ Migration may not have run. Fields missing:</p>';
+                    if (!profile.member_since) results.innerHTML += '<p>- member_since</p>';
+                    if (!profile.profile_type) results.innerHTML += '<p>- profile_type</p>';
+                }
+            }
+        }
+    </script>
+</body>
+</html>
