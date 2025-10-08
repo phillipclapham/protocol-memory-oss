@@ -35,10 +35,13 @@ export default async (req: Request) => {
   }
 
   try {
-    // Get Supabase client with anon key for auth check
+    // Get Supabase environment variables
+    // SUPABASE_URL and SUPABASE_ANON_KEY are provided automatically by Supabase
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
     const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+
+    // SERVICE_ROLE_KEY must be set manually (without SUPABASE_ prefix)
+    const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY')!;
 
     // Create client for verifying auth token
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
