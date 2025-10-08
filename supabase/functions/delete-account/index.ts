@@ -2,7 +2,7 @@
 // Session 21k: Account Management
 // Handles complete account deletion with proper cleanup
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from '@supabase/supabase-js'
 
 interface DeleteAccountRequest {
   user_id: string;
@@ -23,6 +23,8 @@ interface DeleteAccountRequest {
  * 4. Delete user from auth.users
  */
 export default async (req: Request) => {
+  console.log('🚀 Delete account function invoked');
+
   // CORS headers
   const corsHeaders = {
     'Access-Control-Allow-Origin': '*',
@@ -31,10 +33,14 @@ export default async (req: Request) => {
 
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
+    console.log('✅ CORS preflight handled');
     return new Response('ok', { headers: corsHeaders });
   }
 
+  console.log('📝 Processing DELETE request');
+
   try {
+    console.log('🔑 Getting environment variables');
     // Get Supabase environment variables
     // SUPABASE_URL and SUPABASE_ANON_KEY are provided automatically by Supabase
     const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
@@ -42,6 +48,12 @@ export default async (req: Request) => {
 
     // SERVICE_ROLE_KEY must be set manually (without SUPABASE_ prefix)
     const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY')!;
+
+    console.log('✅ Environment variables loaded', {
+      hasUrl: !!supabaseUrl,
+      hasAnonKey: !!supabaseAnonKey,
+      hasServiceKey: !!supabaseServiceKey
+    });
 
     // Create client for verifying auth token
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
