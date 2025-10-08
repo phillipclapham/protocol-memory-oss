@@ -1219,10 +1219,8 @@ Built by Adaptive Human | adapthuman.com`);
 
                     if (!result.success) {
                         // Check for rate limiting
-                        if (result.error && result.error.includes('24 seconds')) {
-                            this.showToast('⏱️ Please wait 60 seconds between email change requests (security measure)', 'error');
-                        } else if (result.error && result.error.includes('60 seconds')) {
-                            this.showToast('⏱️ Please wait 60 seconds between email change requests (security measure)', 'error');
+                        if (result.error === 'RATE_LIMIT') {
+                            this.showToast(result.message, 'error');
                         } else {
                             this.showToast(`Failed to update email: ${result.error}`, 'error');
                         }

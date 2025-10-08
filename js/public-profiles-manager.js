@@ -55,7 +55,11 @@ class PublicProfilesManager {
      */
     async togglePublic(profileId, isPublic) {
         if (!this.isAuthenticated()) {
-            return { success: false, error: 'Must be authenticated to modify public profiles' };
+            return {
+                success: false,
+                error: 'REQUIRES_AUTH',
+                message: 'Public profiles require a free account. Sign in to share your profile publicly.'
+            };
         }
 
         if (!this.supabase) {
@@ -64,7 +68,11 @@ class PublicProfilesManager {
 
         // Public profiles require authentication (only database profiles can be public)
         if (!this.session?.user?.id) {
-            return { success: false, error: 'Demo profile cannot be made public. Please sign in to use public profiles.' };
+            return {
+                success: false,
+                error: 'REQUIRES_AUTH',
+                message: 'Public profiles require a free account. Sign in to share your profile publicly.'
+            };
         }
 
         try {

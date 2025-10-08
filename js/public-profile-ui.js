@@ -273,6 +273,17 @@ class PublicProfileUI {
             // Step 1: Toggle public/private
             const toggleResult = await this.publicProfilesManager.togglePublic(profileId, isPublic);
             if (!toggleResult.success) {
+                // Handle auth requirement specially
+                if (toggleResult.error === 'REQUIRES_AUTH') {
+                    this.app.updateStatus('❌ ' + toggleResult.message);
+                    // Show sign-in modal after brief delay
+                    setTimeout(() => {
+                        if (this.app.showSignInModal) {
+                            this.app.showSignInModal();
+                        }
+                    }, 1500);
+                    return;
+                }
                 throw new Error(toggleResult.error);
             }
 

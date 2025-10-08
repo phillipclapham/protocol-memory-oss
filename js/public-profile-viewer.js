@@ -113,10 +113,6 @@ class PublicProfileViewer {
             if (fields.about) {
                 this.renderAboutSection(fields.about, sectionsContainer);
             }
-
-            if (fields.recent_activity) {
-                this.renderRecentActivitySection(fields.recent_activity, sectionsContainer);
-            }
         }
 
         // Custom bio
@@ -228,28 +224,10 @@ class PublicProfileViewer {
         container.appendChild(section);
     }
 
-    renderRecentActivitySection(activity, container) {
-        const section = document.createElement('div');
-        section.className = 'profile-section';
-        section.innerHTML = `
-            <h2>Recent Activity</h2>
-            <div class="section-content">
-                ${activity.active_projects?.length ? `
-                    <ul class="activity-list">
-                        ${activity.active_projects.map(project =>
-                            `<li>${this.escapeHtml(project)}</li>`
-                        ).join('')}
-                    </ul>
-                ` : '<p>No recent activity</p>'}
-            </div>
-        `;
-        container.appendChild(section);
-    }
 
     renderMetadata(member_since, profile_type) {
         const metadataContainer = document.getElementById('profile-metadata');
         const memberSinceEl = document.getElementById('member-since');
-        const profileTypeEl = document.getElementById('profile-type');
 
         if (!metadataContainer) return;
 
@@ -264,14 +242,6 @@ class PublicProfileViewer {
             hasMetadata = true;
         }
 
-        // Profile type
-        if (profile_type && profileTypeEl) {
-            const typeLabel = profile_type.charAt(0).toUpperCase() + profile_type.slice(1);
-            profileTypeEl.textContent = `${typeLabel} Profile`;
-            document.getElementById('profile-type-meta').style.display = 'flex';
-            hasMetadata = true;
-        }
-
         // Show metadata container if we have any metadata
         if (hasMetadata) {
             metadataContainer.style.display = 'flex';
@@ -281,8 +251,9 @@ class PublicProfileViewer {
     updateMetaTags(data) {
         const { username, fields } = data;
 
-        // Update page title
-        document.title = `${username || this.username} - [!Protocol_Memory]`;
+        // Update page title with profile name (not username)
+        const profileName = fields?.identity?.name || username || this.username;
+        document.title = `${profileName} - [!Protocol_Memory]`;
 
         // Update meta description
         const description = fields.about?.tagline || `${username}'s AI personality profile on [!Protocol_Memory]`;

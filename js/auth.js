@@ -89,6 +89,20 @@ export class AuthManager {
 
       if (error) {
         console.error('📧 Email update spell failed:', error);
+
+        // Detect rate limiting (Supabase enforces 60-second cooldown between auth requests)
+        const isRateLimited = error.status === 429 ||
+                             error.message?.toLowerCase().includes('rate limit') ||
+                             error.message?.toLowerCase().includes('too many requests');
+
+        if (isRateLimited) {
+          return {
+            success: false,
+            error: 'RATE_LIMIT',
+            message: 'Supabase enforces a 60-second cooldown between email changes for security. Please wait a minute and try again.'
+          };
+        }
+
         return { success: false, error: error.message };
       }
 
@@ -120,6 +134,8 @@ export class AuthManager {
       // Call Edge Function to delete account
       // Edge Function uses service_role key to properly delete user and data
       const supabaseUrl = supabase.supabaseUrl;
+      console.log('🗑️ Calling delete-account Edge Function...', { userId: user.id });
+
       const response = await fetch(`${supabaseUrl}/functions/v1/delete-account`, {
         method: 'POST',
         headers: {
@@ -129,13 +145,27 @@ export class AuthManager {
         body: JSON.stringify({ user_id: user.id })
       });
 
-      const result = await response.json();
+      console.log('🗑️ Edge Function response status:', response.status);
+
+      let result;
+      try {
+        result = await response.json();
+        console.log('🗑️ Edge Function response:', result);
+      } catch (e) {
+        console.error('🗑️ Failed to parse response:', e);
+        const text = await response.text();
+        console.error('🗑️ Response text:', text);
+        return {
+          success: false,
+          error: 'Failed to delete account - invalid response from server'
+        };
+      }
 
       if (!response.ok) {
         console.error('🗑️ Account deletion failed:', result);
         return {
           success: false,
-          error: result.error || 'Failed to delete account'
+          error: result.error || result.details || 'Failed to delete account. Please contact support.'
         };
       }
 
