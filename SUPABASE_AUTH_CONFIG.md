@@ -9,11 +9,11 @@
 ### Step 1: URL Configuration
 
 1. Navigate to: **Authentication > URL Configuration**
-2. Set **Site URL**: `https://protocol-memory.pages.dev`
+2. Set **Site URL**: `https://protocolmemory.com`
 3. Add **Redirect URLs**:
    ```
-   https://protocol-memory.pages.dev
-   https://protocol-memory.pages.dev/*
+   https://protocolmemory.com
+   https://protocolmemory.com/*
    http://localhost:5173
    http://localhost:5173/*
    ```
@@ -44,13 +44,13 @@
 
 After configuration:
 1. Test magic link from production site
-2. Verify redirect goes to `protocol-memory.pages.dev` (not localhost)
+2. Verify redirect goes to `protocolmemory.com` (not localhost)
 3. Test email change flow
 4. Verify confirmation emails use correct URLs
 
 ### Current Production URL
 
-`https://protocol-memory.pages.dev`
+`https://protocolmemory.com`
 
 ### Development URL
 
