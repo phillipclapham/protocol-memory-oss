@@ -473,7 +473,7 @@ class PublicProfilesManager {
         // Identity section
         if (selectedSections.identity && base.identity) {
             publicFields.identity = {
-                name: base.identity.name || '',  // Note: name field doesn't exist in current structure
+                name: base.identity.displayName || '',  // Display name for public profiles
                 role: base.identity.currentRole || '',  // FIXED: Use currentRole not role
                 philosophy: base.identity.philosophy || '',
                 additionalContext: base.identity.additionalContext || ''

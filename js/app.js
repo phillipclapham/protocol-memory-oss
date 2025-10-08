@@ -1258,17 +1258,24 @@ Built by Adaptive Human | adapthuman.com`);
     async autoUpdatePublicProfile() {
         // Only auto-update if user has a public profile enabled
         if (!this.publicProfilesManager || !this.profileManager) {
+            console.log('🔄 Auto-update skipped: managers not initialized');
             return;
         }
 
         const currentProfile = this.profileManager.getCurrentProfile();
+        console.log('🔄 Auto-update check - Current profile:', currentProfile?.name, 'is_public:', currentProfile?.is_public);
+
         if (!currentProfile || !currentProfile.is_public) {
+            console.log('🔄 Auto-update skipped: profile not public');
             return; // Profile isn't public, skip
         }
+
+        console.log('🔄 Auto-updating public profile...');
 
         // Get the current public profile settings
         const result = await this.publicProfilesManager.getCurrentPublicProfile();
         if (!result.success || !result.profile) {
+            console.log('🔄 Auto-update skipped: no public profile found');
             return; // No public profile or error, skip
         }
 
@@ -1286,13 +1293,21 @@ Built by Adaptive Human | adapthuman.com`);
             selectedSections.recent_activity = !!publicProfile.public_fields.recent_activity;
         }
 
+        console.log('🔄 Selected sections:', selectedSections);
+
         // Build updated public fields
         const updatedFields = this.publicProfilesManager.buildPublicFields(profileData, selectedSections);
+        console.log('🔄 Updated fields:', updatedFields);
 
         // Update public fields in database
-        await this.publicProfilesManager.updatePublicFields(currentProfile.id, updatedFields);
+        const updateResult = await this.publicProfilesManager.updatePublicFields(currentProfile.id, updatedFields);
+        console.log('🔄 Auto-update result:', updateResult);
 
-        // Silent update - no status message needed
+        if (updateResult.success) {
+            console.log('✅ Public profile auto-updated successfully');
+        } else {
+            console.error('❌ Public profile auto-update failed:', updateResult.error);
+        }
     }
 
     updateStatus(message) {

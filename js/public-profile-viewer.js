@@ -141,6 +141,7 @@ class PublicProfileViewer {
         section.innerHTML = `
             <h2>Identity</h2>
             <div class="section-content">
+                ${identity.name ? `<p><strong>Name:</strong> ${this.escapeHtml(identity.name)}</p>` : ''}
                 ${identity.role ? `<p><strong>Role:</strong> ${this.escapeHtml(identity.role)}</p>` : ''}
                 ${identity.philosophy ? `<p><strong>Philosophy:</strong> ${this.escapeHtml(identity.philosophy)}</p>` : ''}
             </div>

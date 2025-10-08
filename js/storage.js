@@ -6,6 +6,7 @@ let protocolMemory = {
         identity: {
             identity: "",
             currentRole: "",
+            displayName: "",
             philosophy: "",
             tagline: "",
             communicationPreferences: "",
