@@ -23,6 +23,7 @@ node_modules/
 build/
 out/
 .next/
+dist/
 
 # Logs
 *.log

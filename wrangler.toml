@@ -1,0 +1,19 @@
+# Cloudflare Pages Configuration for Protocol Memory
+# https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+
+name = "protocol-memory"
+compatibility_date = "2024-10-08"
+
+# Build configuration
+pages_build_output_dir = "./dist"
+
+[build]
+command = "npm run build"
+
+# Production environment
+[env.production]
+pages_build_output_dir = "./dist"
+
+# Preview environment (optional - uses same settings)
+[env.preview]
+pages_build_output_dir = "./dist"

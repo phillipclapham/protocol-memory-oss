@@ -17,13 +17,21 @@
 5. Configure build settings:
 
 ```
-Framework preset: None
-Build command: (leave empty)
-Build output directory: /
+Framework preset: Vite (or None)
+Build command: npm run build
+Build output directory: dist
 Root directory: (leave empty)
 ```
 
+**IMPORTANT Build Configuration**:
+- `npm run build` - Runs Vite to bundle, minify, and optimize all code
+- `dist` - Output directory where Vite places production-ready files
+- **Without these settings, Cloudflare will deploy raw source files (app won't work!)**
+
 6. Click **Save and Deploy**
+
+**Note**: If you already created the project with wrong settings, go to:
+Settings → Builds & deployments → Edit configurations → Update and save
 
 ## Step 2: Setup Supabase Database
 
