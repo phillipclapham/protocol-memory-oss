@@ -109,17 +109,42 @@ export class AuthManager {
         return { success: false, error: 'No user logged in' };
       }
 
-      // Note: Supabase doesn't provide client-side deleteUser()
-      // This must be done via admin API or custom Edge Function
-      // For now, we'll sign out and inform user to contact support
+      // Get auth token for Edge Function
+      const session = await supabase.auth.getSession();
+      if (!session.data.session) {
+        return { success: false, error: 'Not authenticated' };
+      }
 
-      // Sign out first
+      const token = session.data.session.access_token;
+
+      // Call Edge Function to delete account
+      // Edge Function uses service_role key to properly delete user and data
+      const supabaseUrl = supabase.supabaseUrl;
+      const response = await fetch(`${supabaseUrl}/functions/v1/delete-account`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ user_id: user.id })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        console.error('🗑️ Account deletion failed:', result);
+        return {
+          success: false,
+          error: result.error || 'Failed to delete account'
+        };
+      }
+
+      // Sign out after successful deletion
       await this.signOut();
 
       return {
         success: true,
-        message: 'Account deletion initiated. Please contact support to complete the process.',
-        requiresSupport: true
+        message: 'Account deleted successfully'
       };
     } catch (error) {
       console.error('🗑️ Account deletion failed:', error);

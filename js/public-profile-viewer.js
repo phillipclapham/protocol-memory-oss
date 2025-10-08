@@ -50,7 +50,6 @@ class PublicProfileViewer {
             }
 
             const profile = rpcData[0];
-            console.log('📊 Profile data from RPC:', profile);
 
             // Transform to match Edge Function format
             const data = {
@@ -61,7 +60,6 @@ class PublicProfileViewer {
                 member_since: profile.member_since,
                 profile_type: profile.profile_type
             };
-            console.log('📊 Transformed data:', data);
 
             // Hide loading, show content
             loading.style.display = 'none';
@@ -249,16 +247,11 @@ class PublicProfileViewer {
     }
 
     renderMetadata(member_since, profile_type) {
-        console.log('📊 renderMetadata called with:', { member_since, profile_type });
-
         const metadataContainer = document.getElementById('profile-metadata');
         const memberSinceEl = document.getElementById('member-since');
         const profileTypeEl = document.getElementById('profile-type');
 
-        if (!metadataContainer) {
-            console.warn('❌ metadataContainer not found');
-            return;
-        }
+        if (!metadataContainer) return;
 
         let hasMetadata = false;
 
@@ -269,7 +262,6 @@ class PublicProfileViewer {
             memberSinceEl.textContent = `Member since ${monthYear}`;
             document.getElementById('member-since-meta').style.display = 'flex';
             hasMetadata = true;
-            console.log('✅ Member since rendered:', monthYear);
         }
 
         // Profile type
@@ -278,15 +270,11 @@ class PublicProfileViewer {
             profileTypeEl.textContent = `${typeLabel} Profile`;
             document.getElementById('profile-type-meta').style.display = 'flex';
             hasMetadata = true;
-            console.log('✅ Profile type rendered:', typeLabel);
         }
 
         // Show metadata container if we have any metadata
         if (hasMetadata) {
             metadataContainer.style.display = 'flex';
-            console.log('✅ Metadata container displayed');
-        } else {
-            console.warn('⚠️ No metadata to display');
         }
     }
 

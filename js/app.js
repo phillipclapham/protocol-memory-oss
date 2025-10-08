@@ -1215,9 +1215,21 @@ Built by Adaptive Human | adapthuman.com`);
                     saveEmailBtn.disabled = true;
                     saveEmailBtn.textContent = 'Updating...';
 
-                    await this.authManager.updateEmail(newEmail);
+                    const result = await this.authManager.updateEmail(newEmail);
 
-                    this.showToast('Confirmation email sent! Check your inbox.', 'success');
+                    if (!result.success) {
+                        // Check for rate limiting
+                        if (result.error && result.error.includes('24 seconds')) {
+                            this.showToast('⏱️ Please wait 60 seconds between email change requests (security measure)', 'error');
+                        } else if (result.error && result.error.includes('60 seconds')) {
+                            this.showToast('⏱️ Please wait 60 seconds between email change requests (security measure)', 'error');
+                        } else {
+                            this.showToast(`Failed to update email: ${result.error}`, 'error');
+                        }
+                        return;
+                    }
+
+                    this.showToast('✅ Confirmation email sent! Check your inbox to complete the change.', 'success');
 
                     // Reset UI
                     currentEmailDisplay.style.display = 'block';
@@ -1239,21 +1251,22 @@ Built by Adaptive Human | adapthuman.com`);
         const deleteAccountBtn = document.getElementById('delete-account-btn');
         if (deleteAccountBtn) {
             deleteAccountBtn.addEventListener('click', async () => {
-                const confirmed = confirm(
-                    '⚠️ WARNING: This action cannot be undone!\n\n' +
-                    'Deleting your account will permanently remove:\n' +
+                const confirmText = prompt(
+                    '⚠️ PERMANENT DELETION WARNING\n\n' +
+                    'This will permanently delete:\n' +
                     '• All your profiles\n' +
                     '• All your conversation seeds\n' +
                     '• All your contexts\n' +
-                    '• All your data\n\n' +
-                    'Type "DELETE" in the prompt to confirm.'
+                    '• All your data\n' +
+                    '• Your account\n\n' +
+                    'This action CANNOT be undone!\n\n' +
+                    'Type DELETE (all caps) to confirm:'
                 );
 
-                if (!confirmed) return;
-
-                const confirmText = prompt('Type "DELETE" to confirm account deletion:');
                 if (confirmText !== 'DELETE') {
-                    this.showToast('Account deletion cancelled', 'info');
+                    if (confirmText !== null) {
+                        this.showToast('Account deletion cancelled', 'info');
+                    }
                     return;
                 }
 
@@ -1261,7 +1274,11 @@ Built by Adaptive Human | adapthuman.com`);
                     deleteAccountBtn.disabled = true;
                     deleteAccountBtn.textContent = 'Deleting...';
 
-                    await this.authManager.deleteAccount();
+                    const result = await this.authManager.deleteAccount();
+
+                    if (!result.success) {
+                        throw new Error(result.error || 'Failed to delete account');
+                    }
 
                     this.showToast('Account deleted successfully', 'success');
 

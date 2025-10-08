@@ -25,7 +25,72 @@ Root directory: (leave empty)
 
 6. Click **Save and Deploy**
 
-## Step 2: Configure Environment Variables
+## Step 2: Setup Supabase Database
+
+**Run Database Migrations First**
+
+Before deploying, ensure your database has the correct schema:
+
+```sql
+-- In Supabase SQL Editor, run:
+\i database/verify_and_fix_metadata.sql
+```
+
+This migration ensures:
+- ✅ `get_public_profile_by_username()` returns metadata fields
+- ✅ `member_since` and `profile_type` display on public profiles
+
+### Verify Migration Success
+
+Check the SQL Editor output for:
+```
+✅ Function working! Found profile: ...
+   - member_since: ...
+   - profile_type: ...
+```
+
+## Step 3: Deploy Supabase Edge Functions
+
+**IMPORTANT**: Deploy Edge Functions BEFORE configuring Cloudflare Pages
+
+### Install Supabase CLI
+
+```bash
+npm install -g supabase
+```
+
+### Deploy delete-account Function
+
+```bash
+# Login to Supabase
+supabase login
+
+# Link to your project
+supabase link --project-ref your-project-ref
+
+# Deploy the delete-account Edge Function
+supabase functions deploy delete-account
+
+# Set required secrets for Edge Function
+supabase secrets set SUPABASE_URL=your-supabase-url
+supabase secrets set SUPABASE_ANON_KEY=your-anon-key
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+```
+
+**Security Note**: The service role key is used server-side only in the Edge Function and is never exposed to the client.
+
+### Verify Edge Function Deployment
+
+Test the function is deployed:
+
+```bash
+curl https://your-project-ref.supabase.co/functions/v1/delete-account \
+  -H "Authorization: Bearer your-anon-key"
+```
+
+Expected response: `{"error":"Unauthorized"}` (this is correct - function requires user auth)
+
+## Step 4: Configure Cloudflare Pages Environment Variables
 
 After initial deployment, add Supabase credentials:
 
@@ -37,9 +102,11 @@ SUPABASE_URL=your-supabase-url
 SUPABASE_ANON_KEY=your-anon-key
 ```
 
+**Note**: Do NOT add `SUPABASE_SERVICE_ROLE_KEY` to Cloudflare - it's only for Edge Functions
+
 3. Save and redeploy
 
-## Step 3: Verify Deployment
+## Step 5: Verify Deployment
 
 ### Test Static Pages
 
@@ -74,7 +141,7 @@ Look for:
 - `Content-Type: text/html; charset=utf-8`
 - `Cache-Control: public, max-age=300`
 
-## Step 4: Custom Domain (Optional)
+## Step 6: Custom Domain (Optional)
 
 1. Go to **Custom domains** tab
 2. Click **Set up a custom domain**
