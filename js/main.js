@@ -1,0 +1,39 @@
+// Protocol Memory - Main Entry Point
+// This file imports all modules in the correct order for Vite bundling
+
+// Theme must load first
+import './theme-manager.js';
+
+// Modals
+import './confirmation-modal.js';
+import './welcome-modal.js';
+import './help-modal.js';
+import './sign-in-modal.js';
+
+// Core storage and managers
+import './storage.js';
+import './context-manager.js';
+import './conversation-seeds.js';
+import './conversation-seeds-ui.js';
+import './storage-manager.js';
+import './profile-manager.js';
+import './public-profiles-manager.js';
+import './public-profile-ui.js';
+
+// Templates and presets
+import './persona-presets.js';
+import './profile-templates.js';
+import './context-templates.js';
+
+// Utilities
+import './prompt-engine.js';
+import './parser.js';
+import './context-ui.js';
+
+// Authentication (loaded last, conditionally)
+import './auth.js';
+
+// App initialization (must be last)
+import './app.js';
+
+console.log('✅ Protocol Memory modules loaded');

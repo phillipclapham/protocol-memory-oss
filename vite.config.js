@@ -16,6 +16,9 @@ export default defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         'public-profile': resolve(__dirname, 'public-profile.html')
+      },
+      output: {
+        manualChunks: undefined
       }
     }
   },
