@@ -11,6 +11,10 @@ class App {
         this.profileManager.setStorageManager(this.storage);
         this.publicProfilesManager.setProfileManager(this.profileManager);
 
+        // Initialize public content selector (Session 22b)
+        // Will be initialized after Supabase is ready
+        this.publicContentSelector = null;
+
         // Ensure storage data is available before initializing prompt engine
         if (!this.storage.data || Object.keys(this.storage.data).length === 0) {
             console.warn('🌱 Fresh slate detected - initializing Protocol Memory...');
@@ -100,6 +104,7 @@ class App {
         // Initialize conversation seeds UI
         this.seedsUI = new ConversationSeedsUI();
         this.seedsUI.seedsManager = this.seedsManager;
+        window.seedsUI = this.seedsUI; // Expose globally for PublicContentSelector
 
         // Initialize public profile UI
         this.publicProfileUI = new window.PublicProfileUI(this);
@@ -968,6 +973,16 @@ Built by Adaptive Human | adapthuman.com`);
                 this.profileManager.setSession(session);
                 this.publicProfilesManager.setSession(session);
 
+                // Initialize public content selector (Session 22b)
+                if (window.PublicContentSelector && window.supabase) {
+                    this.publicContentSelector = new window.PublicContentSelector(
+                        this.profileManager,
+                        window.supabase
+                    );
+                    window.publicContentSelector = this.publicContentSelector;
+                    console.log('🎯 PublicContentSelector initialized');
+                }
+
                 // Initialize profiles for user BEFORE setting cloud mode
                 const profileInitialized = await this.profileManager.initializeForUser();
 
@@ -1035,6 +1050,16 @@ Built by Adaptive Human | adapthuman.com`);
                         // Initialize profile manager with session
                         this.profileManager.setSession(session);
                         this.publicProfilesManager.setSession(session);
+
+                        // Initialize public content selector (Session 22b)
+                        if (window.PublicContentSelector && window.supabase && !this.publicContentSelector) {
+                            this.publicContentSelector = new window.PublicContentSelector(
+                                this.profileManager,
+                                window.supabase
+                            );
+                            window.publicContentSelector = this.publicContentSelector;
+                            console.log('🎯 PublicContentSelector initialized on sign-in');
+                        }
 
                         // Initialize profiles BEFORE setting cloud mode
                         const profileInitialized = await this.profileManager.initializeForUser();

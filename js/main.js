@@ -19,6 +19,7 @@ import './storage-manager.js';
 import './profile-manager.js';
 import './public-profiles-manager.js';
 import './public-profile-ui.js';
+import './public-content-selector.js'; // Session 22b
 
 // Templates and presets
 import './persona-presets.js';

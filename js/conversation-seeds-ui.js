@@ -114,6 +114,18 @@ class ConversationSeedsUI {
                     return;
                 }
             });
+
+            // Public profile checkbox toggle (event delegation for change events)
+            this.elements.list.addEventListener('change', (e) => {
+                if (e.target.classList.contains('seed-public-toggle')) {
+                    const seedId = e.target.dataset.seedId;
+                    const isChecked = e.target.checked;
+
+                    if (window.publicContentSelector) {
+                        window.publicContentSelector.handleSeedToggle(seedId, isChecked);
+                    }
+                }
+            });
         }
     }
 
@@ -416,6 +428,11 @@ class ConversationSeedsUI {
         this.elements.list.innerHTML = seeds.map(seed => this.renderSeedItem(seed)).join('');
     }
 
+    // Alias for PublicContentSelector compatibility
+    renderSeedsList() {
+        this.renderSeeds();
+    }
+
     renderSeedItem(seed) {
         const typeIcon = {
             action: '⚡',
@@ -432,6 +449,23 @@ class ConversationSeedsUI {
         const tags = seed.tags && seed.tags.length > 0 ?
             seed.tags.map(tag => `<span class="seed-tag">#${tag}</span>`).join(' ') : '';
 
+        // Check if current profile is public (for conditional checkbox display)
+        const isPublic = window.profileManager?.currentProfile?.is_public === true;
+        const isSelected = window.publicContentSelector?.selectedSeeds?.includes(seed.id) || false;
+
+        // Conditional public profile checkbox (only show if profile is public)
+        const publicCheckbox = isPublic ? `
+            <label class="public-checkbox">
+                <input
+                    type="checkbox"
+                    class="seed-public-toggle"
+                    data-seed-id="${seed.id}"
+                    ${isSelected ? 'checked' : ''}
+                />
+                <span>Include in public profile</span>
+            </label>
+        ` : '';
+
         return `
             <div class="seed-item ${priorityClass} ${statusClass}" data-seed-id="${seed.id}">
                 <button class="seed-status" title="Toggle status">
@@ -447,6 +481,7 @@ class ConversationSeedsUI {
                     <button class="edit-seed" title="Edit">✏️</button>
                     <button class="delete-seed" title="Delete">🗑️</button>
                 </div>
+                ${publicCheckbox}
             </div>
         `;
     }

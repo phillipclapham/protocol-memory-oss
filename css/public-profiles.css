@@ -269,3 +269,66 @@ body.dark-mode .danger-zone {
   background: rgba(239, 68, 68, 0.1);
   border-color: #dc2626;
 }
+
+/* ============================================
+   SESSION 22B: PUBLIC CONTENT SELECTION
+   ============================================ */
+
+/* Public-only form fields (conditionally visible) */
+[data-public-only="true"] {
+  transition: opacity 0.3s ease, max-height 0.3s ease;
+  overflow: hidden;
+}
+
+[data-public-only="true"].fade-in {
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Public profile checkbox on seeds and contexts */
+.public-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.public-checkbox:hover {
+  color: var(--text-primary);
+}
+
+.public-checkbox input[type="checkbox"] {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal-500);
+}
+
+.public-checkbox span {
+  user-select: none;
+}
+
+/* Dark mode adjustments */
+body.dark-mode .public-checkbox {
+  border-top-color: var(--border-color);
+}
+
+body.dark-mode .public-checkbox input[type="checkbox"] {
+  accent-color: var(--teal-400);
+}

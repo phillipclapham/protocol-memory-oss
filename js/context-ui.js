@@ -149,6 +149,16 @@ class ContextUI {
                 const included = e.target.checked;
                 this.toggleContextInclusion(contextId, included);
             }
+
+            // Handle public profile checkbox toggle
+            if (e.target.matches('.context-public-toggle')) {
+                const contextId = e.target.dataset.contextId;
+                const isChecked = e.target.checked;
+
+                if (window.publicContentSelector) {
+                    window.publicContentSelector.handleContextToggle(contextId, isChecked);
+                }
+            }
         });
     }
 
@@ -502,6 +512,23 @@ class ContextUI {
         const isTemplate = context.is_template || (context.tags && context.tags.includes('template'));
         const isLocked = isTemplate && !isAuthenticated;
 
+        // Check if current profile is public (for conditional checkbox display)
+        const isPublic = window.profileManager?.currentProfile?.is_public === true;
+        const isSelectedForPublic = window.publicContentSelector?.selectedContexts?.includes(context.id) || false;
+
+        // Conditional public profile checkbox (only show if profile is public and context not locked)
+        const publicCheckbox = (isPublic && !isLocked) ? `
+            <label class="public-checkbox">
+                <input
+                    type="checkbox"
+                    class="context-public-toggle"
+                    data-context-id="${context.id}"
+                    ${isSelectedForPublic ? 'checked' : ''}
+                />
+                <span>Include in public profile</span>
+            </label>
+        ` : '';
+
         return `
             <div class="context-item ${isLocked ? 'template-locked' : ''}" data-context-id="${context.id}">
                 ${isLocked ? '<span class="context-lock-icon">🔒</span>' : ''}
@@ -524,6 +551,7 @@ class ContextUI {
                          <button class="delete-context" data-context-id="${context.id}">Delete</button>`
                     }
                 </div>
+                ${publicCheckbox}
             </div>
         `;
     }
