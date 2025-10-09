@@ -81,12 +81,12 @@ serve(async (req) => {
       Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     );
 
-    // Fetch public profile using database function
+    // Fetch public profile with seeds and contexts using database function
     const normalizedUsername = username.toLowerCase();
     console.log('🔍 Fetching profile for username:', normalizedUsername);
 
     const { data, error } = await supabase
-      .rpc('get_public_profile_by_username', { username: normalizedUsername });
+      .rpc('get_public_profile_with_content', { username: normalizedUsername });
 
     console.log('📊 RPC Response:', { data, error, dataLength: data?.length });
 
@@ -110,12 +110,14 @@ serve(async (req) => {
 
     const profile = data[0];
 
-    // Return only safe public fields
+    // Return only safe public fields (including seeds and contexts)
     const response = {
       username: profile.profile_name, // Use profile name, not username (PII)
       fields: profile.public_fields || {},
       custom_bio: profile.custom_bio || '',
-      last_updated: profile.last_updated
+      last_updated: profile.last_updated,
+      seeds: profile.seeds || [],       // User-selected conversation seeds
+      contexts: profile.contexts || []  // User-selected context items
     };
 
     return new Response(
