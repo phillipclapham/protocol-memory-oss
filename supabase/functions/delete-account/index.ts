@@ -1,12 +1,10 @@
 // Protocol Memory - Delete Account Edge Function
 // Session 21k: Account Management
 // Handles complete account deletion with proper cleanup
+// Session 21M: Fixed - converted to serve() syntax to resolve timeout issue
 
-import { createClient } from '@supabase/supabase-js'
-
-interface DeleteAccountRequest {
-  user_id: string;
-}
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 /**
  * Delete Account Edge Function
@@ -22,7 +20,7 @@ interface DeleteAccountRequest {
  * 3. Delete user's profiles (CASCADE handles contexts/seeds)
  * 4. Delete user from auth.users
  */
-export default async (req: Request) => {
+serve(async (req: Request) => {
   console.log('🚀 Delete account function invoked');
 
   // CORS headers
@@ -153,4 +151,4 @@ export default async (req: Request) => {
       }
     );
   }
-};
+});
