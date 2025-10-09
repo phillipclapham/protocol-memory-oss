@@ -7,6 +7,9 @@ class App {
         this.profileManager = new window.ProfileManager();
         this.publicProfilesManager = new window.PublicProfilesManager();
 
+        // Expose profileManager globally (needed by render methods in Session 22b)
+        window.profileManager = this.profileManager;
+
         // Connect managers
         this.profileManager.setStorageManager(this.storage);
         this.publicProfilesManager.setProfileManager(this.profileManager);
@@ -981,6 +984,10 @@ Built by Adaptive Human | adapthuman.com`);
                     );
                     window.publicContentSelector = this.publicContentSelector;
                     console.log('🎯 PublicContentSelector initialized');
+
+                    // Set initial UI state (fix for Session 22b bug)
+                    this.publicContentSelector.updateAllUIVisibility();
+                    this.publicContentSelector.loadSelections();
                 }
 
                 // Initialize profiles for user BEFORE setting cloud mode
@@ -1059,6 +1066,10 @@ Built by Adaptive Human | adapthuman.com`);
                             );
                             window.publicContentSelector = this.publicContentSelector;
                             console.log('🎯 PublicContentSelector initialized on sign-in');
+
+                            // Set initial UI state (fix for Session 22b bug)
+                            this.publicContentSelector.updateAllUIVisibility();
+                            this.publicContentSelector.loadSelections();
                         }
 
                         // Initialize profiles BEFORE setting cloud mode
