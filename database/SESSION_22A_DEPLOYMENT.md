@@ -72,29 +72,55 @@ get_public_profile_with_content | FUNCTION
 
 ### Step 4: Test API Endpoint
 
-**Before migrations** (will fail):
+#### Important: Supabase Edge Functions Require API Key
+
+Supabase Edge Functions require the `apikey` header (your project's anon/public key) at the platform level. This is for rate limiting and project identification. The anon key is PUBLIC and safe to use in client-side code.
+
+**Get Your Anon Key**:
+1. Go to [Supabase Dashboard → Settings → API](https://supabase.com/dashboard/project/urfuxifxphtqsrkuoifn/settings/api)
+2. Copy the "anon public" key
+3. Set as environment variable (recommended):
+   ```bash
+   export SUPABASE_ANON_KEY="eyJhbGc..."
+   ```
+
+**Test the API**:
+
 ```bash
-curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill
+# With environment variable (recommended)
+curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill \
+  -H "apikey: $SUPABASE_ANON_KEY"
+
+# Or inline (replace with your actual key)
+curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill \
+  -H "apikey: eyJhbGc..."
 ```
 
-**Expected**: Error about missing function
+**Expected Response** (after migrations):
 
-**After migrations** (should work):
-```bash
-curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill
-```
-
-**Expected Response**:
 ```json
 {
   "username": "Phill's Personal",
-  "fields": { ... },
-  "custom_bio": "...",
+  "fields": {
+    "current_state": {
+      "focus": "Session 22a - Database & API Foundation",
+      "energy": {"physical": "h", "mental": "h", "social": "m"},
+      "location": "home",
+      "availability": "Available"
+    }
+  },
+  "custom_bio": "Building the missing layer between humans and AI",
   "last_updated": "2025-10-09T...",
   "seeds": [],        // Empty until 22b (no selections yet)
   "contexts": []      // Empty until 22b
 }
 ```
+
+**Troubleshooting**:
+
+- **401 "Missing authorization header"**: You forgot the `apikey` header (see above)
+- **404 "Profile not found"**: Username doesn't exist or profile not public
+- **500 with "function not found"**: Migrations not run yet (Steps 1-2)
 
 ## Success Criteria
 
@@ -129,3 +155,28 @@ Once database migrations are complete:
 - Edge Function deployed but will fail until migrations run
 - Arrays default to empty `[]` until user makes selections
 - Privacy: Only user-selected items returned (no automatic exposure)
+
+## About Public API Accessibility
+
+**Question**: Does the apikey requirement mean this isn't a "true public API"?
+
+**Answer**: It depends on your definition:
+
+**What Supabase Provides:**
+- The `apikey` header is required at the platform level
+- The anon key is PUBLIC and meant for client-side use
+- It's safe to include in JavaScript, mobile apps, etc.
+- This enables rate limiting and abuse prevention
+
+**For Protocol Memory's Use Case:**
+- ✅ phillipclapham.com integration: Just include the header in the fetch request
+- ✅ Public profile viewer: Already includes the key
+- ✅ Mobile/desktop apps: Include key in requests
+- ⚠️ Command-line simplicity: Users need to add `-H "apikey: ..."` to curl
+
+**If You Need Header-Free Public API:**
+- Option A: Proxy through Cloudflare Workers (adds header automatically)
+- Option B: Use Cloudflare Pages Functions instead (no header requirement)
+- Option C: Accept the header requirement (industry standard for managed platforms)
+
+**Recommendation**: Keep current setup. The apikey header is standard for managed API platforms (similar to AWS API Gateway, Firebase, etc.) and doesn't compromise accessibility for your target use cases.
