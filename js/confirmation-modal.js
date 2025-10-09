@@ -83,7 +83,15 @@ class ConfirmationModal {
             }
 
             this.modal.querySelector('.confirmation-confirm-btn').textContent = confirmText;
-            this.modal.querySelector('.confirmation-cancel-btn').textContent = cancelText;
+
+            // Hide cancel button if cancelText is empty
+            const cancelBtn = this.modal.querySelector('.confirmation-cancel-btn');
+            if (cancelText === '') {
+                cancelBtn.style.display = 'none';
+            } else {
+                cancelBtn.style.display = '';
+                cancelBtn.textContent = cancelText;
+            }
 
             // Show modal
             this.overlay.style.display = 'flex';

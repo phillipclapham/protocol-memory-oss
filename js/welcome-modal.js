@@ -73,7 +73,6 @@ class WelcomeModal {
                 <p class="welcome-pro-tip"><strong>Pro tip:</strong> Start with one workspace. Add more when you realize work-you and creative-you need different AI relationships.</p>
             </div>
             <div class="welcome-footer">
-                <button class="welcome-secondary-btn">Maybe Later</button>
                 <button class="welcome-primary-btn">Get Started</button>
             </div>
         `;
@@ -86,10 +85,6 @@ class WelcomeModal {
         // Close button
         const closeBtn = this.modal.querySelector('.welcome-close');
         closeBtn.addEventListener('click', () => this.close());
-
-        // Maybe Later button
-        const laterBtn = this.modal.querySelector('.welcome-secondary-btn');
-        laterBtn.addEventListener('click', () => this.close());
 
         // Get Started button
         const startBtn = this.modal.querySelector('.welcome-primary-btn');
