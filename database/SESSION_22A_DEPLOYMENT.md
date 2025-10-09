@@ -26,21 +26,28 @@
 - Adds `public_contexts UUID[]` column to profiles table
 - Creates GIN indexes for array queries
 
-### Step 2: Create Database Function (2 minutes)
+### Step 2: Create Database Function (2 minutes) - **REVISED**
 
-**File**: `database/add_public_content_function.sql`
+**File**: `database/add_public_content_function.sql` (**Updated after architecture discovery**)
 
 **To Deploy**:
 1. Open [Supabase SQL Editor](https://supabase.com/dashboard/project/urfuxifxphtqsrkuoifn/sql)
-2. Copy contents of `database/add_public_content_function.sql`
+2. Copy contents of `database/add_public_content_function.sql` (revised version)
 3. Paste into SQL Editor
 4. Click "Run"
 5. Verify: "Success. No rows returned"
 
-**What This Does**:
+**What This Does (Simplified for Session 22a)**:
 - Creates `get_public_profile_with_content(username)` function
-- Joins profiles with user-selected seeds and contexts
-- Returns JSONB arrays for efficient API response
+- Returns basic profile data from `profiles` table
+- Returns **empty arrays** for seeds/contexts (for now)
+- ⏳ Full seeds/contexts extraction will be added in Session 22b
+
+**Why Simplified**:
+- Your production database stores data in `protocol_memory` JSONB table
+- `conversation_seeds` and `context_items` separate tables don't exist
+- This gets the API working immediately for testing
+- Session 22b will implement proper JSONB extraction when building selection UI
 
 ### Step 3: Verify Deployment
 
@@ -72,16 +79,16 @@ get_public_profile_with_content | FUNCTION
 
 ### Step 4: Test API Endpoint
 
-#### Important: Supabase Edge Functions Require API Key
+#### Important: Supabase Edge Functions Require Authorization Header
 
-Supabase Edge Functions require the `apikey` header (your project's anon/public key) at the platform level. This is for rate limiting and project identification. The anon key is PUBLIC and safe to use in client-side code.
+Supabase Edge Functions require the `Authorization: Bearer` header with your project's anon/public key. This is for rate limiting and project identification. The anon key is PUBLIC and safe to use in client-side code.
 
 **Get Your Anon Key**:
 1. Go to [Supabase Dashboard → Settings → API](https://supabase.com/dashboard/project/urfuxifxphtqsrkuoifn/settings/api)
 2. Copy the "anon public" key
 3. Set as environment variable (recommended):
    ```bash
-   export SUPABASE_ANON_KEY="eyJhbGc..."
+   export SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
    ```
 
 **Test the API**:
@@ -89,11 +96,11 @@ Supabase Edge Functions require the `apikey` header (your project's anon/public 
 ```bash
 # With environment variable (recommended)
 curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill \
-  -H "apikey: $SUPABASE_ANON_KEY"
+  -H "Authorization: Bearer $SUPABASE_ANON_KEY"
 
-# Or inline (replace with your actual key)
+# Or inline (your key)
 curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill \
-  -H "apikey: eyJhbGc..."
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwNTY5NzUsImV4cCI6MjA3MzYzMjk3NX0.i_OioOUbgn6BN-38-ps26siSY4_iRH6Ac3boAHywPng"
 ```
 
 **Expected Response** (after migrations):
@@ -111,16 +118,18 @@ curl https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile/phill 
   },
   "custom_bio": "Building the missing layer between humans and AI",
   "last_updated": "2025-10-09T...",
-  "seeds": [],        // Empty until 22b (no selections yet)
-  "contexts": []      // Empty until 22b
+  "seeds": [],        // Empty in 22a (JSONB extraction in 22b)
+  "contexts": []      // Empty in 22a (JSONB extraction in 22b)
 }
 ```
 
+**Note**: Seeds and contexts return empty arrays in Session 22a. This is expected! Session 22b will implement the JSONB extraction logic when building the selection UI.
+
 **Troubleshooting**:
 
-- **401 "Missing authorization header"**: You forgot the `apikey` header (see above)
+- **401 "Missing authorization header"**: You forgot the `Authorization: Bearer` header (see above)
 - **404 "Profile not found"**: Username doesn't exist or profile not public
-- **500 with "function not found"**: Migrations not run yet (Steps 1-2)
+- **500 "relation 'conversation_seeds' does not exist"**: You need to run the **REVISED** function from Step 2 (updated after architecture discovery)
 
 ## Success Criteria
 
@@ -158,12 +167,12 @@ Once database migrations are complete:
 
 ## About Public API Accessibility
 
-**Question**: Does the apikey requirement mean this isn't a "true public API"?
+**Question**: Does the Authorization header requirement mean this isn't a "true public API"?
 
 **Answer**: It depends on your definition:
 
 **What Supabase Provides:**
-- The `apikey` header is required at the platform level
+- The `Authorization: Bearer` header is required at the platform level
 - The anon key is PUBLIC and meant for client-side use
 - It's safe to include in JavaScript, mobile apps, etc.
 - This enables rate limiting and abuse prevention
@@ -172,11 +181,11 @@ Once database migrations are complete:
 - ✅ phillipclapham.com integration: Just include the header in the fetch request
 - ✅ Public profile viewer: Already includes the key
 - ✅ Mobile/desktop apps: Include key in requests
-- ⚠️ Command-line simplicity: Users need to add `-H "apikey: ..."` to curl
+- ⚠️ Command-line simplicity: Users need to add `-H "Authorization: Bearer ..."` to curl
 
 **If You Need Header-Free Public API:**
 - Option A: Proxy through Cloudflare Workers (adds header automatically)
 - Option B: Use Cloudflare Pages Functions instead (no header requirement)
 - Option C: Accept the header requirement (industry standard for managed platforms)
 
-**Recommendation**: Keep current setup. The apikey header is standard for managed API platforms (similar to AWS API Gateway, Firebase, etc.) and doesn't compromise accessibility for your target use cases.
+**Recommendation**: Keep current setup. The Authorization header is standard for managed API platforms (similar to AWS API Gateway, Firebase, etc.) and doesn't compromise accessibility for your target use cases.
