@@ -1217,17 +1217,60 @@ Built by Adaptive Human | adapthuman.com`);
 
                     const result = await this.authManager.updateEmail(newEmail);
 
+                    // Helper to mask email addresses (e.g., p***@gmail.com)
+                    const maskEmail = (email) => {
+                        const [local, domain] = email.split('@');
+                        if (!domain) return email;
+                        const maskedLocal = local.length > 2 ? local[0] + '***' : local;
+                        return `${maskedLocal}@${domain}`;
+                    };
+
                     if (!result.success) {
                         // Check for rate limiting
                         if (result.error === 'RATE_LIMIT') {
-                            this.showToast(result.message, 'error');
+                            // Rate limiting is expected - emails are still sent
+                            // Show helpful modal instead of error toast
+                            const currentUser = this.authManager.getCurrentUser();
+                            const currentEmail = currentUser?.email || 'your current email';
+                            const maskedCurrent = maskEmail(currentEmail);
+                            const maskedNew = maskEmail(newEmail);
+
+                            await window.confirmModal.show(
+                                '✉️ Email Change in Progress',
+                                `We've sent confirmation links to:\n\n` +
+                                `• Current email: ${maskedCurrent}\n` +
+                                `• New email: ${maskedNew}\n\n` +
+                                `Please check BOTH inboxes and click the confirmation links. ` +
+                                `Your email will be updated once both are confirmed.\n\n` +
+                                `Why both? This security measure prevents unauthorized email changes.`,
+                                'Got it',
+                                '', // No cancel button
+                                { isHtml: false }
+                            );
                         } else {
                             this.showToast(`Failed to update email: ${result.error}`, 'error');
                         }
                         return;
                     }
 
-                    this.showToast('✅ Confirmation email sent! Check your inbox to complete the change.', 'success');
+                    // Success - show informative modal
+                    const currentUser = this.authManager.getCurrentUser();
+                    const currentEmail = currentUser?.email || 'your current email';
+                    const maskedCurrent = maskEmail(currentEmail);
+                    const maskedNew = maskEmail(newEmail);
+
+                    await window.confirmModal.show(
+                        '✉️ Email Change Confirmation Sent',
+                        `We've sent confirmation links to:\n\n` +
+                        `• Current email: ${maskedCurrent}\n` +
+                        `• New email: ${maskedNew}\n\n` +
+                        `Please check BOTH inboxes and click the confirmation links. ` +
+                        `Your email will be updated once both are confirmed.\n\n` +
+                        `Why both? This security measure prevents unauthorized email changes.`,
+                        'Got it',
+                        '', // No cancel button
+                        { isHtml: false }
+                    );
 
                     // Reset UI
                     currentEmailDisplay.style.display = 'block';

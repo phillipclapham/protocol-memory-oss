@@ -252,6 +252,18 @@ class PublicProfileUI {
         this.saveBtn.disabled = true;
 
         try {
+            // CHECK AUTHENTICATION FIRST (before any validation)
+            if (!this.app.authManager?.isAuthenticated()) {
+                this.app.updateStatus('❌ Public profiles require a free account. Sign in to share your profile publicly.');
+                // Show sign-in modal after brief delay
+                setTimeout(() => {
+                    if (this.app.showSignInModal) {
+                        this.app.showSignInModal();
+                    }
+                }, 1500);
+                return;
+            }
+
             const profileId = this.currentProfile.id;
 
             // DEFENSIVE: Validate profile ID before database operations
@@ -273,7 +285,7 @@ class PublicProfileUI {
             // Step 1: Toggle public/private
             const toggleResult = await this.publicProfilesManager.togglePublic(profileId, isPublic);
             if (!toggleResult.success) {
-                // Handle auth requirement specially
+                // Handle auth requirement specially (backup check)
                 if (toggleResult.error === 'REQUIRES_AUTH') {
                     this.app.updateStatus('❌ ' + toggleResult.message);
                     // Show sign-in modal after brief delay
