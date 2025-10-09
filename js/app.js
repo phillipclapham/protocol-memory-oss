@@ -1248,7 +1248,11 @@ Built by Adaptive Human | adapthuman.com`);
         // Account management - Delete Account
         const deleteAccountBtn = document.getElementById('delete-account-btn');
         if (deleteAccountBtn) {
-            deleteAccountBtn.addEventListener('click', async () => {
+            // Remove existing listeners first to prevent double-binding
+            deleteAccountBtn.replaceWith(deleteAccountBtn.cloneNode(true));
+            const newDeleteAccountBtn = document.getElementById('delete-account-btn');
+
+            newDeleteAccountBtn.addEventListener('click', async () => {
                 const confirmText = prompt(
                     '⚠️ PERMANENT DELETION WARNING\n\n' +
                     'This will permanently delete:\n' +
@@ -1269,8 +1273,8 @@ Built by Adaptive Human | adapthuman.com`);
                 }
 
                 try {
-                    deleteAccountBtn.disabled = true;
-                    deleteAccountBtn.textContent = 'Deleting...';
+                    newDeleteAccountBtn.disabled = true;
+                    newDeleteAccountBtn.textContent = 'Deleting...';
 
                     const result = await this.authManager.deleteAccount();
 
@@ -1286,8 +1290,8 @@ Built by Adaptive Human | adapthuman.com`);
                     }, 2000);
                 } catch (error) {
                     this.showToast(`Failed to delete account: ${error.message}`, 'error');
-                    deleteAccountBtn.disabled = false;
-                    deleteAccountBtn.textContent = 'Delete Account';
+                    newDeleteAccountBtn.disabled = false;
+                    newDeleteAccountBtn.textContent = 'Delete Account';
                 }
             });
         }
