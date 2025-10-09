@@ -24,11 +24,14 @@
 
 ### Symptoms
 - Email change confirmation modal has blank button on left
-- Clicking blank button triggers one email (not both)
-- Right button works correctly (sends both emails)
+- Clicking blank button appears to trigger different behavior
+- Right button ("Got it") works as expected
 - User expects blank button to be cancel
+- User reported: "clicking it caused one email to go out but not both"
 
-### Root Cause Analysis
+### Deep Root Cause Analysis - Three Issues Found
+
+**Issue 1: Visual Bug - Blank Button**
 
 **File**: `js/app.js` (lines 1238-1273)
 
@@ -43,7 +46,7 @@ await window.confirmModal.show(
 );
 ```
 
-**Problem**: Empty string `''` for `cancelText` creates button with no text
+**Problem**: Empty string `''` for `cancelText` creates visible button with no text
 
 **ConfirmationModal behavior** (`js/confirmation-modal.js`):
 - Line 86: `this.modal.querySelector('.confirmation-cancel-btn').textContent = cancelText;`
@@ -52,20 +55,95 @@ await window.confirmModal.show(
 - Clicking it calls `close(false)` (returns false to promise)
 - Button is visible but appears broken
 
+---
+
+**Issue 2: Logic Bug - Return Value Not Checked**
+
+**Current Code** (lines 1238-1281):
+```javascript
+await window.confirmModal.show(...);  // ❌ Return value ignored
+
+// Lines 1275-1281 ALWAYS execute:
+currentEmailDisplay.style.display = 'block';
+changeEmailBtn.style.display = 'inline-block';
+newEmailInput.style.display = 'none';
+saveEmailBtn.style.display = 'none';
+cancelEmailBtn.style.display = 'none';
+newEmailInput.value = '';
+```
+
+**Correct Pattern** (from backup/restore modals, lines 774-783):
+```javascript
+const confirmed = await window.confirmModal.show(...);  // ✅ Capture return value
+
+if (!confirmed) {  // ✅ Check if user cancelled
+    event.target.value = '';
+    return;  // Abort operation
+}
+
+// Continue with operation
+```
+
+**Problem**: Code doesn't check which button was clicked, always resets UI
+
+---
+
+**Issue 3: Design Pattern - Wrong Modal Type**
+
+**This is an INFORMATIONAL modal** (not confirmational):
+- Email **already sent** by line 1218 `updateEmail()`
+- Modal shows AFTER action taken
+- Explaining what to do next ("check both inboxes")
+- Can't undo email sending
+- Cancel doesn't make sense
+
+**Compare to backup/restore modals** (confirmational):
+- Asking "do you want to do this?"
+- Action happens AFTER user confirms
+- Cancel prevents action
+- Two buttons make sense
+
+---
+
+### User's Observation Explained
+
+**User said**: "clicking blank button sent one email not both"
+
+**What actually happened**:
+1. ✅ **Both emails sent** when `updateEmail()` called (line 1218)
+2. ✅ Modal displays AFTER emails already sent
+3. ✅ Clicking blank button: promise resolves with `false`
+4. ✅ Code ignores return value (Issue #2)
+5. ✅ Lines 1275-1281 execute (reset UI to original state)
+6. ✅ User sees UI reset → interprets as "something happened"
+7. ❌ **No additional emails sent** by clicking button
+8. ❌ User confused - thought button triggered partial action
+
+**Reality**: Button did nothing except close modal and reset UI. Both emails were already sent before modal appeared.
+
+---
+
 ### Expected Behavior
 
-**Two valid approaches**:
+**Two theoretical approaches**:
 
-1. **Hide cancel button entirely** (informational modal, no choice needed)
-   - Modal is just showing information, not asking for confirmation
-   - User should only have "Got it" option
-   - Cancel button should not exist
+1. **Hide cancel button entirely** (CORRECT for informational modals)
+   - Modal just showing information, not asking for choice
+   - User already committed action (clicked "Save Email")
+   - Email already sent, can't cancel
+   - Single "Got it" button is correct UX
+   - No choice to make
 
-2. **Make cancel button say "Cancel"** (but this doesn't make sense)
-   - What would cancel mean? Email already sent
-   - Would confuse users more
+2. **Check return value and respect cancel** (WRONG for this use case)
+   - Would check `if (!confirmed) return;`
+   - Prevent UI reset if user cancels
+   - But email already sent - what would cancel mean?
+   - Would leave UI in input mode (confusing)
+   - Creates false impression action is incomplete
 
 **Recommended**: Option 1 - Hide cancel button when `cancelText` is empty
+
+**Why**: This modal serves a fundamentally different purpose than backup/restore. Not asking "do you want to do this?" - explaining "this has been done, here's what to do next."
 
 ### Proposed Fix
 
