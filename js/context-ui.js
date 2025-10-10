@@ -256,6 +256,13 @@ class ContextUI {
             // Reloading contexts for new profile
             this.loadContexts();
         });
+
+        // FIX (Session 22C): Listen for public profile state changes to re-render contexts
+        // This ensures checkboxes appear/disappear immediately when toggling public ON/OFF
+        window.addEventListener('profile-public-state-changed', () => {
+            console.log('🔔 Context UI received profile-public-state-changed event, re-rendering...');
+            this.renderContextList();
+        });
     }
 
     // Public method to reload categories (can be called after auth)

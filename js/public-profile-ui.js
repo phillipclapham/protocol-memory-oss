@@ -278,6 +278,13 @@ class PublicProfileUI {
                 console.log('🎯 Triggered UI refresh after toggle');
             }
 
+            // FIX 3 (Session 22C): Dispatch event for all components to re-render
+            // Event-driven approach ensures all UI components see the state change immediately
+            window.dispatchEvent(new CustomEvent('profile-public-state-changed', {
+                detail: { isPublic, profileId }
+            }));
+            console.log(`🔔 Dispatched profile-public-state-changed event: isPublic=${isPublic}`);
+
             console.log(`✅ Auto-saved toggle: ${isPublic ? 'public' : 'private'}`);
 
         } catch (error) {

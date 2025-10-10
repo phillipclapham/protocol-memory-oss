@@ -62,6 +62,13 @@ class ConversationSeedsUI {
             this.loadSeeds();
             this.updateCounts();
         });
+
+        // FIX (Session 22C): Listen for public profile state changes to re-render seeds
+        // This ensures checkboxes appear/disappear immediately when toggling public ON/OFF
+        window.addEventListener('profile-public-state-changed', () => {
+            console.log('🔔 Seeds UI received profile-public-state-changed event, re-rendering...');
+            this.renderSeeds();
+        });
     }
 
     setupEventListeners() {
