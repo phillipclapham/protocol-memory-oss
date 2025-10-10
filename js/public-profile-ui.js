@@ -247,14 +247,22 @@ class PublicProfileUI {
             // Success! Update state
             if (isPublic) {
                 this.app.updateStatus('✅ Profile is now public');
-                // Update current profile state
+                // Update current profile state (local reference)
                 this.currentProfile.is_public = true;
+                // CRITICAL: Update ProfileManager's state directly (canonical source that components read)
+                if (this.profileManager?.currentProfile) {
+                    this.profileManager.currentProfile.is_public = true;
+                }
             } else {
                 this.app.updateStatus('✅ Profile is now private');
-                // Update current profile state
+                // Update current profile state (local reference)
                 this.currentProfile.is_public = false;
-                // Clear username (toggling OFF clears username)
                 this.currentProfile.public_username = null;
+                // CRITICAL: Update ProfileManager's state directly (canonical source that components read)
+                if (this.profileManager?.currentProfile) {
+                    this.profileManager.currentProfile.is_public = false;
+                    this.profileManager.currentProfile.public_username = null;
+                }
                 if (this.usernameInput) this.usernameInput.value = '';
 
                 // Hide public URL display
