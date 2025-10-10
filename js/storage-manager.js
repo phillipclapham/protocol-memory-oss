@@ -330,30 +330,42 @@ class ProtocolStorageManager {
             await this.loadProfileContexts();
         }
 
-        // If we have local data for this profile, use it
-        if (localResult && this.data && !this.isDefaultData(this.data)) {
-            console.log(`💾 Profile data loaded from ${storageKey}`);
-            return true;
-        }
-
-        // No local data for this profile - check cloud if authenticated
+        // CRITICAL FIX (Session 22C): Always check cloud for updates when authenticated
+        // Previously, we only checked cloud if local data was empty, which meant Device B
+        // would never pull updates from Device A after initial load.
+        // Now we ALWAYS check cloud to ensure multi-device sync works properly.
         if (this.mode === 'cloud' && this.session && this.currentProfileId && this.currentProfileId !== 'demo-profile') {
             try {
-                console.log(`🌱 No local data for profile ${this.currentProfileId} - checking cloud...`);
+                console.log(`☁️ Checking cloud for updates to profile ${this.currentProfileId}...`);
                 const cloudData = await this.loadFromSupabase();
+
                 if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
-                    // Populate profile-specific localStorage from cloud
+                    // Cloud has data - merge it with local (cloud is source of truth)
                     this.legacyStorage.data = cloudData;
                     this.data = cloudData;
-                    this.legacyStorage.save(storageKey);  // Save to profile-specific key
+                    this.legacyStorage.save(storageKey);  // Update localStorage with cloud data
                     this.syncStatus = 'synced';
-                    console.log(`☁️ Profile ${this.currentProfileId} restored from cloud`);
+                    console.log(`☁️ Profile ${this.currentProfileId} synced from cloud`);
+                    return true;
+                } else if (localResult && this.data && !this.isDefaultData(this.data)) {
+                    // No cloud data, but we have local data - keep local
+                    console.log(`💾 Using local data for ${storageKey}, no cloud updates`);
                     return true;
                 }
             } catch (error) {
-                console.error('☁️ Cloud restoration failed:', error);
+                console.error('☁️ Cloud sync failed:', error);
                 this.syncStatus = 'error';
+
+                // Fall back to local data if cloud fails
+                if (localResult && this.data && !this.isDefaultData(this.data)) {
+                    console.log(`💾 Cloud sync failed, using local data for ${storageKey}`);
+                    return true;
+                }
             }
+        } else if (localResult && this.data && !this.isDefaultData(this.data)) {
+            // Demo mode or no session - use local data
+            console.log(`💾 Profile data loaded from ${storageKey}`);
+            return true;
         }
 
         // If we get here, initialize with defaults
