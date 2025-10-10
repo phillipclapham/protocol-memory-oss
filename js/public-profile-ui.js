@@ -181,6 +181,11 @@ class PublicProfileUI {
                 if (usernameConfig) usernameConfig.style.display = 'block';
                 // Don't auto-save - user must provide username and click Save
             }
+        } else {
+            // FIX 3: ALWAYS HIDE CONFIG WHEN PRIVATE
+            // Profile is already private (not toggling, just loading settings)
+            // Ensure username config is hidden
+            if (usernameConfig) usernameConfig.style.display = 'none';
         }
     }
 
@@ -198,6 +203,24 @@ class PublicProfileUI {
             this.app.updateStatus('❌ Demo profile cannot be made public. Please sign in.');
             this.publicToggle.checked = false;
             return;
+        }
+
+        // FIX 1: USERNAME RELEASE CONFIRMATION
+        // If turning OFF and profile has username, confirm before releasing
+        if (!isPublic && this.currentProfile?.public_username) {
+            const username = this.currentProfile.public_username;
+            const confirmed = await window.confirmModal.show(
+                '⚠️ Release Username?',
+                `Making your profile private will release username "${username}". Anyone can claim it while your profile is private. Continue?`,
+                'Yes, Make Private',
+                'Cancel'
+            );
+
+            if (!confirmed) {
+                // User cancelled - revert toggle
+                this.publicToggle.checked = true;
+                return;
+            }
         }
 
         try {
@@ -221,7 +244,7 @@ class PublicProfileUI {
                 return;
             }
 
-            // Success!
+            // Success! Update state
             if (isPublic) {
                 this.app.updateStatus('✅ Profile is now public');
                 // Update current profile state
@@ -237,6 +260,13 @@ class PublicProfileUI {
                 // Hide public URL display
                 const urlDisplay = document.getElementById('public-url-display');
                 if (urlDisplay) urlDisplay.style.display = 'none';
+            }
+
+            // FIX 2: TRIGGER UI REFRESH
+            // Update Identity fields and seed/context checkboxes immediately
+            if (window.publicContentSelector) {
+                window.publicContentSelector.updateAllUIVisibility();
+                console.log('🎯 Triggered UI refresh after toggle');
             }
 
             console.log(`✅ Auto-saved toggle: ${isPublic ? 'public' : 'private'}`);
