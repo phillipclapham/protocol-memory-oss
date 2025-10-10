@@ -137,7 +137,16 @@ class PublicProfileUI {
         const isPublic = this.publicToggle.checked;
         const usernameConfig = document.getElementById('public-username-config');
 
-        // If turning ON public, check if another profile is already public
+        // TOGGLE OFF: Auto-save immediately (user wants profile private)
+        if (!isPublic && this.currentProfile?.is_public) {
+            // Profile WAS public, user is turning it OFF
+            await this.autoSaveToggle(false);
+            // Hide username config
+            if (usernameConfig) usernameConfig.style.display = 'none';
+            return;
+        }
+
+        // TOGGLE ON: Check if another profile is already public
         if (isPublic) {
             const result = await this.publicProfilesManager.getCurrentPublicProfile();
 
@@ -157,11 +166,86 @@ class PublicProfileUI {
                     return;
                 }
             }
+
+            // Check if profile has a valid username
+            const hasValidUsername = this.currentProfile?.public_username &&
+                                    this.currentProfile.public_username.trim().length > 0;
+
+            if (hasValidUsername) {
+                // Has username - auto-save immediately
+                await this.autoSaveToggle(true);
+                // Show username config (for editing)
+                if (usernameConfig) usernameConfig.style.display = 'block';
+            } else {
+                // No username - show form, require manual save
+                if (usernameConfig) usernameConfig.style.display = 'block';
+                // Don't auto-save - user must provide username and click Save
+            }
+        }
+    }
+
+    /**
+     * Auto-save toggle state (for immediate on/off switching)
+     * @param {boolean} isPublic - Make public (true) or private (false)
+     */
+    async autoSaveToggle(isPublic) {
+        if (!this.currentProfile) return;
+
+        const profileId = this.currentProfile.id;
+
+        // Validate profile ID
+        if (!profileId || profileId === 'demo-profile') {
+            this.app.updateStatus('❌ Demo profile cannot be made public. Please sign in.');
+            this.publicToggle.checked = false;
+            return;
         }
 
-        // Show/hide username configuration
-        if (usernameConfig) {
-            usernameConfig.style.display = isPublic ? 'block' : 'none';
+        try {
+            // Call toggle API
+            const result = await this.publicProfilesManager.togglePublic(profileId, isPublic);
+
+            if (!result.success) {
+                // Handle errors
+                if (result.error === 'REQUIRES_AUTH') {
+                    this.app.updateStatus('❌ ' + result.message);
+                    setTimeout(() => {
+                        if (this.app.showSignInModal) {
+                            this.app.showSignInModal();
+                        }
+                    }, 1500);
+                } else {
+                    this.app.updateStatus(`❌ ${result.error}`);
+                }
+                // Revert toggle on error
+                this.publicToggle.checked = !isPublic;
+                return;
+            }
+
+            // Success!
+            if (isPublic) {
+                this.app.updateStatus('✅ Profile is now public');
+                // Update current profile state
+                this.currentProfile.is_public = true;
+            } else {
+                this.app.updateStatus('✅ Profile is now private');
+                // Update current profile state
+                this.currentProfile.is_public = false;
+                // Clear username (toggling OFF clears username)
+                this.currentProfile.public_username = null;
+                if (this.usernameInput) this.usernameInput.value = '';
+
+                // Hide public URL display
+                const urlDisplay = document.getElementById('public-url-display');
+                if (urlDisplay) urlDisplay.style.display = 'none';
+            }
+
+            console.log(`✅ Auto-saved toggle: ${isPublic ? 'public' : 'private'}`);
+
+        } catch (error) {
+            console.error('❌ Auto-save toggle failed:', error);
+            this.app.updateStatus(`❌ ${error.message}`);
+            // Revert toggle on error
+            this.publicToggle.checked = !isPublic;
         }
     }
 
