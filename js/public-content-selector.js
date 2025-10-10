@@ -212,12 +212,14 @@ class PublicContentSelector {
     /**
      * Update visibility of all public-only UI elements
      * Shows/hides based on current profile's is_public status
+     * @param {boolean|null} isPublicOverride - Explicitly pass public state (bypasses ProfileManager read)
      */
-    updateAllUIVisibility() {
+    updateAllUIVisibility(isPublicOverride = null) {
         const profile = this.profileManager?.currentProfile;
-        const isPublic = profile?.is_public === true;
+        // Use override if provided (fresh from database), otherwise read from profile
+        const isPublic = isPublicOverride !== null ? isPublicOverride : (profile?.is_public === true);
 
-        console.log(`🎯 Updating UI visibility: profile is ${isPublic ? 'PUBLIC' : 'PRIVATE'}`);
+        console.log(`🎯 Updating UI visibility: profile is ${isPublic ? 'PUBLIC' : 'PRIVATE'}${isPublicOverride !== null ? ' (explicit)' : ' (from profile)'}`);
 
         // Update Identity tab public fields visibility
         this.updatePublicFieldsVisibility(isPublic);

@@ -264,8 +264,9 @@ class PublicProfileUI {
 
             // FIX 2: TRIGGER UI REFRESH
             // Update Identity fields and seed/context checkboxes immediately
+            // Pass isPublic explicitly to avoid state sync issues
             if (window.publicContentSelector) {
-                window.publicContentSelector.updateAllUIVisibility();
+                window.publicContentSelector.updateAllUIVisibility(isPublic);
                 console.log('🎯 Triggered UI refresh after toggle');
             }
 
