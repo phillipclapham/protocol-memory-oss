@@ -976,6 +976,12 @@ Built by Adaptive Human | adapthuman.com`);
                 this.profileManager.setSession(session);
                 this.publicProfilesManager.setSession(session);
 
+                // CRITICAL FIX (Session 22C): Set storage mode BEFORE initializing profiles
+                // This ensures storage.load() has session when called by initializeForUser()
+                // Fatal flaw was: initializeForUser() → switchProfile() → storage.load()
+                // but storage.mode was still 'demo' and session was null, so cloud check never ran
+                await this.storage.setMode('cloud', session);
+
                 // Initialize public content selector (Session 22b)
                 if (window.PublicContentSelector && window.supabase) {
                     this.publicContentSelector = new window.PublicContentSelector(
@@ -990,7 +996,7 @@ Built by Adaptive Human | adapthuman.com`);
                     this.publicContentSelector.loadSelections();
                 }
 
-                // Initialize profiles for user BEFORE setting cloud mode
+                // Initialize profiles for user (now that storage mode is set with session)
                 const profileInitialized = await this.profileManager.initializeForUser();
 
                 // CRITICAL: Update UI with restored profile (event listener not ready yet)
@@ -998,9 +1004,6 @@ Built by Adaptive Human | adapthuman.com`);
                 if (currentProfile) {
                     this.updateProfileUI(currentProfile);
                 }
-
-                // Now set up cloud mode with profile context available
-                await this.storage.setMode('cloud', session);
 
                 // Set session on ContextManager directly to ensure it's available
                 if (window.ContextManager) {
@@ -1058,6 +1061,10 @@ Built by Adaptive Human | adapthuman.com`);
                         this.profileManager.setSession(session);
                         this.publicProfilesManager.setSession(session);
 
+                        // CRITICAL FIX (Session 22C): Set storage mode BEFORE initializing profiles
+                        // This ensures storage.load() has session when called by initializeForUser()
+                        const success = await this.storage.setMode('cloud', session);
+
                         // Initialize public content selector (Session 22b)
                         if (window.PublicContentSelector && window.supabase && !this.publicContentSelector) {
                             this.publicContentSelector = new window.PublicContentSelector(
@@ -1072,7 +1079,7 @@ Built by Adaptive Human | adapthuman.com`);
                             this.publicContentSelector.loadSelections();
                         }
 
-                        // Initialize profiles BEFORE setting cloud mode
+                        // Initialize profiles for user (now that storage mode is set with session)
                         const profileInitialized = await this.profileManager.initializeForUser();
 
                         // CRITICAL: Reload public profile UI with authenticated profile
@@ -1080,8 +1087,6 @@ Built by Adaptive Human | adapthuman.com`);
                             await this.publicProfileUI.loadPublicSettings();
                             console.log('🔄 Public profile UI reloaded after signin');
                         }
-
-                        const success = await this.storage.setMode('cloud', session);
 
                         // Set session on ContextManager directly after authentication
                         if (window.ContextManager) {
