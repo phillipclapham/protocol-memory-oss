@@ -189,19 +189,6 @@
             />
           </div>
 
-          <div class="form-group" data-public-only="true">
-            <label class="field-label" for="displayName">Display Name</label>
-            <input
-              type="text"
-              id="displayName"
-              data-section="identity"
-              data-field="displayName"
-              placeholder="Your name (optional, for public profiles)"
-              maxlength="50"
-            />
-            <span class="field-hint">How you'd like to be addressed on your public profile</span>
-          </div>
-
           <div class="form-group">
             <label class="field-label" for="philosophy">Philosophy</label>
             <textarea
@@ -210,19 +197,6 @@
               data-field="philosophy"
               placeholder="Your approach to work and problem-solving"
             ></textarea>
-          </div>
-
-          <div class="form-group" data-public-only="true">
-            <label class="field-label" for="tagline">Public Tagline</label>
-            <input
-              type="text"
-              id="tagline"
-              data-section="identity"
-              data-field="tagline"
-              placeholder="e.g., Building the missing layer between humans and AI"
-              maxlength="100"
-            />
-            <span class="field-hint">A brief headline for your public profile (optional)</span>
           </div>
 
           <div class="form-group">
@@ -470,6 +444,33 @@
                   />
                   <small class="field-hint validation-message" id="username-validation"></small>
                   <small class="field-hint">Your public URL: <code>protocolmemory.com/u/<span id="username-preview">yourname</span></code></small>
+                </div>
+
+                <!-- SESSION 22D Part 4: Identity fields moved here from Identity tab -->
+                <div class="form-group">
+                  <label class="field-label" for="displayName">Display Name</label>
+                  <input
+                    type="text"
+                    id="displayName"
+                    data-section="identity"
+                    data-field="displayName"
+                    placeholder="Your name (optional, for public profiles)"
+                    maxlength="50"
+                  />
+                  <span class="field-hint">How you'd like to be addressed on your public profile</span>
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label" for="tagline">Public Tagline</label>
+                  <input
+                    type="text"
+                    id="tagline"
+                    data-section="identity"
+                    data-field="tagline"
+                    placeholder="e.g., Building the missing layer between humans and AI"
+                    maxlength="100"
+                  />
+                  <span class="field-hint">A brief headline for your public profile (optional)</span>
                 </div>
 
                 <!-- Section selection -->
