@@ -1156,8 +1156,12 @@ Built by Adaptive Human | adapthuman.com`);
                 }
 
                 if (event === 'SIGNED_OUT') {
-                    // Save current data to its profile before switching
-                    await this.storage.save();
+                    // CRITICAL FIX (Session 22C): Don't save on sign-out
+                    // Bug was: SIGNED_OUT fires AFTER session is revoked
+                    // Trying to save() attempts cloud sync with null session
+                    // RLS check fails: auth.uid() = null → "row violates RLS policy"
+                    // Fix: Skip save - data already synced (offline-first = localStorage is primary)
+                    console.log('👋 Signing out - data already in localStorage (no cloud save needed)');
 
                     // Switch to demo mode
                     this.profileManager.setSession(null);

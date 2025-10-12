@@ -467,8 +467,12 @@ class ProtocolStorageManager {
                 // and enable background sync to cloud
                 console.log('💾 Keeping localStorage as primary, enabling cloud backup');
 
-                // Do an initial sync to cloud if we have local data
-                if (this.data && Object.keys(this.data).length > 0) {
+                // CRITICAL FIX (Session 22C): Only sync if data is meaningful, not default template
+                // Bug was: this.data starts as defaultTemplate (has keys but empty values)
+                // Old check: Object.keys(this.data).length > 0 was ALWAYS true
+                // Result: Synced empty template to cloud, OVERWROTE real user data
+                // Fix: Use isDefaultData() to check if data is actually meaningful
+                if (this.data && !this.isDefaultData(this.data)) {
                     await this.syncToCloudAsync().catch(error => {
                         console.log('☁️ Initial cloud backup failed (non-critical):', error.message);
                     });
