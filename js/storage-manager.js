@@ -1,9 +1,9 @@
-// Protocol Memory - Dual-Mode Storage Manager
-// Handles both localStorage (demo mode) and Supabase (cloud mode)
+// SESSION 22D: Cloud-First Storage Manager with localStorage Cache
+// Cloud is source of truth, localStorage is cache for fast initial render
 
 class ProtocolStorageManager {
     constructor() {
-        this.mode = 'demo'; // 'demo' or 'cloud'
+        // SESSION 22D: Removed 'mode' - always cloud-first when authenticated
         this.session = null;
         this.syncStatus = 'offline';
         this.migrationAttempted = false; // Prevent multiple migration attempts
@@ -46,10 +46,10 @@ class ProtocolStorageManager {
     }
 
     // Transform app data format to Supabase format
-    transformForSupabase(data, profileId = null) {
+    transformForSupabase(data, profileId = null, currentVersion = null) {
         const baseClone = data.base ? JSON.parse(JSON.stringify(data.base)) : {};
 
-        return {
+        const transformed = {
             profile_id: profileId || this.currentProfileId,
             base_data: baseClone,
             custom_contexts: [], // Reserved for future custom context objects
@@ -60,6 +60,14 @@ class ProtocolStorageManager {
             },
             updated_at: new Date().toISOString()
         };
+
+        // SESSION 22D Part 3: Add version checking
+        if (currentVersion !== null) {
+            transformed.version = currentVersion + 1; // Increment version
+            transformed.last_modified_at = new Date().toISOString();
+        }
+
+        return transformed;
     }
 
     // Normalize Supabase data back to app format
@@ -76,7 +84,10 @@ class ProtocolStorageManager {
             metadata: {
                 ...(record.metadata || {}),
                 lastUpdated: record.updated_at || record.metadata?.lastUpdated,
-                profileId: record.profile_id
+                profileId: record.profile_id,
+                // SESSION 22D Part 3: Store version from cloud
+                version: record.version || null,
+                lastModifiedAt: record.last_modified_at || null
             }
         });
 
@@ -312,115 +323,137 @@ class ProtocolStorageManager {
         }
     }
 
-    // Load data from storage - OFFLINE FIRST with profile isolation
+    // SESSION 22D: Cache-first load with cloud as source of truth
     async load() {
-        // Get the correct storage key for current profile
         const storageKey = this.getStorageKey();
-        console.log(`🔑 Loading from key: ${storageKey}`);
+        console.log(`🔑 Loading profile ${this.currentProfileId}...`);
 
-        // Load from profile-specific localStorage key with replace mode
-        // Use replace=true to completely replace data when switching profiles
+        // Step 1: Load from cache first (instant render)
         const localResult = this.legacyStorage.load(storageKey, true);
-
-        // Synchronize data references
         this.data = this.legacyStorage.data;
 
-        // Load contexts for this profile if authenticated
-        if (this.contextManager && this.session && this.currentProfileId && this.currentProfileId !== 'demo-profile') {
-            await this.loadProfileContexts();
+        // Show cached data immediately for fast initial render
+        if (localResult && this.data && !this.isDefaultData(this.data)) {
+            console.log(`💾 Cache loaded instantly for ${storageKey}`);
         }
 
-        // CRITICAL FIX (Session 22C): Always check cloud for updates when authenticated
-        // Previously, we only checked cloud if local data was empty, which meant Device B
-        // would never pull updates from Device A after initial load.
-        // Now we ALWAYS check cloud to ensure multi-device sync works properly.
-        if (this.mode === 'cloud' && this.session && this.currentProfileId && this.currentProfileId !== 'demo-profile') {
+        // Step 2: Always load from cloud if authenticated (cloud is source of truth)
+        if (this.session && this.currentProfileId) {
             try {
-                console.log(`☁️ Checking cloud for updates to profile ${this.currentProfileId}...`);
+                console.log(`☁️ Syncing from cloud (source of truth)...`);
                 const cloudData = await this.loadFromSupabase();
 
                 if (cloudData && this.hasMeaningfulCloudData(cloudData)) {
-                    // Cloud has data - merge it with local (cloud is source of truth)
+                    // Cloud is source of truth - always use cloud data
                     this.legacyStorage.data = cloudData;
                     this.data = cloudData;
-                    this.legacyStorage.save(storageKey);  // Update localStorage with cloud data
+                    this.legacyStorage.save(storageKey);  // Update cache with cloud data
                     this.syncStatus = 'synced';
-                    console.log(`☁️ Profile ${this.currentProfileId} synced from cloud`);
-                    return true;
-                } else if (localResult && this.data && !this.isDefaultData(this.data)) {
-                    // No cloud data, but we have local data - keep local
-                    console.log(`💾 Using local data for ${storageKey}, no cloud updates`);
-                    return true;
+                    console.log(`☁️ Synced from cloud (source of truth)`);
+                } else if (!localResult || this.isDefaultData(this.data)) {
+                    // No cloud data and no cache - initialize with defaults
+                    console.log(`🌱 New profile - initializing with default template`);
+                    this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
+                    this.legacyStorage.data = this.data;
+                    this.legacyStorage.save(storageKey);
+                } else {
+                    // No cloud data but cache exists - this is a new cloud profile with local data
+                    console.log(`💾 Using cached data, will sync to cloud on next save`);
+                    this.syncStatus = 'synced';
                 }
+
+                // Load contexts for this profile
+                if (this.contextManager) {
+                    await this.loadProfileContexts();
+                }
+
+                return true;
             } catch (error) {
                 console.error('☁️ Cloud sync failed:', error);
                 this.syncStatus = 'error';
 
-                // Fall back to local data if cloud fails
+                // Fall back to cache if cloud fails
                 if (localResult && this.data && !this.isDefaultData(this.data)) {
-                    console.log(`💾 Cloud sync failed, using local data for ${storageKey}`);
+                    console.log(`💾 Cloud sync failed, using cached data`);
                     return true;
                 }
+
+                // No cache and cloud failed - use defaults
+                console.log(`🌱 Cloud failed and no cache - initializing defaults`);
+                this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
+                this.legacyStorage.data = this.data;
+                return true;
             }
-        } else if (localResult && this.data && !this.isDefaultData(this.data)) {
-            // Demo mode or no session - use local data
-            console.log(`💾 Profile data loaded from ${storageKey}`);
-            return true;
         }
 
-        // If we get here, initialize with defaults
-        console.log(`🌱 Initializing ${storageKey} with default template`);
-        this.data = JSON.parse(JSON.stringify(this.defaultTemplate));
-        this.legacyStorage.data = this.data;
-        this.legacyStorage.save(storageKey);  // Save to profile-specific key
-        return true;
+        // Not authenticated - shouldn't happen in Session 22D, but handle gracefully
+        console.warn('⚠️ Load called without authentication - this should not happen');
+        return localResult;
     }
 
-    // Save data to storage - OFFLINE FIRST with profile isolation
+    // SESSION 22D: Cloud-first save with cache update + version checking
     async save() {
-        // Get the correct storage key for current profile
         const storageKey = this.getStorageKey();
-
-        // Save to profile-specific localStorage key
-        const localSuccess = this.legacyStorage.save(storageKey);
-
-        if (!localSuccess) {
-            console.error(`💾 Local save failed for ${storageKey}`);
-            return false;
-        }
 
         // Ensure data reference is synchronized
         this.data = this.legacyStorage.data;
-        console.log(`💾 Profile data saved to ${storageKey}`);
 
-        // If authenticated, also backup to cloud (non-blocking)
-        if (this.mode === 'cloud' && this.session && this.currentProfileId !== 'demo-profile') {
-            // Fire and forget - cloud is just backup
-            this.syncToCloudAsync().catch(error => {
-                console.log('☁️ Cloud backup failed (non-critical):', error.message);
+        // Step 1: Save to cloud first (source of truth)
+        if (this.session && this.currentProfileId) {
+            try {
+                console.log(`☁️ Saving to cloud (source of truth)...`);
+
+                // SESSION 22D Part 3: Load current version before saving
+                const currentData = await this.loadFromSupabase();
+                const currentVersion = currentData?.metadata?.version || null;
+
+                const cloudResult = await this.saveToSupabase(this.data, currentVersion);
+
+                if (cloudResult.success) {
+                    this.syncStatus = 'synced';
+                    console.log(`☁️ Saved to cloud successfully (version ${currentVersion ? currentVersion + 1 : 1})`);
+
+                    // SESSION 22D Part 3: Update local version after successful save
+                    if (currentVersion !== null) {
+                        this.data.metadata = this.data.metadata || {};
+                        this.data.metadata.version = currentVersion + 1;
+                        this.legacyStorage.data.metadata = this.data.metadata;
+                    }
+
+                    // Step 2: Update cache after successful cloud save
+                    const localSuccess = this.legacyStorage.save(storageKey);
+                    if (localSuccess) {
+                        console.log(`💾 Cache updated for ${storageKey}`);
+                    } else {
+                        console.warn(`⚠️ Cache update failed (non-critical)`);
+                    }
+
+                    return true;
+                } else {
+                    throw new Error(cloudResult.error || 'Cloud save failed');
+                }
+            } catch (error) {
+                console.error('☁️ Cloud save failed:', error);
                 this.syncStatus = 'error';
-            });
-        }
 
-        return true;  // Success is determined by localStorage, not cloud
-    }
-
-    // Async cloud sync (non-blocking backup)
-    async syncToCloudAsync() {
-        try {
-            const cloudResult = await this.saveToSupabase(this.data);
-            if (cloudResult.success) {
-                this.syncStatus = 'synced';
-                console.log('☁️ Cloud backup successful');
-            } else {
-                this.syncStatus = 'error';
-                console.log('☁️ Cloud backup failed:', cloudResult.error);
+                // Fall back to cache-only save
+                const localSuccess = this.legacyStorage.save(storageKey);
+                if (localSuccess) {
+                    console.log(`💾 Saved to cache only (cloud failed)`);
+                    return true;
+                } else {
+                    console.error(`❌ Both cloud and cache save failed`);
+                    return false;
+                }
             }
-        } catch (error) {
-            this.syncStatus = 'error';
-            throw error;
         }
+
+        // Not authenticated - shouldn't happen in Session 22D, but handle gracefully
+        console.warn('⚠️ Save called without authentication - saving to cache only');
+        return this.legacyStorage.save(storageKey);
     }
+
+    // SESSION 22D: Removed syncToCloudAsync() - save() now handles synchronous cloud save
 
     // Update data from form inputs
     updateFromForms() {
@@ -450,59 +483,15 @@ class ProtocolStorageManager {
         return result;
     }
 
-    // Switch storage mode
-    async switchMode(newMode) {
-        if (newMode === this.mode) return true;
-
-        const oldMode = this.mode;
-        this.mode = newMode;
-
-        try {
-            if (newMode === 'cloud' && this.session) {
-                // Entering authenticated mode
-                this.syncStatus = 'syncing';
-                console.log('🚀 Entering authenticated mode - localStorage remains primary...');
-
-                // Don't clear or migrate data - just continue using localStorage
-                // and enable background sync to cloud
-                console.log('💾 Keeping localStorage as primary, enabling cloud backup');
-
-                // CRITICAL FIX (Session 22C): Only sync if data is meaningful, not default template
-                // Bug was: this.data starts as defaultTemplate (has keys but empty values)
-                // Old check: Object.keys(this.data).length > 0 was ALWAYS true
-                // Result: Synced empty template to cloud, OVERWROTE real user data
-                // Fix: Use isDefaultData() to check if data is actually meaningful
-                if (this.data && !this.isDefaultData(this.data)) {
-                    await this.syncToCloudAsync().catch(error => {
-                        console.log('☁️ Initial cloud backup failed (non-critical):', error.message);
-                    });
-                }
-
-                this.syncStatus = 'synced';
-                console.log('✨ Authenticated mode active - offline-first with cloud backup');
-            } else if (newMode === 'demo') {
-                // Back to demo mode - localStorage only
-                this.syncStatus = 'offline';
-                console.log('🏠 Demo mode - localStorage only');
-            }
-
-            return true;
-        } catch (error) {
-            // Rollback on failure
-            this.mode = oldMode;
-            this.syncStatus = 'error';
-            console.error('🔄 Mode switch failed:', error);
-            return false;
-        }
-    }
+    // SESSION 22D: Removed switchMode() - no more mode switching
 
     // Get storage key for current profile
     getStorageKey() {
-        // Demo mode or no profile: use demo key
-        if (!this.currentProfileId || this.currentProfileId === 'demo-profile') {
-            return 'protocolMemory-demo';
+        // SESSION 22D: Simplified - always use profile-specific key
+        if (!this.currentProfileId) {
+            console.warn('⚠️ getStorageKey called without profileId');
+            return 'protocolMemory-unknown';
         }
-        // Authenticated mode: use profile-specific key
         return `protocolMemory-${this.currentProfileId}`;
     }
 
@@ -523,16 +512,18 @@ class ProtocolStorageManager {
         return this.currentProfileId;
     }
 
-    // Set authentication session
+    // SESSION 22D: Simplified setSession - just store session, no mode switching
     async setSession(session) {
         this.session = session;
         if (!session) {
             this.migrationAttempted = false; // Reset for next user
             this.currentProfileId = null; // Clear profile on logout
+            this.syncStatus = 'offline';
+        } else {
+            this.syncStatus = 'synced';
         }
 
         // Pass session to context manager
-        // Add defensive check to ensure contextManager is initialized
         if (!this.contextManager && window.ContextManager) {
             this.contextManager = window.ContextManager;
             console.log('🎭 Context manager initialized in setSession');
@@ -542,36 +533,30 @@ class ProtocolStorageManager {
             console.log('✅ Session passed to context manager');
         }
 
-        if (session) {
-            // Auto-switch to cloud mode when authenticated
-            return await this.switchMode('cloud');
-        } else {
-            // Fall back to demo mode when logged out
-            return await this.switchMode('demo');
-        }
+        return true;
     }
 
-    // Alias for compatibility with app.js auth integration
+    // SESSION 22D: setMode kept for compatibility - just calls setSession
     async setMode(mode, session = null) {
         if (session) {
             return await this.setSession(session);
-        } else {
-            return await this.switchMode(mode);
         }
+        // Mode parameter ignored in Session 22D
+        console.warn('⚠️ setMode called without session - ignoring in Session 22D');
+        return true;
     }
 
     // Get current storage status
     getStatus() {
         return {
-            mode: this.mode,
             syncStatus: this.syncStatus,
             hasSession: !!this.session,
             lastUpdated: this.data.metadata?.lastUpdated
         };
     }
 
-    // Save to Supabase
-    async saveToSupabase(data) {
+    // SESSION 22D Part 3: Save to Supabase with version checking
+    async saveToSupabase(data, currentVersion = null) {
         if (!this.session?.user?.id) {
             throw new Error('No authenticated user');
         }
@@ -580,30 +565,12 @@ class ProtocolStorageManager {
             throw new Error('Supabase not available');
         }
 
-        // Enhanced debug logging to track data pipeline
-        console.log('🔍 Cloud ascension debug portal:', {
-            receivedData: data,
-            dataBase: data?.base,
-            dataBaseKeys: data?.base ? Object.keys(data.base) : 'undefined',
-            dataBaseContent: data?.base || {},
-            thisData: this.data,
-            thisDataBase: this.data?.base,
-            thisDataBaseKeys: this.data?.base ? Object.keys(this.data.base) : 'undefined',
-            legacyStorageData: this.legacyStorage?.data,
-            legacyStorageDataBase: this.legacyStorage?.data?.base,
-            referencesMatch: data === this.data,
-            referencesMatchLegacy: data === this.legacyStorage?.data
-        });
-
         // Transform app data to Supabase format using helper
-        const transformedData = this.transformForSupabase(data);
-        console.log('🔄 Crystallizing memories in cloud:', {
+        const transformedData = this.transformForSupabase(data, null, currentVersion);
+        console.log('🔄 Saving to cloud:', {
             userId: this.session.user.id,
-            payload: transformedData,
-            payloadBaseData: transformedData.base_data,
-            payloadBaseDataKeys: transformedData.base_data ? Object.keys(transformedData.base_data) : 'empty',
-            originalData: data,
-            originalDataBase: data?.base
+            profileId: this.currentProfileId,
+            version: currentVersion !== null ? currentVersion + 1 : 1
         });
 
         const result = await this.supabaseStorage.saveProtocolMemory(
@@ -613,7 +580,7 @@ class ProtocolStorageManager {
         );
 
         if (!result.success) {
-            console.error('☁️ Cloud crystallization failed:', result.error);
+            console.error('☁️ Cloud save failed:', result.error);
             return { success: false, error: result.error, code: result.code };
         }
 
@@ -816,35 +783,11 @@ class ProtocolStorageManager {
         return await this.contextManager.searchContexts(query, filters);
     }
 
-    // Migrate localStorage data to cloud (kept for compatibility but simplified)
+    // SESSION 22D: Removed migrateToCloud() - no longer needed
+    // In Session 22D, cloud is always source of truth, no migration required
     async migrateToCloud() {
-        try {
-            // In offline-first model, we don't "migrate" - we just sync
-            console.log('💾 Offline-first: localStorage is primary, syncing to cloud...');
-
-            // Simply sync current localStorage to cloud
-            const localData = JSON.parse(JSON.stringify(this.data || {}));
-
-            if (!localData || this.isDefaultData(localData)) {
-                console.log('🌱 No local data to sync yet');
-                return true;
-            }
-
-            // Sync to cloud
-            const result = await this.saveToSupabase(localData);
-            if (result.success) {
-                console.log('☁️ Initial cloud sync complete');
-                return true;
-            } else {
-                console.log('☁️ Initial cloud sync failed (non-critical):', result.error);
-                // Don't fail - localStorage is primary
-                return true;
-            }
-        } catch (error) {
-            console.log('☁️ Cloud sync error (non-critical):', error.message);
-            // Don't fail - localStorage is primary
-            return true;
-        }
+        console.warn('⚠️ migrateToCloud() called but not needed in Session 22D');
+        return true;
     }
 }
 

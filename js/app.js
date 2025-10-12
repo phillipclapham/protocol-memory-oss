@@ -75,17 +75,44 @@ class App {
                         '🌙 Evening reflection beginning...';
         // App initializing with time-based greeting
 
-        // Initialize demo profile first (before loading data)
-        // This ensures we have a profile context for storage
-        await this.profileManager.initializeForUser();
+        // SESSION 22D: Require authentication FIRST (no demo mode)
+        // Load auth module early to check session
+        try {
+            const { AuthManager } = await import('./auth.js');
+            this.authManager = new AuthManager();
 
-        // Load data first (forms will be populated after profile is determined in initAuth)
-        const loaded = await this.storage.load();
-        if (loaded) {
-            this.updateStatus('Loaded from localStorage');
+            const session = await this.authManager.getSession();
+            if (!session) {
+                // No session - require authentication to use app
+                console.log('🔒 Authentication required to use Protocol Memory');
+                this.updateStatus('Please sign in to continue');
+
+                // Show sign-in modal
+                setTimeout(() => {
+                    this.showSignInModal();
+                }, 500);
+
+                // Bind auth events so sign-in modal works
+                this.bindAuthEvents();
+
+                // STOP HERE - don't initialize app until authenticated
+                return;
+            }
+
+            // User is authenticated - continue with initialization
+            console.log('✅ Session validated, initializing app...');
+            this.updateStatus('Initializing...');
+
+        } catch (error) {
+            console.error('❌ Auth initialization failed:', error);
+            this.updateStatus('Authentication error - please refresh');
+            return;
         }
 
-        // Update prompt engine with current data
+        // AUTHENTICATED INITIALIZATION CONTINUES HERE
+        // No demo mode - we now have a real session
+
+        // Update prompt engine with current data (will be loaded from cloud)
         this.promptEngine.data = this.storage.data;
 
         // Migrate old about_public/about_private fields to additionalContext
@@ -118,13 +145,78 @@ class App {
         // Initialize responsive energy button text handling
         this.setupEnergyButtonResponsive();
 
-        // Note: Energy trends and history are initialized AFTER data loads in initAuth()
+        // Note: Energy trends and history are initialized after data loads from cloud (see below)
 
         // Initialize profile creation modal
         this.initProfileModal();
 
-        // Initialize authentication
-        await this.initAuth();
+        // SESSION 22D: Inline authenticated initialization (no initAuth() call needed)
+        // We already validated session at the start of init()
+        const session = await this.authManager.getSession();
+
+        // Set sessions on managers
+        this.profileManager.setSession(session);
+        this.publicProfilesManager.setSession(session);
+
+        // SESSION 22D NOTE: storage.setMode() will be removed in Part 2
+        // For now, keep it to avoid breaking changes mid-refactor
+        await this.storage.setMode('cloud', session);
+
+        // Initialize public content selector
+        if (window.PublicContentSelector && window.supabase) {
+            this.publicContentSelector = new window.PublicContentSelector(
+                this.profileManager,
+                window.supabase
+            );
+            window.publicContentSelector = this.publicContentSelector;
+            console.log('🎯 PublicContentSelector initialized');
+
+            this.publicContentSelector.updateAllUIVisibility();
+            this.publicContentSelector.loadSelections();
+        }
+
+        // Initialize profiles for authenticated user (loads from cloud)
+        const profileInitialized = await this.profileManager.initializeForUser();
+
+        // Update UI with restored profile
+        const currentProfile = this.profileManager.getCurrentProfile();
+        if (currentProfile) {
+            this.updateProfileUI(currentProfile);
+        }
+
+        // Set session on ContextManager
+        if (window.ContextManager) {
+            window.ContextManager.setSession(session);
+        }
+
+        // Reload context categories
+        if (window.contextUI) {
+            await window.contextUI.reloadCategories();
+            console.log('📚 Context categories loaded');
+        }
+
+        // Initialize energy trends
+        this.initializeEnergyTrends();
+        this.updateEnergyHistorySummary();
+
+        // Reload public profile UI
+        if (this.publicProfileUI) {
+            await this.publicProfileUI.loadPublicSettings();
+            console.log('🔄 Public profile UI loaded');
+        }
+
+        if (profileInitialized) {
+            this.updateStatus('Profile loaded - data synced');
+        } else {
+            this.updateStatus('Loaded from cloud storage');
+        }
+
+        // Set up auth state change listener
+        this.authManager.onAuthStateChange(async (event, session) => {
+            if (event === 'SIGNED_OUT') {
+                await this.handleLogout();
+            }
+        });
 
         // Initialize persona system for cognitive mode selector
         if (window.PersonaPresets && window.PersonaPresets.initializePersonaSystem) {
@@ -135,14 +227,51 @@ class App {
         if (window.ProfileTemplates && window.ProfileTemplates.initializeTemplateSystem) {
             window.ProfileTemplates.initializeTemplateSystem();
         }
-        this.bindAuthEvents();  // Always bind auth events regardless of auth module status
+        this.bindAuthEvents();  // Bind auth UI events
 
         // Initialize profile switching
         this.initProfileSwitching();
 
         this.updateStatus('Ready');
     }
-    
+
+    // SESSION 22D: Defensive logout - always works even if Supabase fails
+    async handleLogout() {
+        console.log('👋 Signing out...');
+        try {
+            await this.authManager.signOut();
+            console.log('✅ Supabase signout successful');
+        } catch (error) {
+            console.warn('⚠️ Supabase signout failed (session may be expired):', error.message);
+        } finally {
+            // ALWAYS clean up local state, even if Supabase fails
+            this.forceLocalLogout();
+        }
+    }
+
+    // SESSION 22D: Force local logout - clean up UI even if server fails
+    forceLocalLogout() {
+        console.log('🧹 Cleaning up local session...');
+
+        // Clear sessions from all managers
+        this.profileManager.setSession(null);
+        this.publicProfilesManager.setSession(null);
+        if (this.storage.setSession) {
+            this.storage.setSession(null);
+        }
+
+        // Update UI
+        this.updateStatus('Signed out');
+        const profileWrapper = document.querySelector('.profile-wrapper');
+        if (profileWrapper) {
+            profileWrapper.style.display = 'none';
+        }
+
+        // Reload for fresh start
+        console.log('🔄 Reloading for fresh start...');
+        setTimeout(() => window.location.reload(), 100);
+    }
+
     // Bind all event listeners
     bindEvents() {
         // Button events
@@ -815,9 +944,6 @@ Built by Adaptive Human | adapthuman.com`);
                     if (backup.data.profiles && backup.data.profiles.length > 0) {
                         for (const profile of backup.data.profiles) {
                             try {
-                                // Skip the demo profile if it exists
-                                if (profile.id === 'demo-profile') continue;
-
                                 // Create a new profile with the backed up data
                                 await this.profileManager.createProfile(
                                     profile.name || 'Restored Profile',
@@ -963,241 +1089,7 @@ Built by Adaptive Human | adapthuman.com`);
         }
     }
 
-    // Authentication methods
-    async initAuth() {
-        try {
-            const { AuthManager } = await import('./auth.js');
-            this.authManager = new AuthManager();
-
-            // Check initial session and set storage mode accordingly
-            const session = await this.authManager.getSession();
-            if (session) {
-                // User is already authenticated, initialize profiles first
-                this.profileManager.setSession(session);
-                this.publicProfilesManager.setSession(session);
-
-                // CRITICAL FIX (Session 22C): Set storage mode BEFORE initializing profiles
-                // This ensures storage.load() has session when called by initializeForUser()
-                // Fatal flaw was: initializeForUser() → switchProfile() → storage.load()
-                // but storage.mode was still 'demo' and session was null, so cloud check never ran
-                await this.storage.setMode('cloud', session);
-
-                // Initialize public content selector (Session 22b)
-                if (window.PublicContentSelector && window.supabase) {
-                    this.publicContentSelector = new window.PublicContentSelector(
-                        this.profileManager,
-                        window.supabase
-                    );
-                    window.publicContentSelector = this.publicContentSelector;
-                    console.log('🎯 PublicContentSelector initialized');
-
-                    // Set initial UI state (fix for Session 22b bug)
-                    this.publicContentSelector.updateAllUIVisibility();
-                    this.publicContentSelector.loadSelections();
-                }
-
-                // Initialize profiles for user (now that storage mode is set with session)
-                const profileInitialized = await this.profileManager.initializeForUser();
-
-                // CRITICAL: Update UI with restored profile (event listener not ready yet)
-                const currentProfile = this.profileManager.getCurrentProfile();
-                if (currentProfile) {
-                    this.updateProfileUI(currentProfile);
-                }
-
-                // Set session on ContextManager directly to ensure it's available
-                if (window.ContextManager) {
-                    window.ContextManager.setSession(session);
-                    // ContextManager session initialized
-                }
-
-                // Reload context categories now that we're authenticated
-                if (window.contextUI) {
-                    await window.contextUI.reloadCategories();
-                    console.log('📚 Context categories reloaded after authentication');
-                }
-
-                // Initialize energy trends now that data is loaded
-                this.initializeEnergyTrends();
-
-                // Update energy history summary
-                this.updateEnergyHistorySummary();
-
-                // CRITICAL: Reload public profile UI with restored profile
-                if (this.publicProfileUI) {
-                    await this.publicProfileUI.loadPublicSettings();
-                    console.log('🔄 Public profile UI reloaded after profile restore');
-                }
-
-                if (profileInitialized) {
-                    this.updateStatus('Profile loaded - data synced');
-                } else {
-                    this.updateStatus('Loaded from cloud storage');
-                }
-            } else {
-                // Demo mode - data already loaded from localStorage
-                // Initialize energy trends for demo mode
-                this.initializeEnergyTrends();
-                this.updateEnergyHistorySummary();
-            }
-            this.updateAuthBar(session);
-
-            // Listen for auth changes
-            this.authManager.onAuthStateChange(async (event, session) => {
-                this.updateAuthBar(session);
-
-                // Mode switching integration
-                if (event === 'SIGNED_IN' && session) {
-                    this.updateStatus('Signing in - establishing session...');
-                    this.updateSyncStatus(); // Show syncing state
-
-                    try {
-                        // Small delay to ensure session is fully established
-                        await new Promise(resolve => setTimeout(resolve, 250));
-
-                        this.updateStatus('Session established - setting up profiles...');
-
-                        // Initialize profile manager with session
-                        this.profileManager.setSession(session);
-                        this.publicProfilesManager.setSession(session);
-
-                        // CRITICAL FIX (Session 22C): Set storage mode BEFORE initializing profiles
-                        // This ensures storage.load() has session when called by initializeForUser()
-                        const success = await this.storage.setMode('cloud', session);
-
-                        // Initialize public content selector (Session 22b)
-                        if (window.PublicContentSelector && window.supabase && !this.publicContentSelector) {
-                            this.publicContentSelector = new window.PublicContentSelector(
-                                this.profileManager,
-                                window.supabase
-                            );
-                            window.publicContentSelector = this.publicContentSelector;
-                            console.log('🎯 PublicContentSelector initialized on sign-in');
-
-                            // Set initial UI state (fix for Session 22b bug)
-                            this.publicContentSelector.updateAllUIVisibility();
-                            this.publicContentSelector.loadSelections();
-                        }
-
-                        // Initialize profiles for user (now that storage mode is set with session)
-                        const profileInitialized = await this.profileManager.initializeForUser();
-
-                        // CRITICAL: Reload public profile UI with authenticated profile
-                        if (this.publicProfileUI) {
-                            await this.publicProfileUI.loadPublicSettings();
-                            console.log('🔄 Public profile UI reloaded after signin');
-                        }
-
-                        // Set session on ContextManager directly after authentication
-                        if (window.ContextManager) {
-                            window.ContextManager.setSession(session);
-                            // ContextManager session updated after sign-in
-                        }
-
-                        // Reload context categories now that we're authenticated
-                        if (window.contextUI) {
-                            await window.contextUI.reloadCategories();
-                            console.log('📚 Context categories reloaded after sign-in');
-                        }
-
-                        // Initialize energy trends after sign-in
-                        this.initializeEnergyTrends();
-                        this.updateEnergyHistorySummary();
-
-                        if (success) {
-                            if (profileInitialized) {
-                                this.updateStatus('Signed in - profile data synced successfully');
-                            } else {
-                                await this.storage.load();
-                                this.updateStatus('Signed in - data synced successfully');
-                                this.storage.populateForms();
-                            }
-                        } else {
-                            this.updateStatus('Signed in - sync error (your data is safe locally)');
-                        }
-                        this.updateSyncStatus(); // Update to synced/error state
-
-                        // Refresh profile UI now that user is authenticated
-                        this.initProfileSwitching();
-                    } catch (error) {
-                        console.error('🌊 Sign-in turbulence encountered:', error);
-
-                        // Provide specific user feedback based on error type
-                        if (error.message.includes('406') || error.message.includes('Not Acceptable')) {
-                            this.updateStatus('Signed in - database error (data safe locally)');
-                        } else if (error.message.includes('No authenticated user session')) {
-                            this.updateStatus('Signed in - session error (retrying...)');
-                            // Retry once after a longer delay
-                            setTimeout(async () => {
-                                try {
-                                    const retrySuccess = await this.storage.setMode('cloud', session);
-                                    if (retrySuccess) {
-                                        await this.storage.load();
-                                        this.updateStatus('Signed in - data synced successfully (retry)');
-                                        this.storage.populateForms();
-                                        this.updateSyncStatus();
-                                    }
-                                } catch (retryError) {
-                                    console.error('🎪 Even chaos needs a retry:', retryError);
-                                    this.updateStatus('Signed in - sync failed (data safe locally)');
-                                    this.updateSyncStatus();
-                                }
-                            }, 1000);
-                        } else if (error.message.includes('Cloud save failed')) {
-                            this.updateStatus('Signed in - sync failed (data safe locally)');
-                        } else if (error.message.includes('network') || error.message.includes('offline')) {
-                            this.updateStatus('Signed in - offline (will sync when online)');
-                        } else {
-                            this.updateStatus('Signed in - sync error (data safe locally)');
-                        }
-
-                        this.updateSyncStatus();
-                    }
-                }
-
-                if (event === 'SIGNED_OUT') {
-                    // CRITICAL FIX (Session 22C): Don't save on sign-out
-                    // Bug was: SIGNED_OUT fires AFTER session is revoked
-                    // Trying to save() attempts cloud sync with null session
-                    // RLS check fails: auth.uid() = null → "row violates RLS policy"
-                    // Fix: Skip save - data already synced (offline-first = localStorage is primary)
-                    console.log('👋 Signing out - data already in localStorage (no cloud save needed)');
-
-                    // Switch to demo mode
-                    this.profileManager.setSession(null);
-                    this.publicProfilesManager.setSession(null);
-                    this.storage.setMode('demo', null);
-
-                    // Set storage to demo profile and load demo data
-                    this.storage.setCurrentProfile('demo-profile');
-                    await this.storage.load(); // Load demo data
-                    this.storage.populateForms(); // Show demo data on screen
-
-                    this.updateStatus('Signed out - using local storage');
-
-                    // Hide profile UI when signing out
-                    const profileWrapper = document.querySelector('.profile-wrapper');
-                    if (profileWrapper) {
-                        profileWrapper.style.display = 'none';
-                    }
-
-                    // Reset profile switching initialization flag
-                    this.profileSwitchingInitialized = false;
-                }
-            });
-
-            // Ensure DOM is ready before binding events
-            setTimeout(() => {
-                this.bindAuthEvents();
-            }, 100);
-        } catch (error) {
-            // Demo mode initialized
-            // Still bind auth events even if auth module fails
-            setTimeout(() => {
-                this.bindAuthEvents();
-            }, 100);
-        }
-    }
+    // SESSION 22D: Old initAuth() method removed - authentication now handled inline in init()
 
     bindAuthEvents() {
         // Sign In button - shows placeholder modal for now (Sessions 21-23 will add real auth)
