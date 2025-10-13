@@ -30,6 +30,7 @@ class App {
         this.profileModal = null; // Will be initialized after DOM is ready
         this.profileSwitchingInitialized = false; // Track if profile event listeners are attached
         this.fullyInitialized = false; // SESSION 22D Part 8: Track if init completed (for magic link auth)
+        this.isLoggingOut = false; // SESSION 22D Part 8: Prevent recursive logout calls
 
         // Mode management
         this.modes = {
@@ -86,8 +87,15 @@ class App {
             // This catches SIGNED_IN events when magic link tokens are processed
             this.authManager.onAuthStateChange(async (event, session) => {
                 if (event === 'SIGNED_OUT') {
-                    sessionStorage.removeItem('pm_auth_reload'); // Clear flag on logout
-                    await this.handleLogout();
+                    // SESSION 22D Part 8: Only handle SIGNED_OUT if:
+                    // 1. App is fully initialized (not during load/reload)
+                    // 2. We're not already logging out (prevent recursion)
+                    if (this.fullyInitialized && !this.isLoggingOut) {
+                        sessionStorage.removeItem('pm_auth_reload'); // Clear flag on logout
+                        await this.handleLogout();
+                    } else {
+                        console.log('⏸️ Ignoring SIGNED_OUT event (app not ready or already logging out)');
+                    }
                 } else if (event === 'SIGNED_IN') {
                     // Check if we just reloaded for auth (prevents infinite loop)
                     const justReloaded = sessionStorage.getItem('pm_auth_reload');
@@ -294,6 +302,13 @@ class App {
 
     // SESSION 22D: Defensive logout - always works even if Supabase fails
     async handleLogout() {
+        // SESSION 22D Part 8: Prevent recursive logout calls
+        if (this.isLoggingOut) {
+            console.log('⏸️ Logout already in progress, skipping');
+            return;
+        }
+        this.isLoggingOut = true;
+
         console.log('👋 Signing out...');
         try {
             await this.authManager.signOut();
