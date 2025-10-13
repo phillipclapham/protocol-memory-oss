@@ -38,11 +38,19 @@ class ProtocolStorageManager {
         // Initialize Supabase if available
         this.initSupabase();
 
+        // SESSION 22D Part 8: Background polling for multi-device sync
+        this.pollingInterval = null; // Will store setInterval ID
+        this.lastUserActivity = Date.now(); // Track when user last interacted
+        this.pollingFrequency = 10000; // Check cloud every 10 seconds
+
         // Bind methods
         this.save = this.save.bind(this);
         this.load = this.load.bind(this);
         this.updateFromForms = this.updateFromForms.bind(this);
         this.populateForms = this.populateForms.bind(this);
+        this.startBackgroundPolling = this.startBackgroundPolling.bind(this);
+        this.stopBackgroundPolling = this.stopBackgroundPolling.bind(this);
+        this.checkForUpdates = this.checkForUpdates.bind(this);
     }
 
     // Transform app data format to Supabase format
@@ -395,28 +403,50 @@ class ProtocolStorageManager {
     async save() {
         const storageKey = this.getStorageKey();
 
-        // Ensure data reference is synchronized
+        // Get user's local changes (from forms/cache)
         this.data = this.legacyStorage.data;
+        const localVersion = this.data.metadata?.version || null;
 
         // Step 1: Save to cloud first (source of truth)
         if (this.session && this.currentProfileId) {
             try {
                 console.log(`☁️ Saving to cloud (source of truth)...`);
 
-                // SESSION 22D Part 3: Load current version before saving
-                const currentData = await this.loadFromSupabase();
-                const currentVersion = currentData?.metadata?.version || null;
+                // SESSION 22D Part 8: Load FRESH data from cloud before saving
+                const freshCloudData = await this.loadFromSupabase();
+                const cloudVersion = freshCloudData?.metadata?.version || null;
 
-                const cloudResult = await this.saveToSupabase(this.data, currentVersion);
+                // SESSION 22D Part 8: CONFLICT DETECTION (Optimistic Locking)
+                // Check if our cached data is stale (another device saved while we were offline)
+                if (localVersion !== null && cloudVersion !== null && localVersion < cloudVersion) {
+                    // CONFLICT! Our data is stale - don't overwrite fresh cloud data
+                    console.error(`❌ SYNC CONFLICT DETECTED!`);
+                    console.error(`   Local version: ${localVersion}, Cloud version: ${cloudVersion}`);
+                    console.error(`   Your data is stale. Reloading fresh data from cloud...`);
+
+                    // Force reload from cloud to get fresh data
+                    await this.load();
+                    this.syncStatus = 'conflict';
+
+                    // Notify user their data was refreshed
+                    if (window.ProtocolMemoryApp) {
+                        window.ProtocolMemoryApp.updateStatus('⚠️ Data refreshed from another device');
+                    }
+
+                    return false; // REJECT save to prevent data loss
+                }
+
+                // No conflict - safe to save our changes
+                const cloudResult = await this.saveToSupabase(this.data, cloudVersion);
 
                 if (cloudResult.success) {
                     this.syncStatus = 'synced';
-                    console.log(`☁️ Saved to cloud successfully (version ${currentVersion ? currentVersion + 1 : 1})`);
+                    console.log(`☁️ Saved to cloud successfully (version ${cloudVersion ? cloudVersion + 1 : 1})`);
 
                     // SESSION 22D Part 3: Update local version after successful save
-                    if (currentVersion !== null) {
+                    if (cloudVersion !== null) {
                         this.data.metadata = this.data.metadata || {};
-                        this.data.metadata.version = currentVersion + 1;
+                        this.data.metadata.version = cloudVersion + 1;
                         this.legacyStorage.data.metadata = this.data.metadata;
                     }
 
@@ -788,6 +818,87 @@ class ProtocolStorageManager {
     async migrateToCloud() {
         console.warn('⚠️ migrateToCloud() called but not needed in Session 22D');
         return true;
+    }
+
+    // SESSION 22D Part 8: Background polling for multi-device sync
+    startBackgroundPolling() {
+        // Don't start if already polling
+        if (this.pollingInterval) {
+            console.log('🔄 Background polling already active');
+            return;
+        }
+
+        // Only poll if authenticated
+        if (!this.session || !this.currentProfileId) {
+            console.log('⚠️ Cannot start polling: not authenticated');
+            return;
+        }
+
+        console.log(`🔄 Starting background polling (every ${this.pollingFrequency / 1000}s)`);
+
+        this.pollingInterval = setInterval(async () => {
+            await this.checkForUpdates();
+        }, this.pollingFrequency);
+    }
+
+    stopBackgroundPolling() {
+        if (this.pollingInterval) {
+            clearInterval(this.pollingInterval);
+            this.pollingInterval = null;
+            console.log('⏸️ Background polling stopped');
+        }
+    }
+
+    async checkForUpdates() {
+        // Don't check if not authenticated
+        if (!this.session || !this.currentProfileId) {
+            return;
+        }
+
+        try {
+            // Check if user is idle (no activity in last 2 seconds)
+            const timeSinceActivity = Date.now() - this.lastUserActivity;
+            const isIdle = timeSinceActivity > 2000; // 2 seconds idle threshold
+
+            if (!isIdle) {
+                // User is actively typing - skip this check
+                return;
+            }
+
+            // Load fresh version from cloud
+            const freshData = await this.loadFromSupabase();
+            if (!freshData) {
+                return; // No cloud data
+            }
+
+            const cloudVersion = freshData.metadata?.version || null;
+            const localVersion = this.data.metadata?.version || null;
+
+            // Check if cloud has newer data
+            if (cloudVersion !== null && localVersion !== null && cloudVersion > localVersion) {
+                console.log(`🔄 Update detected from another device (v${localVersion} → v${cloudVersion})`);
+                console.log('📥 Reloading fresh data...');
+
+                // Reload fresh data from cloud
+                await this.load();
+
+                // Notify user
+                if (window.ProtocolMemoryApp) {
+                    window.ProtocolMemoryApp.updateStatus('🔄 Updated from another device');
+                }
+
+                // Repopulate forms with fresh data
+                this.populateForms();
+            }
+        } catch (error) {
+            console.error('❌ Background polling failed:', error);
+            // Don't stop polling on error - just log and continue
+        }
+    }
+
+    // Update last user activity timestamp
+    markUserActivity() {
+        this.lastUserActivity = Date.now();
     }
 }
 

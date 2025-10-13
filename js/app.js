@@ -282,6 +282,12 @@ class App {
             console.log('🔄 Auth bar updated with user email');
         }
 
+        // SESSION 22D Part 8: Start background polling for multi-device sync
+        if (this.storage && this.storage.startBackgroundPolling) {
+            this.storage.startBackgroundPolling();
+            console.log('🔄 Multi-device sync polling started');
+        }
+
         // Mark initialization as complete
         this.fullyInitialized = true;
     }
@@ -309,6 +315,12 @@ class App {
         this.publicProfilesManager.setSession(null);
         if (this.storage.setSession) {
             this.storage.setSession(null);
+        }
+
+        // SESSION 22D Part 8: Stop background polling on logout
+        if (this.storage && this.storage.stopBackgroundPolling) {
+            this.storage.stopBackgroundPolling();
+            console.log('⏸️ Background polling stopped on logout');
         }
 
         // Update UI
@@ -447,6 +459,23 @@ Built by Adaptive Human | adapthuman.com`);
         
         // Dead-simple swipe gesture detection
         this.setupSwipeGestures();
+
+        // SESSION 22D Part 8: Track user activity for idle detection (multi-device sync)
+        // Mark user as active when they interact with any input field
+        const trackActivity = () => {
+            if (this.storage && this.storage.markUserActivity) {
+                this.storage.markUserActivity();
+            }
+        };
+
+        // Track activity on all input and textarea fields
+        document.querySelectorAll('input, textarea').forEach(field => {
+            field.addEventListener('input', trackActivity);
+            field.addEventListener('keydown', trackActivity);
+            field.addEventListener('focus', trackActivity);
+        });
+
+        console.log('🎯 User activity tracking enabled for idle detection');
     }
 
     // Migrate old about_public/about_private fields to new additionalContext field
