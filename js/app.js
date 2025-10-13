@@ -29,6 +29,7 @@ class App {
         this.authManager = null;
         this.profileModal = null; // Will be initialized after DOM is ready
         this.profileSwitchingInitialized = false; // Track if profile event listeners are attached
+        this.initializedAfterSignIn = false; // SESSION 22D Part 8: Prevent double-reload after magic link auth
 
         // Mode management
         this.modes = {
@@ -80,6 +81,19 @@ class App {
         try {
             const { AuthManager } = await import('./auth.js');
             this.authManager = new AuthManager();
+
+            // SESSION 22D Part 8: Set up auth state listener BEFORE checking session
+            // This catches SIGNED_IN events when magic link tokens are processed
+            this.authManager.onAuthStateChange(async (event, session) => {
+                if (event === 'SIGNED_OUT') {
+                    await this.handleLogout();
+                } else if (event === 'SIGNED_IN' && !this.initializedAfterSignIn) {
+                    // Magic link auth completed - reload to initialize properly
+                    console.log('✅ Authentication completed via magic link, reloading...');
+                    this.initializedAfterSignIn = true;
+                    window.location.reload();
+                }
+            });
 
             const session = await this.authManager.getSession();
             if (!session) {
@@ -211,12 +225,8 @@ class App {
             this.updateStatus('Loaded from cloud storage');
         }
 
-        // Set up auth state change listener
-        this.authManager.onAuthStateChange(async (event, session) => {
-            if (event === 'SIGNED_OUT') {
-                await this.handleLogout();
-            }
-        });
+        // SESSION 22D Part 8: Auth state listener moved earlier (line 86-95)
+        // No longer needed here - already set up before session check
 
         // Initialize persona system for cognitive mode selector
         if (window.PersonaPresets && window.PersonaPresets.initializePersonaSystem) {
