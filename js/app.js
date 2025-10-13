@@ -29,7 +29,7 @@ class App {
         this.authManager = null;
         this.profileModal = null; // Will be initialized after DOM is ready
         this.profileSwitchingInitialized = false; // Track if profile event listeners are attached
-        this.initializedAfterSignIn = false; // SESSION 22D Part 8: Prevent double-reload after magic link auth
+        this.fullyInitialized = false; // SESSION 22D Part 8: Track if init completed (for magic link auth)
 
         // Mode management
         this.modes = {
@@ -86,12 +86,29 @@ class App {
             // This catches SIGNED_IN events when magic link tokens are processed
             this.authManager.onAuthStateChange(async (event, session) => {
                 if (event === 'SIGNED_OUT') {
+                    sessionStorage.removeItem('pm_auth_reload'); // Clear flag on logout
                     await this.handleLogout();
-                } else if (event === 'SIGNED_IN' && !this.initializedAfterSignIn) {
-                    // Magic link auth completed - reload to initialize properly
-                    console.log('✅ Authentication completed via magic link, reloading...');
-                    this.initializedAfterSignIn = true;
-                    window.location.reload();
+                } else if (event === 'SIGNED_IN') {
+                    // Check if we just reloaded for auth (prevents infinite loop)
+                    const justReloaded = sessionStorage.getItem('pm_auth_reload');
+
+                    if (justReloaded) {
+                        // We just reloaded - clear flag and let initialization continue
+                        sessionStorage.removeItem('pm_auth_reload');
+                        console.log('✅ Auth reload complete, continuing initialization');
+                        return;
+                    }
+
+                    // Check if we're in partial initialization state (no session when init started)
+                    if (!this.fullyInitialized) {
+                        // Magic link auth completed but app not initialized - reload once
+                        console.log('✅ Authentication completed via magic link, reloading...');
+                        sessionStorage.setItem('pm_auth_reload', 'true');
+                        // Small delay to let Supabase save tokens to localStorage
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 100);
+                    }
                 }
             });
 
@@ -243,6 +260,9 @@ class App {
         this.initProfileSwitching();
 
         this.updateStatus('Ready');
+
+        // SESSION 22D Part 8: Mark initialization as complete
+        this.fullyInitialized = true;
     }
 
     // SESSION 22D: Defensive logout - always works even if Supabase fails
