@@ -261,7 +261,28 @@ class App {
 
         this.updateStatus('Ready');
 
-        // SESSION 22D Part 8: Mark initialization as complete
+        // SESSION 22D Part 8: Show UI after successful authenticated initialization
+        // 1. Hide sign-in modal (if visible)
+        if (window.signInModal && window.signInModal.overlay.style.display !== 'none') {
+            window.signInModal.close();
+            console.log('🚪 Sign-in modal closed after successful auth');
+        }
+
+        // 2. Show main content (profile-wrapper)
+        const profileWrapper = document.querySelector('.profile-wrapper');
+        if (profileWrapper) {
+            profileWrapper.style.display = 'block';
+            console.log('✨ Main UI shown after successful auth');
+        }
+
+        // 3. Update auth bar to show authenticated state
+        const session = await this.authManager.getSession();
+        if (session) {
+            this.updateAuthBar(session);
+            console.log('🔄 Auth bar updated with user email');
+        }
+
+        // Mark initialization as complete
         this.fullyInitialized = true;
     }
 
