@@ -276,9 +276,9 @@ class App {
         }
 
         // 3. Update auth bar to show authenticated state
-        const session = await this.authManager.getSession();
-        if (session) {
-            this.updateAuthBar(session);
+        const authSession = await this.authManager.getSession();
+        if (authSession) {
+            this.updateAuthBar(authSession);
             console.log('🔄 Auth bar updated with user email');
         }
 
