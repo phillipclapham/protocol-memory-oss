@@ -743,9 +743,25 @@ Built by Adaptive Human | adapthuman.com`);
     // Update energy trends based on historical pattern
     updateEnergyTrends() {
         const history = this.storage.data.base.current_state?.energy_history || [];
-        if (history.length < 2) return; // Need at least 2 entries to determine trend
-
         const currentState = this.storage.data.base.current_state;
+
+        // Need at least 2 entries to determine trend - set all to stable if insufficient
+        if (history.length < 2) {
+            ['physical', 'mental', 'social'].forEach(dim => {
+                if (!currentState.energy_trends) {
+                    currentState.energy_trends = {};
+                }
+                currentState.energy_trends[dim] = 'stable';
+
+                // Update UI to show stable
+                const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
+                if (indicator) {
+                    indicator.setAttribute('data-trend', 'stable');
+                }
+            });
+            return;
+        }
+
         const previous = history[history.length - 2];
         const current = history[history.length - 1];
 
@@ -769,7 +785,7 @@ Built by Adaptive Human | adapthuman.com`);
             currentState.energy_trends[dim] = trend;
 
             // Update UI trend indicator
-            const indicator = document.querySelector(`[data-dim="${dim}"] .trend-indicator`);
+            const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
             if (indicator) {
                 indicator.setAttribute('data-trend', trend);
             }
@@ -2103,42 +2119,6 @@ Built by Adaptive Human | adapthuman.com`);
         };
 
         window.addEventListener('resize', handleResize, { passive: true });
-    }
-
-    // Track energy history (keeps exactly 5 states)
-    trackEnergyHistory() {
-        // Get current energy state
-        const currentState = {
-            timestamp: new Date().toISOString(),
-            p: this.storage.data.base.current_state?.physical || 'm',
-            m: this.storage.data.base.current_state?.mental || 'm',
-            s: this.storage.data.base.current_state?.social || 'm'
-        };
-
-        // Initialize history array if it doesn't exist
-        if (!this.storage.data.base.current_state.energy_history) {
-            this.storage.data.base.current_state.energy_history = [];
-        }
-
-        const history = this.storage.data.base.current_state.energy_history;
-
-        // Don't add if the state hasn't changed from the most recent entry
-        if (history.length > 0) {
-            const lastState = history[0];
-            if (lastState.p === currentState.p &&
-                lastState.m === currentState.m &&
-                lastState.s === currentState.s) {
-                return; // No change, don't add duplicate
-            }
-        }
-
-        // Add new state at the beginning
-        history.unshift(currentState);
-
-        // Keep only 5 most recent states
-        if (history.length > 5) {
-            history.splice(5);
-        }
     }
 
 
