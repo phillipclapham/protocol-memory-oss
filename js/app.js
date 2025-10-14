@@ -60,6 +60,10 @@ class App {
         // Energy history tracking debounce timer
         this.energyHistoryTimer = null;
 
+        // SESSION 22D.75: Public profile auto-refresh
+        this.publicProfileRefreshTimer = null;
+        this.isRefreshingPublicProfile = false; // Guard against circular updates
+
         this.init();
     }
     
@@ -644,6 +648,96 @@ Built by Adaptive Human | adapthuman.com`);
 
         // Update history summary display
         this.updateEnergyHistorySummary();
+
+        // SESSION 22D.75: Schedule public profile refresh (debounced)
+        this.schedulePublicProfileRefresh();
+    }
+
+    // SESSION 22D.75: Schedule public profile refresh with debounce
+    schedulePublicProfileRefresh() {
+        // Debounce: Wait 2 seconds after last change
+        // (Longer than energy button debounce to avoid database spam)
+        clearTimeout(this.publicProfileRefreshTimer);
+
+        this.publicProfileRefreshTimer = setTimeout(() => {
+            this.refreshPublicProfileIfNeeded();
+        }, 2000);
+    }
+
+    // SESSION 22D.75: Refresh public profile data if current profile is public
+    async refreshPublicProfileIfNeeded() {
+        // Guard 1: Prevent circular updates
+        if (this.isRefreshingPublicProfile) {
+            console.log('⏸️ Public profile refresh already in progress');
+            return;
+        }
+
+        // Guard 2: Must be authenticated
+        if (!this.publicProfilesManager?.isAuthenticated()) {
+            return;
+        }
+
+        try {
+            this.isRefreshingPublicProfile = true;
+
+            // Get current profile we're editing
+            const currentProfile = this.profileManager?.getCurrentProfileSync();
+            if (!currentProfile) {
+                console.log('⏸️ No current profile, skipping public profile refresh');
+                return;
+            }
+
+            // Get user's public profile (if any)
+            const { profile: publicProfile } = await this.publicProfilesManager.getCurrentPublicProfile();
+            if (!publicProfile) {
+                console.log('⏸️ No public profile set, skipping refresh');
+                return;
+            }
+
+            // Guard 3: CRITICAL - Only update if we're editing the PUBLIC profile
+            // This prevents updating public profile with data from a different profile
+            if (currentProfile.id !== publicProfile.id) {
+                console.log('⏸️ Current profile is not public profile, skipping refresh');
+                return;
+            }
+
+            // Guard 4: Verify current profile is still active (race condition protection)
+            const stillCurrent = this.profileManager?.getCurrentProfileSync();
+            if (!stillCurrent || stillCurrent.id !== currentProfile.id) {
+                console.log('⏸️ Profile changed during refresh, aborting');
+                return;
+            }
+
+            // Infer section selections from existing public_fields
+            // This preserves user's privacy choices (which sections are public)
+            const selectedSections = {
+                identity: !!publicProfile.public_fields?.identity,
+                current_state: !!publicProfile.public_fields?.current_state,
+                about: !!publicProfile.public_fields?.about,
+                recent_activity: !!publicProfile.public_fields?.recent_activity
+            };
+
+            // Build fresh public fields from current data
+            const publicFields = this.publicProfilesManager.buildPublicFields(
+                this.storage.data,
+                selectedSections
+            );
+
+            // Update database (fire-and-forget - don't block UI)
+            this.publicProfilesManager.updatePublicFields(currentProfile.id, publicFields)
+                .catch(error => {
+                    console.warn('⚠️ Failed to refresh public profile:', error);
+                    // Don't throw - this is background operation, fail gracefully
+                });
+
+            console.log('✅ Public profile refreshed with latest data');
+
+        } catch (error) {
+            console.error('❌ Error refreshing public profile:', error);
+            // Don't throw - fail gracefully, don't break user experience
+        } finally {
+            this.isRefreshingPublicProfile = false;
+        }
     }
 
     // Update energy trends based on historical pattern
@@ -2047,35 +2141,6 @@ Built by Adaptive Human | adapthuman.com`);
         }
     }
 
-    // Calculate and update energy trends based on history
-    updateEnergyTrends() {
-        const history = this.storage.data.base.current_state?.energy_history || [];
-
-        if (history.length < 2) {
-            // Not enough history to determine trends
-            this.setTrendIndicators('stable', 'stable', 'stable');
-            return;
-        }
-
-        // Compare current state (index 0) to previous state (index 1)
-        const current = history[0];
-        const previous = history[1];
-
-        const trends = {
-            physical: this.calculateTrend(current.p, previous.p),
-            mental: this.calculateTrend(current.m, previous.m),
-            social: this.calculateTrend(current.s, previous.s)
-        };
-
-        // Store trends in data
-        if (!this.storage.data.base.current_state.energy_trends) {
-            this.storage.data.base.current_state.energy_trends = {};
-        }
-        Object.assign(this.storage.data.base.current_state.energy_trends, trends);
-
-        // Update UI indicators
-        this.setTrendIndicators(trends.physical, trends.mental, trends.social);
-    }
 
     // Calculate trend between two energy levels
     calculateTrend(current, previous) {
