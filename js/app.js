@@ -632,7 +632,7 @@ Built by Adaptive Human | adapthuman.com`);
         const display = this.formatRelativeTime(timestamp);
         const element = document.querySelector('.energy-timestamp');
         if (element) {
-            element.textContent = `Updated ${display}`;
+            element.textContent = `Updated: ${display}`;
         }
     }
 

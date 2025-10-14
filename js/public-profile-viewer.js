@@ -157,7 +157,11 @@ class PublicProfileViewer {
             if (state.energy.physical && state.energy.mental && state.energy.social) {
                 energyHTML = this.renderEnergyDisplay(state.energy);
             } else if (state.energy.display) {
-                energyHTML = `<p><strong>Energy:</strong> ${this.escapeHtml(state.energy.display)}</p>`;
+                // SESSION 22D.10: Add timestamp to simplified energy display
+                const timestampText = state.energy.updated_at
+                    ? ` <small style="color: var(--text-secondary); font-style: italic;">(Updated: ${this.formatRelativeTime(state.energy.updated_at)})</small>`
+                    : '';
+                energyHTML = `<p><strong>Energy:</strong> ${this.escapeHtml(state.energy.display)}${timestampText}</p>`;
             }
         }
 
@@ -302,6 +306,27 @@ class PublicProfileViewer {
         } else {
             return 'Just now';
         }
+    }
+
+    // SESSION 22D.10: Format relative time for energy timestamp (compact format)
+    formatRelativeTime(isoTimestamp) {
+        if (!isoTimestamp) return null;
+
+        const now = new Date();
+        const then = new Date(isoTimestamp);
+        const diffMs = now - then;
+        const diffMins = Math.floor(diffMs / 60000);
+
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+
+        const diffHours = Math.floor(diffMins / 60);
+        if (diffHours < 24) return `${diffHours}h ago`;
+
+        const diffDays = Math.floor(diffHours / 24);
+        if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+        return 'Over a week ago';
     }
 
     escapeHtml(text) {

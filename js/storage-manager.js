@@ -99,6 +99,15 @@ class ProtocolStorageManager {
             }
         });
 
+        // SESSION 22D.10: Ensure energy_updated_at is set for cloud data too
+        if (normalized.base && normalized.base.current_state) {
+            const currentState = normalized.base.current_state;
+            if (currentState.energy && !currentState.energy_updated_at) {
+                currentState.energy_updated_at = new Date().toISOString();
+                console.log('✅ Added energy_updated_at to cloud data during normalization');
+            }
+        }
+
         return normalized;
     }
 
