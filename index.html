@@ -727,110 +727,33 @@
 
         <div id="current-state-content" class="tab-content">
           <div class="form-group">
-            <label class="field-label">Energy Levels</label>
+            <label class="field-label">
+              Energy Level
+              <span class="energy-trend" data-trend="stable"></span>
+            </label>
             <div class="energy-selector">
-              <div class="energy-dimension">
-                <label>Physical <span class="energy-trend" data-dim="physical"></span></label>
-                <div class="energy-buttons">
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="physical"
-                    data-level="l"
-                  >
-                    Low
-                  </button>
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="physical"
-                    data-level="m"
-                  >
-                    Medium
-                  </button>
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="physical"
-                    data-level="h"
-                  >
-                    High
-                  </button>
-                </div>
-              </div>
-              <div class="energy-dimension">
-                <label>Mental <span class="energy-trend" data-dim="mental"></span></label>
-                <div class="energy-buttons">
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="mental"
-                    data-level="l"
-                  >
-                    Low
-                  </button>
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="mental"
-                    data-level="m"
-                  >
-                    Medium
-                  </button>
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="mental"
-                    data-level="h"
-                  >
-                    High
-                  </button>
-                </div>
-              </div>
-              <div class="energy-dimension">
-                <label>Social <span class="energy-trend" data-dim="social"></span></label>
-                <div class="energy-buttons">
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="social"
-                    data-level="l"
-                  >
-                    Low
-                  </button>
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="social"
-                    data-level="m"
-                  >
-                    Medium
-                  </button>
-                  <button
-                    type="button"
-                    class="energy-btn"
-                    data-dim="social"
-                    data-level="h"
-                  >
-                    High
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Energy History Summary -->
-            <div class="energy-history-summary" style="display: none;">
-              <div class="history-physical">
-                <span class="history-label">Physical (7d):</span>
-                <span class="history-trend" id="physical-history-trend"></span>
-              </div>
-              <div class="history-mental">
-                <span class="history-label">Mental (7d):</span>
-                <span class="history-trend" id="mental-history-trend"></span>
-              </div>
-              <div class="history-social">
-                <span class="history-label">Social (7d):</span>
-                <span class="history-trend" id="social-history-trend"></span>
+              <div class="energy-buttons">
+                <button
+                  type="button"
+                  class="energy-btn"
+                  data-level="l"
+                >
+                  Low
+                </button>
+                <button
+                  type="button"
+                  class="energy-btn"
+                  data-level="m"
+                >
+                  Medium
+                </button>
+                <button
+                  type="button"
+                  class="energy-btn"
+                  data-level="h"
+                >
+                  High
+                </button>
               </div>
             </div>
           </div>

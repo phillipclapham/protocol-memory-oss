@@ -42,18 +42,12 @@ let protocolMemory = {
             ]
         },
         current_state: {
-            physical: "m",
-            mental: "m",
-            social: "m",
+            energy: "m",                  // SESSION 22D.9: Single energy level
+            energy_trend: 'stable',       // SESSION 22D.9: Single trend
             location: "",
             availability: "",
             focus: "",
-            energy_trends: {
-                physical: 'stable',
-                mental: 'stable',
-                social: 'stable'
-            },
-            energy_history: []
+            energy_history: []            // SESSION 22D.9: Simplified history
         },
         relationship: {
             ai_perspective: "",
@@ -343,6 +337,54 @@ function migrateOldStructure(data) {
         delete migrated.base.settings.metaCommunication;
     }
 
+    // SESSION 22D.9: Migrate energy data from 3-dimension to single-dimension
+    if (migrated.base && migrated.base.current_state) {
+        const currentState = migrated.base.current_state;
+
+        // Check if old 3-dimension format exists
+        if (currentState.physical && !currentState.energy) {
+            console.log('🔄 Migrating energy data from 3-dimension to single-dimension format');
+
+            // Calculate average level (take most common level, or 'm' if tie)
+            const levels = [
+                currentState.physical || 'm',
+                currentState.mental || 'm',
+                currentState.social || 'm'
+            ];
+
+            const levelCounts = { l: 0, m: 0, h: 0 };
+            levels.forEach(level => levelCounts[level]++);
+
+            const avgLevel = Object.keys(levelCounts).reduce((a, b) =>
+                levelCounts[a] >= levelCounts[b] ? a : b
+            );
+
+            // Set new format
+            currentState.energy = avgLevel;
+            currentState.energy_trend = 'stable'; // Default for migrated data
+
+            // Simplify history if it exists
+            if (currentState.energy_history && currentState.energy_history.length > 0) {
+                currentState.energy_history = currentState.energy_history
+                    .slice(-10) // Keep last 10
+                    .map(entry => ({
+                        timestamp: entry.timestamp,
+                        level: entry.physical || avgLevel // Use physical as representative
+                    }));
+            } else {
+                currentState.energy_history = [];
+            }
+
+            // Clean up old fields
+            delete currentState.physical;
+            delete currentState.mental;
+            delete currentState.social;
+            delete currentState.energy_trends; // plural, old format
+
+            console.log('✅ Energy data migrated:', currentState.energy);
+        }
+    }
+
     // Update version
     if (migrated.metadata) {
         migrated.metadata.version = "0.4";
@@ -463,17 +505,13 @@ const ProtocolMemory = {
             }
         });
 
-        // Energy buttons - collect active energy states
-        const energyState = {};
-        document.querySelectorAll('.energy-btn.active').forEach(btn => {
-            const dim = btn.dataset.dim;
-            const level = btn.dataset.level;
-            if (dim && level) {
-                energyState[dim] = level;
+        // SESSION 22D.9: Energy button - single dimension only
+        const energyBtn = document.querySelector('.energy-btn.active');
+        if (energyBtn && this.data.base.current_state) {
+            const level = energyBtn.dataset.level;
+            if (level) {
+                this.data.base.current_state.energy = level;
             }
-        });
-        if (Object.keys(energyState).length > 0 && this.data.base.current_state) {
-            Object.assign(this.data.base.current_state, energyState);
         }
 
         // Custom instructions field
@@ -536,13 +574,12 @@ const ProtocolMemory = {
             }
         });
 
-        // Energy buttons - set active states
+        // SESSION 22D.9: Energy button - single dimension only
         if (this.data.base.current_state) {
             document.querySelectorAll('.energy-btn').forEach(btn => {
                 btn.classList.remove('active');
-                const dim = btn.dataset.dim;
                 const level = btn.dataset.level;
-                if (dim && level && this.data.base.current_state[dim] === level) {
+                if (level && this.data.base.current_state.energy === level) {
                     btn.classList.add('active');
                 }
             });

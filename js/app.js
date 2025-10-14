@@ -60,10 +60,6 @@ class App {
         // Energy history tracking debounce timer
         this.energyHistoryTimer = null;
 
-        // SESSION 22D.75: Public profile auto-refresh
-        this.publicProfileRefreshTimer = null;
-        this.isRefreshingPublicProfile = false; // Guard against circular updates
-
         this.init();
     }
     
@@ -531,6 +527,8 @@ Built by Adaptive Human | adapthuman.com`);
                 const saved = await this.storage.save();
                 if (saved) {
                     this.updateStatus('Saved');
+                    // SESSION 22D.9: Auto-update public profile
+                    await this.autoUpdatePublicProfile();
                 }
             });
 
@@ -544,79 +542,70 @@ Built by Adaptive Human | adapthuman.com`);
                         const saved = await this.storage.save();
                         if (saved) {
                             this.updateStatus('Saved');
+                            // SESSION 22D.9: Auto-update public profile
+                            await this.autoUpdatePublicProfile();
                         }
                     }, 500);
                 });
             }
         });
 
-        // Handle energy buttons with debounced history tracking
+        // SESSION 22D.9: Handle energy button (single dimension)
         document.querySelectorAll('.energy-btn').forEach(btn => {
             btn.addEventListener('click', () => {
-                const dim = btn.dataset.dim;
                 const level = btn.dataset.level;
 
-                // Remove active class from siblings in same dimension
-                document.querySelectorAll(`.energy-btn[data-dim="${dim}"]`).forEach(sibling => {
+                // Remove active class from all energy buttons
+                document.querySelectorAll('.energy-btn').forEach(sibling => {
                     sibling.classList.remove('active');
                 });
 
                 // Add active class to clicked button
                 btn.classList.add('active');
 
-                // Save immediately (always save to update UI state)
-                this.storage.updateFromForms();
-                this.storage.save().then((saved) => {
+                // Update storage
+                this.storage.data.base.current_state.energy = level;
+
+                // Save immediately
+                this.storage.save().then(async (saved) => {
                     if (saved) {
                         this.updateStatus('Saved');
+                        // SESSION 22D.9: Auto-update public profile
+                        await this.autoUpdatePublicProfile();
                     }
                 });
 
-                // Debounce energy history tracking - wait 800ms after last click
-                // This prevents multiple history entries when user clicks through buttons
+                // Debounced history tracking and trend calculation
                 clearTimeout(this.energyHistoryTimer);
                 this.energyHistoryTimer = setTimeout(() => {
-                    // CRITICAL ORDER: Update trends BEFORE creating history entry
-                    // This ensures history captures the NEW trends, not old ones
-                    this.updateEnergyTrends();
-
-                    // Track energy history after trends are updated
-                    this.trackEnergyHistory();
+                    this.trackSimpleEnergyHistory();
+                    this.updateSimpleEnergyTrend();
                 }, 800);
             });
         });
 
-        // Handle energy trend clicks (cycle through up → stable → down)
-        document.querySelectorAll('.energy-trend').forEach(indicator => {
-            indicator.addEventListener('click', () => {
-                const dim = indicator.dataset.dim;
-                const currentTrend = indicator.getAttribute('data-trend') || 'stable';
-
-                // Cycle: up → stable → down → up
-                const trendCycle = { 'up': 'stable', 'stable': 'down', 'down': 'up' };
-                const newTrend = trendCycle[currentTrend] || 'stable';
-
-                // Update UI
-                indicator.setAttribute('data-trend', newTrend);
-
-                // Update data
-                if (!this.storage.data.base.current_state.energy_trends) {
-                    this.storage.data.base.current_state.energy_trends = {};
-                }
-                this.storage.data.base.current_state.energy_trends[dim] = newTrend;
-
-                // Save
-                this.storage.save().then(saved => {
-                    if (saved) {
-                        this.updateStatus('Trend updated');
-                    }
-                });
-            });
-        });
+        // SESSION 22D.9: Initialize energy UI on load
+        this.initializeEnergyUI();
     }
 
-    // Track energy history for pattern analysis
-    trackEnergyHistory() {
+    // SESSION 22D.9: Initialize simple energy UI on load
+    initializeEnergyUI() {
+        const currentState = this.storage.data.base.current_state;
+
+        // Set active button
+        const energyLevel = currentState.energy || 'm';
+        const activeBtn = document.querySelector(`.energy-btn[data-level="${energyLevel}"]`);
+        if (activeBtn) {
+            activeBtn.classList.add('active');
+        }
+
+        // Set trend indicator
+        const trend = currentState.energy_trend || 'stable';
+        this.updateTrendUI(trend);
+    }
+
+    // SESSION 22D.9: Track simple energy history (single dimension)
+    trackSimpleEnergyHistory() {
         const currentState = this.storage.data.base.current_state;
 
         // Initialize history array if needed
@@ -624,201 +613,84 @@ Built by Adaptive Human | adapthuman.com`);
             currentState.energy_history = [];
         }
 
+        // Get current energy level
+        const currentLevel = currentState.energy || 'm';
+
+        // Don't add duplicate if level hasn't changed
+        if (currentState.energy_history.length > 0) {
+            const lastEntry = currentState.energy_history[currentState.energy_history.length - 1];
+            if (lastEntry.level === currentLevel) {
+                return; // No change, skip
+            }
+        }
+
         // Create history entry
         const historyEntry = {
             timestamp: new Date().toISOString(),
-            physical: currentState.physical,
-            mental: currentState.mental,
-            social: currentState.social,
-            trends: { ...currentState.energy_trends }
+            level: currentLevel
         };
 
         // Add to history
         currentState.energy_history.push(historyEntry);
 
-        // Keep only last 60 entries (rolling buffer)
-        if (currentState.energy_history.length > 60) {
+        // Keep only last 10 entries (simplified from 60)
+        if (currentState.energy_history.length > 10) {
             currentState.energy_history.shift(); // Remove oldest
         }
 
-        // Update history summary display
-        this.updateEnergyHistorySummary();
-
-        // SESSION 22D.75: Schedule public profile refresh (debounced)
-        this.schedulePublicProfileRefresh();
+        // Save updated history
+        this.storage.save();
     }
 
-    // SESSION 22D.75: Schedule public profile refresh with debounce
-    schedulePublicProfileRefresh() {
-        // Debounce: Wait 2 seconds after last change
-        // (Longer than energy button debounce to avoid database spam)
-        clearTimeout(this.publicProfileRefreshTimer);
-
-        this.publicProfileRefreshTimer = setTimeout(() => {
-            this.refreshPublicProfileIfNeeded();
-        }, 2000);
-    }
-
-    // SESSION 22D.75: Refresh public profile data if current profile is public
-    async refreshPublicProfileIfNeeded() {
-        // Guard 1: Prevent circular updates
-        if (this.isRefreshingPublicProfile) {
-            console.log('⏸️ Public profile refresh already in progress');
-            return;
-        }
-
-        // Guard 2: Must be authenticated
-        if (!this.publicProfilesManager?.isAuthenticated()) {
-            return;
-        }
-
-        try {
-            this.isRefreshingPublicProfile = true;
-
-            // Get current profile we're editing
-            const currentProfile = this.profileManager?.getCurrentProfileSync();
-            if (!currentProfile) {
-                console.log('⏸️ No current profile, skipping public profile refresh');
-                return;
-            }
-
-            // Get user's public profile (if any)
-            const { profile: publicProfile } = await this.publicProfilesManager.getCurrentPublicProfile();
-            if (!publicProfile) {
-                console.log('⏸️ No public profile set, skipping refresh');
-                return;
-            }
-
-            // Guard 3: CRITICAL - Only update if we're editing the PUBLIC profile
-            // This prevents updating public profile with data from a different profile
-            if (currentProfile.id !== publicProfile.id) {
-                console.log('⏸️ Current profile is not public profile, skipping refresh');
-                return;
-            }
-
-            // Guard 4: Verify current profile is still active (race condition protection)
-            const stillCurrent = this.profileManager?.getCurrentProfileSync();
-            if (!stillCurrent || stillCurrent.id !== currentProfile.id) {
-                console.log('⏸️ Profile changed during refresh, aborting');
-                return;
-            }
-
-            // Infer section selections from existing public_fields
-            // This preserves user's privacy choices (which sections are public)
-            const selectedSections = {
-                identity: !!publicProfile.public_fields?.identity,
-                current_state: !!publicProfile.public_fields?.current_state,
-                about: !!publicProfile.public_fields?.about,
-                recent_activity: !!publicProfile.public_fields?.recent_activity
-            };
-
-            // Build fresh public fields from current data
-            const publicFields = this.publicProfilesManager.buildPublicFields(
-                this.storage.data,
-                selectedSections
-            );
-
-            // Update database (fire-and-forget - don't block UI)
-            this.publicProfilesManager.updatePublicFields(currentProfile.id, publicFields)
-                .catch(error => {
-                    console.warn('⚠️ Failed to refresh public profile:', error);
-                    // Don't throw - this is background operation, fail gracefully
-                });
-
-            console.log('✅ Public profile refreshed with latest data');
-
-        } catch (error) {
-            console.error('❌ Error refreshing public profile:', error);
-            // Don't throw - fail gracefully, don't break user experience
-        } finally {
-            this.isRefreshingPublicProfile = false;
-        }
-    }
-
-    // Update energy trends based on historical pattern
-    // CRITICAL FIX: Only update dimensions that actually changed to preserve trend context
-    updateEnergyTrends() {
-        const history = this.storage.data.base.current_state?.energy_history || [];
+    // SESSION 22D.9: Update simple energy trend (single dimension)
+    updateSimpleEnergyTrend() {
         const currentState = this.storage.data.base.current_state;
+        const history = currentState.energy_history || [];
 
-        // Initialize trends object if needed
-        if (!currentState.energy_trends) {
-            currentState.energy_trends = {};
+        // Initialize trend if needed
+        if (!currentState.energy_trend) {
+            currentState.energy_trend = 'stable';
         }
 
-        // Get current energy levels
-        const currentLevels = {
-            physical: currentState.physical,
-            mental: currentState.mental,
-            social: currentState.social
-        };
-
-        // If no history, initialize all to stable
-        if (history.length === 0) {
-            ['physical', 'mental', 'social'].forEach(dim => {
-                currentState.energy_trends[dim] = 'stable';
-                const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
-                if (indicator) {
-                    indicator.setAttribute('data-trend', 'stable');
-                }
-            });
-            return;
-        }
-
-        // Get the last history entry to detect what changed
-        const lastEntry = history[history.length - 1];
-
-        // Detect which dimensions changed since last history entry
-        const changedDimensions = [];
-        ['physical', 'mental', 'social'].forEach(dim => {
-            if (currentLevels[dim] !== lastEntry[dim]) {
-                changedDimensions.push(dim);
-            }
-        });
-
-        // If nothing changed, don't recalculate (preserve existing trends)
-        if (changedDimensions.length === 0) {
-            return;
-        }
-
-        // Need at least 2 history entries to calculate trends
-        // If only 1 entry and something changed, set changed dimensions to stable
+        // Need at least 2 history entries to calculate trend
         if (history.length < 2) {
-            changedDimensions.forEach(dim => {
-                currentState.energy_trends[dim] = 'stable';
-                const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
-                if (indicator) {
-                    indicator.setAttribute('data-trend', 'stable');
-                }
-            });
+            currentState.energy_trend = 'stable';
+            this.updateTrendUI('stable');
             return;
         }
 
-        // Calculate trends ONLY for changed dimensions
-        const previous = history[history.length - 2];
-        const current = history[history.length - 1];
+        // Compare current level to last history entry
+        const currentLevel = currentState.energy;
+        const previousLevel = history[history.length - 1].level;
 
-        changedDimensions.forEach(dim => {
-            const prevLevel = previous[dim];
-            const currLevel = currentLevels[dim]; // Use CURRENT level, not history (history is stale)
+        // Calculate trend
+        const levelMap = { 'l': 1, 'm': 2, 'h': 3 };
+        const currentNum = levelMap[currentLevel] || 2;
+        const previousNum = levelMap[previousLevel] || 2;
 
-            let trend = 'stable';
-            if (prevLevel === 'l' && currLevel === 'm') trend = 'up';
-            else if (prevLevel === 'l' && currLevel === 'h') trend = 'up';
-            else if (prevLevel === 'm' && currLevel === 'h') trend = 'up';
-            else if (prevLevel === 'h' && currLevel === 'm') trend = 'down';
-            else if (prevLevel === 'h' && currLevel === 'l') trend = 'down';
-            else if (prevLevel === 'm' && currLevel === 'l') trend = 'down';
+        let trend = 'stable';
+        if (currentNum > previousNum) {
+            trend = 'climbing';
+        } else if (currentNum < previousNum) {
+            trend = 'declining';
+        }
 
-            // Update trend in storage
-            currentState.energy_trends[dim] = trend;
+        // Update storage
+        currentState.energy_trend = trend;
 
-            // Update UI trend indicator
-            const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
-            if (indicator) {
-                indicator.setAttribute('data-trend', trend);
-            }
-        });
+        // Update UI
+        this.updateTrendUI(trend);
+
+        // Save
+        this.storage.save();
+    }
+
+    // SESSION 22D.9: Helper to update trend UI
+    updateTrendUI(trend) {
+        const indicator = document.querySelector('.energy-trend');
+        if (indicator) {
+            indicator.setAttribute('data-trend', trend);
+        }
     }
 
     // Update energy history summary display
@@ -890,6 +762,73 @@ Built by Adaptive Human | adapthuman.com`);
                 element.textContent = summary;
             }
         });
+    }
+
+    // SESSION 22D.9: Auto-update public profile when profile data changes
+    // This keeps profiles.public_fields in sync with profiles.data
+    async autoUpdatePublicProfile() {
+        // Guard: Managers must be initialized
+        if (!this.publicProfilesManager || !this.profileManager) {
+            return;
+        }
+
+        // Guard: Must be authenticated
+        if (!this.publicProfilesManager.isAuthenticated()) {
+            return;
+        }
+
+        // Get current profile
+        const currentProfile = this.profileManager.getCurrentProfile();
+        if (!currentProfile) {
+            return;
+        }
+
+        // Only update if profile is public
+        if (!currentProfile.is_public) {
+            return;
+        }
+
+        try {
+            // Get the current public profile settings from database
+            const result = await this.publicProfilesManager.getCurrentPublicProfile();
+            if (!result.profile) {
+                return; // No public profile found
+            }
+
+            const publicProfile = result.profile;
+
+            // Infer which sections user has selected from existing public_fields
+            // This preserves user's privacy choices
+            const selectedSections = {
+                identity: !!publicProfile.public_fields?.identity,
+                current_state: !!publicProfile.public_fields?.current_state,
+                about: !!publicProfile.public_fields?.about,
+                recent_activity: !!publicProfile.public_fields?.recent_activity
+            };
+
+            // Build fresh public fields from current storage data
+            const profileData = this.storage.data;
+            const updatedFields = this.publicProfilesManager.buildPublicFields(
+                profileData,
+                selectedSections
+            );
+
+            // Update database
+            const updateResult = await this.publicProfilesManager.updatePublicFields(
+                currentProfile.id,
+                updatedFields
+            );
+
+            if (updateResult.success) {
+                console.log('✅ Public profile auto-updated');
+            } else {
+                console.warn('⚠️ Public profile auto-update failed:', updateResult.error);
+            }
+
+        } catch (error) {
+            console.error('❌ Public profile auto-update error:', error);
+            // Don't throw - fail gracefully
+        }
     }
 
     // Initialize mobile navigation active state
