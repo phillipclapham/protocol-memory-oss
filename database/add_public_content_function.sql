@@ -35,13 +35,13 @@ BEGIN
     p.updated_at as last_updated,
     p.created_at as member_since,
     p.type as profile_type,
-    -- Extract conversation seeds from protocol_memory (Session 22E)
+    -- Extract conversation seeds from protocol_memory table (Session 22E FIX)
     (
       SELECT COALESCE(jsonb_agg(seed), '[]'::jsonb)
       FROM (
         SELECT jsonb_array_elements(
           COALESCE(
-            p.protocol_memory->'base'->'workspace'->'conversation_seeds',
+            pm.base_data->'workspace'->'conversation_seeds',
             '[]'::jsonb
           )
         ) AS seed
@@ -71,6 +71,7 @@ BEGIN
         AND pc.is_included = true
     ) as contexts
   FROM profiles p
+  LEFT JOIN protocol_memory pm ON pm.profile_id = p.id
   WHERE LOWER(p.public_username) = LOWER(username)
     AND p.is_public = true
     AND p.public_username IS NOT NULL
@@ -97,19 +98,22 @@ Contexts: All included contexts from profile_contexts join.
 Used by public profile API endpoint.';
 
 -- ============================================================================
--- COMPLETE: Session 22E - Full seeds/contexts extraction implemented
+-- COMPLETE: Session 22E FIX - Corrected database schema reference
 -- ============================================================================
 
 -- Session 22E Status:
--- ✅ Seeds extracted from protocol_memory JSONB (top 10 by priority)
+-- ✅ Fixed: LEFT JOIN protocol_memory table (was incorrectly accessing as column)
+-- ✅ Fixed: Seeds path corrected to pm.base_data->'workspace'->'conversation_seeds'
 -- ✅ Contexts extracted via profile_contexts join (all included)
 -- ✅ Returns actual data (not empty arrays)
 -- ✅ Ready for public profile viewer display
 
--- Data extraction:
--- - Seeds: protocol_memory->'base'->'workspace'->'conversation_seeds'
+-- Database Schema:
+-- - protocol_memory is a SEPARATE TABLE (not a column on profiles)
+-- - protocol_memory table has: id, user_id, profile_id, base_data, custom_contexts, metadata
+-- - Seeds stored in: base_data->'workspace'->'conversation_seeds'
 -- - Contexts: JOIN profile_contexts + contexts tables
 -- - Ordering: Seeds by priority DESC, created_at DESC
 -- - Filtering: Only included contexts (is_included = true)
 
--- Next step: Deploy to Supabase and add viewer display methods
+-- Next step: Deploy to Supabase SQL Editor to fix production
