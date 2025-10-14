@@ -217,8 +217,8 @@ class App {
             console.log('📚 Context categories loaded');
         }
 
-        // Initialize energy trends
-        this.initializeEnergyTrends();
+        // SESSION 22D.10: Refresh energy timestamp after cloud data loads
+        this.updateEnergyTimestamp();
         this.updateEnergyHistorySummary();
 
         // Reload public profile UI
@@ -1726,8 +1726,8 @@ Built by Adaptive Human | adapthuman.com`);
             console.log('  - Force-populating forms...');
             this.storage.populateForms();
 
-            // Reinitialize energy trends for new profile
-            this.initializeEnergyTrends();
+            // SESSION 22D.10: Refresh energy timestamp for new profile
+            this.updateEnergyTimestamp();
 
             // Update energy history summary for new profile
             this.updateEnergyHistorySummary();
@@ -2034,17 +2034,6 @@ Built by Adaptive Human | adapthuman.com`);
         if (physicalIndicator) physicalIndicator.setAttribute('data-trend', physical);
         if (mentalIndicator) mentalIndicator.setAttribute('data-trend', mental);
         if (socialIndicator) socialIndicator.setAttribute('data-trend', social);
-    }
-
-    // Initialize trend indicators on load
-    initializeEnergyTrends() {
-        const trends = this.storage.data.base.current_state?.energy_trends || {};
-        console.log('🔄 Initializing energy trends:', trends);
-        this.setTrendIndicators(
-            trends.physical || 'stable',
-            trends.mental || 'stable',
-            trends.social || 'stable'
-        );
     }
 }
 
