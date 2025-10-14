@@ -2,6 +2,10 @@
 -- Session 22a: Database & API Foundation
 -- Date: October 9, 2025
 --
+-- ⚠️ DEPRECATED: Session 22D.5 (October 13, 2025)
+-- These columns are no longer used. Profile-level public control only.
+-- See: database/deprecate_selective_inclusion.sql for details.
+--
 -- Purpose: Allow users to select which seeds and contexts appear on their public profile
 -- Strategic: Transform public profiles from status widget → content repository
 

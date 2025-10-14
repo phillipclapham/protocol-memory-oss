@@ -7,16 +7,12 @@ class App {
         this.profileManager = new window.ProfileManager();
         this.publicProfilesManager = new window.PublicProfilesManager();
 
-        // Expose profileManager globally (needed by render methods in Session 22b)
+        // Expose profileManager globally (needed by render methods)
         window.profileManager = this.profileManager;
 
         // Connect managers
         this.profileManager.setStorageManager(this.storage);
         this.publicProfilesManager.setProfileManager(this.profileManager);
-
-        // Initialize public content selector (Session 22b)
-        // Will be initialized after Supabase is ready
-        this.publicContentSelector = null;
 
         // Ensure storage data is available before initializing prompt engine
         if (!this.storage.data || Object.keys(this.storage.data).length === 0) {
@@ -173,7 +169,7 @@ class App {
         // Initialize conversation seeds UI
         this.seedsUI = new ConversationSeedsUI();
         this.seedsUI.seedsManager = this.seedsManager;
-        window.seedsUI = this.seedsUI; // Expose globally for PublicContentSelector
+        window.seedsUI = this.seedsUI;
 
         // Initialize public profile UI
         this.publicProfileUI = new window.PublicProfileUI(this);
@@ -200,19 +196,6 @@ class App {
         // SESSION 22D NOTE: storage.setMode() will be removed in Part 2
         // For now, keep it to avoid breaking changes mid-refactor
         await this.storage.setMode('cloud', session);
-
-        // Initialize public content selector
-        if (window.PublicContentSelector && window.supabase) {
-            this.publicContentSelector = new window.PublicContentSelector(
-                this.profileManager,
-                window.supabase
-            );
-            window.publicContentSelector = this.publicContentSelector;
-            console.log('🎯 PublicContentSelector initialized');
-
-            this.publicContentSelector.updateAllUIVisibility();
-            this.publicContentSelector.loadSelections();
-        }
 
         // Initialize profiles for authenticated user (loads from cloud)
         const profileInitialized = await this.profileManager.initializeForUser();
