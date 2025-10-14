@@ -565,21 +565,23 @@ Built by Adaptive Human | adapthuman.com`);
 
                 // Update storage
                 this.storage.data.base.current_state.energy = level;
+                this.storage.data.base.current_state.energy_updated_at = new Date().toISOString(); // SESSION 22D.10: Set timestamp
 
                 // Save immediately
                 this.storage.save().then(async (saved) => {
                     if (saved) {
                         this.updateStatus('Saved');
+                        // SESSION 22D.10: Update timestamp display
+                        this.updateEnergyTimestamp();
                         // SESSION 22D.9: Auto-update public profile
                         await this.autoUpdatePublicProfile();
                     }
                 });
 
-                // Debounced history tracking and trend calculation
+                // Debounced history tracking
                 clearTimeout(this.energyHistoryTimer);
                 this.energyHistoryTimer = setTimeout(() => {
                     this.trackSimpleEnergyHistory();
-                    this.updateSimpleEnergyTrend();
                 }, 800);
             });
         });
@@ -599,9 +601,39 @@ Built by Adaptive Human | adapthuman.com`);
             activeBtn.classList.add('active');
         }
 
-        // Set trend indicator
-        const trend = currentState.energy_trend || 'stable';
-        this.updateTrendUI(trend);
+        // SESSION 22D.10: Display timestamp
+        this.updateEnergyTimestamp();
+    }
+
+    // SESSION 22D.10: Helper to format relative time
+    formatRelativeTime(isoTimestamp) {
+        if (!isoTimestamp) return 'Never set';
+
+        const now = new Date();
+        const then = new Date(isoTimestamp);
+        const diffMs = now - then;
+        const diffMins = Math.floor(diffMs / 60000);
+
+        if (diffMins < 1) return 'Just now';
+        if (diffMins < 60) return `${diffMins}m ago`;
+
+        const diffHours = Math.floor(diffMins / 60);
+        if (diffHours < 24) return `${diffHours}h ago`;
+
+        const diffDays = Math.floor(diffHours / 24);
+        if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+
+        return 'Over a week ago';
+    }
+
+    // SESSION 22D.10: Update energy timestamp display
+    updateEnergyTimestamp() {
+        const timestamp = this.storage.data.base.current_state.energy_updated_at;
+        const display = this.formatRelativeTime(timestamp);
+        const element = document.querySelector('.energy-timestamp');
+        if (element) {
+            element.textContent = `Updated ${display}`;
+        }
     }
 
     // SESSION 22D.9: Track simple energy history (single dimension)
@@ -640,57 +672,6 @@ Built by Adaptive Human | adapthuman.com`);
 
         // Save updated history
         this.storage.save();
-    }
-
-    // SESSION 22D.9: Update simple energy trend (single dimension)
-    updateSimpleEnergyTrend() {
-        const currentState = this.storage.data.base.current_state;
-        const history = currentState.energy_history || [];
-
-        // Initialize trend if needed
-        if (!currentState.energy_trend) {
-            currentState.energy_trend = 'stable';
-        }
-
-        // Need at least 2 history entries to calculate trend
-        if (history.length < 2) {
-            currentState.energy_trend = 'stable';
-            this.updateTrendUI('stable');
-            return;
-        }
-
-        // Compare current level to last history entry
-        const currentLevel = currentState.energy;
-        const previousLevel = history[history.length - 1].level;
-
-        // Calculate trend
-        const levelMap = { 'l': 1, 'm': 2, 'h': 3 };
-        const currentNum = levelMap[currentLevel] || 2;
-        const previousNum = levelMap[previousLevel] || 2;
-
-        let trend = 'stable';
-        if (currentNum > previousNum) {
-            trend = 'climbing';
-        } else if (currentNum < previousNum) {
-            trend = 'declining';
-        }
-
-        // Update storage
-        currentState.energy_trend = trend;
-
-        // Update UI
-        this.updateTrendUI(trend);
-
-        // Save
-        this.storage.save();
-    }
-
-    // SESSION 22D.9: Helper to update trend UI
-    updateTrendUI(trend) {
-        const indicator = document.querySelector('.energy-trend');
-        if (indicator) {
-            indicator.setAttribute('data-trend', trend);
-        }
     }
 
     // Update energy history summary display

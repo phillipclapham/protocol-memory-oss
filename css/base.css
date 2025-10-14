@@ -206,6 +206,15 @@ input[type="checkbox"] {
   box-shadow: none;
 }
 
+/* SESSION 22D.10: Energy timestamp display */
+.energy-timestamp {
+  display: block;
+  margin-top: var(--space-2);
+  font-size: 0.85em;
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
 /* Energy trend indicators */
 .energy-trend {
   display: inline-block;

@@ -498,20 +498,12 @@ class PublicProfilesManager {
                 'h': 'High'
             }[energyLevel] || 'Medium';
 
-            const energyTrend = base.current_state.energy_trend || 'stable';
-            const trendDisplay = {
-                'climbing': '↗ Climbing',
-                'declining': '↘ Declining',
-                'stable': '→ Stable'
-            }[energyTrend] || '→ Stable';
-
             publicFields.current_state = {
                 focus: base.current_state.focus || '',
                 energy: {
                     level: energyLevel,
                     display: energyDisplay,
-                    trend: energyTrend,
-                    trendDisplay: trendDisplay
+                    updated_at: base.current_state.energy_updated_at || null  // SESSION 22D.10: Add timestamp
                 },
                 location: base.current_state.location || '',
                 availability: base.current_state.availability || ''

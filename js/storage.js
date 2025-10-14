@@ -43,7 +43,7 @@ let protocolMemory = {
         },
         current_state: {
             energy: "m",                  // SESSION 22D.9: Single energy level
-            energy_trend: 'stable',       // SESSION 22D.9: Single trend
+            energy_updated_at: null,      // SESSION 22D.10: Timestamp for freshness tracking
             location: "",
             availability: "",
             focus: "",
@@ -361,7 +361,7 @@ function migrateOldStructure(data) {
 
             // Set new format
             currentState.energy = avgLevel;
-            currentState.energy_trend = 'stable'; // Default for migrated data
+            currentState.energy_updated_at = new Date().toISOString(); // SESSION 22D.10: Set current time
 
             // Simplify history if it exists
             if (currentState.energy_history && currentState.energy_history.length > 0) {
@@ -380,8 +380,14 @@ function migrateOldStructure(data) {
             delete currentState.mental;
             delete currentState.social;
             delete currentState.energy_trends; // plural, old format
+            delete currentState.energy_trend;  // SESSION 22D.10: Remove singular trend too
 
             console.log('✅ Energy data migrated:', currentState.energy);
+        }
+
+        // SESSION 22D.10: Ensure all profiles have energy_updated_at
+        if (currentState.energy && !currentState.energy_updated_at) {
+            currentState.energy_updated_at = new Date().toISOString();
         }
     }
 

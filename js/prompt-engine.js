@@ -15,6 +15,22 @@ class PromptEngine {
     estimateTokenCount(text) {
         return Math.ceil(text.length / 4);
     }
+
+    // SESSION 22D.10: Check if energy is stale and generate warning
+    getStaleEnergyWarning() {
+        const timestamp = this.data.base.current_state?.energy_updated_at;
+        if (!timestamp) return null;
+
+        const now = new Date();
+        const then = new Date(timestamp);
+        const diffMs = now - then;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffDays > 3) {
+            return `⚠️ Energy set ${diffDays} day${diffDays > 1 ? 's' : ''} ago - consider updating`;
+        }
+        return null;
+    }
     
     // Generate initial prompt with full context
     generateInitial() {
@@ -244,11 +260,14 @@ class PromptEngine {
     // Claude-specific formatting (XML structure)
     formatForClaude(content) {
         const convType = this.getConversationTypeInstructions();
-        const energyTrends = this.data.base.current_state?.energy_trends || {};
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
-        const energyHistorySummary = this.getEnergyHistorySummary();
+
+        // SESSION 22D.10: Simplified energy with staleness warning
+        const energyLevel = this.data.base.current_state?.energy || 'm';
+        const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[energyLevel] || 'Medium';
+        const staleWarning = this.getStaleEnergyWarning();
 
         let formatted = `<protocol_memory>
     <conversation_mode>
@@ -257,9 +276,7 @@ class PromptEngine {
     </conversation_mode>
 
     <current_state>
-        <energy physical="${this.data.base.current_state?.physical || 'm'}" mental="${this.data.base.current_state?.mental || 'm'}" social="${this.data.base.current_state?.social || 'm'}"/>
-        <energy_trends physical="${energyTrends.physical || 'stable'}" mental="${energyTrends.mental || 'stable'}" social="${energyTrends.social || 'stable'}"/>
-        ${energyHistorySummary}
+        <energy level="${energyLevel}" display="${energyDisplay}"${staleWarning ? ` warning="${staleWarning}"` : ''}/>
     </current_state>
 
     <about_system>
@@ -301,11 +318,14 @@ ${deviceContext}
     // ChatGPT-specific formatting (Markdown)
     formatForGPT(content) {
         const convType = this.getConversationTypeInstructions();
-        const energyTrends = this.data.base.current_state?.energy_trends || {};
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
-        const energyHistoryText = this.getEnergyHistoryText();
+
+        // SESSION 22D.10: Simplified energy with staleness warning
+        const energyLevel = this.data.base.current_state?.energy || 'm';
+        const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[energyLevel] || 'Medium';
+        const staleWarning = this.getStaleEnergyWarning();
 
         let formatted = `# Protocol Memory Context
 
@@ -314,10 +334,7 @@ ${deviceContext}
 ${convType.instructions}
 
 ## Current Energy State
-- **Physical**: ${this.data.base.current_state?.physical || 'm'} ${this.getTrendSymbol(energyTrends.physical)}
-- **Mental**: ${this.data.base.current_state?.mental || 'm'} ${this.getTrendSymbol(energyTrends.mental)}
-- **Social**: ${this.data.base.current_state?.social || 'm'} ${this.getTrendSymbol(energyTrends.social)}
-${energyHistoryText}
+- **Energy**: ${energyDisplay}${staleWarning ? `\n- ${staleWarning}` : ''}
 
 ${aboutProtocolMemory}
 
@@ -350,11 +367,14 @@ ${deviceContext}
     // Google Gemini formatting (structured sections)
     formatForGemini(content) {
         const convType = this.getConversationTypeInstructions();
-        const energyTrends = this.data.base.current_state?.energy_trends || {};
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
-        const energyHistoryText = this.getEnergyHistoryText();
+
+        // SESSION 22D.10: Simplified energy with staleness warning
+        const energyLevel = this.data.base.current_state?.energy || 'm';
+        const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[energyLevel] || 'Medium';
+        const staleWarning = this.getStaleEnergyWarning();
 
         let formatted = `PROTOCOL MEMORY CONTEXT
 
@@ -362,8 +382,7 @@ CONVERSATION MODE: ${convType.name}
 Instructions: ${convType.instructions}
 
 CURRENT STATE:
-- Energy Levels: P:${this.data.base.current_state?.physical || 'm'}${this.getTrendSymbol(energyTrends.physical)} M:${this.data.base.current_state?.mental || 'm'}${this.getTrendSymbol(energyTrends.mental)} S:${this.data.base.current_state?.social || 'm'}${this.getTrendSymbol(energyTrends.social)}
-${energyHistoryText}
+- Energy: ${energyDisplay}${staleWarning ? `\n- ${staleWarning}` : ''}
 
 ${aboutProtocolMemory}
 
@@ -395,13 +414,18 @@ ${deviceContext}`;
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const thinkingModeProtocols = this.getThinkingModeProtocols();
         const deviceContext = this.getDeviceContext();
-        const energyHistoryText = this.getEnergyHistoryText();
+
+        // SESSION 22D.10: Simplified energy with staleness warning
+        const energyLevel = this.data.base.current_state?.energy || 'm';
+        const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[energyLevel] || 'Medium';
+        const staleWarning = this.getStaleEnergyWarning();
 
         let formatted = `=== Protocol Memory Context ===
 
 Conversation Mode: ${convType.name}
 ${convType.instructions}
-${energyHistoryText}
+
+Energy: ${energyDisplay}${staleWarning ? `\n${staleWarning}` : ''}
 
 ${aboutProtocolMemory}
 
@@ -448,7 +472,7 @@ Protocol Memory is your cognitive operating system - a continuous conversation f
 
 Unlike typical AI chats that reset each time, Protocol Memory:
 - Maintains your identity, preferences, and current state
-- Tracks energy levels across physical, mental, and social dimensions
+- Tracks your energy level to adapt responses appropriately
 - Builds a relationship through documented observations over time
 - Creates seamless handoffs between sessions using [!wrap] commands
 - Evolves based on patterns discovered in our collaboration
@@ -475,11 +499,11 @@ This creates true continuity - not just memory, but evolution.
 ### Energy-Aware Task Management
 
 Conversation seeds (tasks/questions/thoughts) can be tagged with energy requirements:
-- **[HIGH]**: Complex cognitive work, requires sharp mental state
-- **[MED]**: Moderate difficulty, standard mental capacity
-- **[LOW]**: Simple tasks, can do when tired
+- **[HIGH]**: Complex cognitive work, requires high energy
+- **[MED]**: Moderate difficulty, standard energy level
+- **[LOW]**: Simple tasks, can do when energy is low
 
-When mental energy filtering is active, only tasks matching the user's current mental state appear. This helps tackle appropriate work for their energy level.
+When energy filtering is active, only tasks matching the user's current energy level appear. This helps tackle appropriate work for their energy state.
 
 ### Conversation Seeds System
 
@@ -706,7 +730,8 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
 
         // Add conversation seeds if any exist
         if (window.ProtocolMemoryApp?.seedsManager) {
-            const currentEnergy = data.current_state?.mental || null;
+            // SESSION 22D.10: Use simplified energy field
+            const currentEnergy = data.current_state?.energy || null;
             const seedsForPrompt = window.ProtocolMemoryApp.seedsManager.getSeedsForPrompt(false, currentEnergy);
             if (seedsForPrompt && seedsForPrompt.length > 0) {
                 workFields.push(`\n${seedsForPrompt.join('\n')}`);
@@ -719,11 +744,17 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
 
         // Session notes removed - replaced by conversation seeds system
 
-        // Current State section - only include fields with values
+        // Current State section - SESSION 22D.10: Simplified energy with staleness warning
         const stateFields = [];
-        if (data.current_state.physical) stateFields.push(`- **Physical**: ${data.current_state.physical.toUpperCase()}`);
-        if (data.current_state.mental) stateFields.push(`- **Mental**: ${data.current_state.mental.toUpperCase()}`);
-        if (data.current_state.social) stateFields.push(`- **Social**: ${data.current_state.social.toUpperCase()}`);
+        if (data.current_state.energy) {
+            const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[data.current_state.energy] || 'Medium';
+            stateFields.push(`- **Energy**: ${energyDisplay}`);
+
+            const staleWarning = this.getStaleEnergyWarning();
+            if (staleWarning) {
+                stateFields.push(`- ${staleWarning}`);
+            }
+        }
         if (data.current_state.location?.trim()) stateFields.push(`- **Location**: ${data.current_state.location}`);
         if (data.current_state.availability?.trim()) stateFields.push(`- **Availability**: ${data.current_state.availability}`);
         if (data.current_state.focus?.trim()) stateFields.push(`- **Focus**: ${data.current_state.focus}`);
