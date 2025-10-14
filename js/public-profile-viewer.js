@@ -40,9 +40,9 @@ class PublicProfileViewer {
         const error = document.getElementById('profile-error');
 
         try {
-            // WORKAROUND: Call RPC function directly instead of Edge Function
+            // SESSION 22E: Call get_public_profile_with_content (returns seeds/contexts)
             const { data: rpcData, error: rpcError } = await this.supabase
-                .rpc('get_public_profile_by_username', { username: this.username.toLowerCase() });
+                .rpc('get_public_profile_with_content', { username: this.username.toLowerCase() });
 
             if (rpcError || !rpcData || rpcData.length === 0) {
                 console.error('RPC error:', rpcError);
@@ -51,14 +51,16 @@ class PublicProfileViewer {
 
             const profile = rpcData[0];
 
-            // Transform to match Edge Function format
+            // Transform to match Edge Function format (Session 22E: include seeds/contexts)
             const data = {
                 username: profile.profile_name,
                 fields: profile.public_fields || {},
                 custom_bio: profile.custom_bio || '',
                 last_updated: profile.last_updated,
                 member_since: profile.member_since,
-                profile_type: profile.profile_type
+                profile_type: profile.profile_type,
+                seeds: profile.seeds || [],
+                contexts: profile.contexts || []
             };
 
             // Hide loading, show content
@@ -79,7 +81,7 @@ class PublicProfileViewer {
     }
 
     renderProfile(data) {
-        const { username, fields, custom_bio, last_updated, member_since, profile_type } = data;
+        const { username, fields, custom_bio, last_updated, member_since, profile_type, seeds, contexts } = data;
 
         // Profile name - show @username from URL
         const profileName = document.getElementById('profile-name');
@@ -112,6 +114,16 @@ class PublicProfileViewer {
 
             if (fields.about) {
                 this.renderAboutSection(fields.about, sectionsContainer);
+            }
+
+            // SESSION 22E: Render seeds as "Active Projects"
+            if (seeds && seeds.length > 0) {
+                this.displaySeeds(seeds, sectionsContainer);
+            }
+
+            // SESSION 22E: Render contexts as "Areas of Focus"
+            if (contexts && contexts.length > 0) {
+                this.displayContexts(contexts, sectionsContainer);
             }
         }
 
@@ -327,6 +339,117 @@ class PublicProfileViewer {
         if (diffDays < 7) return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
 
         return 'Over a week ago';
+    }
+
+    /**
+     * SESSION 22E: Display conversation seeds as "Active Projects"
+     *
+     * @param {Array} seeds - Array of seed objects from profile
+     * @param {HTMLElement} container - Container to append section to
+     */
+    displaySeeds(seeds, container) {
+        const section = document.createElement('div');
+        section.className = 'profile-section seeds-section';
+
+        // Priority badge helper
+        const getPriorityBadge = (priority) => {
+            const badges = {
+                'urgent': '<span class="priority-badge urgent">Urgent</span>',
+                'high': '<span class="priority-badge high">High</span>',
+                'normal': '<span class="priority-badge normal">Normal</span>',
+                'low': '<span class="priority-badge low">Low</span>'
+            };
+            return badges[priority] || badges['normal'];
+        };
+
+        // Status badge helper
+        const getStatusBadge = (status) => {
+            const badges = {
+                'active': '<span class="status-badge active">Active</span>',
+                'blocked': '<span class="status-badge blocked">Blocked</span>',
+                'completed': '<span class="status-badge completed">Done</span>'
+            };
+            return badges[status] || badges['active'];
+        };
+
+        section.innerHTML = `
+            <h2>Active Projects</h2>
+            <div class="seeds-grid">
+                ${seeds.map(seed => `
+                    <div class="seed-card-public">
+                        <div class="seed-header">
+                            <h3 class="seed-title">${this.escapeHtml(seed.text || seed.title || 'Untitled')}</h3>
+                            <div class="seed-badges">
+                                ${getPriorityBadge(seed.priority)}
+                                ${getStatusBadge(seed.status)}
+                            </div>
+                        </div>
+                        ${seed.description ? `
+                            <p class="seed-description">${this.escapeHtml(seed.description)}</p>
+                        ` : ''}
+                        ${seed.tags && seed.tags.length > 0 ? `
+                            <div class="seed-tags">
+                                ${seed.tags.map(tag => `<span class="tag">${this.escapeHtml(tag)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        container.appendChild(section);
+    }
+
+    /**
+     * SESSION 22E: Display contexts as "Areas of Focus"
+     *
+     * @param {Array} contexts - Array of context objects from profile
+     * @param {HTMLElement} container - Container to append section to
+     */
+    displayContexts(contexts, container) {
+        const section = document.createElement('div');
+        section.className = 'profile-section contexts-section';
+
+        // Type badge helper
+        const getTypeBadge = (type) => {
+            const badges = {
+                'reference': '<span class="type-badge reference">📚 Reference</span>',
+                'command': '<span class="type-badge command">⚡ Command</span>'
+            };
+            return badges[type] || badges['reference'];
+        };
+
+        section.innerHTML = `
+            <h2>Areas of Focus</h2>
+            <div class="contexts-grid">
+                ${contexts.map(context => `
+                    <div class="context-card-public">
+                        <div class="context-header">
+                            <h3 class="context-name">${this.escapeHtml(context.name)}</h3>
+                            ${getTypeBadge(context.type)}
+                        </div>
+                        ${context.content ? `
+                            <p class="context-preview">${this.escapeHtml(context.content.substring(0, 200))}${context.content.length > 200 ? '...' : ''}</p>
+                        ` : ''}
+                        ${context.command_syntax ? `
+                            <div class="context-command">
+                                <code>[!${this.escapeHtml(context.command_syntax)}]</code>
+                                ${context.command_definition ? `
+                                    <p class="command-definition">${this.escapeHtml(context.command_definition)}</p>
+                                ` : ''}
+                            </div>
+                        ` : ''}
+                        ${context.tags && context.tags.length > 0 ? `
+                            <div class="context-tags">
+                                ${context.tags.map(tag => `<span class="tag">${this.escapeHtml(tag)}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        container.appendChild(section);
     }
 
     escapeHtml(text) {
