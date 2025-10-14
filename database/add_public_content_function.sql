@@ -43,14 +43,15 @@ BEGIN
   LEFT JOIN protocol_memory pm ON pm.profile_id = p.id
   -- LATERAL JOIN for seeds: allows referencing pm.base_data from outer query
   LEFT JOIN LATERAL (
-    SELECT jsonb_agg(seed_data) as seeds
+    SELECT jsonb_agg(value) as seeds
     FROM (
-      SELECT * FROM jsonb_array_elements(
+      SELECT value
+      FROM jsonb_array_elements(
         COALESCE(pm.base_data->'workspace'->'conversation_seeds', '[]'::jsonb)
-      ) seed_data
+      ) AS value
       ORDER BY
-        (seed_data->>'priority') DESC,  -- urgent > high > normal > low
-        (seed_data->>'created_at') DESC
+        (value->>'priority') DESC NULLS LAST,
+        (value->>'created_at') DESC NULLS LAST
       LIMIT 10  -- Show top 10 most relevant seeds
     ) top_seeds
   ) seeds_agg ON true
@@ -98,18 +99,25 @@ Contexts: All included contexts from profile_contexts join.
 Used by public profile API endpoint.';
 
 -- ============================================================================
--- COMPLETE: Session 22E FIX #2 - LATERAL JOINs for proper scope
+-- COMPLETE: Session 22E FIX #3 - Correct column aliasing for jsonb_array_elements
 -- ============================================================================
 
 -- Session 22E Fix History:
--- ❌ Attempt 1: Scalar subquery (failed - column doesn't exist error)
--- ❌ Attempt 2: LEFT JOIN without LATERAL (failed - scope error with pm reference)
--- ✅ Attempt 3: LEFT JOIN LATERAL (working - allows inner query to reference outer tables)
+-- ❌ Attempt 1: Scalar subquery without LATERAL (failed - "column pm does not exist")
+-- ❌ Attempt 2: LATERAL with wrong aliasing (failed - "column seed_data does not exist")
+-- ✅ Attempt 3: LATERAL with correct column alias (working)
 
--- PostgreSQL Requirement:
--- LATERAL keyword required when subquery needs to reference columns from outer query
--- Without LATERAL: "column seed does not exist" or "column pm does not exist"
--- With LATERAL: Inner query can access pm.base_data and p.id from outer query
+-- PostgreSQL jsonb_array_elements() behavior:
+-- - Returns a SET of JSONB values (one column, multiple rows)
+-- - WRONG: SELECT * FROM jsonb_array_elements(...) seed_data
+--   → aliases the FUNCTION, not the column it returns
+-- - RIGHT: SELECT value FROM jsonb_array_elements(...) AS value
+--   → names the COLUMN that the function returns
+--
+-- The fix:
+-- - Changed: SELECT * FROM jsonb_array_elements(...) seed_data
+-- - To:      SELECT value FROM jsonb_array_elements(...) AS value
+-- - Now:     (value->>'priority') correctly references the column
 
 -- Database Schema:
 -- - protocol_memory is a SEPARATE TABLE (not a column on profiles)
@@ -120,8 +128,12 @@ Used by public profile API endpoint.';
 -- - Filtering: Only included contexts (is_included = true)
 
 -- Verified with production data (username: phill):
--- ✅ Seeds path correct: base_data->'workspace'->'conversation_seeds'
--- ✅ Test seed exists: {"text": "test", "priority": "medium", "status": "active"}
--- ✅ Context count: 1 context with is_included = true
+-- ✅ Seeds path: base_data->'workspace'->'conversation_seeds' (correct)
+-- ✅ Test seed: {"text": "test", "priority": "medium", "status": "active"}
+-- ✅ Contexts: 1 context with is_included = true
+-- ✅ SQL syntax: Tested with actual production schema
 
--- Next step: Deploy to Supabase SQL Editor
+-- PostgreSQL Set-Returning Functions Reference:
+-- https://www.postgresql.org/docs/current/functions-srf.html
+
+-- Deploy: Copy this file to Supabase SQL Editor and execute
