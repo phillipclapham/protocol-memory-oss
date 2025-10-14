@@ -576,11 +576,12 @@ Built by Adaptive Human | adapthuman.com`);
                 // This prevents multiple history entries when user clicks through buttons
                 clearTimeout(this.energyHistoryTimer);
                 this.energyHistoryTimer = setTimeout(() => {
-                    // Track energy history after user is done clicking
-                    this.trackEnergyHistory();
-
-                    // Update trends based on history
+                    // CRITICAL ORDER: Update trends BEFORE creating history entry
+                    // This ensures history captures the NEW trends, not old ones
                     this.updateEnergyTrends();
+
+                    // Track energy history after trends are updated
+                    this.trackEnergyHistory();
                 }, 800);
             });
         });
@@ -735,19 +736,27 @@ Built by Adaptive Human | adapthuman.com`);
     }
 
     // Update energy trends based on historical pattern
+    // CRITICAL FIX: Only update dimensions that actually changed to preserve trend context
     updateEnergyTrends() {
         const history = this.storage.data.base.current_state?.energy_history || [];
         const currentState = this.storage.data.base.current_state;
 
-        // Need at least 2 entries to determine trend - set all to stable if insufficient
-        if (history.length < 2) {
-            ['physical', 'mental', 'social'].forEach(dim => {
-                if (!currentState.energy_trends) {
-                    currentState.energy_trends = {};
-                }
-                currentState.energy_trends[dim] = 'stable';
+        // Initialize trends object if needed
+        if (!currentState.energy_trends) {
+            currentState.energy_trends = {};
+        }
 
-                // Update UI to show stable
+        // Get current energy levels
+        const currentLevels = {
+            physical: currentState.physical,
+            mental: currentState.mental,
+            social: currentState.social
+        };
+
+        // If no history, initialize all to stable
+        if (history.length === 0) {
+            ['physical', 'mental', 'social'].forEach(dim => {
+                currentState.energy_trends[dim] = 'stable';
                 const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
                 if (indicator) {
                     indicator.setAttribute('data-trend', 'stable');
@@ -756,13 +765,42 @@ Built by Adaptive Human | adapthuman.com`);
             return;
         }
 
+        // Get the last history entry to detect what changed
+        const lastEntry = history[history.length - 1];
+
+        // Detect which dimensions changed since last history entry
+        const changedDimensions = [];
+        ['physical', 'mental', 'social'].forEach(dim => {
+            if (currentLevels[dim] !== lastEntry[dim]) {
+                changedDimensions.push(dim);
+            }
+        });
+
+        // If nothing changed, don't recalculate (preserve existing trends)
+        if (changedDimensions.length === 0) {
+            return;
+        }
+
+        // Need at least 2 history entries to calculate trends
+        // If only 1 entry and something changed, set changed dimensions to stable
+        if (history.length < 2) {
+            changedDimensions.forEach(dim => {
+                currentState.energy_trends[dim] = 'stable';
+                const indicator = document.querySelector(`.energy-trend[data-dim="${dim}"]`);
+                if (indicator) {
+                    indicator.setAttribute('data-trend', 'stable');
+                }
+            });
+            return;
+        }
+
+        // Calculate trends ONLY for changed dimensions
         const previous = history[history.length - 2];
         const current = history[history.length - 1];
 
-        // Calculate trends for each dimension
-        ['physical', 'mental', 'social'].forEach(dim => {
+        changedDimensions.forEach(dim => {
             const prevLevel = previous[dim];
-            const currLevel = current[dim];
+            const currLevel = currentLevels[dim]; // Use CURRENT level, not history (history is stale)
 
             let trend = 'stable';
             if (prevLevel === 'l' && currLevel === 'm') trend = 'up';
@@ -773,9 +811,6 @@ Built by Adaptive Human | adapthuman.com`);
             else if (prevLevel === 'm' && currLevel === 'l') trend = 'down';
 
             // Update trend in storage
-            if (!currentState.energy_trends) {
-                currentState.energy_trends = {};
-            }
             currentState.energy_trends[dim] = trend;
 
             // Update UI trend indicator
