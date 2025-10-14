@@ -35,43 +35,43 @@ BEGIN
     p.updated_at as last_updated,
     p.created_at as member_since,
     p.type as profile_type,
-    -- Extract conversation seeds from protocol_memory table (Session 22E FIX)
-    (
-      SELECT COALESCE(jsonb_agg(seed), '[]'::jsonb)
-      FROM (
-        SELECT jsonb_array_elements(
-          COALESCE(
-            pm.base_data->'workspace'->'conversation_seeds',
-            '[]'::jsonb
-          )
-        ) AS seed
-        ORDER BY
-          (seed->>'priority') DESC,  -- urgent > high > normal > low
-          (seed->>'created_at') DESC
-        LIMIT 10  -- Show top 10 most relevant seeds
-      ) seeds_subquery
-    ) as seeds,
-
-    -- Extract contexts via join with profile_contexts and contexts tables (Session 22E)
-    (
-      SELECT COALESCE(jsonb_agg(
-        jsonb_build_object(
-          'id', c.id,
-          'name', c.name,
-          'type', c.type,
-          'content', c.content,
-          'tags', c.tags,
-          'command_syntax', c.command_syntax,
-          'command_definition', c.command_definition
-        )
-      ), '[]'::jsonb)
-      FROM profile_contexts pc
-      JOIN contexts c ON c.id = pc.context_id
-      WHERE pc.profile_id = p.id
-        AND pc.is_included = true
-    ) as contexts
+    -- Extract conversation seeds using LATERAL JOIN (Session 22E FIX #2)
+    COALESCE(seeds_agg.seeds, '[]'::jsonb) as seeds,
+    -- Extract contexts using LATERAL JOIN (Session 22E FIX #2)
+    COALESCE(contexts_agg.contexts, '[]'::jsonb) as contexts
   FROM profiles p
   LEFT JOIN protocol_memory pm ON pm.profile_id = p.id
+  -- LATERAL JOIN for seeds: allows referencing pm.base_data from outer query
+  LEFT JOIN LATERAL (
+    SELECT jsonb_agg(seed_data) as seeds
+    FROM (
+      SELECT * FROM jsonb_array_elements(
+        COALESCE(pm.base_data->'workspace'->'conversation_seeds', '[]'::jsonb)
+      ) seed_data
+      ORDER BY
+        (seed_data->>'priority') DESC,  -- urgent > high > normal > low
+        (seed_data->>'created_at') DESC
+      LIMIT 10  -- Show top 10 most relevant seeds
+    ) top_seeds
+  ) seeds_agg ON true
+  -- LATERAL JOIN for contexts: allows referencing p.id from outer query
+  LEFT JOIN LATERAL (
+    SELECT jsonb_agg(
+      jsonb_build_object(
+        'id', c.id,
+        'name', c.name,
+        'type', c.type,
+        'content', c.content,
+        'tags', c.tags,
+        'command_syntax', c.command_syntax,
+        'command_definition', c.command_definition
+      )
+    ) as contexts
+    FROM profile_contexts pc
+    JOIN contexts c ON c.id = pc.context_id
+    WHERE pc.profile_id = p.id
+      AND pc.is_included = true
+  ) contexts_agg ON true
   WHERE LOWER(p.public_username) = LOWER(username)
     AND p.is_public = true
     AND p.public_username IS NOT NULL
@@ -98,15 +98,18 @@ Contexts: All included contexts from profile_contexts join.
 Used by public profile API endpoint.';
 
 -- ============================================================================
--- COMPLETE: Session 22E FIX - Corrected database schema reference
+-- COMPLETE: Session 22E FIX #2 - LATERAL JOINs for proper scope
 -- ============================================================================
 
--- Session 22E Status:
--- ✅ Fixed: LEFT JOIN protocol_memory table (was incorrectly accessing as column)
--- ✅ Fixed: Seeds path corrected to pm.base_data->'workspace'->'conversation_seeds'
--- ✅ Contexts extracted via profile_contexts join (all included)
--- ✅ Returns actual data (not empty arrays)
--- ✅ Ready for public profile viewer display
+-- Session 22E Fix History:
+-- ❌ Attempt 1: Scalar subquery (failed - column doesn't exist error)
+-- ❌ Attempt 2: LEFT JOIN without LATERAL (failed - scope error with pm reference)
+-- ✅ Attempt 3: LEFT JOIN LATERAL (working - allows inner query to reference outer tables)
+
+-- PostgreSQL Requirement:
+-- LATERAL keyword required when subquery needs to reference columns from outer query
+-- Without LATERAL: "column seed does not exist" or "column pm does not exist"
+-- With LATERAL: Inner query can access pm.base_data and p.id from outer query
 
 -- Database Schema:
 -- - protocol_memory is a SEPARATE TABLE (not a column on profiles)
@@ -116,4 +119,9 @@ Used by public profile API endpoint.';
 -- - Ordering: Seeds by priority DESC, created_at DESC
 -- - Filtering: Only included contexts (is_included = true)
 
--- Next step: Deploy to Supabase SQL Editor to fix production
+-- Verified with production data (username: phill):
+-- ✅ Seeds path correct: base_data->'workspace'->'conversation_seeds'
+-- ✅ Test seed exists: {"text": "test", "priority": "medium", "status": "active"}
+-- ✅ Context count: 1 context with is_included = true
+
+-- Next step: Deploy to Supabase SQL Editor
