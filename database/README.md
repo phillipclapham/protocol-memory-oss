@@ -21,11 +21,21 @@ These migrations are currently in use and should NOT be deleted:
 
 ### 2. drop_security_definer_view.sql
 **Created**: October 5, 2025 (Session 19n)
-**Purpose**: Security fix - removes SECURITY DEFINER view
+**Purpose**: Security fix - removes `profile_contexts_expanded` SECURITY DEFINER view
 **Contains**:
 - Drops `profile_contexts_expanded` view (security risk)
 - View bypassed RLS policies
 - Code uses functions instead (safer)
+
+**Status**: ✅ Active in production
+
+### 2b. drop_public_profiles_view.sql
+**Created**: October 14, 2025 (Post-Session 22E security fix)
+**Purpose**: Security fix - removes unused `public_profiles` view (Supabase advisory)
+**Contains**:
+- Drops `public_profiles` view (unused, security risk)
+- View was created but never referenced in codebase
+- Application uses `get_public_profile_by_username()` and `get_public_profile_with_content()` functions
 
 **Status**: ✅ Active in production
 
@@ -166,6 +176,7 @@ database/
 ├── README.md (this file)
 ├── public_profiles_schema.sql (active)
 ├── drop_security_definer_view.sql (active)
+├── drop_public_profiles_view.sql (active - security fix)
 ├── verify_and_fix_metadata.sql (active)
 ├── reset_and_verify.sql (diagnostic)
 └── archive/
@@ -207,4 +218,4 @@ database/
 
 ---
 
-**Last updated**: Session 21O (October 9, 2025)
+**Last updated**: Session 22E+ Security Fix (October 14, 2025)
