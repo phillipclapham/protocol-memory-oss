@@ -750,24 +750,30 @@ Built by Adaptive Human | adapthuman.com`);
     async autoUpdatePublicProfile() {
         // Guard: Managers must be initialized
         if (!this.publicProfilesManager || !this.profileManager) {
+            console.log('⏭️ Auto-update skipped: managers not initialized');
             return;
         }
 
         // Guard: Must be authenticated
         if (!this.publicProfilesManager.isAuthenticated()) {
+            console.log('⏭️ Auto-update skipped: not authenticated');
             return;
         }
 
         // Get current profile
         const currentProfile = this.profileManager.getCurrentProfile();
         if (!currentProfile) {
+            console.log('⏭️ Auto-update skipped: no current profile');
             return;
         }
 
         // Only update if profile is public
         if (!currentProfile.is_public) {
+            console.log('⏭️ Auto-update skipped: profile not public', currentProfile.name);
             return;
         }
+
+        console.log('🚀 Auto-update starting for public profile:', currentProfile.name);
 
         try {
             // Get the current public profile settings from database
@@ -778,14 +784,31 @@ Built by Adaptive Human | adapthuman.com`);
 
             const publicProfile = result.profile;
 
-            // Infer which sections user has selected from existing public_fields
-            // This preserves user's privacy choices
-            const selectedSections = {
+            // CRITICAL FIX: Infer which sections user has selected from existing public_fields
+            // BUT if public_fields is empty/undefined, use DEFAULT sections
+            // This fixes the bug where toggling public without saving sections = no auto-update
+            const hasExistingFields = publicProfile.public_fields &&
+                                      Object.keys(publicProfile.public_fields).length > 0;
+
+            const selectedSections = hasExistingFields ? {
+                // User has explicitly saved sections - respect their choices
                 identity: !!publicProfile.public_fields?.identity,
                 current_state: !!publicProfile.public_fields?.current_state,
                 about: !!publicProfile.public_fields?.about,
                 recent_activity: !!publicProfile.public_fields?.recent_activity
+            } : {
+                // No saved sections yet - use sensible defaults (include everything except recent_activity)
+                identity: true,
+                current_state: true,
+                about: true,
+                recent_activity: false  // Exclude by default (requires seeds to be useful)
             };
+
+            console.log('🔍 Auto-update public profile:', {
+                hasExistingFields,
+                selectedSections,
+                profileName: publicProfile.name
+            });
 
             // Build fresh public fields from current storage data
             const profileData = this.storage.data;
