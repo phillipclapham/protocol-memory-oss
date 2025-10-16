@@ -116,24 +116,19 @@ class PublicProfileViewer {
                 this.renderAboutSection(fields.about, sectionsContainer);
             }
 
-            // SESSION 22E: Render seeds as "Active Projects"
+            // SESSION 22E.1: Render custom bio after About section
+            if (custom_bio) {
+                this.renderBioSection(custom_bio, sectionsContainer);
+            }
+
+            // SESSION 22E: Render seeds as "Active Notes"
             if (seeds && seeds.length > 0) {
                 this.displaySeeds(seeds, sectionsContainer);
             }
 
-            // SESSION 22E: Render contexts as "Areas of Focus"
+            // SESSION 22E.1: Render contexts as "Expertise & Insights"
             if (contexts && contexts.length > 0) {
                 this.displayContexts(contexts, sectionsContainer);
-            }
-        }
-
-        // Custom bio
-        if (custom_bio) {
-            const bioSection = document.getElementById('custom-bio-section');
-            const bioContent = document.getElementById('custom-bio-content');
-            if (bioSection && bioContent) {
-                bioContent.textContent = custom_bio;
-                bioSection.style.display = 'block';
             }
         }
 
@@ -240,6 +235,15 @@ class PublicProfileViewer {
         container.appendChild(section);
     }
 
+    renderBioSection(custom_bio, container) {
+        const section = document.createElement('div');
+        section.className = 'profile-section';
+        section.innerHTML = `
+            <h2>Bio</h2>
+            <div class="section-content bio-content">${this.escapeHtml(custom_bio)}</div>
+        `;
+        container.appendChild(section);
+    }
 
     renderMetadata(member_since, profile_type) {
         const metadataContainer = document.getElementById('profile-metadata');
