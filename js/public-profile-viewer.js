@@ -373,7 +373,7 @@ class PublicProfileViewer {
         };
 
         section.innerHTML = `
-            <h2>Active Projects</h2>
+            <h2>Active Notes</h2>
             <div class="seeds-grid">
                 ${seeds.map(seed => `
                     <div class="seed-card-public">
@@ -401,7 +401,7 @@ class PublicProfileViewer {
     }
 
     /**
-     * SESSION 22E: Display contexts as "Areas of Focus"
+     * SESSION 22E.1: Display contexts as "Expertise & Insights" (with expandable content)
      *
      * @param {Array} contexts - Array of context objects from profile
      * @param {HTMLElement} container - Container to append section to
@@ -419,37 +419,75 @@ class PublicProfileViewer {
             return badges[type] || badges['reference'];
         };
 
+        const PREVIEW_LENGTH = 500;
+
         section.innerHTML = `
-            <h2>Areas of Focus</h2>
+            <h2>Expertise & Insights</h2>
             <div class="contexts-grid">
-                ${contexts.map(context => `
-                    <div class="context-card-public">
-                        <div class="context-header">
-                            <h3 class="context-name">${this.escapeHtml(context.name)}</h3>
-                            ${getTypeBadge(context.type)}
+                ${contexts.map((context, index) => {
+                    const needsExpansion = context.content && context.content.length > PREVIEW_LENGTH;
+                    const previewText = needsExpansion
+                        ? context.content.substring(0, PREVIEW_LENGTH)
+                        : context.content;
+                    const contextId = `context-${index}`;
+
+                    return `
+                        <div class="context-card-public" data-context-id="${contextId}">
+                            <div class="context-header">
+                                <h3 class="context-name">${this.escapeHtml(context.name)}</h3>
+                                ${getTypeBadge(context.type)}
+                            </div>
+                            ${context.content ? `
+                                <div class="context-preview" data-full-content="${this.escapeHtml(context.content)}">
+                                    <p class="preview-text">${this.escapeHtml(previewText)}${needsExpansion ? '...' : ''}</p>
+                                    ${needsExpansion ? `<button class="show-more-btn" data-expanded="false">Show more ▼</button>` : ''}
+                                </div>
+                            ` : ''}
+                            ${context.command_syntax ? `
+                                <div class="context-command">
+                                    <code>[!${this.escapeHtml(context.command_syntax)}]</code>
+                                    ${context.command_definition ? `
+                                        <p class="command-definition">${this.escapeHtml(context.command_definition)}</p>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                            ${context.tags && context.tags.length > 0 ? `
+                                <div class="context-tags">
+                                    ${context.tags.map(tag => `<span class="tag">${this.escapeHtml(tag)}</span>`).join('')}
+                                </div>
+                            ` : ''}
                         </div>
-                        ${context.content ? `
-                            <p class="context-preview">${this.escapeHtml(context.content.substring(0, 200))}${context.content.length > 200 ? '...' : ''}</p>
-                        ` : ''}
-                        ${context.command_syntax ? `
-                            <div class="context-command">
-                                <code>[!${this.escapeHtml(context.command_syntax)}]</code>
-                                ${context.command_definition ? `
-                                    <p class="command-definition">${this.escapeHtml(context.command_definition)}</p>
-                                ` : ''}
-                            </div>
-                        ` : ''}
-                        ${context.tags && context.tags.length > 0 ? `
-                            <div class="context-tags">
-                                ${context.tags.map(tag => `<span class="tag">${this.escapeHtml(tag)}</span>`).join('')}
-                            </div>
-                        ` : ''}
-                    </div>
-                `).join('')}
+                    `;
+                }).join('')}
             </div>
         `;
 
         container.appendChild(section);
+
+        // Add event listeners for expand/collapse buttons
+        section.querySelectorAll('.show-more-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const btn = e.target;
+                const previewDiv = btn.closest('.context-preview');
+                const previewText = previewDiv.querySelector('.preview-text');
+                const fullContent = previewDiv.dataset.fullContent;
+                const isExpanded = btn.dataset.expanded === 'true';
+
+                if (isExpanded) {
+                    // Collapse
+                    previewText.textContent = fullContent.substring(0, PREVIEW_LENGTH) + '...';
+                    btn.textContent = 'Show more ▼';
+                    btn.dataset.expanded = 'false';
+                    previewDiv.classList.remove('expanded');
+                } else {
+                    // Expand
+                    previewText.textContent = fullContent;
+                    btn.textContent = 'Show less ▲';
+                    btn.dataset.expanded = 'true';
+                    previewDiv.classList.add('expanded');
+                }
+            });
+        });
     }
 
     escapeHtml(text) {
