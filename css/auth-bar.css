@@ -46,8 +46,8 @@
   color: var(--auth-user-text);
 }
 
-/* Push body content down to avoid overlap */
-.has-auth-bar {
+/* Push body content down to avoid overlap with auth bar (always present) */
+body {
   padding-top: 80px !important; /* Override base.css padding */
 }
 
@@ -237,7 +237,7 @@
   }
 
   /* Reduced padding now that header is integrated */
-  .has-auth-bar {
+  body {
     padding-top: 56px !important;
   }
 

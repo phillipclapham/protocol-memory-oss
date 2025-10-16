@@ -1452,9 +1452,6 @@ Built by Adaptive Human | adapthuman.com`);
         const userBar = document.getElementById('user-bar');
         const userEmail = document.getElementById('user-email');
 
-        // Add auth bar padding class to body
-        document.body.classList.add('has-auth-bar');
-
         if (session) {
             // Show authenticated state
             demoBar.style.display = 'none';
