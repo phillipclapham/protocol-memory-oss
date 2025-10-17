@@ -56,7 +56,7 @@ class HelpModal {
                     </div>
                     <div class="help-mode">
                         <h4>🤝 RELATE</h4>
-                        <p><strong>Current State:</strong> Your energy levels (physical, mental, social), location, focus, and time availability. AI adapts to your current capacity.</p>
+                        <p><strong>Current State:</strong> Your energy level (Low/Medium/High), location, focus, and time availability. AI adapts to your current capacity.</p>
                         <p><strong>Relationship:</strong> The evolving relationship between you and your AI. Dynamics, interaction style, and collaboration notes.</p>
                     </div>
                 </section>
@@ -88,13 +88,13 @@ class HelpModal {
 
                     <div class="help-feature">
                         <h4>Energy Tracking</h4>
-                        <p>Track your state across three dimensions:</p>
+                        <p>Track your current energy level with a simple 3-level system:</p>
                         <ul>
-                            <li><strong>Physical:</strong> Your body's energy and readiness</li>
-                            <li><strong>Mental:</strong> Cognitive capacity and focus</li>
-                            <li><strong>Social:</strong> Desire and capacity for interaction</li>
+                            <li><strong>Low:</strong> Minimal energy, need simple tasks</li>
+                            <li><strong>Medium:</strong> Normal capacity, standard work</li>
+                            <li><strong>High:</strong> Peak energy, ready for complex work</li>
                         </ul>
-                        <p>Trends (↑ rising, → stable, ↓ falling) help AI understand your trajectory. History tracking shows patterns over time.</p>
+                        <p>Your AI sees when you last updated your energy and prompts you to refresh if it's stale (>3 days old). Energy tracking helps AI adapt to your current capacity.</p>
                     </div>
 
                     <div class="help-feature">
