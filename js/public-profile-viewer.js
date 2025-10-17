@@ -40,10 +40,16 @@ class PublicProfileViewer {
         const error = document.getElementById('profile-error');
 
         try {
-            // SESSION 22G.3: Use Edge Function instead of RPC to get Gravatar
+            // SESSION 22G.3: Use Edge Function (includes Gravatar generation server-side)
             const EDGE_FUNCTION_URL = 'https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile';
+            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwNTY5NzUsImV4cCI6MjA3MzYzMjk3NX0.i_OioOUbgn6BN-38-ps26siSY4_iRH6Ac3boAHywPng';
 
-            const response = await fetch(`${EDGE_FUNCTION_URL}/${this.username.toLowerCase()}`);
+            const response = await fetch(`${EDGE_FUNCTION_URL}/${this.username.toLowerCase()}`, {
+                headers: {
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                }
+            });
 
             if (!response.ok) {
                 console.error('Edge Function error:', response.status);
