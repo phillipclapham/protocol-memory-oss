@@ -34,7 +34,7 @@ class SignInModal {
                     <p class="sign-in-benefits-title"><strong>Free Forever Includes:</strong></p>
                     <ul class="sign-in-benefits-list">
                         <li class="sign-in-benefit-item">Continuous AI conversations across sessions</li>
-                        <li class="sign-in-benefit-item">Multiple profiles for different contexts</li>
+                        <li class="sign-in-benefit-item">Unlimited contexts and conversation seeds</li>
                         <li class="sign-in-benefit-item">Context system with 19 templates</li>
                         <li class="sign-in-benefit-item">Cross-device sync</li>
                     </ul>
