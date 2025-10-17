@@ -257,8 +257,9 @@ class ProtocolIntegration {
 
     projectsEl.innerHTML = `
       <ul class="pm-projects-list">
-        ${topSeeds.map(seed => `
-          <li class="pm-project-item">
+        ${topSeeds.map((seed, index) => `
+          <li class="pm-project-item" data-seed-index="${index}">
+            <button class="pm-maximize-icon" data-modal-seed="${index}" aria-label="Open in modal">⤢</button>
             <div class="pm-project-header">
               <span class="pm-project-title">${this.escapeHtml(seed.text || seed.title || 'Untitled')}</span>
               ${seed.priority ? `<span class="pm-priority pm-priority-${seed.priority}">${seed.priority}</span>` : ''}
@@ -275,6 +276,11 @@ class ProtocolIntegration {
         `).join('')}
       </ul>
     `;
+
+    // Store seeds data for modal
+    this.cachedSeeds = topSeeds;
+    // Attach modal handlers for seeds
+    this.attachModalHandlers('seed');
   }
 
   /**
@@ -305,6 +311,7 @@ class ProtocolIntegration {
 
           return `
             <div class="pm-expertise-card" data-card-index="${index}">
+              <button class="pm-maximize-icon" data-modal-context="${index}" aria-label="Open in modal">⤢</button>
               <h3 class="pm-expertise-name">${this.escapeHtml(context.name)}</h3>
               ${context.type ? `<p class="pm-expertise-type">${this.escapeHtml(context.type)}</p>` : ''}
               ${context.content ? `
@@ -333,8 +340,12 @@ class ProtocolIntegration {
       </div>
     `;
 
+    // Store contexts data for modal
+    this.cachedContexts = contexts;
     // Add click handlers for expansion buttons
     this.attachExpertiseExpansionHandlers();
+    // Attach modal handlers for contexts
+    this.attachModalHandlers('context');
   }
 
   /**
@@ -389,7 +400,7 @@ class ProtocolIntegration {
       <span class="pm-indicator">
         <span class="pm-dot"></span>
         Updated ${timeAgo} via
-        <a href="https://protocol-memory.pages.dev" target="_blank" rel="noopener">Protocol Memory</a>
+        <a href="https://protocolmemory.com" target="_blank" rel="noopener">Protocol Memory</a>
       </span>
     `;
   }
@@ -495,6 +506,105 @@ class ProtocolIntegration {
     if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`;
 
     return 'recently';
+  }
+
+  /**
+   * Attach modal handlers for maximize icons
+   * @param {string} type - 'seed' or 'context'
+   */
+  attachModalHandlers(type) {
+    const buttons = document.querySelectorAll(`[data-modal-${type}]`);
+    buttons.forEach(button => {
+      button.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const index = parseInt(button.dataset[`modal${type.charAt(0).toUpperCase() + type.slice(1)}`]);
+        this.openModal(type, index);
+      });
+    });
+  }
+
+  /**
+   * Open modal with content
+   * @param {string} type - 'seed' or 'context'
+   * @param {number} index - Index in cached data
+   */
+  openModal(type, index) {
+    const modal = document.getElementById('pm-modal');
+    const modalBody = modal.querySelector('.pm-modal-body');
+
+    if (!modal || !modalBody) return;
+
+    let content = '';
+
+    if (type === 'seed' && this.cachedSeeds && this.cachedSeeds[index]) {
+      const seed = this.cachedSeeds[index];
+      content = `
+        <h3>${this.escapeHtml(seed.text || seed.title || 'Untitled')}</h3>
+        ${seed.priority ? `<span class="pm-priority pm-priority-${seed.priority}">${seed.priority}</span><br><br>` : ''}
+        ${seed.description ? `<p>${this.escapeHtml(seed.description)}</p>` : ''}
+        ${seed.tags && seed.tags.length > 0 ? `
+          <div class="pm-project-tags">
+            ${seed.tags.map(tag => `<span class="pm-tag">${this.escapeHtml(tag)}</span>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    } else if (type === 'context' && this.cachedContexts && this.cachedContexts[index]) {
+      const context = this.cachedContexts[index];
+      content = `
+        <h3>${this.escapeHtml(context.name)}</h3>
+        ${context.type ? `<p class="pm-expertise-type">${this.escapeHtml(context.type)}</p>` : ''}
+        ${context.content ? `<p>${this.escapeHtml(context.content)}</p>` : ''}
+        ${context.tags && context.tags.length > 0 ? `
+          <div class="pm-expertise-tags">
+            ${context.tags.map(tag => `<span class="pm-tag">${this.escapeHtml(tag)}</span>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    modalBody.innerHTML = content;
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+
+    // Setup modal close handlers
+    this.setupModalCloseHandlers(modal);
+  }
+
+  /**
+   * Setup modal close event handlers
+   * @param {HTMLElement} modal - Modal element
+   */
+  setupModalCloseHandlers(modal) {
+    const closeBtn = modal.querySelector('.pm-modal-close');
+    const backdrop = modal.querySelector('.pm-modal-backdrop');
+
+    // Close button
+    if (closeBtn) {
+      closeBtn.onclick = () => this.closeModal(modal);
+    }
+
+    // Click outside (backdrop)
+    if (backdrop) {
+      backdrop.onclick = () => this.closeModal(modal);
+    }
+
+    // ESC key
+    const escHandler = (e) => {
+      if (e.key === 'Escape') {
+        this.closeModal(modal);
+        document.removeEventListener('keydown', escHandler);
+      }
+    };
+    document.addEventListener('keydown', escHandler);
+  }
+
+  /**
+   * Close modal
+   * @param {HTMLElement} modal - Modal element
+   */
+  closeModal(modal) {
+    modal.style.display = 'none';
+    document.body.style.overflow = '';
   }
 
   /**
