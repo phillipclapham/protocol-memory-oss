@@ -39,6 +39,20 @@ Download from [GitHub Releases](https://github.com/phillipclapham/protocol-memor
 2. Place in your project directory
 3. Include with relative paths
 
+### API Access
+
+**Public API Key** (for custom integrations):
+```
+eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwNTY5NzUsImV4cCI6MjA3MzYzMjk3NX0.i_OioOUbgn6BN-38-ps26siSY4_iRH6Ac3boAHywPng
+```
+
+**Location**: Also available in the web app at **Settings → API** (coming in Session 22I)
+
+**Usage**:
+- JavaScript library includes this key by default (no manual configuration needed)
+- For custom integrations (Python, Ruby, PHP, etc.), use this key in the `Authorization` header
+- See [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md) for examples in 7 languages
+
 ---
 
 ## For Maintainers
