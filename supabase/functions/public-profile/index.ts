@@ -11,6 +11,23 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
+// Gravatar URL generator
+async function getGravatarUrl(email: string, size = 256): Promise<string> {
+  if (!email) return '';
+
+  // Normalize email (lowercase, trimmed)
+  const normalized = email.toLowerCase().trim();
+
+  // Generate SHA-256 hash
+  const msgBuffer = new TextEncoder().encode(normalized);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  const hash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+
+  // Return Gravatar URL with identicon fallback
+  return `https://www.gravatar.com/avatar/${hash}?s=${size}&d=identicon`;
+}
+
 // Rate limiting (simple in-memory, ephemeral)
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
 const RATE_LIMIT_ANON = 100; // requests per hour for anonymous
@@ -75,10 +92,10 @@ serve(async (req) => {
       );
     }
 
-    // Initialize Supabase client
+    // Initialize Supabase client with service_role key for auth.admin access
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') ?? '',
-      Deno.env.get('SUPABASE_ANON_KEY') ?? ''
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
     );
 
     // Fetch public profile with seeds and contexts using database function
@@ -109,10 +126,51 @@ serve(async (req) => {
     console.log('✅ Profile found:', { username: normalizedUsername, profileName: data[0].profile_name });
 
     const profile = data[0];
+    console.log('📋 Profile data:', JSON.stringify(profile, null, 2));
+
+    // Generate Gravatar URL from user's email
+    let avatarUrl = '';
+    const userId = profile.user_id; // Use user_id (auth.users ID), NOT profile_id
+
+    console.log('🔍 User ID extracted:', userId);
+    console.log('🔍 User ID type:', typeof userId);
+    console.log('🔍 User ID is truthy?:', !!userId);
+
+    if (userId) {
+      console.log('🔑 Attempting auth.admin.getUserById with userId:', userId);
+
+      try {
+        const { data: userData, error: userError } = await supabase.auth.admin.getUserById(userId);
+
+        console.log('👤 Auth lookup complete:', {
+          hasData: !!userData,
+          hasUser: !!userData?.user,
+          hasEmail: !!userData?.user?.email,
+          email: userData?.user?.email ? '***@' + userData.user.email.split('@')[1] : 'none',
+          errorMessage: userError?.message,
+          errorDetails: userError
+        });
+
+        if (!userError && userData?.user?.email) {
+          console.log('📧 Email found, generating Gravatar...');
+          avatarUrl = await getGravatarUrl(userData.user.email, 256);
+          console.log('🖼️ Gravatar URL generated:', avatarUrl);
+        } else if (userError) {
+          console.error('❌ Auth error:', JSON.stringify(userError, null, 2));
+        } else {
+          console.error('❌ No email found for user');
+        }
+      } catch (error) {
+        console.error('💥 Exception during auth lookup:', error);
+      }
+    } else {
+      console.error('❌ No profile_id in profile data');
+    }
 
     // Return only safe public fields (including seeds and contexts)
     const response = {
       username: profile.profile_name, // Use profile name, not username (PII)
+      avatar_url: avatarUrl,          // Gravatar URL (privacy-preserving hash)
       fields: profile.public_fields || {},
       custom_bio: profile.custom_bio || '',
       last_updated: profile.last_updated,

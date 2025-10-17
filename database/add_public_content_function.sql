@@ -16,6 +16,7 @@
 CREATE OR REPLACE FUNCTION get_public_profile_with_content(username VARCHAR(50))
 RETURNS TABLE (
   profile_id UUID,
+  user_id UUID,
   profile_name VARCHAR(100),
   public_fields JSONB,
   custom_bio TEXT,
@@ -29,6 +30,7 @@ BEGIN
   RETURN QUERY
   SELECT
     p.id as profile_id,
+    p.user_id as user_id,
     p.name as profile_name,
     COALESCE(p.public_fields, '{}'::jsonb) as public_fields,
     p.custom_bio,
