@@ -389,6 +389,23 @@ class App {
             });
         }
 
+        // API key copy button (SESSION 22I)
+        const copyApiKeyBtn = document.getElementById('copy-api-key-btn');
+        if (copyApiKeyBtn) {
+            copyApiKeyBtn.addEventListener('click', async () => {
+                const apiKey = document.getElementById('api-key-value')?.textContent;
+                if (apiKey) {
+                    try {
+                        await navigator.clipboard.writeText(apiKey);
+                        this.showToast('API key copied to clipboard!');
+                    } catch (err) {
+                        console.error('Failed to copy API key:', err);
+                        this.showToast('Failed to copy API key', 'error');
+                    }
+                }
+            });
+        }
+
         // Settings dropdown toggle
         const settingsBtn = document.getElementById('settings-button');
         const settingsMenu = document.getElementById('settings-menu');

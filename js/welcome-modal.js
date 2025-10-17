@@ -58,8 +58,6 @@ class WelcomeModal {
                     </li>
                 </ol>
 
-                <p class="welcome-demo-notice"><strong>Right now you're in Demo Mode</strong> - everything saves locally in your browser. Create a free account to sync across devices and unlock the full continuous conversation system.</p>
-
                 <div class="welcome-power-tip">
                     <p><strong>💡 Power Move:</strong> Combine features for specialized AI behavior</p>
                     <ul class="welcome-examples">
@@ -70,7 +68,13 @@ class WelcomeModal {
                     <p class="welcome-hint">→ Conversation Types set HOW AI thinks, Contexts set WHAT it focuses on</p>
                 </div>
 
+                <div class="welcome-public-profiles">
+                    <p><strong>🌐 Go Public:</strong> Share your AI personality publicly. Power your personal website with live data from your Protocol Memory profile. Drop-in integration in 3 lines of code.</p>
+                </div>
+
                 <p class="welcome-pro-tip"><strong>Pro tip:</strong> Start with one workspace. Add more when you realize work-you and creative-you need different AI relationships.</p>
+
+                <p class="welcome-cta"><strong>Create a free account</strong> to sync across devices and unlock the full continuous conversation system.</p>
             </div>
             <div class="welcome-footer">
                 <button class="welcome-primary-btn">Get Started</button>

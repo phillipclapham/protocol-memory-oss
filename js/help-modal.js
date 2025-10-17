@@ -107,6 +107,44 @@ class HelpModal {
                             <li>Each profile can have different cognitive preferences</li>
                         </ul>
                     </div>
+
+                    <div class="help-feature">
+                        <h4>Public Profiles</h4>
+                        <p>Share your AI personality publicly and power your personal website:</p>
+                        <ul>
+                            <li><strong>Enable:</strong> Settings → Public Profile → Toggle "Make this profile publicly viewable"</li>
+                            <li><strong>Username:</strong> Choose your public URL: <code>protocolmemory.com/u/yourname</code></li>
+                            <li><strong>Control what's shared:</strong> Select which sections to include (Identity, Current State, About, Seeds, Contexts)</li>
+                            <li><strong>Live updates:</strong> Your public profile auto-updates when you change your Protocol Memory data</li>
+                            <li><strong>Privacy:</strong> Only one profile can be public at a time. Choose wisely.</li>
+                            <li><strong>Pro feature:</strong> Public profiles available on Pro tier ($25/month)</li>
+                        </ul>
+                    </div>
+
+                    <div class="help-feature">
+                        <h4>Site Integration (JavaScript Library)</h4>
+                        <p>Power your personal website with live data from your Protocol Memory profile:</p>
+
+                        <p><strong>Quick Start</strong> (3 lines of code):</p>
+                        <pre style="background: var(--surface, #f5f5f5); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0;">
+&lt;script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  new ProtocolIntegration('your-username').init();
+&lt;/script&gt;</pre>
+
+                        <p><strong>Features:</strong></p>
+                        <ul>
+                            <li><strong>Drop-in ready:</strong> No configuration needed, works with any site</li>
+                            <li><strong>Auto-refresh:</strong> Updates every 5 minutes automatically</li>
+                            <li><strong>Displays:</strong> Current state, about info, active notes (seeds), expertise (contexts)</li>
+                            <li><strong>Graceful fallback:</strong> Shows static content if API unavailable</li>
+                            <li><strong>Framework-agnostic:</strong> Works with any HTML/CSS/JS site</li>
+                        </ul>
+
+                        <p><strong>API Key:</strong> For custom integrations (Python, Ruby, PHP, etc.), find your API key at <strong>Settings → API Integration</strong></p>
+
+                        <p><strong>Full documentation:</strong> <a href="https://github.com/phillipclapham/protocol-memory-integration" target="_blank" rel="noopener noreferrer">Integration Guide</a> with examples in 7 languages</p>
+                    </div>
                 </section>
 
                 <section class="help-section">
@@ -147,10 +185,6 @@ class HelpModal {
                         <li>Start with one profile, add more when you need different AI relationships</li>
                         <li>Energy tracking becomes more valuable over time as patterns emerge</li>
                     </ul>
-                </section>
-
-                <section class="help-section help-footer-note">
-                    <p><strong>Demo Mode:</strong> Everything saves locally in your browser. Create a free account to sync across devices and unlock unlimited profiles.</p>
                 </section>
             </div>
             <div class="help-footer">
