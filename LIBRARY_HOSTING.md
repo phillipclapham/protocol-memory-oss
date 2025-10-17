@@ -84,7 +84,7 @@ gh release create v1.0.0 \
   js/protocol-integration.js \
   css/protocol-memory.css \
   LIBRARY_HOSTING.md \
-  project_memory/INTEGRATION_GUIDE.md \
+  INTEGRATION_GUIDE.md \
   --title "Protocol Memory Integration v1.0.0" \
   --notes "**Protocol Memory Site Integration Library**
 
@@ -217,7 +217,7 @@ Bug fixes (backward compatible):
    - Versioning guide
    - Troubleshooting
 
-4. **project_memory/INTEGRATION_GUIDE.md** (620 lines)
+4. **INTEGRATION_GUIDE.md** (620 lines)
    - Comprehensive usage documentation
    - API reference
    - Examples for 7 languages
@@ -291,7 +291,7 @@ git init
 # Copy library files
 cp ../protocol-memory/js/protocol-integration.js .
 cp ../protocol-memory/css/protocol-memory.css .
-cp ../protocol-memory/project_memory/INTEGRATION_GUIDE.md README.md
+cp ../protocol-memory/INTEGRATION_GUIDE.md README.md
 
 # Initial commit
 git add .
@@ -325,7 +325,7 @@ https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/pro
 ## Support
 
 **Issues**: [GitHub Issues](https://github.com/phillipclapham/protocol-memory/issues)
-**Docs**: [INTEGRATION_GUIDE.md](project_memory/INTEGRATION_GUIDE.md)
+**Docs**: [INTEGRATION_GUIDE.md](INTEGRATION_GUIDE.md)
 **Email**: <support@protocolmemory.com>
 
 ---
