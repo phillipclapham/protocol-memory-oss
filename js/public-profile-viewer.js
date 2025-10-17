@@ -40,29 +40,17 @@ class PublicProfileViewer {
         const error = document.getElementById('profile-error');
 
         try {
-            // SESSION 22E: Call get_public_profile_with_content (returns seeds/contexts)
-            const { data: rpcData, error: rpcError } = await this.supabase
-                .rpc('get_public_profile_with_content', { username: this.username.toLowerCase() });
+            // SESSION 22G.3: Use Edge Function instead of RPC to get Gravatar
+            const EDGE_FUNCTION_URL = 'https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/public-profile';
 
-            if (rpcError || !rpcData || rpcData.length === 0) {
-                console.error('RPC error:', rpcError);
+            const response = await fetch(`${EDGE_FUNCTION_URL}/${this.username.toLowerCase()}`);
+
+            if (!response.ok) {
+                console.error('Edge Function error:', response.status);
                 throw new Error('Profile not found');
             }
 
-            const profile = rpcData[0];
-
-            // Transform to match Edge Function format (Session 22E: include seeds/contexts, Session 22G.3: include avatar_url)
-            const data = {
-                username: profile.profile_name,
-                avatar_url: profile.avatar_url || '',
-                fields: profile.public_fields || {},
-                custom_bio: profile.custom_bio || '',
-                last_updated: profile.last_updated,
-                member_since: profile.member_since,
-                profile_type: profile.profile_type,
-                seeds: profile.seeds || [],
-                contexts: profile.contexts || []
-            };
+            const data = await response.json();
 
             // Hide loading, show content
             loading.style.display = 'none';

@@ -85,19 +85,27 @@ body.dark-mode .profile-name {
   color: #f9fafb;
 }
 
-/* SESSION 22G.3: Tiny Gravatar indicator */
+/* SESSION 22G.3: Tiny Gravatar indicator (positioned to left of profile button) */
 .profile-gravatar {
-  width: 20px;
-  height: 20px;
-  border-radius: var(--radius-sm);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(255, 255, 255, 0.6);
   object-fit: cover;
-  margin-left: 4px;
+  margin-right: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: var(--transition-all-normal);
+}
+
+.profile-gravatar:hover {
+  transform: scale(1.1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
 }
 
 body.dark-mode .profile-gravatar {
-  border-color: rgba(74, 158, 255, 0.3);
+  border-color: rgba(74, 158, 255, 0.4);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .dropdown-arrow {
