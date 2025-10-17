@@ -20,10 +20,10 @@ Complete guide for integrating Protocol Memory public profiles into your website
 
 ```html
 <!-- Via CDN (recommended) -->
-<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory@1.0.0/js/protocol-integration.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js"></script>
 
 <!-- Optional: Include CSS for default styling -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory@1.0.0/css/protocol-memory.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-memory.css">
 ```
 
 **2. Add HTML elements:**
@@ -467,7 +467,7 @@ API responses cached for 5 minutes. Use `Cache-Control: no-cache` header to bypa
 **Solution**:
 1. Check CDN URL is correct (use versioned URL: `@1.0.0`)
 2. Wait 5-10 minutes after release for jsdelivr to index
-3. Try cache purge: `https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory@1.0.0/js/protocol-integration.js`
+3. Try cache purge: `https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js`
 
 ---
 
@@ -485,9 +485,9 @@ API responses cached for 5 minutes. Use `Cache-Control: no-cache` header to bypa
 
 ## Support
 
-- **Documentation**: [Protocol Memory Docs](https://github.com/phillipclapham/protocol-memory)
-- **Issues**: [GitHub Issues](https://github.com/phillipclapham/protocol-memory/issues)
-- **Library Hosting**: [LIBRARY_HOSTING.md](LIBRARY_HOSTING.md)
+- **Documentation**: [Protocol Memory Integration](https://github.com/phillipclapham/protocol-memory-integration)
+- **Issues**: [GitHub Issues](https://github.com/phillipclapham/protocol-memory-integration/issues)
+- **Library Hosting**: [LIBRARY_HOSTING.md](https://github.com/phillipclapham/protocol-memory-integration/blob/main/LIBRARY_HOSTING.md)
 
 ---
 
