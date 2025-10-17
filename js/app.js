@@ -1,5 +1,29 @@
 // Protocol Memory - Main Application Controller
 
+/**
+ * SESSION 22G.3: Gravatar Helper
+ * Generates Gravatar URLs from email addresses using SHA-256 hashing
+ */
+class GravatarHelper {
+    static async getAvatarUrl(email, size = 256, defaultImage = 'identicon') {
+        if (!email || typeof email !== 'string') {
+            return null;
+        }
+
+        const normalized = email.toLowerCase().trim();
+        const hash = await this.sha256(normalized);
+        return `https://www.gravatar.com/avatar/${hash}?s=${size}&d=${defaultImage}`;
+    }
+
+    static async sha256(string) {
+        const msgBuffer = new TextEncoder().encode(string);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        const hashHex = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        return hashHex;
+    }
+}
+
 class App {
     constructor() {
         // Initialize modules
@@ -1786,7 +1810,7 @@ Built by Adaptive Human | adapthuman.com`);
         }
     }
 
-    updateProfileUI(profile) {
+    async updateProfileUI(profile) {
         const profileName = document.getElementById('profile-name');
         const profileAvatar = document.getElementById('profile-avatar');
         const profileIcon = profileAvatar?.querySelector('.profile-icon');
@@ -1802,6 +1826,36 @@ Built by Adaptive Human | adapthuman.com`);
 
         if (profileIcon) {
             profileIcon.textContent = this.getProfileIcon(profile.avatar_icon);
+        }
+
+        // SESSION 22G.3: Display tiny Gravatar if available
+        await this.updateProfileGravatar();
+    }
+
+    async updateProfileGravatar() {
+        const gravatarImg = document.getElementById('profile-gravatar');
+        if (!gravatarImg) return;
+
+        try {
+            // Get current user's email
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session?.user?.email) {
+                gravatarImg.style.display = 'none';
+                return;
+            }
+
+            // Generate Gravatar URL using helper from protocol-integration.js
+            const gravatarUrl = await GravatarHelper.getAvatarUrl(session.user.email, 48, 'identicon');
+
+            if (gravatarUrl) {
+                gravatarImg.src = gravatarUrl;
+                gravatarImg.style.display = 'block';
+            } else {
+                gravatarImg.style.display = 'none';
+            }
+        } catch (error) {
+            console.error('Failed to load Gravatar:', error);
+            gravatarImg.style.display = 'none';
         }
     }
 

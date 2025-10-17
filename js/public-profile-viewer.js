@@ -51,9 +51,10 @@ class PublicProfileViewer {
 
             const profile = rpcData[0];
 
-            // Transform to match Edge Function format (Session 22E: include seeds/contexts)
+            // Transform to match Edge Function format (Session 22E: include seeds/contexts, Session 22G.3: include avatar_url)
             const data = {
                 username: profile.profile_name,
+                avatar_url: profile.avatar_url || '',
                 fields: profile.public_fields || {},
                 custom_bio: profile.custom_bio || '',
                 last_updated: profile.last_updated,
