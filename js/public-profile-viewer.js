@@ -81,7 +81,7 @@ class PublicProfileViewer {
     }
 
     renderProfile(data) {
-        const { username, fields, custom_bio, last_updated, member_since, profile_type, seeds, contexts } = data;
+        const { username, fields, custom_bio, last_updated, member_since, profile_type, seeds, contexts, avatar_url } = data;
 
         // Profile name - show @username from URL
         const profileName = document.getElementById('profile-name');
@@ -94,6 +94,9 @@ class PublicProfileViewer {
         if (profileRole && fields.identity?.role) {
             profileRole.textContent = fields.identity.role;
         }
+
+        // Render avatar (Gravatar if available, otherwise keep emoji)
+        this.renderAvatar(avatar_url);
 
         // Profile metadata (member since, type)
         this.renderMetadata(member_since, profile_type);
@@ -243,6 +246,29 @@ class PublicProfileViewer {
             <div class="section-content bio-content">${this.escapeHtml(custom_bio)}</div>
         `;
         container.appendChild(section);
+    }
+
+    renderAvatar(avatar_url) {
+        const avatarCircle = document.getElementById('profile-avatar');
+        const avatarIcon = document.getElementById('profile-icon');
+
+        if (!avatarCircle) return;
+
+        if (avatar_url) {
+            // Gravatar available - set as background image and hide emoji
+            avatarCircle.style.backgroundImage = `url('${avatar_url}')`;
+            avatarCircle.style.backgroundSize = 'cover';
+            avatarCircle.style.backgroundPosition = 'center';
+            if (avatarIcon) {
+                avatarIcon.style.display = 'none';
+            }
+        } else {
+            // No Gravatar - keep emoji visible
+            avatarCircle.style.backgroundImage = 'none';
+            if (avatarIcon) {
+                avatarIcon.style.display = 'block';
+            }
+        }
     }
 
     renderMetadata(member_since, profile_type) {
