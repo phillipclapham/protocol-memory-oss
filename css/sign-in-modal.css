@@ -1,4 +1,6 @@
-/* Sign-In Modal Styles */
+/* Sign-In Modal Styles
+ * Session 22I: Conversion-optimized with value prop and Pro tier
+ */
 
 .sign-in-overlay {
     position: fixed;
@@ -78,9 +80,53 @@
     padding: 1.5rem;
 }
 
-.sign-in-description {
-    margin: 0 0 1.5rem 0;
+.sign-in-benefits {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: var(--border-width) solid #bae6fd;
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.sign-in-benefits-title {
+    margin: 0 0 0.75rem 0;
     font-size: 15px;
+    color: var(--text-primary);
+}
+
+.sign-in-benefits-title strong {
+    font-weight: var(--font-semibold);
+}
+
+.sign-in-benefits-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style-type: none;
+}
+
+.sign-in-benefit-item {
+    position: relative;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.sign-in-benefit-item:last-child {
+    margin-bottom: 0;
+}
+
+.sign-in-benefit-item::before {
+    content: "✓";
+    position: absolute;
+    left: -1.25rem;
+    color: #0ea5e9;
+    font-weight: var(--font-bold);
+}
+
+.sign-in-description {
+    margin: 0 0 1.25rem 0;
+    font-size: 14px;
     line-height: var(--line-relaxed);
     color: var(--text-secondary);
 }
@@ -103,8 +149,8 @@
 
 .sign-in-email-input:focus {
     outline: none;
-    border-color: #f59e0b;
-    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1);
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1);
 }
 
 .sign-in-email-input::placeholder {
@@ -113,21 +159,21 @@
 
 .sign-in-submit-btn {
     padding: 0.75rem 1.25rem;
-    background: #f59e0b;
-    color: var(--bg-secondary);
+    background: var(--color-accent);
+    color: white;
     border: none;
     border-radius: var(--radius-lg);
     font-size: 15px;
-    font-weight: var(--font-medium);
+    font-weight: var(--font-semibold);
     cursor: pointer;
     transition: var(--transition-all-normal);
     font-family: "Plus Jakarta Sans", sans-serif;
 }
 
 .sign-in-submit-btn:hover {
-    background: #d97706;
+    background: var(--color-accent-hover);
     transform: translateY(-1px);
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+    box-shadow: 0 2px 8px rgba(20, 184, 166, 0.3);
 }
 
 .sign-in-submit-btn:active {
@@ -166,6 +212,34 @@
     background: #dbeafe;
     color: #1e40af;
     border: var(--border-width) solid var(--color-accent);
+}
+
+/* Pro Callout */
+.sign-in-pro-callout {
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    border: var(--border-width) solid #e9d5ff;
+    border-radius: var(--radius-xl);
+    padding: 1rem 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.sign-in-pro-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: var(--line-relaxed);
+    color: var(--text-primary);
+}
+
+.sign-in-pro-text strong {
+    font-weight: var(--font-semibold);
+    color: #7c3aed;
+}
+
+.sign-in-pro-price {
+    display: inline-block;
+    margin-left: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
 /* Dark mode */
@@ -210,12 +284,49 @@
 }
 
 .dark .sign-in-submit-btn {
-    background: #f59e0b;
-    color: var(--bg-secondary);
+    background: var(--color-accent);
+    color: white;
 }
 
 .dark .sign-in-submit-btn:hover {
-    background: #d97706;
+    background: var(--color-accent-hover);
+}
+
+/* Dark mode - Benefits */
+.dark .sign-in-benefits {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(14, 165, 233, 0.1) 100%);
+    border: var(--border-width) solid rgba(14, 165, 233, 0.3);
+}
+
+.dark .sign-in-benefits-title,
+.dark .sign-in-benefits-title strong {
+    color: var(--bg-secondary);
+}
+
+.dark .sign-in-benefit-item {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.dark .sign-in-benefit-item::before {
+    color: #7dd3fc;
+}
+
+/* Dark mode - Pro Callout */
+.dark .sign-in-pro-callout {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+    border: var(--border-width) solid rgba(139, 92, 246, 0.3);
+}
+
+.dark .sign-in-pro-text {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.dark .sign-in-pro-text strong {
+    color: #c4b5fd;
+}
+
+.dark .sign-in-pro-price {
+    color: rgba(255, 255, 255, 0.7);
 }
 
 .dark .sign-in-message.success {
@@ -251,12 +362,41 @@
         font-size: var(--text-md);
     }
 
+    .sign-in-benefits {
+        padding: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .sign-in-benefits-title {
+        font-size: 14px;
+    }
+
+    .sign-in-benefit-item {
+        font-size: 13px;
+    }
+
     .sign-in-description {
         font-size: var(--text-base);
+        margin-bottom: 1rem;
     }
 
     .sign-in-email-input,
     .sign-in-submit-btn {
         font-size: var(--text-base);
+    }
+
+    .sign-in-pro-callout {
+        padding: 0.875rem 1rem;
+        margin-top: 1.25rem;
+    }
+
+    .sign-in-pro-text {
+        font-size: 13px;
+    }
+
+    .sign-in-pro-price {
+        display: block;
+        margin-left: 0;
+        margin-top: 0.25rem;
     }
 }

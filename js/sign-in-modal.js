@@ -1,7 +1,7 @@
 /**
  * Sign-In Modal
- * Simple authentication modal for magic link login
- * Sessions 21-23 will add conversion copy and Pro tier messaging
+ * Conversion-optimized authentication modal
+ * Session 22I: Enhanced with value prop and Pro tier messaging
  */
 
 class SignInModal {
@@ -26,13 +26,24 @@ class SignInModal {
         this.modal.className = 'sign-in-modal';
         this.modal.innerHTML = `
             <div class="sign-in-header">
-                <h3 class="sign-in-title">Sign In to Protocol Memory</h3>
+                <h3 class="sign-in-title">✨ Start Your AI Memory</h3>
                 <button class="sign-in-close" aria-label="Close">&times;</button>
             </div>
             <div class="sign-in-body">
+                <div class="sign-in-benefits">
+                    <p class="sign-in-benefits-title"><strong>Free Forever Includes:</strong></p>
+                    <ul class="sign-in-benefits-list">
+                        <li class="sign-in-benefit-item">Continuous AI conversations across sessions</li>
+                        <li class="sign-in-benefit-item">Multiple profiles for different contexts</li>
+                        <li class="sign-in-benefit-item">Context system with 19 templates</li>
+                        <li class="sign-in-benefit-item">Cross-device sync</li>
+                    </ul>
+                </div>
+
                 <p class="sign-in-description">
-                    Enter your email to receive a magic link for instant sign-in.
+                    Enter your email for instant access. No password needed—we'll send a magic link.
                 </p>
+
                 <div class="sign-in-form">
                     <input
                         type="email"
@@ -40,9 +51,16 @@ class SignInModal {
                         placeholder="Enter your email"
                         autocomplete="email"
                     />
-                    <button class="sign-in-submit-btn">Send Magic Link</button>
+                    <button class="sign-in-submit-btn">Get Started Free</button>
                 </div>
                 <div class="sign-in-message" style="display: none;"></div>
+
+                <div class="sign-in-pro-callout">
+                    <p class="sign-in-pro-text">
+                        <strong>💎 Go Pro:</strong> Unlimited profiles + public showcase + API access
+                        <span class="sign-in-pro-price">→ $25/month</span>
+                    </p>
+                </div>
             </div>
         `;
 
@@ -132,14 +150,14 @@ class SignInModal {
             const result = await authManager.sendMagicLink(email);
 
             if (result.success) {
-                // Success! Show message
-                this.showMessage('Check your email for the magic link!', 'success');
+                // Success! Show enhanced message
+                this.showMessage('✅ Magic link sent! Check your inbox (and spam folder) for instant access. You\'re about to unlock continuous AI conversations. 🚀', 'success');
                 this.emailInput.value = '';
 
-                // Auto-close modal after 3 seconds
+                // Auto-close modal after 4 seconds (longer for new message)
                 setTimeout(() => {
                     this.close();
-                }, 3000);
+                }, 4000);
             } else {
                 // Error from Supabase
                 this.showMessage(result.error || 'Failed to send magic link. Please try again.', 'error');
@@ -150,7 +168,7 @@ class SignInModal {
         } finally {
             // Re-enable button
             this.submitBtn.disabled = false;
-            this.submitBtn.textContent = 'Send Magic Link';
+            this.submitBtn.textContent = 'Get Started Free';
         }
     }
 
@@ -159,7 +177,7 @@ class SignInModal {
         this.emailInput.value = '';
         this.hideMessage();
         this.submitBtn.disabled = false;
-        this.submitBtn.textContent = 'Send Magic Link';
+        this.submitBtn.textContent = 'Get Started Free';
 
         // Show modal
         this.overlay.style.display = 'flex';
