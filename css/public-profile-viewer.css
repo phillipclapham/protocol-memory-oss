@@ -7,6 +7,11 @@
    LAYOUT
    ============================================================================ */
 
+/* Smooth theme transitions */
+html {
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
 body {
   margin: 0;
   padding: 0;
@@ -14,6 +19,7 @@ body {
   background: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
+  transition: background-color 200ms ease, color 200ms ease;
 }
 
 .container {
@@ -66,6 +72,45 @@ body {
 
 .logo:hover .logo-bracket {
   color: var(--color-accent);
+}
+
+/* Header Actions (Theme Toggle + CTA Button) */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px; /* Touch target accessibility */
+  min-height: 44px;
+}
+
+.theme-toggle:hover {
+  background: var(--bg-hover);
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.theme-toggle:active {
+  transform: translateY(0);
+}
+
+.theme-icon {
+  display: block;
+  line-height: 1;
 }
 
 /* ============================================================================
@@ -451,6 +496,17 @@ body {
     font-size: 18px;
   }
 
+  .header-actions {
+    gap: 8px;
+  }
+
+  .theme-toggle {
+    padding: 6px 10px;
+    font-size: 18px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
   .profile-container {
     margin: 40px auto;
   }
@@ -492,6 +548,11 @@ body {
   .public-header .container {
     flex-direction: column;
     gap: 12px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: center;
   }
 
   .profile-title {
@@ -759,9 +820,48 @@ body {
 }
 
 /* ============================================================================
-   DARK MODE ENHANCEMENTS
+   SESSION 22H: DARK MODE THEME TOGGLE
    ============================================================================ */
 
+/* Dark Mode: CSS Variable Overrides */
+[data-theme="dark"] {
+  /* Colors */
+  --color-primary: #f9fafb;
+  --color-secondary: #d1d5db;
+  --color-tertiary: #6b7280;
+  --color-accent: #00a8ab;
+  --color-accent-hover: #00c5c9;
+
+  /* Backgrounds */
+  --bg-primary: #0f1117;
+  --bg-secondary: #1a1d29;
+  --bg-tertiary: #25293a;
+  --bg-hover: #2d3142;
+  --bg-secondary-alpha: rgba(26, 29, 41, 0.95);
+
+  /* Text */
+  --text-primary: #f9fafb;
+  --text-secondary: #d1d5db;
+  --text-tertiary: #9ca3af;
+  --text-muted: #6b7280;
+
+  /* Borders */
+  --border-color: #374151;
+  --border-primary: #374151;
+  --border-light: #4b5563;
+  --border-dark: #1f2937;
+  --border-focus: #00a8ab;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.6);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.7);
+  --shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.8);
+}
+
+/* Dark Mode: Enhanced Component Styles */
 [data-theme="dark"] .profile-section {
   background: rgba(255, 255, 255, 0.03);
   backdrop-filter: blur(10px);
@@ -769,11 +869,21 @@ body {
 
 [data-theme="dark"] .current-state {
   background: linear-gradient(135deg,
-    rgba(0, 107, 109, 0.05) 0%,
-    rgba(0, 107, 109, 0.1) 100%);
+    rgba(0, 168, 171, 0.05) 0%,
+    rgba(0, 168, 171, 0.1) 100%);
 }
 
 [data-theme="dark"] .powered-by {
   background: rgba(255, 255, 255, 0.02);
   backdrop-filter: blur(10px);
+}
+
+[data-theme="dark"] .theme-toggle {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color);
+}
+
+[data-theme="dark"] .theme-toggle:hover {
+  background: var(--bg-hover);
+  border-color: var(--color-accent);
 }

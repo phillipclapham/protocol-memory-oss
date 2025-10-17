@@ -21,6 +21,17 @@
   <!-- Styles -->
   <link rel="stylesheet" href="css/design-system.css">
   <link rel="stylesheet" href="css/public-profile-viewer.css">
+
+  <!-- Theme: Prevent FOUC (Flash of Unstyled Content) -->
+  <script>
+    // Immediately apply saved theme before page renders
+    (function() {
+      const savedTheme = localStorage.getItem('public-theme-preference');
+      if (savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
 </head>
 <body>
   <!-- Header -->
@@ -30,7 +41,12 @@
         <span class="logo-bracket">[!]</span>
         <span>[!Protocol_Memory]</span>
       </a>
-      <a href="/" class="btn-primary">Get Started Free</a>
+      <div class="header-actions">
+        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+          <span class="theme-icon">🌙</span>
+        </button>
+        <a href="/" class="btn-primary">Get Started Free</a>
+      </div>
     </div>
   </header>
 
@@ -104,5 +120,54 @@
     );
   </script>
   <script type="module" src="/js/public-profile-viewer.js"></script>
+
+  <!-- Theme Toggle Handler -->
+  <script>
+    (function() {
+      const STORAGE_KEY = 'public-theme-preference';
+      const themeToggle = document.getElementById('theme-toggle');
+      const themeIcon = themeToggle.querySelector('.theme-icon');
+
+      // Check current theme
+      function getCurrentTheme() {
+        return document.documentElement.getAttribute('data-theme') || 'light';
+      }
+
+      // Update button icon based on current theme
+      function updateThemeIcon() {
+        const currentTheme = getCurrentTheme();
+        if (currentTheme === 'dark') {
+          themeIcon.textContent = '☀️'; // Show sun when in dark mode (click to go light)
+        } else {
+          themeIcon.textContent = '🌙'; // Show moon when in light mode (click to go dark)
+        }
+      }
+
+      // Toggle theme
+      function toggleTheme() {
+        const currentTheme = getCurrentTheme();
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+        // Update DOM
+        if (newTheme === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.removeAttribute('data-theme');
+        }
+
+        // Save to localStorage
+        localStorage.setItem(STORAGE_KEY, newTheme);
+
+        // Update icon
+        updateThemeIcon();
+      }
+
+      // Initialize icon on page load
+      updateThemeIcon();
+
+      // Add click listener
+      themeToggle.addEventListener('click', toggleTheme);
+    })();
+  </script>
 </body>
 </html>
