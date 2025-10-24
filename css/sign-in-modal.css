@@ -55,6 +55,19 @@
     font-family: "Plus Jakarta Sans", sans-serif;
 }
 
+.sign-in-beta-badge {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.25rem 0.5rem;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: var(--font-bold);
+    border-radius: var(--radius-md);
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+}
+
 .sign-in-close {
     background: none;
     border: none;
@@ -85,7 +98,27 @@
     border: var(--border-width) solid #bae6fd;
     border-radius: var(--radius-xl);
     padding: 1.25rem;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+/* Early Access Notice */
+.sign-in-early-access {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+    border: var(--border-width) solid #fbbf24;
+    border-radius: var(--radius-lg);
+    padding: 0.875rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.sign-in-early-access-text {
+    margin: 0;
+    font-size: 13px;
+    line-height: var(--line-relaxed);
+    color: #78350f;
+}
+
+.sign-in-early-access-text strong {
+    font-weight: var(--font-semibold);
 }
 
 .sign-in-benefits-title {
@@ -255,6 +288,10 @@
     color: var(--bg-secondary);
 }
 
+.dark .sign-in-beta-badge {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
 .dark .sign-in-close {
     color: rgba(255, 255, 255, 0.5);
 }
@@ -311,6 +348,16 @@
     color: #7dd3fc;
 }
 
+/* Dark mode - Early Access */
+.dark .sign-in-early-access {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.15) 100%);
+    border: var(--border-width) solid rgba(251, 191, 36, 0.4);
+}
+
+.dark .sign-in-early-access-text {
+    color: #fde68a;
+}
+
 /* Dark mode - Pro Callout */
 .dark .sign-in-pro-callout {
     background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
@@ -364,7 +411,16 @@
 
     .sign-in-benefits {
         padding: 1rem;
-        margin-bottom: 1.25rem;
+        margin-bottom: 1rem;
+    }
+
+    .sign-in-early-access {
+        padding: 0.75rem 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .sign-in-early-access-text {
+        font-size: 12px;
     }
 
     .sign-in-benefits-title {

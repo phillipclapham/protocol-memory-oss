@@ -26,7 +26,7 @@ class SignInModal {
         this.modal.className = 'sign-in-modal';
         this.modal.innerHTML = `
             <div class="sign-in-header">
-                <h3 class="sign-in-title">✨ Start Your AI Memory</h3>
+                <h3 class="sign-in-title">✨ Start Your AI Memory <span class="sign-in-beta-badge">BETA</span></h3>
                 <button class="sign-in-close" aria-label="Close">&times;</button>
             </div>
             <div class="sign-in-body">
@@ -38,6 +38,12 @@ class SignInModal {
                         <li class="sign-in-benefit-item">Context system with 19 templates</li>
                         <li class="sign-in-benefit-item">Cross-device sync</li>
                     </ul>
+                </div>
+
+                <div class="sign-in-early-access">
+                    <p class="sign-in-early-access-text">
+                        🚀 <strong>Early Access:</strong> Free during beta. Some features will become Pro tier at launch—see pricing below.
+                    </p>
                 </div>
 
                 <p class="sign-in-description">
@@ -57,7 +63,7 @@ class SignInModal {
 
                 <div class="sign-in-pro-callout">
                     <p class="sign-in-pro-text">
-                        <strong>💎 Go Pro:</strong> Unlimited profiles + public showcase + API access
+                        <strong>💎 Go Pro (at launch):</strong> Unlimited profiles + public showcase + API access
                         <span class="sign-in-pro-price">→ $25/month</span>
                     </p>
                 </div>
