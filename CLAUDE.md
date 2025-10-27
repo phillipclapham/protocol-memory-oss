@@ -25,6 +25,15 @@ When starting a Claude Code session for protocol-memory:
 
 ### Recent Sessions (Last 3-5 sessions, 3-5 lines each)
 
+**Session 2025-10-27 17:00-17:15 (Avatar Mobile Fix - Quick Polish):**
+```
+→ User tested on mobile → avatar left-aligned, needs spacing
+→ Found: Mobile CSS missing explicit flexbox centering
+→ Fixed: Added display:flex + justify/align-items:center + increased bottom margin
+→ Synced to all 3 repos (protocol-memory, protocol-memory-integration, phill-site)
+→ RESULT: ✅ Avatar centered on mobile, perfect spacing, user approved
+```
+
 **Session 2025-10-27 15:00-17:00 (Seeds Sync Bug - Phase 2 COMPLETE + Integration Fix):**
 ```
 → [!read-memory] + ultrathink mode engaged
