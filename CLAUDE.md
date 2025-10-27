@@ -25,6 +25,20 @@ When starting a Claude Code session for protocol-memory:
 
 ### Recent Sessions (Last 3-5 sessions, 3-5 lines each)
 
+**Session 2025-10-27 15:00-17:00 (Seeds Sync Bug - Phase 2 COMPLETE + Integration Fix):**
+```
+→ [!read-memory] + ultrathink mode engaged
+→ Phase 2 implementation: Part 1 fix deployed (background polling suppression)
+→ USER TESTING: Discovered actual bug ≠ background polling (hypothesis pivot required)
+→ TRUE BUG: Global auto-save catching seed/context inputs → 3 saves per creation (661→664)
+→ Fix 2.1 (CRITICAL): Excluded seeds/contexts from setupAutoSave() (app.js:565-572)
+→ Testing: ✅ Quick-add 1 increment (was 3), ✅ Modal 1 increment (was 3)
+→ BONUS BUG: Integration library hardcoded 5-seed limit (.slice(0, 5))
+→ Fix 2.2: Removed limit - user freedom > nannying, released v1.0.1
+→ Deployed: protocol-memory + protocol-memory-integration + phill-site
+→ RESULT: Seeds 100% reliable, Session 22J UNBLOCKED ✅
+```
+
 **Session 2025-10-27 13:00-15:00 (Seeds Sync Bug - Phase 1.5 Evidence Gathering):**
 ```
 → [!read-memory] loaded, recognized partnership principles
@@ -66,13 +80,11 @@ When starting a Claude Code session for protocol-memory:
 - thought: (Oct 26) Codex CLI could help when genuinely stuck (after 2-3 attempts), needs discipline
 
 #### Blocked (max 3)
-- [blocked] (Oct 27) Seeds sync bug - Phase 2 implementation needed (35-45 min)
 - [blocked] (Oct 26) Background implementation - 3 approaches failed, site broken
-- [blocked] (Oct 26) Session 22J - Core Workflow Validation (waits for seeds fix)
 
 #### Discoveries (max 2)
-- ✓ (Oct 27) populateForms() triggers 'change' events → unwanted storage.save() calls
-- ✓ (Oct 27) Background polling + event listeners = version increment bug
+- ✓ (Oct 27) Global auto-save catches ALL inputs (including modal fields) - need exclusions
+- ✓ (Oct 27) Seeds/contexts need exclusion from form-based auto-save (explicit save logic)
 
 ---
 
@@ -95,11 +107,12 @@ When starting a Claude Code session for protocol-memory:
 ### Learned Principles (Max 10 lines)
 
 **Technical:**
-- Programmatic form updates trigger event listeners (populateForms bug)
-- Need suppression flags when programmatic changes shouldn't trigger saves
-- Background polling can create unexpected interactions with event listeners
-- First hypothesis often wrong - trace ACTUAL code paths before implementing
-- Database queries + code analysis = proof, not assumptions
+- Global auto-save systems catch ALL inputs (including modal fields) - need exclusion checks
+- Modal inputs trigger global event listeners unless explicitly excluded
+- Distinguish form-based auto-save from explicit save logic (seeds/contexts have own logic)
+- Test incrementally: hypotheses can be wrong (background polling was stable, actual bug = auto-save)
+- User freedom > artificial constraints (remove limits, let users learn organically)
+- First hypothesis often wrong - user testing reveals actual bugs
 
 **Partnership:**
 - "Document first" decision prevented rushed fix (safety > speed)
