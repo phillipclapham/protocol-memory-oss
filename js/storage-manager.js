@@ -859,8 +859,12 @@ class ProtocolStorageManager {
     }
 
     async checkForUpdates() {
+        // DIAGNOSTIC: Track background polling behavior
+        console.log('🔍 [DIAGNOSTIC] Background polling fired at', new Date().toLocaleTimeString());
+
         // Don't check if not authenticated
         if (!this.session || !this.currentProfileId) {
+            console.log('🔍 [DIAGNOSTIC] Polling skipped: not authenticated');
             return;
         }
 
@@ -869,24 +873,35 @@ class ProtocolStorageManager {
             const timeSinceActivity = Date.now() - this.lastUserActivity;
             const isIdle = timeSinceActivity > 2000; // 2 seconds idle threshold
 
+            console.log(`🔍 [DIAGNOSTIC] Time since activity: ${Math.round(timeSinceActivity/1000)}s (idle threshold: 2s)`);
+            console.log(`🔍 [DIAGNOSTIC] User is ${isIdle ? 'IDLE ⚠️' : 'ACTIVE ✓'}`);
+
             if (!isIdle) {
                 // User is actively typing - skip this check
+                console.log('🔍 [DIAGNOSTIC] Polling skipped: user active');
                 return;
             }
+
+            console.log('⚠️ [DIAGNOSTIC] User idle >2s, loading fresh cloud data...');
 
             // Load fresh version from cloud
             const freshData = await this.loadFromSupabase();
             if (!freshData) {
+                console.log('🔍 [DIAGNOSTIC] No cloud data found');
                 return; // No cloud data
             }
 
             const cloudVersion = freshData.metadata?.version || null;
             const localVersion = this.data.metadata?.version || null;
 
+            console.log(`🔍 [DIAGNOSTIC] Versions: local=${localVersion}, cloud=${cloudVersion}`);
+
             // Check if cloud has newer data
             if (cloudVersion !== null && localVersion !== null && cloudVersion > localVersion) {
+                const versionGap = cloudVersion - localVersion;
+                console.log(`⚠️ [DIAGNOSTIC] CONFLICT INCOMING! Cloud is ${versionGap} versions ahead`);
                 console.log(`🔄 Update detected from another device (v${localVersion} → v${cloudVersion})`);
-                console.log('📥 Reloading fresh data...');
+                console.log('📥 Reloading fresh data... (THIS WILL OVERWRITE LOCAL EDITS!)');
 
                 // Reload fresh data from cloud
                 await this.load();
@@ -898,6 +913,10 @@ class ProtocolStorageManager {
 
                 // Repopulate forms with fresh data
                 this.populateForms();
+
+                console.log('✅ [DIAGNOSTIC] Data reloaded and forms repopulated');
+            } else {
+                console.log('✓ [DIAGNOSTIC] Versions match, no reload needed');
             }
         } catch (error) {
             console.error('❌ Background polling failed:', error);
@@ -907,6 +926,7 @@ class ProtocolStorageManager {
 
     // Update last user activity timestamp
     markUserActivity() {
+        console.log('✅ [DIAGNOSTIC] markUserActivity() called at', new Date().toLocaleTimeString());
         this.lastUserActivity = Date.now();
     }
 }
