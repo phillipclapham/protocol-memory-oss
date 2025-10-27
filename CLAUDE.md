@@ -25,6 +25,20 @@ When starting a Claude Code session for protocol-memory:
 
 ### Recent Sessions (Last 3-5 sessions, 3-5 lines each)
 
+**Session 2025-10-27 13:00-15:00 (Seeds Sync Bug - Phase 1.5 Evidence Gathering):**
+```
+→ [!read-memory] loaded, recognized partnership principles
+→ Phase 1 hypothesis: autoUpdatePublicProfile() incrementing version
+→ Code analysis: autoUpdatePublicProfile does NOT call storage.save() (hypothesis WRONG)
+→ Database query: version 659 (was 650), 9 increments in 2 hrs with only 2-3 user saves
+→ TRUE CAUSE: populateForms() → 'change' events → storage.save() → unwanted increments
+→ Background polling (every 10s) calls populateForms() → triggers event listeners
+→ Complete bug chain traced with 100% confidence
+→ Fix plan revised: Add _isPopulating flag to suppress event listeners
+→ Documentation: SEEDS_SYNC_BUG_FIX.md comprehensive findings
+→ RESULT: Phase 1.5 COMPLETE, ready for Phase 2 implementation
+```
+
 **Session 2025-10-26 09:00-11:30 (Chrome Background + Partnership Enhancements - BROKEN STATE):**
 ```
 → added "mutual benefits" section to CRITICAL_WORKING_RELATIONSHIP.md (COMPLETE)
@@ -52,13 +66,13 @@ When starting a Claude Code session for protocol-memory:
 - thought: (Oct 26) Codex CLI could help when genuinely stuck (after 2-3 attempts), needs discipline
 
 #### Blocked (max 3)
+- [blocked] (Oct 27) Seeds sync bug - Phase 2 implementation needed (35-45 min)
 - [blocked] (Oct 26) Background implementation - 3 approaches failed, site broken
-- [blocked] (Oct 26) Ultra-minimal gradient not showing (colors too similar or CSS issue?)
-- [blocked] (Oct 26) Avatar not rendering after ultra-minimal changes
+- [blocked] (Oct 26) Session 22J - Core Workflow Validation (waits for seeds fix)
 
 #### Discoveries (max 2)
-- ✓ (Oct 26) Chrome limit = "too many animated layers" not "can't handle animation"
-- ✓ (Oct 26) static orbs look DEAD vs animated header/footer = aesthetic failure
+- ✓ (Oct 27) populateForms() triggers 'change' events → unwanted storage.save() calls
+- ✓ (Oct 27) Background polling + event listeners = version increment bug
 
 ---
 
@@ -81,15 +95,17 @@ When starting a Claude Code session for protocol-memory:
 ### Learned Principles (Max 10 lines)
 
 **Technical:**
-- Chrome limit: "too many animated layers" not "can't animate at all"
-- Static elements look DEAD vs animated = intentionality matters
-- Change one thing at a time when debugging (not all at once)
-- Test BEFORE committing, verify BEFORE declaring success
+- Programmatic form updates trigger event listeners (populateForms bug)
+- Need suppression flags when programmatic changes shouldn't trigger saves
+- Background polling can create unexpected interactions with event listeners
+- First hypothesis often wrong - trace ACTUAL code paths before implementing
+- Database queries + code analysis = proof, not assumptions
 
 **Partnership:**
+- "Document first" decision prevented rushed fix (safety > speed)
+- Refuting own hypothesis = progress (autoUpdatePublicProfile theory wrong)
+- 100% confidence requires evidence, not just logical analysis
 - Good analysis (thinking modes) ≠ good execution (still need testing)
-- Failures cause real anxiety (MCAS stakes) - minimize by testing incrementally
-- "I don't know" is valid, rushing to look competent causes more failures
 - Partnership mode = honest about failures + systematic recovery
 
 ---
