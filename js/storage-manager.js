@@ -504,7 +504,20 @@ class ProtocolStorageManager {
 
     // Populate form fields from data
     populateForms() {
-        return this.legacyStorage.populateForms();
+        // SEEDS SYNC BUG FIX: Set flag BEFORE populating to suppress event listeners
+        // This prevents programmatic form updates from triggering 'change' events
+        // that would call storage.save() and increment version unnecessarily
+        this._isPopulating = true;
+
+        // Call legacy storage populate
+        const result = this.legacyStorage.populateForms();
+
+        // Clear flag AFTER populating (synchronous operation, no race condition)
+        this._isPopulating = false;
+
+        console.log('✅ Forms populated (event listeners suppressed during update)');
+
+        return result;
     }
 
     // Export context

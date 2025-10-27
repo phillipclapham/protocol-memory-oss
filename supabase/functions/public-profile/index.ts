@@ -185,7 +185,7 @@ serve(async (req) => {
         headers: {
           ...corsHeaders,
           'Content-Type': 'application/json',
-          'Cache-Control': 'public, max-age=300', // Cache for 5 minutes
+          'Cache-Control': 'public, max-age=30', // SEEDS SYNC BUG FIX: Cache for 30 seconds (was 5 min) - faster updates for website
         }
       }
     );

@@ -564,6 +564,14 @@ Built by Adaptive Human | adapthuman.com`);
 
             // Immediate save on change (for checkboxes, selects, etc.)
             input.addEventListener('change', async () => {
+                // SEEDS SYNC BUG FIX: Skip if populating forms programmatically
+                // Prevents background polling from triggering unwanted saves
+                if (this.storage._isPopulating) {
+                    console.log('⏭️  Skipping save: programmatic form update (not user action)');
+                    return;
+                }
+
+                console.log('💾 User-initiated save: change event');
                 this.storage.updateFromForms();
                 const saved = await this.storage.save();
                 if (saved) {
@@ -577,8 +585,15 @@ Built by Adaptive Human | adapthuman.com`);
             if (input.type === 'text' || input.tagName === 'TEXTAREA') {
                 let timeout;
                 input.addEventListener('input', () => {
+                    // SEEDS SYNC BUG FIX: Skip if populating forms programmatically
+                    // Prevents background polling from triggering unwanted saves
+                    if (this.storage._isPopulating) {
+                        return; // Early return, no need to log for every input event
+                    }
+
                     clearTimeout(timeout);
                     timeout = setTimeout(async () => {
+                        console.log('💾 User-initiated save: input event (debounced)');
                         this.storage.updateFromForms();
                         const saved = await this.storage.save();
                         if (saved) {
