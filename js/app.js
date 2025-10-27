@@ -562,6 +562,15 @@ Built by Adaptive Human | adapthuman.com`);
                 return; // Skip auto-save for public profile settings
             }
 
+            // SEEDS SYNC BUG FIX (Part 2): Exclude seeds/contexts from auto-save
+            // These have explicit save logic (createSeed/updateSeed), not form-based
+            const isSeedOrContextInput = input.closest('#seeds-content') ||
+                                         input.closest('#context-editor-modal') ||
+                                         input.closest('#seed-detail-modal');
+            if (isSeedOrContextInput) {
+                return; // Seeds/contexts have their own save logic
+            }
+
             // Immediate save on change (for checkboxes, selects, etc.)
             input.addEventListener('change', async () => {
                 // SEEDS SYNC BUG FIX: Skip if populating forms programmatically
