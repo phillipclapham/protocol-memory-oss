@@ -101,23 +101,34 @@
     margin-bottom: 1.25rem;
 }
 
-/* Early Access Notice */
-.sign-in-early-access {
-    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-    border: var(--border-width) solid #fbbf24;
+/* Warning Notice */
+.sign-in-warning {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    border: var(--border-width) solid #f87171;
     border-radius: var(--radius-lg);
-    padding: 0.875rem 1rem;
+    padding: 1rem 1.25rem;
     margin-bottom: 1.25rem;
 }
 
-.sign-in-early-access-text {
+.sign-in-warning-text {
+    margin: 0 0 0.5rem 0;
+    font-size: 13px;
+    line-height: var(--line-relaxed);
+    color: #7f1d1d;
+}
+
+.sign-in-warning-text strong {
+    font-weight: var(--font-semibold);
+}
+
+.sign-in-warning-subtext {
     margin: 0;
     font-size: 13px;
     line-height: var(--line-relaxed);
-    color: #78350f;
+    color: #991b1b;
 }
 
-.sign-in-early-access-text strong {
+.sign-in-warning-subtext strong {
     font-weight: var(--font-semibold);
 }
 
@@ -218,6 +229,48 @@
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
+}
+
+/* Checkbox */
+.sign-in-checkbox-group {
+    margin: 0.5rem 0;
+}
+
+.sign-in-checkbox-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    line-height: var(--line-relaxed);
+}
+
+.sign-in-notify-checkbox {
+    margin-top: 0.25rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+/* Legal Text */
+.sign-in-legal {
+    margin: 0.75rem 0;
+}
+
+.sign-in-legal p {
+    margin: 0;
+    font-size: 11px;
+    line-height: var(--line-relaxed);
+    color: var(--text-tertiary);
+}
+
+.sign-in-legal a {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+.sign-in-legal a:hover {
+    text-decoration: underline;
 }
 
 .sign-in-message {
@@ -348,14 +401,35 @@
     color: #7dd3fc;
 }
 
-/* Dark mode - Early Access */
-.dark .sign-in-early-access {
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.2) 0%, rgba(245, 158, 11, 0.15) 100%);
-    border: var(--border-width) solid rgba(251, 191, 36, 0.4);
+/* Dark mode - Warning */
+.dark .sign-in-warning {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.15) 100%);
+    border: var(--border-width) solid rgba(248, 113, 113, 0.4);
 }
 
-.dark .sign-in-early-access-text {
-    color: #fde68a;
+.dark .sign-in-warning-text {
+    color: #fca5a5;
+}
+
+.dark .sign-in-warning-subtext {
+    color: #fecaca;
+}
+
+/* Dark mode - Checkbox & Legal */
+.dark .sign-in-checkbox-label {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.dark .sign-in-legal p {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.dark .sign-in-legal a {
+    color: #f59e0b;
+}
+
+.dark .sign-in-legal a:hover {
+    color: #fbbf24;
 }
 
 /* Dark mode - Pro Callout */
@@ -414,13 +488,22 @@
         margin-bottom: 1rem;
     }
 
-    .sign-in-early-access {
-        padding: 0.75rem 0.875rem;
+    .sign-in-warning {
+        padding: 0.875rem 1rem;
         margin-bottom: 1rem;
     }
 
-    .sign-in-early-access-text {
+    .sign-in-warning-text,
+    .sign-in-warning-subtext {
         font-size: 12px;
+    }
+
+    .sign-in-checkbox-label {
+        font-size: 12px;
+    }
+
+    .sign-in-legal p {
+        font-size: 10px;
     }
 
     .sign-in-benefits-title {

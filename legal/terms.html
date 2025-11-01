@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms of Service - Protocol Memory</title>
+    <style>
+        :root {
+            --bg-primary: #fafafa;
+            --bg-secondary: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #e5e5e5;
+            --accent-color: #7c3aed;
+            --link-color: #7c3aed;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #0a0a0f;
+                --bg-secondary: #1a1a24;
+                --text-primary: #e8e8e8;
+                --text-secondary: #a0a0a0;
+                --border-color: #2a2a3a;
+                --accent-color: #9d6fff;
+                --link-color: #9d6fff;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 3rem;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .last-updated {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin-top: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        h3 {
+            font-size: 1.2rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--text-primary);
+        }
+
+        p, li {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        ul, ol {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        a {
+            color: var(--link-color);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .warning {
+            background-color: rgba(251, 191, 36, 0.1);
+            border-left: 4px solid #fbbf24;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+
+        .warning strong {
+            color: #fbbf24;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Terms of Service</h1>
+        <p class="last-updated">Last Updated: November 1, 2025</p>
+
+        <div class="warning">
+            <strong>⚠️ Development Status Notice:</strong> Protocol Memory is currently under active development. By using this service during the development phase, you acknowledge that features may change, data loss may occur, and the service may be temporarily unavailable. See Section 3 for details.
+        </div>
+
+        <h2>1. Acceptance of Terms</h2>
+        <p>By accessing or using Protocol Memory ("Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the Service.</p>
+        <p>These Terms apply to all users of the Service, including visitors, registered users, and any future paid subscribers.</p>
+
+        <h2>2. Description of Service</h2>
+        <p>Protocol Memory is a personal AI memory management tool that helps users maintain continuity across AI conversations. The Service allows you to:</p>
+        <ul>
+            <li>Create and manage multiple profiles for different contexts</li>
+            <li>Store "seeds" (tasks, goals, priorities) and "contexts" (background information)</li>
+            <li>Generate structured prompts for AI assistants that include your memory</li>
+            <li>Sync your data across devices via cloud storage</li>
+            <li>Share public profiles with others (optional)</li>
+        </ul>
+
+        <h2>3. Development Status & Data Loss Disclaimer</h2>
+
+        <div class="warning">
+            <strong>IMPORTANT:</strong> Protocol Memory is currently in active development and not ready for production use.
+        </div>
+
+        <h3>3.1 Beta Status</h3>
+        <p>The Service is provided as-is in beta/development status. During this phase:</p>
+        <ul>
+            <li>Features may change, break, or be removed without notice</li>
+            <li>The database may be reset for testing or development purposes</li>
+            <li>Your account data may be lost without warning</li>
+            <li>Service availability is not guaranteed</li>
+            <li>No backups or data recovery are guaranteed</li>
+        </ul>
+
+        <h3>3.2 No Liability for Data Loss</h3>
+        <p>By using the Service during development, you explicitly acknowledge and agree that:</p>
+        <ul>
+            <li>We make NO guarantees about data persistence or availability</li>
+            <li>You use the Service at your own risk</li>
+            <li>We are NOT liable for any data loss, corruption, or unavailability</li>
+            <li>You should NOT store critical or irreplaceable information in Protocol Memory</li>
+            <li>We recommend maintaining your own backups of important information</li>
+        </ul>
+
+        <h3>3.3 Launch Timeline</h3>
+        <p>We expect to launch a stable version of Protocol Memory in the future. Users who create accounts during development will be notified (if opted in) when the stable version launches. At that time, data persistence guarantees will be established.</p>
+
+        <h2>4. Account Terms</h2>
+
+        <h3>4.1 Account Creation</h3>
+        <p>To use most features of the Service, you must create an account. You agree to:</p>
+        <ul>
+            <li>Provide a valid email address</li>
+            <li>Maintain the security of your account</li>
+            <li>Accept responsibility for all activity under your account</li>
+            <li>Notify us immediately of any unauthorized access</li>
+        </ul>
+
+        <h3>4.2 Account Eligibility</h3>
+        <p>You must be at least 13 years old to use this Service. If you are under 18, you must have permission from a parent or guardian.</p>
+
+        <h3>4.3 One Account Per Person</h3>
+        <p>You may not maintain more than one free account. Paid subscribers may create multiple accounts within their plan limits.</p>
+
+        <h2>5. User Content & Privacy</h2>
+
+        <h3>5.1 Your Content</h3>
+        <p>You retain all rights to the content you create in Protocol Memory (profiles, seeds, contexts, etc.). By using the Service, you grant us permission to:</p>
+        <ul>
+            <li>Store and process your content to provide the Service</li>
+            <li>Display your content back to you across devices</li>
+            <li>Display public profile content to others (if you choose to make profiles public)</li>
+        </ul>
+
+        <h3>5.2 Privacy</h3>
+        <p>Your privacy is important to us. Please review our <a href="/legal/privacy.html">Privacy Policy</a> to understand how we collect, use, and protect your information.</p>
+
+        <h3>5.3 Public Profiles</h3>
+        <p>If you choose to make a profile public, you understand that:</p>
+        <ul>
+            <li>Anyone with the link can view the profile</li>
+            <li>Public profiles may be indexed by search engines</li>
+            <li>You control what information is made public</li>
+            <li>You can make profiles private at any time</li>
+        </ul>
+
+        <h2>6. Subscription Tiers & Pricing</h2>
+
+        <h3>6.1 Free Tier</h3>
+        <p>During the development phase, all features are free. When the Service launches officially:</p>
+        <ul>
+            <li>Free tier will include: 1 profile + limited features</li>
+            <li>Some features currently available may become Pro-tier only</li>
+            <li>We will provide advance notice before transitioning to paid tiers</li>
+            <li>Early users may receive special pricing or grandfathered benefits</li>
+        </ul>
+
+        <h3>6.2 Pro Tier (At Launch)</h3>
+        <p>Expected pricing: $25/month (subject to change before launch). Pro tier will include:</p>
+        <ul>
+            <li>Unlimited profiles</li>
+            <li>Public profile showcase</li>
+            <li>API access for integrations</li>
+            <li>Priority support</li>
+            <li>Advanced features (as developed)</li>
+        </ul>
+
+        <h3>6.3 Pricing Changes</h3>
+        <p>We reserve the right to change pricing at any time. Active subscribers will be notified 30 days before any price increase and may choose to cancel before the increase takes effect.</p>
+
+        <h2>7. Prohibited Uses</h2>
+
+        <p>You agree NOT to use the Service to:</p>
+        <ul>
+            <li>Violate any laws or regulations</li>
+            <li>Infringe on intellectual property rights of others</li>
+            <li>Transmit malware, viruses, or malicious code</li>
+            <li>Attempt to gain unauthorized access to the Service or other users' accounts</li>
+            <li>Abuse, harass, or harm other users</li>
+            <li>Use the Service for commercial purposes without a paid plan (when available)</li>
+            <li>Scrape or collect data from the Service without permission</li>
+            <li>Impersonate others or misrepresent your affiliation</li>
+        </ul>
+
+        <h2>8. Termination</h2>
+
+        <h3>8.1 Your Rights</h3>
+        <p>You may delete your account at any time from the Settings page. Upon deletion:</p>
+        <ul>
+            <li>Your profile data will be permanently deleted</li>
+            <li>Public profiles will become unavailable</li>
+            <li>This action cannot be undone</li>
+        </ul>
+
+        <h3>8.2 Our Rights</h3>
+        <p>We reserve the right to suspend or terminate your account if you:</p>
+        <ul>
+            <li>Violate these Terms</li>
+            <li>Use the Service in a way that harms other users or the Service</li>
+            <li>Engage in fraudulent activity</li>
+            <li>Abuse the Service or support resources</li>
+        </ul>
+
+        <h2>9. Disclaimers & Limitations of Liability</h2>
+
+        <h3>9.1 "As-Is" Service</h3>
+        <p>THE SERVICE IS PROVIDED "AS-IS" AND "AS-AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, OR NON-INFRINGEMENT.</p>
+
+        <h3>9.2 No Guarantees</h3>
+        <p>We do not guarantee that:</p>
+        <ul>
+            <li>The Service will be uninterrupted, secure, or error-free</li>
+            <li>Data will be accurately stored or retrievable</li>
+            <li>Defects will be corrected</li>
+            <li>The Service will meet your specific needs</li>
+        </ul>
+
+        <h3>9.3 Limitation of Liability</h3>
+        <p>TO THE MAXIMUM EXTENT PERMITTED BY LAW, WE SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR REVENUES, WHETHER INCURRED DIRECTLY OR INDIRECTLY, OR ANY LOSS OF DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES RESULTING FROM:</p>
+        <ul>
+            <li>Your use or inability to use the Service</li>
+            <li>Any unauthorized access to or use of our servers and/or any personal information stored therein</li>
+            <li>Any interruption or cessation of transmission to or from the Service</li>
+            <li>Any bugs, viruses, trojan horses, or the like that may be transmitted to or through the Service</li>
+            <li>Any errors or omissions in any content or for any loss or damage incurred as a result of your use of any content posted, emailed, transmitted, or otherwise made available through the Service</li>
+        </ul>
+
+        <h2>10. Indemnification</h2>
+        <p>You agree to indemnify and hold harmless Protocol Memory and its affiliates from any claims, damages, losses, liabilities, and expenses (including attorneys' fees) arising out of or related to your use of the Service or violation of these Terms.</p>
+
+        <h2>11. Changes to Terms</h2>
+        <p>We may update these Terms from time to time. If we make material changes, we will notify you by:</p>
+        <ul>
+            <li>Posting the updated Terms on this page</li>
+            <li>Updating the "Last Updated" date at the top</li>
+            <li>Sending an email to registered users (for significant changes)</li>
+        </ul>
+        <p>Your continued use of the Service after changes take effect constitutes acceptance of the updated Terms.</p>
+
+        <h2>12. Governing Law</h2>
+        <p>These Terms shall be governed by and construed in accordance with the laws of the United States, without regard to its conflict of law provisions.</p>
+
+        <h2>13. Contact Information</h2>
+        <p>If you have questions about these Terms, please contact us:</p>
+        <ul>
+            <li>Email: <a href="mailto:hello@phillipclapham.com">hello@phillipclapham.com</a></li>
+            <li>Website: <a href="https://phillipclapham.com">phillipclapham.com</a></li>
+        </ul>
+
+        <h2>14. Severability</h2>
+        <p>If any provision of these Terms is found to be unenforceable or invalid, that provision shall be limited or eliminated to the minimum extent necessary so that these Terms shall otherwise remain in full force and effect.</p>
+
+        <h2>15. Entire Agreement</h2>
+        <p>These Terms, together with the Privacy Policy, constitute the entire agreement between you and Protocol Memory regarding the Service and supersede all prior agreements and understandings.</p>
+
+        <hr style="margin: 3rem 0; border: 0; border-top: 1px solid var(--border-color);">
+
+        <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
+            <a href="/">Return to Protocol Memory</a> |
+            <a href="/legal/privacy.html">Privacy Policy</a>
+        </p>
+    </div>
+</body>
+</html>

@@ -127,6 +127,25 @@ class App {
                         return;
                     }
 
+                    // Check for pending notification preference (from signup)
+                    const pendingPref = localStorage.getItem('pending-notification-preference');
+                    if (pendingPref === 'true' && session) {
+                        try {
+                            // Store notification preference in user metadata
+                            await supabase.auth.updateUser({
+                                data: {
+                                    notify_on_launch: true,
+                                    subscribed_at: new Date().toISOString()
+                                }
+                            });
+                            localStorage.removeItem('pending-notification-preference');
+                            console.log('✅ Launch notification preference saved');
+                        } catch (error) {
+                            console.error('Failed to save notification preference:', error);
+                            // Don't block auth flow if this fails
+                        }
+                    }
+
                     // Check if we're in partial initialization state (no session when init started)
                     if (!this.fullyInitialized) {
                         // Magic link auth completed but app not initialized - reload once

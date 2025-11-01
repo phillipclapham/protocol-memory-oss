@@ -40,14 +40,17 @@ class SignInModal {
                     </ul>
                 </div>
 
-                <div class="sign-in-early-access">
-                    <p class="sign-in-early-access-text">
-                        🚀 <strong>Early Access:</strong> Free during beta. Some features will become Pro tier at launch—see pricing below.
+                <div class="sign-in-warning">
+                    <p class="sign-in-warning-text">
+                        🚧 <strong>Under Active Development:</strong> Protocol Memory is not ready for use yet. We're finalizing core features and preparing for launch. The database may be reset for testing—any data you create could be lost.
+                    </p>
+                    <p class="sign-in-warning-subtext">
+                        <strong>Coming Soon.</strong> Create an account to reserve your username and get notified when we launch.
                     </p>
                 </div>
 
                 <p class="sign-in-description">
-                    Enter your email for instant access. No password needed—we'll send a magic link.
+                    Enter your email to reserve your spot. No password needed—we'll send a magic link.
                 </p>
 
                 <div class="sign-in-form">
@@ -57,7 +60,19 @@ class SignInModal {
                         placeholder="Enter your email"
                         autocomplete="email"
                     />
-                    <button class="sign-in-submit-btn">Get Started Free</button>
+
+                    <div class="sign-in-checkbox-group">
+                        <label class="sign-in-checkbox-label">
+                            <input type="checkbox" class="sign-in-notify-checkbox" checked />
+                            <span>Notify me when Protocol Memory launches (we'll only email you once)</span>
+                        </label>
+                    </div>
+
+                    <div class="sign-in-legal">
+                        <p>By signing up, you agree to our <a href="/legal/terms.html" target="_blank">Terms of Service</a> and <a href="/legal/privacy.html" target="_blank">Privacy Policy</a>.</p>
+                    </div>
+
+                    <button class="sign-in-submit-btn">Reserve Your Spot</button>
                 </div>
                 <div class="sign-in-message" style="display: none;"></div>
 
@@ -125,6 +140,8 @@ class SignInModal {
 
     async handleSubmit() {
         const email = this.emailInput.value.trim();
+        const notifyCheckbox = this.modal.querySelector('.sign-in-notify-checkbox');
+        const notifyOnLaunch = notifyCheckbox?.checked ?? true; // Default to true if checkbox not found
 
         // Validate email
         if (!email) {
@@ -156,8 +173,13 @@ class SignInModal {
             const result = await authManager.sendMagicLink(email);
 
             if (result.success) {
+                // Store notification preference for processing after login
+                if (notifyOnLaunch) {
+                    localStorage.setItem('pending-notification-preference', 'true');
+                }
+
                 // Success! Show enhanced message
-                this.showMessage('✅ Magic link sent! Check your inbox (and spam folder) for instant access. You\'re about to unlock continuous AI conversations. 🚀', 'success');
+                this.showMessage('✅ Magic link sent! Check your inbox (and spam folder). Your spot is reserved. We\'ll notify you when Protocol Memory launches. 🚀', 'success');
                 this.emailInput.value = '';
 
                 // Auto-close modal after 4 seconds (longer for new message)
@@ -174,7 +196,7 @@ class SignInModal {
         } finally {
             // Re-enable button
             this.submitBtn.disabled = false;
-            this.submitBtn.textContent = 'Get Started Free';
+            this.submitBtn.textContent = 'Reserve Your Spot';
         }
     }
 
@@ -183,7 +205,7 @@ class SignInModal {
         this.emailInput.value = '';
         this.hideMessage();
         this.submitBtn.disabled = false;
-        this.submitBtn.textContent = 'Get Started Free';
+        this.submitBtn.textContent = 'Reserve Your Spot';
 
         // Show modal
         this.overlay.style.display = 'flex';
