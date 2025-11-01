@@ -5,6 +5,7 @@
   "exclude": [
     "/css/*",
     "/js/*",
+    "/legal/*",
     "/index.html",
     "/public-profile.html",
     "/favicon.ico",
