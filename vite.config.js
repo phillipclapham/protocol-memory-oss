@@ -31,17 +31,27 @@ export default defineConfig({
       targets: ['defaults', 'not IE 11']
     }),
     {
-      name: 'copy-functions',
+      name: 'copy-functions-and-legal',
       closeBundle() {
-        // Copy Cloudflare Pages Functions to dist after build
+        // Copy Cloudflare Pages Functions and legal files to dist after build
         import('fs').then(fs => {
           import('path').then(path => {
+            // Copy functions folder
             const functionsSource = path.resolve(__dirname, 'functions');
             const functionsDest = path.resolve(__dirname, 'dist/functions');
 
             if (fs.existsSync(functionsSource)) {
               fs.cpSync(functionsSource, functionsDest, { recursive: true });
               console.log('✓ Copied functions/ to dist/functions/');
+            }
+
+            // Copy legal folder
+            const legalSource = path.resolve(__dirname, 'legal');
+            const legalDest = path.resolve(__dirname, 'dist/legal');
+
+            if (fs.existsSync(legalSource)) {
+              fs.cpSync(legalSource, legalDest, { recursive: true });
+              console.log('✓ Copied legal/ to dist/legal/');
             }
           });
         });
