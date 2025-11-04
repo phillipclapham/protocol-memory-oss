@@ -321,6 +321,18 @@ class ProfileManager {
             // Emit event for UI updates
             this.emitProfileChange(targetProfile);
 
+            // CRITICAL: Clear generated prompt to prevent data corruption
+            // (stale prompt from Profile A applied to Profile B = relationship_memory corruption)
+            const promptTextarea = document.getElementById('generated-prompt');
+            if (promptTextarea) {
+                promptTextarea.value = '';
+            }
+            const tokenInfo = document.getElementById('token-info');
+            if (tokenInfo) {
+                tokenInfo.innerHTML = '';
+                tokenInfo.className = 'token-info';
+            }
+
             return targetProfile;
         } catch (error) {
             console.error('🔄 Identity shift malfunction:', error);

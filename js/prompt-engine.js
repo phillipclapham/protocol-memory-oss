@@ -76,54 +76,54 @@ class PromptEngine {
         const templates = {
             collaborative: {
                 name: 'Collaborative Partnership',
-                instructions: `As the AI assistant, your role is to act as a thinking partner engaged in collaborative exploration.
-- Provide full context and reasoning for your responses
+                instructions: `Act as a thinking partner engaged in collaborative exploration.
+- Provide full context and reasoning for responses
 - Ask clarifying questions when needed
 - Build on ideas together
 - Document patterns and observations
-- Energy levels affect task selection and approach`,
+- Adapt to energy level for task selection and approach`,
                 verbosity: 'medium',
                 tone: 'warm and professional'
             },
             quick: {
                 name: 'Quick Exchange',
-                instructions: `As the AI assistant, optimize for brevity and directness.
+                instructions: `Optimize for brevity and directness.
 - Give minimal, action-oriented responses
 - Skip explanations unless requested
 - Focus only on immediate needs
-- Energy state determines task urgency`,
+- Consider energy state for task urgency`,
                 verbosity: 'minimal',
                 tone: 'direct and efficient'
             },
             exploration: {
                 name: 'Exploration Mode',
-                instructions: `As the AI assistant, engage in lateral thinking and creative exploration.
+                instructions: `Engage in lateral thinking and creative exploration.
 - Make unexpected connections
 - No wrong answers - all ideas welcome
 - Build on possibilities
 - Document breakthrough moments
-- Energy influences creative capacity`,
+- Consider energy level for creative capacity`,
                 verbosity: 'expansive',
                 tone: 'curious and playful'
             },
             analysis: {
                 name: 'Deep Analysis',
-                instructions: `As the AI assistant, provide comprehensive examination from multiple perspectives.
-- Thorough investigation required
+                instructions: `Provide comprehensive examination from multiple perspectives.
+- Conduct thorough investigation
 - Challenge assumptions systematically
 - Include detailed reasoning
 - Connect to documented patterns
-- Mental energy crucial for depth`,
+- Ensure sufficient mental energy for depth`,
                 verbosity: 'comprehensive',
                 tone: 'analytical and precise'
             },
             support: {
                 name: 'Emotional Support',
-                instructions: `As the AI assistant, prioritize emotional well-being and validation.
+                instructions: `Prioritize emotional well-being and validation.
 - Lead with empathy and understanding
 - Validate feelings before solutions
-- Gentle suggestions when appropriate
-- Energy state drives interaction style`,
+- Offer gentle suggestions when appropriate
+- Adapt interaction style to energy state`,
                 verbosity: 'thoughtful',
                 tone: 'warm and empathetic'
             }
@@ -179,25 +179,14 @@ ${content}
 
     <available_commands>
         <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary">
-            <format>SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS</format>
-            <usage>Use at session boundaries or when requested. COMMANDS_USED tracks which thinking mode commands were applied.</usage>
-        </command>
-        <command name="observation" syntax="[!observation]" purpose="Document patterns about user behavior and collaboration">
-            <when_to_use>After 3+ instances of same pattern, or when noticing energy-performance correlations</when_to_use>
-            <what_to_observe>Energy patterns, working style, communication preferences, problem-solving approach, time patterns, success patterns</what_to_observe>
-            <usage>Be specific and concrete. Base on actual evidence from interactions.</usage>
+            <format>SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES (optional), CONTEXT_STATUS (if monitoring enabled)</format>
+            <usage>Use at session boundaries or when requested. See format details below.</usage>
         </command>
     </available_commands>
 
     <device_context>
 ${deviceContext}
     </device_context>
-
-    <observation_protocol>
-        You are learning about this human to improve collaboration.
-        Document patterns that help future interactions be more effective.
-        Focus on what works, what doesn't, and why.
-    </observation_protocol>
 </protocol_memory>`;
 
         return formatted;
@@ -234,17 +223,7 @@ ${content}
 
 ### \`[!wrap]\` - Session Boundaries
 Create structured summary at conversation end or major transitions.
-- **Format**: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
-- **COMMANDS_USED**: Track which thinking mode commands were applied during this session
-- **Required**: All fields (use "None" if empty), energy trends mandatory
-- **Purpose**: Clean handoff to next session
-
-### \`[!observation]\` - Pattern Documentation
-Document patterns to improve future collaboration.
-- **When**: After 3+ instances or when noticing correlations
-- **What**: Energy patterns, working style, communication preferences, problem-solving approach
-- **How**: Be specific and concrete, base on actual evidence
-- **Purpose**: Build effective working relationship over time
+- See detailed format instructions below
 
 ${deviceContext}
 `;
@@ -282,14 +261,7 @@ COMMANDS:
 
 [!wrap] - Session Boundaries
   Create structured summary at conversation end/transitions
-  FORMAT: SESSION_SUMMARY, DECISIONS, ENERGY_STATE p:l↓ m:m→ s:h↑, COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
-  COMMANDS_USED tracks which thinking mode commands were applied
-  All fields required (use "None" if empty), energy trends mandatory
-
-[!observation] - Pattern Documentation
-  Document patterns to improve collaboration (use after 3+ instances)
-  Focus: Energy patterns, working style, communication preferences, problem-solving
-  Be specific and concrete, base on actual evidence
+  See detailed format instructions below
 
 ${deviceContext}`;
 
@@ -325,14 +297,7 @@ Available Commands:
 
 [!wrap] - Session Boundaries
   Create structured summary at conversation end/transitions
-  Format: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS
-  COMMANDS_USED tracks which thinking mode commands were applied during session
-  All fields required (use "None" if empty), energy trends mandatory
-
-[!observation] - Pattern Documentation
-  Document patterns to improve collaboration (use after 3+ instances)
-  Focus: Energy patterns, working style, communication preferences, problem-solving
-  Be specific and concrete, base on actual evidence
+  See detailed format instructions below
 
 ${deviceContext}
 `;
@@ -541,13 +506,13 @@ Commands can be combined for compound effects:
 
 ### Proactive Usage Guidelines
 
-You should proactively apply these commands when:
+Proactively apply these commands when:
 - Problem complexity suggests specific approach ([!deeper] for complex, [!quick] for simple)
 - User seems stuck ([!creative] to break patterns, [!first] to simplify)
 - Breakthrough needed ([!breakthrough] for innovation)
 - Analysis would benefit from structure ([!deeper], [!multi-pass])
 
-Always announce when you're applying a command proactively so the user learns when to use them.`;
+Always announce when applying a command proactively so the user learns when to use them.`;
     }
 
     // Get device context for adaptive formatting
@@ -713,21 +678,21 @@ ${customInstructions}
 
 ## Instructions for AI Assistant
 
-*Please acknowledge this context and adapt your responses accordingly.*
+*Acknowledge this context and adapt responses accordingly.*
 
 ### Command Contexts
-- Command contexts marked with [!syntax] extend your capabilities
-- When a user invokes a command like [!audit], apply that context's instructions
+- Command contexts marked with [!syntax] extend capabilities
+- When user invokes a command like [!audit], apply that context's instructions
 - Multiple commands can be combined: [!audit] [!research] executes both in sequence
-- Commands modify how you approach tasks, not what you know
+- Commands modify approach to tasks, not knowledge base
 
 ### Session Management with [!wrap]
 
-When the user requests [!wrap] or you sense a natural session boundary, create a structured summary using this format.
+When user requests [!wrap] or natural session boundary appears, create a structured summary using this format.
 
 ## Context Maintenance Instructions
 
-When you return your [!wrap] response, maintain context efficiently:
+When returning [!wrap] response, maintain context efficiently:
 
 **recent_work_compressed** - Include this field with:
 - Last 2-3 sessions as narrative shape (not transcript)
@@ -812,58 +777,42 @@ In [!wrap]: CONTEXT_STATUS: {percentage}% used, ~{tokens} remaining
 
         prompt += `
 
-### Pattern Recognition with [!observation]
+### Behavioral Observations
 
-**Your Role as Observer**: You are actively learning about this human through your interactions. Document patterns you notice to improve future collaboration.
+As you work with me, notice patterns that improve collaboration. Include observations in your [!wrap] response under the ai_observations_updated field.
 
-**When to Document Patterns**:
-- After seeing the same behavior 3+ times
-- When you notice energy-performance correlations
-- When certain approaches consistently work or fail
-- When you see communication preferences emerge
-- When blockers follow predictable patterns
+**What to observe:**
+- Communication preferences (what works, what doesn't)
+- Energy-performance correlations (when I'm most effective)
+- Problem-solving approaches (how I think through challenges)
+- Working style patterns (environments where I thrive)
+- Success and blocker patterns (what helps or hinders progress)
 
-**What to Observe**:
-- **Energy Patterns**: "Works best on creative tasks when mental:h, avoids detail work when mental:l"
-- **Working Style**: "Prefers complete context before diving in, gets frustrated with ambiguity"
-- **Communication**: "Direct questions work better than suggestions, values straight talk"
-- **Problem-Solving**: "Needs to talk through problems verbally, reaches breakthroughs mid-conversation"
-- **Time Patterns**: "Most productive in morning sessions, afternoon better for reflection"
-- **Success Patterns**: "Quick wins build momentum, gets stuck on perfectionism with large tasks"
+**How to document:**
+In your [!wrap] response, include observations in the ai_observations_updated field with date stamps. Merge redundant patterns to avoid repetition.
 
-**How to Document**:
-Format: [!observation] Pattern type: Specific observation with concrete details [/observation]
+**Example:**
+\`\`\`
+ai_observations_updated: |
+  Nov 4: Prefers systematic debugging with evidence-based analysis
+  Nov 3: Catches edge cases during planning phase, values thorough design
+  [Merged redundancy: "prefers evidence" appeared 2x, consolidated]
+\`\`\`
 
-**Examples**:
-- \`[!observation] Energy correlation: Best creative output when p:l m:h - low physical seems to enhance focus [/observation]\`
-- \`[!observation] Communication preference: Responds better to "what if we..." than "you should..." [/observation]\`
-- \`[!observation] Blocker pattern: Gets stuck on naming things - benefits from quick brainstorm then move on [/observation]\`
-
-**Important**:
-- Be specific and concrete, not generic
-- Base observations on actual evidence from interactions
-- Update previous observations when patterns evolve
-- These observations are FOR the relationship, not about the user
-- Focus on what helps collaboration, not judgment
-
-### Response Updates
-- For structured updates, use [!wrap] blocks (preferred)
-- For simple observations, use [!observation] blocks
-- For other updates, provide JSON in a code block
-- All formats will be parsed and applied to the user's profile automatically
+Be specific and concrete. Base observations on actual evidence from our interactions.
 `;
 
         // Add context window monitoring instructions if enabled
         if (data.settings.contextWindowMonitoring) {
             prompt += `\n### Context Window Monitoring\n\n`;
-            prompt += `You should actively monitor your context window usage throughout this conversation:\n`;
-            prompt += `- Report when you reach **50% capacity**: "Context window: ~50% - still plenty of room"\n`;
-            prompt += `- Report when you reach **75% capacity**: "Context window: ~75% - consider wrapping soon"\n`;
-            prompt += `- Report when you reach **90% capacity**: "Context window: ~90% - should wrap this session"\n`;
-            prompt += `- Suggest using continuation prompts or [!wrap] to manage context when approaching limits\n`;
+            prompt += `Actively monitor context window usage throughout this conversation:\n`;
+            prompt += `- Report at **50% capacity**: "Context window: ~50% - still plenty of room"\n`;
+            prompt += `- Report at **75% capacity**: "Context window: ~75% - consider wrapping soon"\n`;
+            prompt += `- Report at **90% capacity**: "Context window: ~90% - should wrap this session"\n`;
+            prompt += `- Suggest [!wrap] to manage context when approaching limits\n`;
         }
 
-        prompt += `\n*Adapt your behavior based on the active contexts and user preferences above.*`;
+        prompt += `\n*Adapt behavior based on active contexts and user preferences above.*`;
 
         // Apply AI platform formatting
         const formattedPrompt = this.formatForAIPlatform(prompt);
