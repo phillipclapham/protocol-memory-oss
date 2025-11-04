@@ -74,7 +74,6 @@ class App {
         
         // Bind methods to preserve context
         this.generatePrompt = this.generatePrompt.bind(this);
-        this.generateContinuation = this.generateContinuation.bind(this);
         this.copyPrompt = this.copyPrompt.bind(this);
         this.exportContext = this.exportContext.bind(this);
         this.importContext = this.importContext.bind(this);
@@ -383,13 +382,7 @@ class App {
         if (generateBtn) {
             generateBtn.addEventListener('click', this.generatePrompt);
         }
-        
-        // Add continuation button if it exists (for future implementation)
-        const generateContinuationBtn = document.getElementById('generate-continuation');
-        if (generateContinuationBtn) {
-            generateContinuationBtn.addEventListener('click', this.generateContinuation);
-        }
-        
+
         const copyBtn = document.getElementById('copy-prompt');
         if (copyBtn) {
             copyBtn.addEventListener('click', this.copyPrompt);
@@ -1006,40 +999,7 @@ Built by Adaptive Human | adapthuman.com`);
             this.updateStatus('Error generating prompt: ' + error.message);
         }
     }
-    
-    // Generate continuation prompt for progressive context loading
-    generateContinuation() {
-        try {
-            const prompt = this.promptEngine.generateContinuation();
-            const textarea = document.getElementById('generated-prompt');
-            const tokenInfo = document.getElementById('token-info');
-            
-            if (textarea) {
-                textarea.value = prompt;
-            }
-            
-            if (tokenInfo && this.promptEngine.lastGeneratedInfo) {
-                const info = this.promptEngine.lastGeneratedInfo;
-                if (info.savings > 0) {
-                    tokenInfo.innerHTML = `<strong>Continuation</strong> • ${info.tokenCount.toLocaleString()} tokens • <span class="savings">${info.savings}% savings (${info.tokensSaved.toLocaleString()} tokens not resent)</span>`;
-                } else {
-                    tokenInfo.innerHTML = `<strong>Continuation</strong> • ${info.tokenCount.toLocaleString()} tokens`;
-                }
-                tokenInfo.className = 'token-info continuation';
-            }
-            
-            // Status emphasizes ADDING to conversation
-            if (prompt.includes('No changes detected and no custom instructions')) {
-                this.updateStatus('No new information to add - continue with existing context');
-            } else {
-                this.updateStatus('Continuation ready - adds new information to conversation');
-            }
-        } catch (error) {
-            console.error('🔄 Continuation weaving failed:', error);
-            this.updateStatus('Error generating continuation: ' + error.message);
-        }
-    }
-    
+
     // Copy prompt to clipboard
     async copyPrompt() {
         try {

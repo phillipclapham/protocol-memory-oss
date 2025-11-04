@@ -406,12 +406,6 @@ button.success:hover {
   border-color: var(--border-light);
 }
 
-.token-info.continuation {
-  color: var(--color-success);
-  background: var(--bg-tertiary);
-  border-color: var(--color-success);
-}
-
 .savings {
   color: var(--color-success);
   font-weight: var(--font-bold);
