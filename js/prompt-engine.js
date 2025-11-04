@@ -763,13 +763,21 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
             prompt += '## Current State\n' + stateFields.join('\n') + '\n\n';
         }
 
-        // Relationship section - only include fields with values
+        // NEW (Session 22J.1): Relationship section - uses separate relationship_memory table
+        const relationship = this.data.relationship || {};
         const relationshipFields = [];
-        if (data.relationship.ai_perspective?.trim()) relationshipFields.push(`- **AI Perspective**: ${data.relationship.ai_perspective}`);
-        if (data.relationship.collaboration_notes?.trim()) relationshipFields.push(`- **Collaboration Notes**: ${data.relationship.collaboration_notes}`);
+
+        // AI-managed fields (populated via [!wrap] parser)
+        if (relationship.ai_observations?.trim()) relationshipFields.push(`\n**AI's Observations About You:**\n${relationship.ai_observations}`);
+        if (relationship.recent_work?.trim()) relationshipFields.push(`\n**Recent Work Together:**\n${relationship.recent_work}`);
+        if (relationship.learned_principles?.trim()) relationshipFields.push(`\n**Principles We've Learned:**\n${relationship.learned_principles}`);
+
+        // User-managed field
+        if (relationship.collaboration_notes?.trim()) relationshipFields.push(`\n**Your Collaboration Notes:**\n${relationship.collaboration_notes}`);
 
         if (relationshipFields.length > 0) {
-            prompt += '## Relationship\n' + relationshipFields.join('\n') + '\n\n';
+            prompt += '## Your Previous Observations\n\nYou have been working with this user across multiple sessions.\n' + relationshipFields.join('\n') + '\n\n';
+            prompt += '*Use these observations to provide personalized assistance. Reference patterns naturally when relevant.*\n\n';
         }
 
         // Add active contexts
@@ -827,37 +835,94 @@ ${customInstructions}
 
 ### Session Management with [!wrap]
 
-When the user requests [!wrap] or you sense a natural session boundary (end of conversation, major task completion, energy shift), create a structured summary using the [!wrap] command.
+When the user requests [!wrap] or you sense a natural session boundary, create a structured summary using this format.
 
-**Format EXACTLY as shown** (field names in CAPS with colons):
+## Context Maintenance Instructions
+
+When you return your [!wrap] response, maintain context efficiently:
+
+**recent_work_compressed** - Include this field with:
+- Last 2-3 sessions as narrative shape (not transcript)
+- Example: "Session 23 (Nov 5): Parser fixes complete"
+- Older sessions compressed to single lines: "✓ (Nov 2) Dark mode"
+- Total target: 10-20 lines
+- Preserve critical ongoing context, remove pure redundancy
+
+**ai_observations_updated** - Include this field with:
+- New observations from this session (date-stamped: "Nov 5: ...")
+- Merge redundant patterns (don't repeat same observation 3x)
+- Consolidate similar insights: "Prefers X" + "Values X" = "Prefers X approach"
+- Total target: 20-30 lines
+- Most recent observations first
+
+**PRINCIPLES** (optional) - Extract permanent insights:
+- Only proven patterns discovered this session
+- Move key insights from recent_work here for permanent storage
+- Format: Brief statements or bullets
+
+**Format EXACTLY as shown:**
 
 [!wrap]
-SESSION_SUMMARY: {2-3 sentences of what was accomplished}
-DECISIONS: {bullet points of key decisions made, or "None"}
-ENERGY_STATE: p:{l/m/h}{↑/→/↓} m:{l/m/h}{↑/→/↓} s:{l/m/h}{↑/→/↓}
-NEXT_ACTIONS: {3-5 specific next steps as bullet points, or "None"}
-BLOCKERS: {anything preventing progress, or "None"}
-OBSERVATIONS: {patterns noticed about the user, or "None"}
+SESSION_SUMMARY: Brief narrative of what we accomplished
+
+recent_work_compressed: |
+  [Last 2-3 sessions with dates, then "Earlier Work:" with single-line summaries]
+
+ai_observations_updated: |
+  [Date-stamped observations, most recent first, redundancy merged]
+
+SEEDS_CREATE:
+- [Action items with optional priority: high|normal|low]
+
+ENERGY_STATE: l/m/h
+
+PRINCIPLES: [Optional - permanent insights extracted]
 [/wrap]
 
 **Example:**
 [!wrap]
-SESSION_SUMMARY: Implemented two-tier parser for Protocol Memory wrap commands and added fuzzy parsing for informal energy updates
-DECISIONS: Use strict patterns for wrap blocks, fuzzy fallback for general responses
-ENERGY_STATE: p:m↓ m:l→ s:h↑
-NEXT_ACTIONS:
-- Test parser with various malformed inputs
-- Add wrap instructions to all AI formatters
-- Verify seed creation with proper metadata
-BLOCKERS: None
-OBSERVATIONS: User prefers maximum subtraction approach - simpler solutions over complex ones
+SESSION_SUMMARY: Fixed parser energy format mismatch, tested with 6 test cases, all passing
+
+recent_work_compressed: |
+  Session 22J.1 (Nov 4): Parser energy format fixed, relationship fields extraction complete
+  Session 22D (Oct 27): Seeds sync bug fix, global auto-save exclusion
+
+  Earlier Work:
+  ✓ (Nov 2) Dark mode implementation complete
+  ✓ (Oct 26) Mobile avatar centering
+
+ai_observations_updated: |
+  Nov 4: Systematic approach - explores before executing, values evidence over assumptions
+  Nov 3: Prioritizes long-term architecture over quick fixes
+  Nov 2: Direct communication, technical depth, catches edge cases
+
+SEEDS_CREATE:
+- Test full continuity cycle with Claude.ai (priority: high, type: validation)
+- Update help modal with new [!wrap] format (priority: normal, type: documentation)
+
+ENERGY_STATE: m
+
+PRINCIPLES: Test incrementally. Deploy to all repos synchronously. User freedom > artificial constraints.
 [/wrap]
 
 **Important:**
-- Energy state MUST include trends (↑=rising, →=stable, ↓=falling)
-- Use lowercase letters for levels (l/m/h not L/M/H)
-- Include ALL fields even if empty (use "None" for empty fields)
-- This creates a clean handoff for next session and updates Protocol Memory automatically
+- ENERGY_STATE is now single dimension: l/m/h (lowercase)
+- Fields with |  are multiline (recent_work_compressed, ai_observations_updated)
+- This maintains continuity across conversations`;
+
+        // Add context window monitoring if enabled
+        if (data.settings.contextWindowMonitoring) {
+            prompt += `
+
+### Context Window Monitoring
+
+If context window >75%, warn me and [!wrap] soon. Reserve 1500 tokens for [!wrap].
+
+In [!wrap]: CONTEXT_STATUS: {percentage}% used, ~{tokens} remaining
+`;
+        }
+
+        prompt += `
 
 ### Pattern Recognition with [!observation]
 

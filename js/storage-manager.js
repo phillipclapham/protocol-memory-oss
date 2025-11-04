@@ -201,6 +201,17 @@ class ProtocolStorageManager {
         return true;
     }
 
+    // NEW (Session 22J.1): Get default relationship structure
+    getDefaultRelationship() {
+        return {
+            ai_observations: '',
+            recent_work: '',
+            learned_principles: '',
+            collaboration_notes: '',
+            last_context_usage: null
+        };
+    }
+
     // Initialize Supabase client and storage class
     initSupabase() {
         if (typeof window.supabase !== 'undefined') {
@@ -333,6 +344,103 @@ class ProtocolStorageManager {
                             code: error.code || 'UNKNOWN_ERROR'
                         };
                     }
+                },
+
+                // NEW (Session 22J.1): Save relationship memory to separate table
+                async saveRelationshipMemory(profileId, relationshipData) {
+                    try {
+                        // Validate session
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        // Validate profile_id
+                        const targetProfileId = profileId || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for relationship save');
+                        }
+
+                        // Build payload
+                        const payload = {
+                            profile_id: targetProfileId,
+                            ai_observations: relationshipData.ai_observations || '',
+                            recent_work: relationshipData.recent_work || '',
+                            learned_principles: relationshipData.learned_principles || '',
+                            collaboration_notes: relationshipData.collaboration_notes || '',
+                            last_context_usage: relationshipData.last_context_usage || null,
+                            updated_at: new Date().toISOString()
+                        };
+
+                        console.log('💭 Saving relationship memory:', targetProfileId);
+
+                        const { data, error } = await self.supabase
+                            .from('relationship_memory')
+                            .upsert(payload, {
+                                onConflict: 'profile_id',
+                                ignoreDuplicates: false
+                            })
+                            .select();
+
+                        if (error) {
+                            console.error('Relationship memory save error:', error);
+                            throw error;
+                        }
+
+                        console.log('✅ Relationship memory saved');
+                        return { success: true, data };
+                    } catch (error) {
+                        console.error('💭 Relationship memory save failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
+                },
+
+                // NEW (Session 22J.1): Load relationship memory from separate table
+                async loadRelationshipMemory(profileId) {
+                    try {
+                        // Validate session
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        // Use current profile if none specified
+                        const targetProfileId = profileId || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for relationship load');
+                        }
+
+                        console.log('💭 Loading relationship memory:', targetProfileId);
+
+                        const { data, error } = await self.supabase
+                            .from('relationship_memory')
+                            .select('*')
+                            .eq('profile_id', targetProfileId)
+                            .maybeSingle();
+
+                        // PGRST116 means no rows found - that's OK for new profiles
+                        if (error && error.code !== 'PGRST116') {
+                            console.error('Relationship memory load error:', error);
+                            throw error;
+                        }
+
+                        if (data) {
+                            console.log('✅ Relationship memory loaded');
+                        } else {
+                            console.log('🌱 New profile - no relationship memory yet');
+                        }
+
+                        return { success: true, data };
+                    } catch (error) {
+                        console.error('💭 Relationship memory load failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
                 }
             };
         } else {
@@ -382,6 +490,20 @@ class ProtocolStorageManager {
                 // Load contexts for this profile
                 if (this.contextManager) {
                     await this.loadProfileContexts();
+                }
+
+                // NEW (Session 22J.1): Load relationship memory (non-fatal if fails)
+                try {
+                    const relationshipResult = await this.supabaseStorage.loadRelationshipMemory(this.currentProfileId);
+                    if (relationshipResult.success && relationshipResult.data) {
+                        this.data.relationship = relationshipResult.data;
+                    } else {
+                        // No relationship data yet - use empty defaults
+                        this.data.relationship = this.getDefaultRelationship();
+                    }
+                } catch (error) {
+                    console.warn('⚠️ Relationship memory load failed (non-fatal):', error);
+                    this.data.relationship = this.getDefaultRelationship();
                 }
 
                 return true;
@@ -465,6 +587,27 @@ class ProtocolStorageManager {
                         console.log(`💾 Cache updated for ${storageKey}`);
                     } else {
                         console.warn(`⚠️ Cache update failed (non-critical)`);
+                    }
+
+                    // NEW (Session 22J.1): Save relationship memory (non-fatal if fails)
+                    if (this.data.relationship && Object.keys(this.data.relationship).length > 0) {
+                        try {
+                            const relationshipResult = await this.supabaseStorage.saveRelationshipMemory(
+                                this.currentProfileId,
+                                this.data.relationship
+                            );
+                            if (!relationshipResult.success) {
+                                console.warn('⚠️ Relationship memory save failed (non-fatal):', relationshipResult.error);
+                                if (window.ProtocolMemoryApp) {
+                                    window.ProtocolMemoryApp.updateStatus('⚠️ Relationship memory update failed', 'warning');
+                                }
+                            }
+                        } catch (error) {
+                            console.warn('⚠️ Relationship memory save failed (non-fatal):', error);
+                            if (window.ProtocolMemoryApp) {
+                                window.ProtocolMemoryApp.updateStatus('⚠️ Relationship memory update failed', 'warning');
+                            }
+                        }
                     }
 
                     return true;

@@ -57,7 +57,8 @@ class ResponseParser {
     // Parse structured [!wrap] blocks
     parseWrapBlock(content) {
         const updates = {
-            base: {}
+            base: {},
+            relationship: {}
         };
 
         // Parse SESSION_SUMMARY - creates reflection seed
@@ -93,28 +94,16 @@ class ResponseParser {
                 new Date().toISOString().split('T')[0] + ':\n' + decisionsText;
         }
 
-        // Parse ENERGY_STATE - format: p:l↓ m:m→ s:h↑
-        const energyMatch = content.match(/ENERGY_STATE:\s*p:([lmh])([\↑→↓⬆⬇➡]?)\s*m:([lmh])([\↑→↓⬆⬇➡]?)\s*s:([lmh])([\↑→↓⬆⬇➡]?)/i);
+        // Parse ENERGY_STATE - NEW format: ENERGY_STATE: m (single dimension: l/m/h)
+        const energyMatch = content.match(/ENERGY_STATE:\s*([lmh])/i);
         if (energyMatch) {
             if (!updates.base.current_state) updates.base.current_state = {};
 
-            // Update energy levels
-            updates.base.current_state.physical = energyMatch[1].toLowerCase();
-            updates.base.current_state.mental = energyMatch[3].toLowerCase();
-            updates.base.current_state.social = energyMatch[5].toLowerCase();
+            // Update energy level (single dimension)
+            updates.base.current_state.energy = energyMatch[1].toLowerCase();
 
-            // Update energy trends
-            if (!updates.base.current_state.energy_trends) {
-                updates.base.current_state.energy_trends = {};
-            }
-            updates.base.current_state.energy_trends.physical = this.parseTrendSymbol(energyMatch[2]);
-            updates.base.current_state.energy_trends.mental = this.parseTrendSymbol(energyMatch[4]);
-            updates.base.current_state.energy_trends.social = this.parseTrendSymbol(energyMatch[6]);
-
-            // Track energy history after parsing
-            if (window.ProtocolMemoryApp) {
-                window.ProtocolMemoryApp.trackEnergyHistory();
-            }
+            // Set timestamp for energy update
+            updates.base.current_state.energy_updated_at = new Date().toISOString();
         }
 
         // Parse COMMANDS_USED - track which thinking mode commands were applied
@@ -206,7 +195,68 @@ class ResponseParser {
                 timestamp + ': ' + observationText;
         }
 
+        // ============================================================================
+        // NEW (Session 22J.1): Parse relationship fields for continuity system
+        // ============================================================================
+
+        // Extract recent_work_compressed (REPLACES relationship.recent_work)
+        const recentWorkMatch = this.extractMultilineField(content, 'recent_work_compressed');
+        if (recentWorkMatch !== null) {  // Check !== null (not truthy) to handle empty strings
+            updates.relationship.recent_work = recentWorkMatch.trim();
+        }
+
+        // Extract ai_observations_updated (REPLACES relationship.ai_observations)
+        const aiObsMatch = this.extractMultilineField(content, 'ai_observations_updated');
+        if (aiObsMatch !== null) {  // Check !== null to handle empty strings
+            updates.relationship.ai_observations = aiObsMatch.trim();
+        }
+
+        // Extract PRINCIPLES (APPENDS to relationship.learned_principles with date)
+        const principlesMatch = this.extractField(content, 'PRINCIPLES');
+        if (principlesMatch !== null) {  // Check !== null to handle empty strings
+            const date = new Date().toISOString().split('T')[0];
+            const existing = window.ProtocolMemoryApp?.storage?.data?.relationship?.learned_principles || '';
+            // Only append if there's actual content
+            if (principlesMatch.trim()) {
+                updates.relationship.learned_principles =
+                    existing + (existing ? '\n\n' : '') + `[${date}]\n${principlesMatch}`;
+            }
+        }
+
+        // Extract CONTEXT_STATUS (store as JSON metadata)
+        const contextMatch = content.match(/CONTEXT_STATUS:\s*(\d+)%\s*used,\s*~?(\d+)\s*tokens?\s*remaining/i);
+        if (contextMatch) {
+            updates.relationship.last_context_usage = JSON.stringify({
+                percentage: parseInt(contextMatch[1]),
+                tokens_remaining: parseInt(contextMatch[2]),
+                timestamp: new Date().toISOString()
+            });
+        }
+
         return updates;
+    }
+
+    // Helper: Extract multiline field (for recent_work_compressed, ai_observations_updated)
+    extractMultilineField(content, fieldName) {
+        // Match: field_name: |\n  content\n  content
+        // or: field_name:\n  content\n  content
+        // Use [ \t]* (spaces/tabs only) after | to avoid consuming newlines
+        const regex = new RegExp(
+            `${fieldName}:\\s*\\|?[ \\t]*([\\s\\S]*?)(?=\\n[A-Z_]+:|\\[/wrap\\]|$)`,
+            'i'
+        );
+        const match = content.match(regex);
+        return match ? match[1].trim() : null;
+    }
+
+    // Helper: Extract single-line field (for PRINCIPLES, etc.)
+    extractField(content, fieldName) {
+        const regex = new RegExp(
+            `${fieldName}:\\s*(.+?)(?=\\n[A-Z_]+:|\\[/wrap\\]|$)`,
+            's'
+        );
+        const match = content.match(regex);
+        return match ? match[1].trim() : null;
     }
 
     // Parse [!observation] blocks
@@ -237,35 +287,23 @@ class ResponseParser {
 
         // Energy patterns - super flexible
         // Should catch: "p:l↓", "physical: low falling", "P=L⬇", etc
-        const energyPatterns = [
-            /p(?:hysical)?[:\s=]+([lmh]|low|medium|high)[\s]*([\↑→↓⬆⬇➡]|rising|falling|stable)?/gi,
-            /m(?:ental)?[:\s=]+([lmh]|low|medium|high)[\s]*([\↑→↓⬆⬇➡]|rising|falling|stable)?/gi,
-            /s(?:ocial)?[:\s=]+([lmh]|low|medium|high)[\s]*([\↑→↓⬆⬇➡]|rising|falling|stable)?/gi
-        ];
-
+        // NEW: Single-dimension energy format (l/m/h)
+        const energyPattern = /energy[:\s=]+([lmh]|low|medium|high)/i;
+        const energyMatch = response.match(energyPattern);
         let foundEnergy = false;
-        energyPatterns.forEach((pattern, index) => {
-            const dimension = ['physical', 'mental', 'social'][index];
-            const matches = response.matchAll(pattern);
-            for (const match of matches) {
-                if (!updates.base.current_state) updates.base.current_state = {};
 
-                // Parse level
-                const levelText = match[1].toLowerCase();
-                const level = levelText.length === 1 ? levelText : levelText[0];
-                updates.base.current_state[dimension] = level;
+        if (energyMatch) {
+            if (!updates.base.current_state) updates.base.current_state = {};
 
-                // Parse trend if present
-                if (match[2]) {
-                    if (!updates.base.current_state.energy_trends) {
-                        updates.base.current_state.energy_trends = {};
-                    }
-                    updates.base.current_state.energy_trends[dimension] = this.parseTrendText(match[2]);
-                }
-                foundEnergy = true;
-                break; // Take first match for each dimension
-            }
-        });
+            // Parse level (handle both single letter and full word)
+            const levelText = energyMatch[1].toLowerCase();
+            const level = levelText.length === 1 ? levelText : levelText[0];
+            updates.base.current_state.energy = level;
+
+            // Set timestamp for energy update
+            updates.base.current_state.energy_updated_at = new Date().toISOString();
+            foundEnergy = true;
+        }
 
         // Task/action patterns
         const actionPatterns = [
@@ -346,32 +384,9 @@ class ResponseParser {
         return {};
     }
 
-    // Helper: Parse trend symbols to standard format
-    parseTrendSymbol(symbol) {
-        if (!symbol) return 'stable';
-
-        const upSymbols = ['↑', '⬆', '⬈', '⬊'];
-        const downSymbols = ['↓', '⬇', '⬊', '⬋'];
-        const stableSymbols = ['→', '➡', '⮕', '▶'];
-
-        if (upSymbols.includes(symbol)) return 'up';
-        if (downSymbols.includes(symbol)) return 'down';
-        if (stableSymbols.includes(symbol)) return 'stable';
-
-        return 'stable';
-    }
-
-    // Helper: Parse trend text to standard format
-    parseTrendText(text) {
-        if (!text) return 'stable';
-
-        const normalized = text.toLowerCase();
-        if (normalized.includes('ris') || normalized.includes('up')) return 'up';
-        if (normalized.includes('fall') || normalized.includes('down')) return 'down';
-        if (normalized.includes('stable') || normalized.includes('same')) return 'stable';
-
-        return this.parseTrendSymbol(text);
-    }
+    // NOTE: parseTrendSymbol() and parseTrendText() removed
+    // Energy trends removed in Session 22D.10 - replaced with timestamp tracking
+    // Parser now uses single-dimension energy (L/M/H) with energy_updated_at timestamp
 
     // Helper: Get existing seeds to append to
     getExistingSeeds() {
