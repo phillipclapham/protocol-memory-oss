@@ -402,21 +402,43 @@ WITH updated AS (
 SELECT COUNT(*) as updated_count FROM updated;
 ```
 
+### 📊 When You're Ready to Launch
+
+```sql
+--
+SQL query to get all opted-in users:
+SELECT
+  email,
+  raw_user_meta_data->>'subscribed_at' as subscribed_at
+FROM auth.users
+WHERE raw_user_meta_data->>'notify_on_launch' = 'true'
+ORDER BY created_at DESC;
+
+```
+
+Draft launch email:
+Subject: Protocol Memory is Live!
+
+You reserved your spot for Protocol Memory, and it's finally here...
+
 ---
 
 ## Important Notes
 
 **Security:**
+
 - Never share query results containing emails publicly
 - Always use transactions for manual data changes
 - Verify RLS policies are working before trusting public queries
 
 **Performance:**
+
 - Add indexes for frequently queried columns
 - Use EXPLAIN ANALYZE to check query performance
 - Avoid SELECT * in production queries
 
 **Data Integrity:**
+
 - Always use CASCADE for foreign keys
 - Verify constraints before bulk updates
 - Test migrations in staging first
