@@ -1,49 +1,53 @@
-/* Relationship Tab - AI-Managed Field Styling */
+/* Relationship Tab - Matches App Design System */
 
-/* Relationship Section Container */
+/* Use standard form-group pattern */
 .relationship-section {
-  margin-bottom: var(--space-8);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: var(--space-6);
-  background: var(--bg-surface);
-  position: relative;
+  margin-bottom: var(--space-6);
 }
 
 .relationship-section h2 {
-  font-size: var(--font-size-lg);
-  margin-bottom: var(--space-4);
-  display: inline-block;
-  color: var(--text-primary);
+  display: block;
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-medium);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  color: var(--text-secondary);
 }
 
-/* Edit Button */
+/* Edit Button - matches energy button style */
 .edit-field-btn {
-  float: right;
   padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  color: var(--text-secondary);
-  transition: all 0.2s ease;
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  transition: var(--transition-all-fast);
+  box-shadow: none;
+  margin-bottom: var(--space-2);
 }
 
 .edit-field-btn:hover {
-  background: var(--bg-hover);
-  border-color: var(--color-primary);
-  color: var(--color-primary);
+  background: var(--bg-tertiary);
+  border-color: var(--border-dark);
+  transform: none;
+  box-shadow: none;
 }
 
-/* AI-Managed Field Display */
+/* AI-Managed Field Display - matches textarea/input style */
 .ai-managed-field {
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
-  padding: var(--space-4);
-  margin-bottom: var(--space-3);
-  min-height: 100px;
+  width: 100%;
+  padding: 14px var(--space-4);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  min-height: 120px;
+  margin-bottom: var(--space-2);
 }
 
 .ai-managed-field pre {
@@ -63,83 +67,75 @@
   font-style: italic;
 }
 
-/* Field Metadata */
+/* Field Metadata - matches field-hint style */
 .field-meta {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
-  display: flex;
-  gap: var(--space-2);
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: var(--space-2);
 }
 
-/* Field Description */
+/* Field Description - matches field-hint style */
 .field-description {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  margin-bottom: var(--space-3);
-  font-style: italic;
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
-/* Collaboration Notes Textarea */
-#collaboration_notes {
-  width: 100%;
-  min-height: 150px;
-  padding: var(--space-4);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  resize: vertical;
-}
+/* Collaboration Notes inherits standard textarea styling from base.css */
+/* No custom overrides needed - using form-group pattern */
 
-#collaboration_notes:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.1);
-}
-
-/* Session Stats */
+/* Session Stats - matches form-group pattern */
 .session-stats {
+  margin-bottom: var(--space-6);
   margin-top: var(--space-8);
-  padding: var(--space-6);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
 }
 
 .session-stats h3 {
-  font-size: var(--font-size-md);
+  display: block;
   margin-bottom: var(--space-4);
-  color: var(--text-primary);
+  font-weight: var(--font-medium);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+  color: var(--text-secondary);
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .stat-item {
+  padding: var(--space-3);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
 }
 
 .stat-label {
-  font-size: var(--font-size-xs);
-  color: var(--text-muted);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: var(--tracking-wide);
+  font-weight: var(--font-medium);
 }
 
 .stat-value {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-bold);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
   color: var(--text-primary);
+  font-family: var(--font-mono);
 }
 
-/* Edit Mode (when user clicks Edit button) */
+/* Edit Mode - inherits textarea styling from base.css */
 .relationship-section.editing .ai-managed-field {
   display: none;
 }
@@ -147,15 +143,23 @@
 .relationship-section.editing .edit-textarea {
   display: block;
   width: 100%;
-  min-height: 150px;
-  padding: var(--space-4);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  border: 2px solid var(--color-primary);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
+  padding: 14px var(--space-4);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-base);
+  background: var(--bg-secondary);
+  transition: all var(--transition-normal) var(--ease-out);
   color: var(--text-primary);
+  font-family: var(--font-mono);
+  min-height: 120px;
   resize: vertical;
+}
+
+.relationship-section.editing .edit-textarea:focus {
+  outline: none;
+  border-color: var(--border-focus);
+  box-shadow: var(--shadow-focus), 0 0 0 3px var(--accent-color-faint);
+  transform: translateY(-1px);
 }
 
 .relationship-section .edit-textarea {
@@ -165,7 +169,7 @@
 .edit-actions {
   display: none;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
 }
 
 .relationship-section.editing .edit-actions {
@@ -174,71 +178,46 @@
 
 .edit-actions button {
   padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-sm);
-  border-radius: var(--radius-md);
+  font-size: var(--text-xs);
+  font-weight: var(--font-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wide);
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: var(--transition-all-fast);
 }
 
 .save-edit-btn {
-  background: var(--color-success);
-  color: white;
-  border: none;
+  background: var(--border-focus);
+  color: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-focus);
 }
 
 .save-edit-btn:hover {
-  background: var(--color-success-dark);
+  opacity: 0.9;
 }
 
 .cancel-edit-btn {
-  background: var(--bg-tertiary);
-  color: var(--text-secondary);
-  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border: var(--border-width) solid var(--border-color);
 }
 
 .cancel-edit-btn:hover {
-  background: var(--bg-hover);
-  border-color: var(--color-danger);
-  color: var(--color-danger);
+  background: var(--bg-tertiary);
+  border-color: var(--border-dark);
 }
 
 /* Mobile Responsive */
 @media (max-width: 768px) {
-  .relationship-section {
-    padding: var(--space-4);
-  }
-
-  .relationship-section h2 {
-    font-size: var(--font-size-md);
-    display: block;
-    margin-bottom: var(--space-3);
-  }
-
   .edit-field-btn {
-    float: none;
     display: block;
     width: 100%;
-    margin-top: var(--space-2);
   }
 
   .stats-grid {
     grid-template-columns: 1fr;
   }
-
-  .ai-managed-field {
-    min-height: 80px;
-  }
 }
 
-/* Dark Mode Support */
-@media (prefers-color-scheme: dark) {
-  .ai-managed-field {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-
-  .session-stats {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.1);
-  }
-}
+/* Dark mode handled by design system variables - no custom overrides needed */
