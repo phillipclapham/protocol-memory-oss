@@ -359,6 +359,9 @@ class ContextUI {
                 this.contextsLoaded = true; // Mark contexts as loaded
                 // Contexts loaded with profile state
 
+                // SESSION 22K.2: Dispatch event for Commands tab UI
+                window.dispatchEvent(new CustomEvent('contexts-loaded', { detail: { contexts: this.contexts } }));
+
                 // Update Commands tab if it's currently visible
                 const commandsTab = document.getElementById('tab-commands');
                 if (commandsTab && commandsTab.checked) {

@@ -633,38 +633,71 @@
 
         <div id="commands-content" class="tab-content">
           <div class="commands-reference">
-            <h3>Available Commands</h3>
-            <div class="command">
-              <code>[!quick]</code>
-              <p>Just the answer, no analysis. Direct response only.</p>
-            </div>
-            <div class="command">
-              <code>[!first]</code>
-              <p>
-                Strip to first principles. Focus on the ONE thing that matters.
-              </p>
-            </div>
-            <div class="command">
-              <code>[!creative]</code>
-              <p>
-                Lateral thinking, make unexpected connections, break
-                assumptions.
-              </p>
-            </div>
-            <div class="command">
-              <code>[!deeper]</code>
-              <p>Comprehensive recursive analysis with multiple passes.</p>
-            </div>
-            <div class="command">
-              <code>[!breakthrough]</code>
-              <p>Synthesize conventional, creative, and deep approaches.</p>
+
+            <!-- Cognitive Baseline Section -->
+            <div class="commands-section cognitive-baseline-section">
+              <h3>Cognitive Baseline (Always On)</h3>
+              <div class="baseline-info">
+                <p><strong>First Principles Thinking</strong> - Default analytical approach in Protocol Memory</p>
+                <ul class="baseline-methods">
+                  <li>Question assumptions relentlessly</li>
+                  <li>Strip problems to fundamental components</li>
+                  <li>Build reasoning from bedrock truths</li>
+                  <li>Focus on the ONE thing that matters most</li>
+                </ul>
+                <p class="baseline-note">This is not a command - it's your AI's default thinking mode.</p>
+              </div>
             </div>
 
+            <!-- Available Cognitive Tools Section -->
+            <div class="commands-section cognitive-tools-section">
+              <h3>Available Cognitive Tools</h3>
+              <p class="section-description">Load these optional contexts for advanced reasoning. Find them in the <strong>Contexts tab → Cognitive category</strong>.</p>
+
+              <div class="cognitive-tools-list">
+                <div class="cognitive-tool-item" data-context="creative">
+                  <div class="tool-header">
+                    <input type="checkbox" id="creative-loaded" disabled>
+                    <label><code>[!creative]</code> <span class="tool-name">Creative Thinking</span></label>
+                  </div>
+                  <p class="tool-description">Apply when: stuck patterns, frustration, need fresh perspective</p>
+                  <button class="load-context-btn btn-secondary" data-template="creative" data-category="cognitive">Load from Contexts</button>
+                </div>
+
+                <div class="cognitive-tool-item" data-context="deeper">
+                  <div class="tool-header">
+                    <input type="checkbox" id="deeper-loaded" disabled>
+                    <label><code>[!deeper]</code> <span class="tool-name">Deep Analysis</span></label>
+                  </div>
+                  <p class="tool-description">Apply when: complex multi-faceted problems, thoroughness matters</p>
+                  <button class="load-context-btn btn-secondary" data-template="deeper" data-category="cognitive">Load from Contexts</button>
+                </div>
+
+                <div class="cognitive-tool-item" data-context="breakthrough">
+                  <div class="tool-header">
+                    <input type="checkbox" id="breakthrough-loaded" disabled>
+                    <label><code>[!breakthrough]</code> <span class="tool-name">Breakthrough Innovation</span></label>
+                  </div>
+                  <p class="tool-description">Apply when: need genuine novelty, conventional approaches fail</p>
+                  <button class="load-context-btn btn-secondary" data-template="breakthrough" data-category="cognitive">Load from Contexts</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Command Contexts Section -->
+            <div class="commands-section active-contexts-section">
+              <h3>Active Command Contexts</h3>
+              <div id="active-command-contexts-display">
+                <p class="no-contexts-message">No command contexts currently loaded. Load contexts from the Contexts tab to see them here.</p>
+              </div>
+            </div>
+
+            <!-- Session Commands Section -->
             <div class="commands-section">
-              <h4>Session Commands</h4>
+              <h3>Session Commands</h3>
               <div class="command">
                 <code>[!wrap]</code>
-                <p>Create structured summary at session boundaries. Includes: SESSION_SUMMARY, DECISIONS, ENERGY_STATE (p:l↓ m:m→ s:h↑), COMMANDS_USED, NEXT_ACTIONS, BLOCKERS, OBSERVATIONS</p>
+                <p>Create structured summary at session boundaries. Includes: SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES (optional)</p>
               </div>
               <div class="command">
                 <code>[!observation]</code>
@@ -672,24 +705,25 @@
               </div>
             </div>
 
+            <!-- Command Chaining Section -->
             <div class="commands-section" id="command-chaining-section">
               <details class="command-chaining-details">
-                <summary><h4>Command Chaining</h4></summary>
+                <summary><h3>Command Chaining</h3></summary>
                 <div class="command-chaining-info">
                   <p>Commands can be combined for compound effects:</p>
 
                   <div class="chaining-example">
                     <strong>Sequential Application</strong> (left to right):
                     <ul>
-                      <li><code>[!first] [!creative]</code> - Find the core, then think creatively about it</li>
                       <li><code>[!creative] [!deeper]</code> - Generate creative options, then analyze deeply</li>
+                      <li><code>[!audit] [!creative]</code> - Creative approach to audit framework</li>
                     </ul>
                   </div>
 
                   <div class="chaining-example">
-                    <strong>Modifier Pattern</strong> ([!creative] enhances other commands):
+                    <strong>Cognitive Tool Combinations</strong>:
                     <ul>
-                      <li><code>[!first] [!creative]</code> - Find core creatively</li>
+                      <li><code>[!creative] [!breakthrough]</code> - Creative exploration + innovation synthesis</li>
                       <li><code>[!deeper] [!creative]</code> - Deep analysis with lateral thinking</li>
                     </ul>
                   </div>
@@ -699,15 +733,13 @@
                     <ul>
                       <li><code>[!audit] [!deeper]</code> - Deep analysis using audit framework</li>
                       <li><code>[!research] [!creative]</code> - Creative research exploration</li>
+                      <li><code>[!brainstorm] [!breakthrough]</code> - Brainstorm + innovation synthesis</li>
                     </ul>
                   </div>
 
                   <div class="chaining-example">
-                    <strong>Contradiction Handling</strong>:
-                    <ul>
-                      <li><code>[!quick] [!deeper]</code> - Conflicts (brief vs comprehensive)</li>
-                      <li>AI will ask for clarification or default to rightmost command</li>
-                    </ul>
+                    <strong>Proactive Application</strong>:
+                    <p>When cognitive tools are loaded, AI may apply them proactively when appropriate patterns are detected. AI will announce: "I'm applying [!creative]..." to teach you when commands are valuable.</p>
                   </div>
                 </div>
               </details>
