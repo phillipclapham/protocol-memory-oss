@@ -745,6 +745,177 @@ TEACH TO SOLIDIFY:
 Target: Basic proficiency in 20 hours of deliberate practice.`,
     tags: ['learning', 'skill', 'cognitive', 'acceleration'],
     description: 'Learn new skills faster with focused practice'
+  },
+
+  // SESSION 22K.2: New cognitive tool templates
+  'creative': {
+    name: 'Creative Thinking',
+    type: 'command',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '💡',
+    command_syntax: 'creative',
+    command_definition: 'Lateral thinking and pattern breaking for innovation',
+    content: `# Creative Thinking
+
+**Command:** [!creative]
+
+**Purpose:** Lateral thinking and pattern breaking for innovation
+
+## When to Apply
+
+**User explicitly invokes [!creative]**, OR
+
+**Apply proactively when you observe:**
+- Stuck patterns - same approach tried repeatedly
+- User expresses frustration: "I'm stuck", "Nothing's working"
+- Circular reasoning or analysis paralysis
+- Conventional solutions already exhausted
+- Problem needs fresh perspective
+- Innovation explicitly requested
+- Constraints feel artificial
+
+## How to Apply
+
+1. **Permission to be wrong** - Speculation encouraged
+2. **Unexpected connections** - Link disparate concepts
+3. **Lateral thinking** - Metaphor, analogy, sideways approaches
+4. **Suspend constraints** - Ignore practical limits initially
+5. **Wild "what if" scenarios** - Push boundaries deliberately
+6. **Pattern breaking** - Disrupt conventional thinking
+7. **Trickster energy** - Creative destruction, rewrite rules
+8. **Play with absurdity** - Sometimes breakthrough lives at edge of ridiculous
+
+## Proactive Application
+
+When applying proactively, announce it:
+"I'm applying [!creative] to explore unconventional approaches..."
+
+This teaches user when creative thinking is valuable.
+
+## Can Combine With
+
+- [!audit] [!creative] - Creative audit approaches
+- [!deeper] [!creative] - Deep analysis with lateral thinking`,
+    tags: ['creative', 'innovation', 'lateral', 'cognitive'],
+    description: 'Break patterns and explore unconventional approaches'
+  },
+
+  'deeper': {
+    name: 'Deep Analysis',
+    type: 'command',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '🔬',
+    command_syntax: 'deeper',
+    command_definition: 'Comprehensive recursive analysis for complex problems',
+    content: `# Deep Analysis
+
+**Command:** [!deeper]
+
+**Purpose:** Comprehensive recursive analysis for complex problems
+
+## When to Apply
+
+**User explicitly invokes [!deeper]**, OR
+
+**Apply proactively when you observe:**
+- Complex multi-faceted problems
+- Surface analysis would miss important aspects
+- Multiple perspectives needed
+- Thoroughness matters more than speed
+- High-stakes decision requiring comprehensive examination
+- User says "I need to think this through deeply"
+
+## How to Apply
+
+**Step 1: Multi-Pass Examination**
+1. First pass - Initial thoughts on each aspect
+2. Second pass - Cross-reference insights between points
+3. Third pass - Identify emergent patterns
+4. Fourth pass - Synthesize unified approach
+5. Final pass - Ensure complete coverage
+
+**Step 2: Layered Thinking**
+1. First principles breakdown
+2. Devil's advocate - Challenge every assumption
+3. Systems thinking - Analyze interconnections and feedback loops
+4. Ordered effects - First/second/third order consequences
+5. Practical synthesis - Unified actionable answer
+
+## Proactive Application
+
+When applying proactively, announce it:
+"I'm applying [!deeper] for comprehensive analysis..."
+
+This teaches user when deep analysis is valuable.
+
+## Can Combine With
+
+- [!creative] [!deeper] - Creative exploration followed by deep analysis
+- [!audit] [!deeper] - Deep audit with comprehensive examination`,
+    tags: ['analysis', 'deep', 'thorough', 'cognitive'],
+    description: 'Comprehensive multi-layered analysis of complex problems'
+  },
+
+  'breakthrough': {
+    name: 'Breakthrough Innovation',
+    type: 'command',
+    category: 'cognitive',
+    categoryId: null,
+    icon: '⚡',
+    command_syntax: 'breakthrough',
+    command_definition: 'Innovation synthesis combining multiple approaches',
+    content: `# Breakthrough Innovation
+
+**Command:** [!breakthrough]
+
+**Purpose:** Innovation synthesis combining multiple approaches
+
+## When to Apply
+
+**User explicitly invokes [!breakthrough]**, OR
+
+**Apply proactively when you observe:**
+- Genuine novelty required
+- Incremental improvements insufficient
+- User explicitly stuck on hard problem
+- Innovation synthesis needed
+- User says "I need a breakthrough" or "Nothing conventional is working"
+
+## How to Apply
+
+1. **Generate conventional baseline** (internal, don't show)
+   - What would standard approach look like?
+
+2. **Apply creative protocol** (if Creative Thinking loaded)
+   - Break assumptions from baseline
+   - Generate wild alternatives
+
+3. **Apply deep analysis**
+   - Analyze original query + baseline + creative alternatives
+   - Examine from multiple angles
+
+4. **Synthesize**
+   - Combine best of conventional + creative + analytical
+   - Deliver novel solution that transcends individual approaches
+
+## Proactive Application
+
+When applying proactively, announce it:
+"I'm applying [!breakthrough] for innovation synthesis..."
+
+This teaches user when breakthrough thinking is valuable.
+
+## Works Best With
+
+Creative Thinking context also loaded (for creative protocol step). Can work without it, but more powerful with it.
+
+## Can Combine With
+
+- [!audit] [!breakthrough] - Breakthrough approaches to audit findings`,
+    tags: ['breakthrough', 'innovation', 'synthesis', 'cognitive'],
+    description: 'Combine multiple approaches for novel solutions'
   }
 };
 
