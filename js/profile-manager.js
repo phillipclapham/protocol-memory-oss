@@ -311,6 +311,11 @@ class ProfileManager {
                 console.log('📝 Populating forms with profile data...');
                 this.storageManager.populateForms();
                 console.log('✅ Forms populated for profile:', targetProfile.name);
+
+                // NEW (Session 22K.1): Populate relationship tab with new profile data
+                if (this.storageManager.data.relationship) {
+                    this.storageManager.populateRelationshipTab();
+                }
             }
 
             console.log('🎭 Mask switch complete:', targetProfile.name);

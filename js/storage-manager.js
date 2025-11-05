@@ -1085,6 +1085,203 @@ class ProtocolStorageManager {
         console.log('✅ [DIAGNOSTIC] markUserActivity() called at', new Date().toLocaleTimeString());
         this.lastUserActivity = Date.now();
     }
+
+    // NEW (Session 22K.1): Populate relationship tab with AI-managed fields
+    populateRelationshipTab() {
+        if (!this.data.relationship) {
+            console.warn('⚠️ No relationship data to populate');
+            return;
+        }
+
+        const relationship = this.data.relationship;
+
+        // Populate AI Observations
+        const aiObsContent = document.getElementById('ai_observations_content');
+        if (aiObsContent) {
+            aiObsContent.textContent = relationship.ai_observations || '';
+        }
+        const aiObsUpdated = document.getElementById('ai_observations_updated');
+        if (aiObsUpdated && relationship.updated_at) {
+            aiObsUpdated.textContent = `Last updated: ${this.formatDate(relationship.updated_at)}`;
+        }
+        const aiObsLength = document.getElementById('ai_observations_length');
+        if (aiObsLength) {
+            const length = (relationship.ai_observations || '').length;
+            aiObsLength.textContent = `${length.toLocaleString()}`;
+        }
+
+        // Populate Recent Work
+        const recentWorkContent = document.getElementById('recent_work_content');
+        if (recentWorkContent) {
+            recentWorkContent.textContent = relationship.recent_work || '';
+        }
+        const recentWorkUpdated = document.getElementById('recent_work_updated');
+        if (recentWorkUpdated && relationship.updated_at) {
+            recentWorkUpdated.textContent = `Last updated: ${this.formatDate(relationship.updated_at)}`;
+        }
+        const recentWorkLength = document.getElementById('recent_work_length');
+        if (recentWorkLength) {
+            const length = (relationship.recent_work || '').length;
+            recentWorkLength.textContent = `${length.toLocaleString()}`;
+        }
+
+        // Populate Learned Principles
+        const principlesContent = document.getElementById('learned_principles_content');
+        if (principlesContent) {
+            principlesContent.textContent = relationship.learned_principles || '';
+        }
+        const principlesUpdated = document.getElementById('learned_principles_updated');
+        if (principlesUpdated && relationship.updated_at) {
+            principlesUpdated.textContent = `Last updated: ${this.formatDate(relationship.updated_at)}`;
+        }
+        const principlesLength = document.getElementById('learned_principles_length');
+        if (principlesLength) {
+            const length = (relationship.learned_principles || '').length;
+            principlesLength.textContent = `${length.toLocaleString()}`;
+        }
+
+        // Populate Session Stats
+        if (relationship.last_context_usage) {
+            try {
+                const contextData = typeof relationship.last_context_usage === 'string'
+                    ? JSON.parse(relationship.last_context_usage)
+                    : relationship.last_context_usage;
+
+                const contextUsageDisplay = document.getElementById('context_usage_display');
+                if (contextUsageDisplay && contextData.percentage) {
+                    contextUsageDisplay.textContent = `${contextData.percentage}%`;
+                }
+
+                const tokensRemainingDisplay = document.getElementById('tokens_remaining_display');
+                if (tokensRemainingDisplay && contextData.tokens_remaining) {
+                    tokensRemainingDisplay.textContent = contextData.tokens_remaining.toLocaleString();
+                }
+
+                const relationshipUpdatedDisplay = document.getElementById('relationship_updated_display');
+                if (relationshipUpdatedDisplay && contextData.timestamp) {
+                    relationshipUpdatedDisplay.textContent = this.formatDate(contextData.timestamp);
+                }
+            } catch (error) {
+                console.warn('⚠️ Could not parse last_context_usage:', error);
+            }
+        }
+
+        console.log('💭 Relationship tab populated');
+    }
+
+    // Helper: Format date for display
+    formatDate(dateString) {
+        try {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit'
+            });
+        } catch (error) {
+            return dateString;
+        }
+    }
+
+    // Setup edit button handlers for relationship fields
+    setupRelationshipEditHandlers() {
+        const editButtons = document.querySelectorAll('.edit-field-btn');
+
+        editButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                const fieldName = button.dataset.field;
+                const section = button.closest('.relationship-section');
+
+                if (!section || !fieldName) return;
+
+                // Enter edit mode
+                section.classList.add('editing');
+
+                // Hide read-only display
+                const display = section.querySelector('.ai-managed-field');
+                const preContent = section.querySelector(`#${fieldName}_content`);
+
+                if (!display || !preContent) return;
+
+                // Create textarea with current content
+                const textarea = document.createElement('textarea');
+                textarea.className = 'edit-textarea';
+                textarea.value = preContent.textContent || '';
+                textarea.dataset.field = fieldName;
+
+                // Create action buttons
+                const actions = document.createElement('div');
+                actions.className = 'edit-actions';
+
+                const saveBtn = document.createElement('button');
+                saveBtn.className = 'save-edit-btn';
+                saveBtn.textContent = 'Save';
+                saveBtn.onclick = () => this.saveFieldEdit(fieldName, textarea.value, section);
+
+                const cancelBtn = document.createElement('button');
+                cancelBtn.className = 'cancel-edit-btn';
+                cancelBtn.textContent = 'Cancel';
+                cancelBtn.onclick = () => this.cancelFieldEdit(section);
+
+                actions.appendChild(saveBtn);
+                actions.appendChild(cancelBtn);
+
+                // Insert textarea and actions after display
+                display.parentNode.insertBefore(textarea, display.nextSibling);
+                textarea.parentNode.insertBefore(actions, textarea.nextSibling);
+
+                // Focus textarea
+                textarea.focus();
+            });
+        });
+
+        console.log('💭 Relationship edit handlers setup complete');
+    }
+
+    // Save field edit
+    async saveFieldEdit(fieldName, newValue, section) {
+        // Update data structure
+        if (!this.data.relationship) {
+            this.data.relationship = this.getDefaultRelationship();
+        }
+
+        this.data.relationship[fieldName] = newValue;
+
+        // Save to database
+        try {
+            // Save relationship memory to Supabase
+            const saveResult = await this.supabaseStorage.saveRelationshipMemory(
+                this.currentProfileId,
+                this.data.relationship
+            );
+
+            if (saveResult.success) {
+                // Exit edit mode and refresh display
+                this.cancelFieldEdit(section);
+                this.populateRelationshipTab();
+                console.log(`✅ ${fieldName} updated`);
+            } else {
+                throw new Error(saveResult.error || 'Save failed');
+            }
+        } catch (error) {
+            console.error(`❌ Failed to save ${fieldName}:`, error);
+            alert(`Failed to save changes: ${error.message}`);
+        }
+    }
+
+    // Cancel field edit
+    cancelFieldEdit(section) {
+        section.classList.remove('editing');
+
+        // Remove textarea and actions
+        const textarea = section.querySelector('.edit-textarea');
+        const actions = section.querySelector('.edit-actions');
+
+        if (textarea) textarea.remove();
+        if (actions) actions.remove();
+    }
 }
 
 // Make it available globally

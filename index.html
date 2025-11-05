@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="css/contexts.css" />
     <link rel="stylesheet" href="css/conversation-seeds.css" />
     <link rel="stylesheet" href="css/public-profiles.css" />
+    <link rel="stylesheet" href="css/relationship.css" />
     <link rel="stylesheet" href="css/confirmation-modal.css" />
     <link rel="stylesheet" href="css/welcome-modal.css" />
     <link rel="stylesheet" href="css/help-modal.css" />
@@ -805,28 +806,75 @@
         </div>
 
         <div id="relationship-content" class="tab-content">
-          <div class="form-group">
-            <label class="field-label" for="ai_perspective"
-              >AI's Perspective</label
-            >
-            <textarea
-              id="ai_perspective"
-              data-section="relationship"
-              data-field="ai_perspective"
-              placeholder="How the AI sees your collaboration and working relationship"
-            ></textarea>
+          <!-- Section 1: AI's Observations About You -->
+          <div class="relationship-section">
+            <h2>AI's Observations About You</h2>
+            <button class="edit-field-btn" data-field="ai_observations">Edit</button>
+            <div class="ai-managed-field" id="ai_observations_display">
+              <pre id="ai_observations_content"></pre>
+            </div>
+            <div class="field-meta">
+              <span id="ai_observations_updated"></span> •
+              <span id="ai_observations_length"></span> characters
+            </div>
           </div>
 
-          <div class="form-group">
-            <label class="field-label" for="collaboration_notes"
-              >Collaboration Notes</label
-            >
+          <!-- Section 2: Recent Work Together -->
+          <div class="relationship-section">
+            <h2>Recent Work Together</h2>
+            <button class="edit-field-btn" data-field="recent_work">Edit</button>
+            <div class="ai-managed-field" id="recent_work_display">
+              <pre id="recent_work_content"></pre>
+            </div>
+            <div class="field-meta">
+              <span id="recent_work_updated"></span> •
+              <span id="recent_work_length"></span> characters
+            </div>
+          </div>
+
+          <!-- Section 3: Learned Principles -->
+          <div class="relationship-section">
+            <h2>Learned Principles</h2>
+            <button class="edit-field-btn" data-field="learned_principles">Edit</button>
+            <div class="ai-managed-field" id="learned_principles_display">
+              <pre id="learned_principles_content"></pre>
+            </div>
+            <div class="field-meta">
+              <span id="learned_principles_updated"></span> •
+              <span id="learned_principles_length"></span> characters
+            </div>
+          </div>
+
+          <!-- Section 4: Your Collaboration Notes -->
+          <div class="relationship-section">
+            <h2>Your Collaboration Notes (Optional)</h2>
+            <p class="field-description">Your personal notes about working with AI - not managed by parser</p>
             <textarea
               id="collaboration_notes"
               data-section="relationship"
               data-field="collaboration_notes"
-              placeholder="Notes on working styles, preferences, and effective patterns"
+              placeholder="Your thoughts about the collaboration, preferences, or anything you want to remember..."
+              rows="8"
             ></textarea>
+          </div>
+
+          <!-- Section 5: Last Session Stats -->
+          <div class="session-stats">
+            <h3>Last Session Stats</h3>
+            <div class="stats-grid">
+              <div class="stat-item">
+                <span class="stat-label">Context Usage:</span>
+                <span class="stat-value" id="context_usage_display">--</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Tokens Remaining:</span>
+                <span class="stat-value" id="tokens_remaining_display">--</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Updated:</span>
+                <span class="stat-value" id="relationship_updated_display">--</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

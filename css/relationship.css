@@ -1,0 +1,244 @@
+/* Relationship Tab - AI-Managed Field Styling */
+
+/* Relationship Section Container */
+.relationship-section {
+  margin-bottom: var(--space-8);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  background: var(--bg-surface);
+  position: relative;
+}
+
+.relationship-section h2 {
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--space-4);
+  display: inline-block;
+  color: var(--text-primary);
+}
+
+/* Edit Button */
+.edit-field-btn {
+  float: right;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all 0.2s ease;
+}
+
+.edit-field-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* AI-Managed Field Display */
+.ai-managed-field {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-bottom: var(--space-3);
+  min-height: 100px;
+}
+
+.ai-managed-field pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.ai-managed-field:empty::before,
+.ai-managed-field pre:empty::before {
+  content: "No data yet - this field will be populated by AI through [!wrap] responses";
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Field Metadata */
+.field-meta {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Field Description */
+.field-description {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-3);
+  font-style: italic;
+}
+
+/* Collaboration Notes Textarea */
+#collaboration_notes {
+  width: 100%;
+  min-height: 150px;
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+#collaboration_notes:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.1);
+}
+
+/* Session Stats */
+.session-stats {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.session-stats h3 {
+  font-size: var(--font-size-md);
+  margin-bottom: var(--space-4);
+  color: var(--text-primary);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-bold);
+  color: var(--text-primary);
+}
+
+/* Edit Mode (when user clicks Edit button) */
+.relationship-section.editing .ai-managed-field {
+  display: none;
+}
+
+.relationship-section.editing .edit-textarea {
+  display: block;
+  width: 100%;
+  min-height: 150px;
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+.relationship-section .edit-textarea {
+  display: none;
+}
+
+.edit-actions {
+  display: none;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.relationship-section.editing .edit-actions {
+  display: flex;
+}
+
+.edit-actions button {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.save-edit-btn {
+  background: var(--color-success);
+  color: white;
+  border: none;
+}
+
+.save-edit-btn:hover {
+  background: var(--color-success-dark);
+}
+
+.cancel-edit-btn {
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.cancel-edit-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+  .relationship-section {
+    padding: var(--space-4);
+  }
+
+  .relationship-section h2 {
+    font-size: var(--font-size-md);
+    display: block;
+    margin-bottom: var(--space-3);
+  }
+
+  .edit-field-btn {
+    float: none;
+    display: block;
+    width: 100%;
+    margin-top: var(--space-2);
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-managed-field {
+    min-height: 80px;
+  }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  .ai-managed-field {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .session-stats {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+}

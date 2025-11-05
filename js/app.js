@@ -201,6 +201,9 @@ class App {
         // Set up auto-save
         this.setupAutoSave();
 
+        // NEW (Session 22K.1): Set up relationship field edit handlers
+        this.storage.setupRelationshipEditHandlers();
+
         // Initialize mobile navigation active state
         this.initializeMobileNav();
 
@@ -262,6 +265,11 @@ class App {
         // SESSION 22D.10: Refresh energy timestamp after cloud data loads
         this.updateEnergyTimestamp();
         this.updateEnergyHistorySummary();
+
+        // NEW (Session 22K.1): Populate relationship tab after data loads
+        if (this.storage.data.relationship) {
+            this.storage.populateRelationshipTab();
+        }
 
         // Reload public profile UI
         if (this.publicProfileUI) {
