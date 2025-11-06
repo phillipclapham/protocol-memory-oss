@@ -3,11 +3,11 @@
 // This file contains all starter templates organized by category
 
 const contextTemplates = {
-  // PROFESSIONAL CATEGORY (4 templates)
+  // WORK & PROJECTS CATEGORY (4 templates)
   'meeting-notes': {
     name: 'Meeting Notes Template',
     type: 'reference',
-    category: 'professional',
+    category: 'work-projects',
     categoryId: null, // Will be populated from database
     icon: '📝',
     content: `Meeting Date: [DATE]
@@ -31,7 +31,7 @@ Next Meeting: [DATE/TIME]`,
   'project-brief': {
     name: 'Project Brief',
     type: 'reference',
-    category: 'professional',
+    category: 'work-projects',
     categoryId: null,
     icon: '📋',
     content: `PROJECT: [NAME]
@@ -63,7 +63,7 @@ RISKS & MITIGATION:
   'audit': {
     name: 'Audit Checklist',
     type: 'command',
-    category: 'professional',
+    category: 'work-projects',
     categoryId: null,
     icon: '✅',
     command_syntax: 'audit',
@@ -89,7 +89,7 @@ Focus on actionable insights over observations.`,
   'review': {
     name: 'Code/Document Review',
     type: 'command',
-    category: 'professional',
+    category: 'work-projects',
     categoryId: null,
     icon: '🔍',
     command_syntax: 'review',
@@ -114,11 +114,11 @@ End with summary of strengths and top 3 improvements.`,
     description: 'Structured approach for thorough reviews'
   },
 
-  // CREATIVE CATEGORY (1 template)
+  // CREATIVE THINKING CATEGORY (2 templates)
   'brainstorm': {
     name: 'Brainstorm Mode',
     type: 'command',
-    category: 'creative',
+    category: 'creative-thinking',
     categoryId: null,
     icon: '💡',
     command_syntax: 'brainstorm',
@@ -146,11 +146,11 @@ Push beyond obvious solutions into unexpected territory.`,
     description: 'Structured creative ideation for breakthrough thinking'
   },
 
-  // TECHNICAL CATEGORY (1 template)
+  // PROBLEM SOLVING CATEGORY (4 templates)
   'debug': {
     name: 'Debug Protocol',
     type: 'command',
-    category: 'technical',
+    category: 'problem-solving',
     categoryId: null,
     icon: '🐛',
     command_syntax: 'debug',
@@ -187,11 +187,10 @@ Document findings for future reference.`,
     description: 'Systematic approach to finding and fixing bugs'
   },
 
-  // COGNITIVE CATEGORY (4 templates)
   'learn-fast': {
     name: 'Accelerated Learning',
     type: 'command',
-    category: 'cognitive',
+    category: 'problem-solving',
     categoryId: null,
     icon: '🚀',
     command_syntax: 'learn-fast',
@@ -240,7 +239,7 @@ Target: Basic proficiency in 20 hours of deliberate practice.`,
   'creative': {
     name: 'Creative Thinking',
     type: 'command',
-    category: 'cognitive',
+    category: 'creative-thinking',
     categoryId: null,
     icon: '💡',
     command_syntax: 'creative',
@@ -293,7 +292,7 @@ This teaches user when creative thinking is valuable.
   'deeper': {
     name: 'Deep Analysis',
     type: 'command',
-    category: 'cognitive',
+    category: 'problem-solving',
     categoryId: null,
     icon: '🔬',
     command_syntax: 'deeper',
@@ -350,7 +349,7 @@ This teaches user when deep analysis is valuable.
   'breakthrough': {
     name: 'Breakthrough Innovation',
     type: 'command',
-    category: 'cognitive',
+    category: 'problem-solving',
     categoryId: null,
     icon: '⚡',
     command_syntax: 'breakthrough',
