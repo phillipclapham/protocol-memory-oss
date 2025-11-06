@@ -1227,10 +1227,10 @@ class ContextUI {
                     <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</button>
                 </div>
                 <div class="modal-body">
-                    <p>Create a free account to access all 19 cognitive templates and start building your AI workspaces.</p>
+                    <p>Create a free account to access all 10 curated templates and start building your AI workspaces.</p>
                     <div class="signup-benefits">
                         <div class="benefit">✓ 1 free profile with unlimited contexts</div>
-                        <div class="benefit">✓ All 19 starter templates included</div>
+                        <div class="benefit">✓ All 10 starter templates included</div>
                         <div class="benefit">✓ Full context creation & management</div>
                         <div class="benefit">✓ Cloud sync across devices</div>
                     </div>
@@ -1262,7 +1262,7 @@ class ContextUI {
                     <p>You need to be signed in to create custom contexts. Sign in to unlock:</p>
                     <div class="signup-benefits">
                         <div class="benefit">✓ Create unlimited custom contexts</div>
-                        <div class="benefit">✓ Access 19 starter templates</div>
+                        <div class="benefit">✓ Access 10 starter templates</div>
                         <div class="benefit">✓ Organize contexts by profile</div>
                         <div class="benefit">✓ Sync across all your devices</div>
                     </div>
