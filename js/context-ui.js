@@ -45,11 +45,9 @@ class ContextUI {
         // Initialize with fallback categories - NEVER empty
         this.categories = [
             { id: null, slug: 'uncategorized', name: 'Uncategorized', icon: '' },
-            { id: 'prof-uuid', slug: 'professional', name: 'Professional', icon: '💼' },
-            { id: 'crea-uuid', slug: 'creative', name: 'Creative', icon: '🎨' },
-            { id: 'tech-uuid', slug: 'technical', name: 'Technical', icon: '⚙️' },
-            { id: 'pers-uuid', slug: 'personal', name: 'Personal', icon: '👤' },
-            { id: 'cogn-uuid', slug: 'cognitive', name: 'Cognitive', icon: '🧠' }
+            { id: 'work-uuid', slug: 'work-projects', name: 'Work & Projects', icon: '💼' },
+            { id: 'prob-uuid', slug: 'problem-solving', name: 'Problem Solving', icon: '🧩' },
+            { id: 'crea-uuid', slug: 'creative-thinking', name: 'Creative Thinking', icon: '💡' }
         ];
 
         // Set up event delegation for buttons (works even when tab is hidden)
@@ -424,12 +422,10 @@ class ContextUI {
 
         // Define categories with their display properties
         const categories = [
-            { id: 'professional', name: 'Professional', icon: '💼', order: 1 },
-            { id: 'creative', name: 'Creative', icon: '🎨', order: 2 },
-            { id: 'technical', name: 'Technical', icon: '⚙️', order: 3 },
-            { id: 'personal', name: 'Personal', icon: '👤', order: 4 },
-            { id: 'cognitive', name: 'Cognitive', icon: '🧠', order: 5 },
-            { id: 'uncategorized', name: 'Uncategorized', icon: '📦', order: 6 }
+            { id: 'work-projects', name: 'Work & Projects', icon: '💼', order: 1 },
+            { id: 'problem-solving', name: 'Problem Solving', icon: '🧩', order: 2 },
+            { id: 'creative-thinking', name: 'Creative Thinking', icon: '💡', order: 3 },
+            { id: 'uncategorized', name: 'Uncategorized', icon: '📦', order: 4 }
         ];
 
         // Group contexts by category
@@ -724,11 +720,9 @@ class ContextUI {
     getCategoryName(categoryId) {
         // Map category IDs to names - this could be improved by storing categories
         const categoryMap = {
-            'professional': 'Professional',
-            'creative': 'Creative',
-            'technical': 'Technical',
-            'personal': 'Personal',
-            'cognitive': 'Cognitive'
+            'work-projects': 'Work & Projects',
+            'problem-solving': 'Problem Solving',
+            'creative-thinking': 'Creative Thinking'
         };
 
         // If categoryId is a UUID, we need to look it up from loaded categories
@@ -1069,7 +1063,7 @@ class ContextUI {
             return;
         }
 
-        const categories = ['professional', 'creative', 'technical', 'personal', 'cognitive'];
+        const categories = ['work-projects', 'problem-solving', 'creative-thinking'];
 
         categories.forEach(category => {
             const container = document.getElementById(`${category}-templates`);
