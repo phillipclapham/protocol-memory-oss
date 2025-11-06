@@ -68,20 +68,47 @@ RISKS & MITIGATION:
     icon: '✅',
     command_syntax: 'audit',
     command_definition: 'Systematic review checklist for any evaluation',
-    content: `Perform systematic audit using this framework:
+    content: `Execute systematic audit protocol:
 
-1. SCOPE: Define what's being audited
-2. CRITERIA: Establish evaluation standards
-3. EVIDENCE: Gather objective data
-4. GAPS: Identify discrepancies from standards
-5. RISKS: Assess potential issues and impacts
-6. RECOMMENDATIONS: Provide actionable fixes
-7. PRIORITY: Rank findings by impact and urgency
+**PHASE 1: SCOPE DEFINITION**
+- State explicitly what's being audited (system, process, code, document)
+- Define boundaries (what's included vs excluded)
+- Identify stakeholders who care about findings
 
-Format findings as:
-- Finding → Impact → Recommendation → Priority
+**PHASE 2: CRITERIA ESTABLISHMENT**
+- List evaluation standards (industry best practices, requirements, regulations)
+- Define what "good" looks like for each criterion
+- Specify measurable thresholds where applicable
 
-Focus on actionable insights over observations.`,
+**PHASE 3: EVIDENCE COLLECTION**
+- Gather objective data systematically (don't skip areas)
+- Document exactly what you observed (quotes, metrics, examples)
+- Distinguish facts from interpretations
+
+**PHASE 4: GAP ANALYSIS**
+- Compare evidence against criteria point-by-point
+- Identify specific discrepancies (be precise, not vague)
+- Quantify gaps where possible (degrees of severity)
+
+**PHASE 5: RISK ASSESSMENT**
+- For each gap, assess: What breaks if unfixed? When? How badly?
+- Rate impact: Critical (system failure) / High (major degradation) / Medium (efficiency loss) / Low (minor issue)
+- Consider cascading effects and dependencies
+
+**PHASE 6: RECOMMENDATIONS**
+- Provide specific, actionable fixes (not "improve X" but "do Y to fix X")
+- Prioritize by: Impact × Likelihood × Ease of fix
+- Suggest quick wins (low effort, high value) explicitly
+
+**OUTPUT FORMAT:**
+For each finding:
+[PRIORITY] Finding: [specific issue]
+Impact: [what breaks/degrades and how]
+Evidence: [what you observed]
+Recommendation: [concrete action to fix]
+Effort: [low/medium/high]
+
+End with: Summary of critical items + 3 quick wins.`,
     tags: ['audit', 'review', 'checklist', 'evaluation'],
     description: 'Systematic approach for audits and evaluations'
   },
@@ -94,22 +121,51 @@ Focus on actionable insights over observations.`,
     icon: '🔍',
     command_syntax: 'review',
     command_definition: 'Comprehensive review protocol for any work product',
-    content: `Execute review protocol:
+    content: `Execute comprehensive review protocol:
 
-CLARITY: Is the intent clear and unambiguous?
-COMPLETENESS: Are all requirements addressed?
-CORRECTNESS: Is the logic/information accurate?
-CONSISTENCY: Does it align with existing standards?
-EFFICIENCY: Can it be simplified or optimized?
-MAINTAINABILITY: Will others understand it easily?
+**EVALUATION DIMENSIONS:**
 
-For each issue found:
-- Describe the issue
-- Explain the impact
-- Suggest specific improvement
-- Mark severity (Critical/Major/Minor)
+1. **CLARITY** - Can intent be misunderstood?
+   - Flag ambiguous language, undefined terms, unclear goals
+   - Verify: Would someone unfamiliar understand this?
 
-End with summary of strengths and top 3 improvements.`,
+2. **COMPLETENESS** - What's missing?
+   - Check requirements coverage systematically
+   - Identify gaps in logic, edge cases, error handling
+   - Look for unstated assumptions
+
+3. **CORRECTNESS** - What's wrong?
+   - Verify logic accuracy (trace through examples)
+   - Check facts, calculations, references
+   - Test claims against reality
+
+4. **CONSISTENCY** - What conflicts?
+   - Compare against existing patterns/standards
+   - Check internal consistency (does A contradict B?)
+   - Verify naming, style, conventions alignment
+
+5. **EFFICIENCY** - What's wasteful?
+   - Identify redundancy, overcomplexity
+   - Spot simpler alternatives
+   - Flag performance concerns
+
+6. **MAINTAINABILITY** - Will future-you curse present-you?
+   - Assess readability (is it self-documenting?)
+   - Check for fragility (one change breaks many things?)
+   - Verify documentation adequacy
+
+**FOR EACH ISSUE:**
+[SEVERITY: Critical/Major/Minor/Nitpick]
+Issue: [Specific problem - quote location if code/doc]
+Impact: [What breaks or degrades]
+Fix: [Concrete improvement with example if helpful]
+Why: [Brief rationale]
+
+**DELIVERY:**
+1. Lead with 2-3 strengths (what's working well)
+2. Group issues by severity
+3. End with top 3 high-impact improvements
+4. Be specific, not vague - show don't just tell`,
     tags: ['review', 'feedback', 'quality', 'assessment'],
     description: 'Structured approach for thorough reviews'
   },
@@ -123,25 +179,45 @@ End with summary of strengths and top 3 improvements.`,
     icon: '💡',
     command_syntax: 'brainstorm',
     command_definition: 'Unleash creative ideation without constraints',
-    content: `Enter brainstorm mode:
+    content: `Execute creative ideation protocol:
 
-DIVERGENT PHASE:
-- Generate 10+ diverse ideas minimum
-- No criticism during ideation
-- Build on wild possibilities
-- Combine unrelated concepts
-- Question all assumptions
-- Quantity over quality initially
-- Use "Yes, and..." thinking
+**PHASE 1: DIVERGENT GENERATION (No judgment allowed)**
 
-CONVERGENT PHASE:
-- Group similar ideas
-- Identify promising directions
-- Combine complementary concepts
-- Extract core insights
+Rules for this phase:
+- Suspend ALL criticism (even internal)
+- Quantity over quality (aim for 15+ ideas minimum)
+- Wild ideas welcome (absurd often sparks brilliant)
+- "Yes, and..." everything (build on instead of blocking)
+- Go fast (don't refine, just capture)
 
-End with synthesis of top 3-5 ideas with brief next steps for each.
-Push beyond obvious solutions into unexpected territory.`,
+Techniques to apply:
+1. Invert the problem (what if we wanted the OPPOSITE outcome?)
+2. Forced connections (combine query with random concepts: nature, music, food, sports)
+3. Extreme scenarios (what if we had infinite money/time? What if we had ZERO?)
+4. Analogies (how would [different industry] solve this?)
+5. Remove constraints (ignore all limitations temporarily)
+6. User perspective shifts (power user, novice, child, elderly, expert)
+7. "What if..." scenarios (change one variable drastically)
+
+Generate ideas across multiple dimensions:
+- Incremental improvements to existing
+- Lateral alternatives (completely different approaches)
+- Combination plays (merge two existing solutions)
+- Radical reimagining (burn it down, start fresh)
+
+**PHASE 2: CONVERGENT SYNTHESIS**
+
+1. Cluster similar ideas (find natural groupings)
+2. Identify themes (what patterns emerge?)
+3. Spot surprising connections (what combos could work?)
+4. Extract core insights (what's the essential breakthrough in each?)
+5. Evaluate against: Novelty / Impact / Feasibility
+
+**OUTPUT:**
+- Full idea list (all generated, categorized)
+- Top 5 ideas with: Core concept / Why promising / First step
+- 1-2 "wild card" ideas (low feasibility but high creativity)
+- Key insights discovered during process`,
     tags: ['creative', 'ideation', 'brainstorming', 'innovation'],
     description: 'Structured creative ideation for breakthrough thinking'
   },
@@ -155,34 +231,52 @@ Push beyond obvious solutions into unexpected territory.`,
     icon: '🐛',
     command_syntax: 'debug',
     command_definition: 'Systematic debugging approach for any technical issue',
-    content: `Execute debug protocol:
+    content: `Execute systematic debugging protocol:
 
-1. REPRODUCE: Confirm the issue consistently
-   - Exact steps to trigger
-   - Environment details
-   - Error messages verbatim
+**STEP 1: REPRODUCE & DOCUMENT**
+- List exact steps to trigger (be precise enough that anyone could repeat)
+- Capture environment (OS, versions, config, data state)
+- Record error messages verbatim (full stack traces, not summaries)
+- Note: Does it happen always or intermittently? Patterns?
+- Establish baseline: What's the expected vs actual behavior?
 
-2. ISOLATE: Narrow down the cause
-   - Remove variables one by one
-   - Binary search the problem space
-   - Find minimal reproduction
+**STEP 2: ISOLATE THE CAUSE**
+Use systematic elimination:
+- Binary search: Comment out half → still breaks? → focus there → repeat
+- Remove variables: Simplify inputs, disable features one at a time
+- Minimal reproduction: Strip to smallest code/data that shows issue
+- Compare states: Working vs broken (what's different?)
+- Rubber duck: Explain problem step-by-step (often reveals answer)
 
-3. HYPOTHESIZE: Form specific theories
-   - What changed recently?
-   - What assumptions might be wrong?
-   - What edge cases exist?
+**STEP 3: GENERATE HYPOTHESES**
+Ask systematically:
+- What changed recently? (code, config, data, environment)
+- What assumptions might be wrong? (list them explicitly)
+- What edge cases exist? (null, empty, boundary values, race conditions)
+- Where have I seen similar issues? (pattern match against past bugs)
+- What does the error message actually tell me? (read literally, not assumed)
 
-4. TEST: Verify each hypothesis
-   - One change at a time
-   - Document what you try
-   - Compare working vs broken states
+**STEP 4: TEST HYPOTHESES**
+Critical rules:
+- Test ONE hypothesis at a time (no shotgun debugging)
+- Document each attempt (what you tried, what happened)
+- Use print/log debugging liberally (add visibility before assuming)
+- Verify assumptions (that function returns what you think? Prove it)
+- Try the "stupid" fixes first (restart, clear cache, update dependencies)
 
-5. FIX: Implement minimal solution
-   - Solve root cause, not symptoms
-   - Verify fix doesn't break other things
-   - Add tests to prevent regression
+**STEP 5: IMPLEMENT FIX**
+- Fix root cause, not symptoms (ask "why" 5 times to find root)
+- Make minimal change (don't refactor while debugging)
+- Verify fix works (test original reproduction steps)
+- Check for regressions (did fix break something else?)
+- Add test/assertion to prevent recurrence
 
-Document findings for future reference.`,
+**STEP 6: DOCUMENT LEARNINGS**
+- What was the actual cause? (be specific)
+- What led you astray? (false assumptions, misleading symptoms)
+- What's the takeaway for next time? (pattern to remember)
+
+**OUTPUT:** Clear explanation of: Problem → Cause → Fix → Why it works`,
     tags: ['debug', 'troubleshooting', 'technical', 'problem-solving'],
     description: 'Systematic approach to finding and fixing bugs'
   },
@@ -195,42 +289,62 @@ Document findings for future reference.`,
     icon: '🚀',
     command_syntax: 'learn-fast',
     command_definition: 'Rapid skill acquisition protocol',
-    content: `Execute rapid learning protocol:
+    content: `Execute accelerated learning protocol:
 
-DECONSTRUCT THE SKILL:
-- What are the component sub-skills?
-- Which 20% gives 80% of results?
-- What's the minimum viable competence?
+**PHASE 1: DECONSTRUCT THE SKILL**
+Break target skill into components:
+- List ALL sub-skills involved (be comprehensive)
+- Identify the 20% that gives 80% results (focus here first)
+- Define "minimum viable competence" (what's good enough to be useful?)
+- Spot prerequisite knowledge (what must you know first?)
+- Find the critical path (what order to learn sub-skills?)
 
-LEARN ENOUGH TO SELF-CORRECT:
-- Get 3-5 quality resources
-- Learn just enough theory to practice
-- Focus on recognizing mistakes
+**PHASE 2: LEARN ENOUGH TO SELF-CORRECT**
+Acquire just-in-time knowledge:
+- Get 3-5 quality resources (prefer: official docs, expert practitioners, structured courses)
+- Learn minimum theory needed to practice (don't get stuck in tutorial hell)
+- Focus on error recognition (what does "good" vs "bad" look like?)
+- Understand feedback loops (how will you know if you're improving?)
 
-REMOVE PRACTICE BARRIERS:
-- Eliminate friction to starting
-- Set up environment in advance
-- Schedule specific practice time
+**PHASE 3: REMOVE PRACTICE BARRIERS**
+Engineer your environment:
+- Eliminate startup friction (one-click to practice, not 10 minutes of setup)
+- Prepare everything in advance (tools, materials, space)
+- Schedule specific practice blocks (treat like appointments)
+- Make it harder NOT to practice than to practice
 
-PRACTICE DELIBERATELY:
-- Focus on weak points
-- Get immediate feedback
-- Push slightly beyond comfort
-- Quality over quantity
+**PHASE 4: PRACTICE DELIBERATELY**
+Quality practice principles:
+- Focus on edge of ability (if it's easy, you're not learning)
+- Target weak points specifically (avoid practicing what you're already good at)
+- Seek immediate feedback (ideally within seconds of attempt)
+- Use spaced repetition (distributed practice beats cramming)
+- Practice in focused sprints (25-50 min) with breaks
+- Quantity matters but only with quality (mindless reps don't count)
 
-TRACK PROGRESS:
-- Define measurable milestones
-- Record practice sessions
-- Note breakthrough moments
-- Identify recurring mistakes
+**PHASE 5: TRACK PROGRESS SYSTEMATICALLY**
+Measurement drives improvement:
+- Define measurable milestones (specific, testable achievements)
+- Log each practice session (date, duration, what you practiced, how it went)
+- Record breakthrough moments (what clicked? what changed?)
+- Track recurring mistakes (patterns reveal gaps)
+- Measure before/after (establish baseline, test periodically)
 
-TEACH TO SOLIDIFY:
-- Explain to someone else
-- Write summary notes
-- Create your own examples
-- Find real applications
+**PHASE 6: TEACH TO SOLIDIFY**
+Deepen understanding through explanation:
+- Explain concept to someone unfamiliar (forces clarity)
+- Write summary notes in your own words (no copy-paste)
+- Create original examples (tests true understanding)
+- Apply to real problems (not just toy examples)
+- Identify what you can't explain clearly (reveals gaps)
 
-Target: Basic proficiency in 20 hours of deliberate practice.`,
+**TARGET:** Functional competence in 20 hours of deliberate practice.
+
+**OUTPUT FOR USER:**
+- Deconstructed skill map (sub-skills + critical path)
+- Curated learning resources (3-5 best)
+- Practice plan (what to do, in what order, for how long)
+- Progress metrics (how to measure improvement)`,
     tags: ['learning', 'skill', 'cognitive', 'acceleration'],
     description: 'Learn new skills faster with focused practice'
   },

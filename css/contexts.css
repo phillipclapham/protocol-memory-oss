@@ -766,7 +766,7 @@
 .template-icon {
     font-size: 32px;
     margin-bottom: 8px;
-    display: block;
+    display: inline-block;
 }
 
 .template-name {
