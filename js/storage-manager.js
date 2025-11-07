@@ -782,6 +782,15 @@ class ProtocolStorageManager {
 
     // SESSION 22D Part 3: Save to Supabase with version checking
     async saveToSupabase(data, currentVersion = null) {
+        console.log('🔍 [DIAGNOSTIC] saveToSupabase() ENTRY - data.relationship:', {
+            ai_observations: data.relationship?.ai_observations?.substring(0, 50),
+            recent_work: data.relationship?.recent_work?.substring(0, 50)
+        });
+        console.log('🔍 [DIAGNOSTIC] saveToSupabase() ENTRY - this.data.relationship:', {
+            ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
+            recent_work: this.data.relationship?.recent_work?.substring(0, 50)
+        });
+
         if (!this.session?.user?.id) {
             throw new Error('No authenticated user');
         }
@@ -804,10 +813,20 @@ class ProtocolStorageManager {
             this.currentProfileId
         );
 
+        console.log('🔍 [DIAGNOSTIC] saveToSupabase() AFTER saveProtocolMemory - this.data.relationship:', {
+            ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
+            recent_work: this.data.relationship?.recent_work?.substring(0, 50)
+        });
+
         if (!result.success) {
             console.error('☁️ Cloud save failed:', result.error);
             return { success: false, error: result.error, code: result.code };
         }
+
+        console.log('🔍 [DIAGNOSTIC] saveToSupabase() EXIT - this.data.relationship:', {
+            ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
+            recent_work: this.data.relationship?.recent_work?.substring(0, 50)
+        });
 
         return { success: true, data: result.data };
     }
