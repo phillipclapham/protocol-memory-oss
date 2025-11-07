@@ -540,6 +540,34 @@ ${customInstructions}
 
 When user requests [!wrap] or natural session boundary appears, create a structured summary using this format.
 
+## ⚠️ CRITICAL: Field Structure
+
+**Each field MUST be at the TOP LEVEL (not nested/indented):**
+- recent_work_compressed: is a SEPARATE top-level field
+- ai_observations_updated: is a SEPARATE top-level field
+- SEEDS_CREATE: is a SEPARATE top-level field
+- PRINCIPLES: is a SEPARATE top-level field
+- Do NOT include field names inside other field content
+- Do NOT indent fields under each other
+- Each field starts at column 0 (no leading spaces)
+
+**WRONG (fields nested inside each other):**
+  recent_work_compressed: |
+    Session 23...
+
+    ai_observations_updated: |  ← WRONG: This is indented/nested!
+      Nov 5: ...
+
+**CORRECT (all fields at top level):**
+  recent_work_compressed: |
+    Session 23...
+
+  ai_observations_updated: |  ← CORRECT: Top-level field (not indented)
+    Nov 5: ...
+
+  SEEDS_CREATE:  ← CORRECT: Top-level field
+  - Item 1
+
 ## Context Maintenance Instructions
 
 When returning [!wrap] response, maintain context efficiently:
