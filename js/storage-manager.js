@@ -360,6 +360,8 @@ class ProtocolStorageManager {
                             throw new Error('No profile_id specified for relationship save');
                         }
 
+                        console.log('🔍 [DIAGNOSTIC] saveRelationshipMemory received:', JSON.stringify(relationshipData, null, 2));
+
                         // Build payload
                         const payload = {
                             profile_id: targetProfileId,
@@ -372,6 +374,7 @@ class ProtocolStorageManager {
                         };
 
                         console.log('💭 Saving relationship memory:', targetProfileId);
+                        console.log('🔍 [DIAGNOSTIC] Payload being sent to DB:', JSON.stringify(payload, null, 2));
 
                         const { data, error } = await self.supabase
                             .from('relationship_memory')
@@ -534,11 +537,14 @@ class ProtocolStorageManager {
     async save() {
         const storageKey = this.getStorageKey();
 
+        console.log('🔍 [DIAGNOSTIC] save() START - this.data.relationship BEFORE overwrite:', !!this.data.relationship);
+        console.log('🔍 [DIAGNOSTIC] save() START - legacyStorage.data.relationship exists?', !!this.legacyStorage.data.relationship);
+
         // Get user's local changes (from forms/cache)
         this.data = this.legacyStorage.data;
         const localVersion = this.data.metadata?.version || null;
 
-        console.log('🔍 [DIAGNOSTIC] save() called - this.data.relationship exists?', !!this.data.relationship);
+        console.log('🔍 [DIAGNOSTIC] save() AFTER overwrite - this.data.relationship exists?', !!this.data.relationship);
         console.log('🔍 [DIAGNOSTIC] save() - relationship data:', this.data.relationship ? Object.keys(this.data.relationship) : 'NO DATA');
 
         // Step 1: Save to cloud first (source of truth)

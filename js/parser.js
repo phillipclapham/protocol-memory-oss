@@ -411,9 +411,12 @@ class ResponseParser {
             storage.data = mergedData;
 
             console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.data.relationship?', !!storage.data.relationship);
+            console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.legacyStorage.data.relationship?', !!storage.legacyStorage?.data?.relationship);
 
             // Update forms with new data
             storage.populateForms();
+
+            console.log('🔍 [DIAGNOSTIC] After populateForms - storage.legacyStorage.data.relationship?', !!storage.legacyStorage?.data?.relationship);
 
             // Save to localStorage
             storage.save();
