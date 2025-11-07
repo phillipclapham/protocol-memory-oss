@@ -1282,6 +1282,12 @@ class ProtocolStorageManager {
         if (textarea) textarea.remove();
         if (actions) actions.remove();
     }
+
+    // Delegate deepMerge to legacyStorage for parser compatibility
+    // SESSION 22K.2 Phase 4B.2: Parser expects storage.deepMerge() method
+    deepMerge(target, source) {
+        return this.legacyStorage.deepMerge(target, source);
+    }
 }
 
 // Make it available globally
