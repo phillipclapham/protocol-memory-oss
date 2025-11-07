@@ -401,16 +401,23 @@ class ResponseParser {
     // Apply updates to Protocol Memory data
     applyUpdates(updates, storage) {
         try {
+            console.log('🔍 [DIAGNOSTIC] Parser applyUpdates() - updates.relationship?', !!updates.relationship);
+            if (updates.relationship) {
+                console.log('🔍 [DIAGNOSTIC] Parser sending relationship data:', JSON.stringify(updates.relationship, null, 2));
+            }
+
             // Use the storage's deep merge method
             const mergedData = storage.deepMerge(storage.data, updates);
             storage.data = mergedData;
-            
+
+            console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.data.relationship?', !!storage.data.relationship);
+
             // Update forms with new data
             storage.populateForms();
-            
+
             // Save to localStorage
             storage.save();
-            
+
             return true;
         } catch (e) {
             console.error('🎭 Update spell misfired:', e);

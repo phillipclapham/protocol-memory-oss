@@ -538,6 +538,9 @@ class ProtocolStorageManager {
         this.data = this.legacyStorage.data;
         const localVersion = this.data.metadata?.version || null;
 
+        console.log('🔍 [DIAGNOSTIC] save() called - this.data.relationship exists?', !!this.data.relationship);
+        console.log('🔍 [DIAGNOSTIC] save() - relationship data:', this.data.relationship ? Object.keys(this.data.relationship) : 'NO DATA');
+
         // Step 1: Save to cloud first (source of truth)
         if (this.session && this.currentProfileId) {
             try {
@@ -546,6 +549,9 @@ class ProtocolStorageManager {
                 // SESSION 22D Part 8: Load FRESH data from cloud before saving
                 const freshCloudData = await this.loadFromSupabase();
                 const cloudVersion = freshCloudData?.metadata?.version || null;
+
+                console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - this.data.relationship still exists?', !!this.data.relationship);
+                console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - freshCloudData has relationship?', !!freshCloudData?.relationship);
 
                 // SESSION 22D Part 8: CONFLICT DETECTION (Optimistic Locking)
                 // Check if our cached data is stale (another device saved while we were offline)
@@ -1061,9 +1067,12 @@ class ProtocolStorageManager {
                 console.log(`⚠️ [DIAGNOSTIC] CONFLICT INCOMING! Cloud is ${versionGap} versions ahead`);
                 console.log(`🔄 Update detected from another device (v${localVersion} → v${cloudVersion})`);
                 console.log('📥 Reloading fresh data... (THIS WILL OVERWRITE LOCAL EDITS!)');
+                console.log('🔍 [DIAGNOSTIC] Before reload - this.data.relationship exists?', !!this.data.relationship);
 
                 // Reload fresh data from cloud
                 await this.load();
+
+                console.log('🔍 [DIAGNOSTIC] After reload - this.data.relationship exists?', !!this.data.relationship);
 
                 // Notify user
                 if (window.ProtocolMemoryApp) {
@@ -1076,6 +1085,7 @@ class ProtocolStorageManager {
                 console.log('✅ [DIAGNOSTIC] Data reloaded and forms repopulated');
             } else {
                 console.log('✓ [DIAGNOSTIC] Versions match, no reload needed');
+                console.log('🔍 [DIAGNOSTIC] Even though no reload - this.data.relationship exists?', !!this.data.relationship);
             }
         } catch (error) {
             console.error('❌ Background polling failed:', error);
@@ -1091,12 +1101,16 @@ class ProtocolStorageManager {
 
     // NEW (Session 22K.1): Populate relationship tab with AI-managed fields
     populateRelationshipTab() {
+        console.log('🔍 [DIAGNOSTIC] populateRelationshipTab() called');
+        console.log('🔍 [DIAGNOSTIC] this.data.relationship exists?', !!this.data.relationship);
+
         if (!this.data.relationship) {
             console.warn('⚠️ No relationship data to populate');
             return;
         }
 
         const relationship = this.data.relationship;
+        console.log('🔍 [DIAGNOSTIC] Relationship data structure:', JSON.stringify(relationship, null, 2));
 
         // Populate AI Observations
         const aiObsContent = document.getElementById('ai_observations_content');
