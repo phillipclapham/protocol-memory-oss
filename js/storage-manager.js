@@ -655,6 +655,9 @@ class ProtocolStorageManager {
         // Call legacy storage populate
         const result = this.legacyStorage.populateForms();
 
+        // SESSION 22K.2 Phase 4B.2: Also populate relationship tab (added in 22K.1)
+        this.populateRelationshipTab();
+
         // Clear flag AFTER populating (synchronous operation, no race condition)
         this._isPopulating = false;
 
