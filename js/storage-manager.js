@@ -539,6 +539,15 @@ class ProtocolStorageManager {
 
         console.log('🔍 [DIAGNOSTIC] save() START - this.data.relationship BEFORE overwrite:', !!this.data.relationship);
         console.log('🔍 [DIAGNOSTIC] save() START - legacyStorage.data.relationship exists?', !!this.legacyStorage.data.relationship);
+        console.log('🔍 [DIAGNOSTIC] save() START - this.data === legacyStorage.data?', this.data === this.legacyStorage.data);
+        console.log('🔍 [DIAGNOSTIC] save() START - this.data.relationship CONTENT:', {
+            ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
+            recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)'
+        });
+        console.log('🔍 [DIAGNOSTIC] save() START - legacyStorage.data.relationship CONTENT:', {
+            ai_observations: this.legacyStorage.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
+            recent_work: this.legacyStorage.data.relationship?.recent_work?.substring(0, 100) || '(empty)'
+        });
 
         // Get user's local changes (from forms/cache)
         this.data = this.legacyStorage.data;
@@ -546,6 +555,10 @@ class ProtocolStorageManager {
 
         console.log('🔍 [DIAGNOSTIC] save() AFTER overwrite - this.data.relationship exists?', !!this.data.relationship);
         console.log('🔍 [DIAGNOSTIC] save() - relationship data:', this.data.relationship ? Object.keys(this.data.relationship) : 'NO DATA');
+        console.log('🔍 [DIAGNOSTIC] save() AFTER overwrite - this.data.relationship CONTENT:', {
+            ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
+            recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)'
+        });
 
         // Step 1: Save to cloud first (source of truth)
         if (this.session && this.currentProfileId) {
@@ -558,6 +571,11 @@ class ProtocolStorageManager {
 
                 console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - this.data.relationship still exists?', !!this.data.relationship);
                 console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - freshCloudData has relationship?', !!freshCloudData?.relationship);
+                console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - this.data.relationship CONTENT:', {
+                    ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
+                    recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)',
+                    learned_principles: this.data.relationship?.learned_principles?.substring(0, 100) || '(empty)'
+                });
 
                 // SESSION 22D Part 8: CONFLICT DETECTION (Optimistic Locking)
                 // Check if our cached data is stale (another device saved while we were offline)
@@ -580,6 +598,11 @@ class ProtocolStorageManager {
                 }
 
                 // No conflict - safe to save our changes
+                console.log('🔍 [DIAGNOSTIC] RIGHT BEFORE saveToSupabase() call - this.data.relationship CONTENT:', {
+                    ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
+                    recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)',
+                    learned_principles: this.data.relationship?.learned_principles?.substring(0, 100) || '(empty)'
+                });
                 const cloudResult = await this.saveToSupabase(this.data, cloudVersion);
 
                 if (cloudResult.success) {
