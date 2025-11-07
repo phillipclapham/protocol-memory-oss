@@ -410,6 +410,11 @@ class ResponseParser {
             const mergedData = storage.deepMerge(storage.data, updates);
             storage.data = mergedData;
 
+            // CRITICAL: Keep legacyStorage.data in sync (Bug #3 fix - Nov 7, 2025)
+            // Parser creates new object via deepMerge. If we don't update legacyStorage.data,
+            // then save() will overwrite this.data with stale legacyStorage.data and lose all updates!
+            storage.legacyStorage.data = mergedData;
+
             console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.data.relationship?', !!storage.data.relationship);
             console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.legacyStorage.data.relationship?', !!storage.legacyStorage?.data?.relationship);
 
