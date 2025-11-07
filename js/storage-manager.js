@@ -594,7 +594,20 @@ class ProtocolStorageManager {
                     }
 
                     // Step 2: Update cache after successful cloud save
+                    console.log('🔍 [DIAGNOSTIC] BEFORE legacyStorage.save() - this.data.relationship content:', {
+                        ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
+                        recent_work: this.data.relationship?.recent_work?.substring(0, 50),
+                        learned_principles: this.data.relationship?.learned_principles?.substring(0, 50)
+                    });
+
                     const localSuccess = this.legacyStorage.save(storageKey);
+
+                    console.log('🔍 [DIAGNOSTIC] AFTER legacyStorage.save() - this.data.relationship content:', {
+                        ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
+                        recent_work: this.data.relationship?.recent_work?.substring(0, 50),
+                        learned_principles: this.data.relationship?.learned_principles?.substring(0, 50)
+                    });
+
                     if (localSuccess) {
                         console.log(`💾 Cache updated for ${storageKey}`);
                     } else {
@@ -602,6 +615,8 @@ class ProtocolStorageManager {
                     }
 
                     // NEW (Session 22J.1): Save relationship memory (non-fatal if fails)
+                    console.log('🔍 [DIAGNOSTIC] RIGHT BEFORE saveRelationshipMemory - this.data.relationship:', JSON.stringify(this.data.relationship, null, 2));
+
                     if (this.data.relationship && Object.keys(this.data.relationship).length > 0) {
                         try {
                             const relationshipResult = await this.supabaseStorage.saveRelationshipMemory(
