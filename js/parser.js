@@ -14,21 +14,23 @@ class ResponseParser {
         // Tier 1: Check for structured [!wrap] blocks first
         const wrapMatch = response.match(/\[!wrap\]([\s\S]*?)\[\/wrap\]/i);
         if (wrapMatch) {
-            console.log('🎯 Found [!wrap] block, parsing structured content');
-            return this.parseWrapBlock(wrapMatch[1]);
-        }
-
-        // Check for [!observation] blocks
-        const obsMatch = response.match(/\[!observation\]([\s\S]*?)\[\/observation\]/i);
-        if (obsMatch) {
-            console.log('👁️ Found [!observation] block');
-            return this.parseObservation(obsMatch[1]);
+            console.log('🎯 Parser Tier 1: [!wrap] block detected');
+            const result = this.parseWrapBlock(wrapMatch[1]);
+            console.log('📊 Extracted:', {
+                relationship_fields: Object.keys(result.relationship || {}).length,
+                base_fields: Object.keys(result.base || {}).length
+            });
+            return result;
         }
 
         // Tier 2: Try fuzzy parsing for any response
         const fuzzyResult = this.parseFuzzy(response);
         if (fuzzyResult && Object.keys(fuzzyResult).length > 0) {
-            console.log('🎲 Using fuzzy parser, found some updates');
+            console.log('🎲 Parser Tier 2: Fuzzy extraction');
+            console.log('📊 Extracted:', {
+                relationship_fields: Object.keys(fuzzyResult.relationship || {}).length,
+                base_fields: Object.keys(fuzzyResult.base || {}).length
+            });
             return fuzzyResult;
         }
 
@@ -238,15 +240,39 @@ class ResponseParser {
 
     // Helper: Extract multiline field (for recent_work_compressed, ai_observations_updated)
     extractMultilineField(content, fieldName) {
-        // Match: field_name: |\n  content\n  content
-        // or: field_name:\n  content\n  content
-        // Use [ \t]* (spaces/tabs only) after | to avoid consuming newlines
+        // Known field names that should terminate extraction
+        const knownFields = [
+            'SESSION_SUMMARY', 'DECISIONS', 'ENERGY_STATE', 'COMMANDS_USED',
+            'NEXT_ACTIONS', 'BLOCKERS', 'OBSERVATIONS',
+            'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
+            'CONTEXT_STATUS', 'SEEDS_CREATE'
+        ].join('|');
+
+        // Allow whitespace after newline (handles indented field names)
+        // Stop at known field names or [/wrap] or end of string
         const regex = new RegExp(
-            `${fieldName}:\\s*\\|?[ \\t]*([\\s\\S]*?)(?=\\n[A-Z_]+:|\\[/wrap\\]|$)`,
+            `${fieldName}:\\s*\\|?[ \\t]*([\\s\\S]*?)(?=\\n[ \\t]*(?:${knownFields}):|\\[/wrap\\]|$)`,
             'i'
         );
         const match = content.match(regex);
-        return match ? match[1].trim() : null;
+
+        if (!match) return null;
+
+        let extracted = match[1].trim();
+
+        // Safety net: Check if extracted content contains other field names
+        const fieldNamePattern = new RegExp(`\\b(?:${knownFields}):\\s*`, 'i');
+        if (fieldNamePattern.test(extracted)) {
+            console.warn(`⚠️ Field "${fieldName}" contains nested field names - auto-truncating`);
+            // Truncate at first nested field
+            const truncateMatch = extracted.match(new RegExp(`([\\s\\S]*?)\\n[ \\t]*(?:${knownFields}):`, 'i'));
+            if (truncateMatch) {
+                extracted = truncateMatch[1].trim();
+                console.log(`🔧 Truncated "${fieldName}" at nested field, kept ${extracted.length} chars`);
+            }
+        }
+
+        return extracted;
     }
 
     // Helper: Extract single-line field (for PRINCIPLES, etc.)
@@ -257,26 +283,6 @@ class ResponseParser {
         );
         const match = content.match(regex);
         return match ? match[1].trim() : null;
-    }
-
-    // Parse [!observation] blocks
-    parseObservation(content) {
-        const updates = {
-            base: {
-                relationship: {}
-            }
-        };
-
-        const observationText = content.trim();
-        if (observationText) {
-            const currentPerspective = window.ProtocolMemoryApp?.storage?.data?.base?.relationship?.ai_perspective || '';
-            const timestamp = new Date().toISOString().split('T')[0];
-            updates.base.relationship.ai_perspective = currentPerspective ?
-                currentPerspective + '\n\n' + timestamp + ': ' + observationText :
-                timestamp + ': ' + observationText;
-        }
-
-        return updates;
     }
 
     // Fuzzy parser for unstructured responses
@@ -371,12 +377,99 @@ class ResponseParser {
                 timestamp + ' (auto-parsed):\n- ' + newDecisions;
         }
 
+        // Fuzzy relationship field extraction (for when [!wrap] not used)
+
+        // Pattern 1: AI Observations (informal)
+        const obsPatterns = [
+            /I (?:noticed|observed|see|note) (?:that )?you\s+(.{20,200})/gi,
+            /(?:observation|pattern|tendency):\s*(.{20,200})/gi,
+            /you (?:prefer|tend to|typically|usually|seem to|appear to)\s+(.{20,200})/gi,
+        ];
+
+        const observations = [];
+        for (const pattern of obsPatterns) {
+            const matches = [...response.matchAll(pattern)];
+            for (const match of matches) {
+                const obs = match[1].trim();
+                // Clean up: stop at sentence boundaries, filter noise
+                const cleanObs = obs.split(/[.!?]\s/)[0];
+                if (cleanObs.length > 20 && !observations.includes(cleanObs)) {
+                    observations.push(cleanObs);
+                }
+            }
+        }
+
+        if (observations.length > 0) {
+            const timestamp = new Date().toISOString().split('T')[0];
+            const existing = window.ProtocolMemoryApp?.storage?.data?.relationship?.ai_observations || '';
+            if (!updates.relationship) updates.relationship = {};
+            updates.relationship.ai_observations = existing
+                ? existing + '\n\n' + timestamp + ' (fuzzy):\n' + observations.join('\n')
+                : timestamp + ' (fuzzy):\n' + observations.join('\n');
+        }
+
+        // Pattern 2: Recent Work (session summaries)
+        const workPatterns = [
+            /(?:session|today|this conversation|we worked on)\s+(.{30,300})/gi,
+            /(?:recent work|what we did):\s*(.{30,300})/gi,
+            /(?:completed|finished|worked on|built|fixed|implemented)\s+(.{30,300})/gi,
+        ];
+
+        const workItems = [];
+        for (const pattern of workPatterns) {
+            const matches = [...response.matchAll(pattern)];
+            for (const match of matches) {
+                const work = match[1].trim();
+                const cleanWork = work.split(/[.!?]\s/)[0];
+                if (cleanWork.length > 30 && !workItems.includes(cleanWork)) {
+                    workItems.push(cleanWork);
+                }
+            }
+        }
+
+        if (workItems.length > 0) {
+            const timestamp = new Date().toISOString().split('T')[0];
+            if (!updates.relationship) updates.relationship = {};
+            updates.relationship.recent_work = timestamp + ' (fuzzy):\n' + workItems.join('\n');
+        }
+
+        // Pattern 3: Learned Principles (insights)
+        const principlePatterns = [
+            /(?:learned|key insight|takeaway|principle):\s*(.{20,200})/gi,
+            /(?:important|critical|worth noting|remember):\s*(.{20,200})/gi,
+        ];
+
+        const principles = [];
+        for (const pattern of principlePatterns) {
+            const matches = [...response.matchAll(pattern)];
+            for (const match of matches) {
+                const principle = match[1].trim();
+                const cleanPrinciple = principle.split(/[.!?]\s/)[0];
+                if (cleanPrinciple.length > 20 && !principles.includes(cleanPrinciple)) {
+                    principles.push(cleanPrinciple);
+                }
+            }
+        }
+
+        if (principles.length > 0) {
+            const timestamp = new Date().toISOString().split('T')[0];
+            const existing = window.ProtocolMemoryApp?.storage?.data?.relationship?.learned_principles || '';
+            if (!updates.relationship) updates.relationship = {};
+            updates.relationship.learned_principles = existing
+                ? existing + '\n\n' + timestamp + ' (fuzzy):\n' + principles.join('\n')
+                : timestamp + ' (fuzzy):\n' + principles.join('\n');
+        }
+
         // Only return updates if we found something
-        if (foundEnergy || foundActions.length > 0 || foundDecisions.length > 0) {
+        const hasRelationship = observations.length > 0 || workItems.length > 0 || principles.length > 0;
+        if (foundEnergy || foundActions.length > 0 || foundDecisions.length > 0 || hasRelationship) {
             console.log('🎲 Fuzzy parser found:', {
                 energy: foundEnergy,
                 actions: foundActions.length,
-                decisions: foundDecisions.length
+                decisions: foundDecisions.length,
+                observations: observations.length,
+                work: workItems.length,
+                principles: principles.length
             });
             return updates;
         }
