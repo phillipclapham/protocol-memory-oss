@@ -213,16 +213,15 @@ class ResponseParser {
             updates.relationship.ai_observations = aiObsMatch.trim();
         }
 
-        // Extract PRINCIPLES (APPENDS to relationship.learned_principles with date)
+        // Extract PRINCIPLES (REPLACES relationship.learned_principles)
+        // Architecture: REPLACE not APPEND for idempotency
+        // - Consistent with ai_observations_updated (also REPLACE)
+        // - Parsing same response twice produces same result (no duplicates)
+        // - User controls what persists by including it in [!wrap] content
         const principlesMatch = this.extractField(content, 'PRINCIPLES');
-        if (principlesMatch !== null) {  // Check !== null to handle empty strings
+        if (principlesMatch !== null && principlesMatch.trim()) {
             const date = new Date().toISOString().split('T')[0];
-            const existing = window.ProtocolMemoryApp?.storage?.data?.relationship?.learned_principles || '';
-            // Only append if there's actual content
-            if (principlesMatch.trim()) {
-                updates.relationship.learned_principles =
-                    existing + (existing ? '\n\n' : '') + `[${date}]\n${principlesMatch}`;
-            }
+            updates.relationship.learned_principles = `[${date}]\n${principlesMatch}`;
         }
 
         // Extract CONTEXT_STATUS (store as JSON metadata)
@@ -276,13 +275,16 @@ class ResponseParser {
     }
 
     // Helper: Extract single-line field (for PRINCIPLES, etc.)
+    // Architecture: Uses same robust extraction as multiline fields
+    // The only difference is YAML pipe syntax, which extractMultilineField handles via optional \\|?
     extractField(content, fieldName) {
-        const regex = new RegExp(
-            `${fieldName}:\\s*(.+?)(?=\\n[A-Z_]+:|\\[/wrap\\]|$)`,
-            's'
-        );
-        const match = content.match(regex);
-        return match ? match[1].trim() : null;
+        // Single-line and multiline extraction have identical requirements:
+        // - Handle indented field names
+        // - Stop at known field boundaries
+        // - Validate no nesting
+        // - Truncate if needed
+        // Therefore: one method, not two
+        return this.extractMultilineField(content, fieldName);
     }
 
     // Fuzzy parser for unstructured responses

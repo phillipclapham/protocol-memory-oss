@@ -612,6 +612,14 @@ Built by Adaptive Human | adapthuman.com`);
 
             // Debounced save on input for text fields
             if (input.type === 'text' || input.tagName === 'TEXTAREA') {
+                // ARCHITECTURE: Exclude ai-response from auto-save
+                // ai-response is parser INPUT, not a data field
+                // Auto-saving it creates race condition with parseResponse()
+                // Parse flow: user pastes → clicks Parse → parseAndApply() → atomic save
+                if (input.id === 'ai-response') {
+                    return; // Skip auto-save for parser input field
+                }
+
                 let timeout;
                 input.addEventListener('input', () => {
                     // SEEDS SYNC BUG FIX: Skip if populating forms programmatically
