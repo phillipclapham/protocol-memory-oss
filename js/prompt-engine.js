@@ -603,7 +603,20 @@ ai_observations_updated: |
   [Date-stamped observations, most recent first, redundancy merged]
 
 SEEDS_CREATE:
-- [Action items with optional priority: low|medium|high]
+- [Task description (priority: low|medium|high, type: action|question|thought, energy: l|m|h)]
+
+All metadata optional. Examples:
+- Fix authentication bug (priority: high, type: action, energy: m)
+- Research OAuth patterns (type: question)
+- Document findings (priority: low)
+- Test edge cases
+
+Defaults: priority=medium, type=action, energy=null
+
+Type definitions:
+- action: Tasks to complete, things to fix, validations to run
+- question: Research, exploration, investigation
+- thought: Observations, reflections, things to consider
 
 ENERGY_STATE: l/m/h
 
@@ -628,8 +641,8 @@ ai_observations_updated: |
   Nov 2: Direct communication, technical depth, catches edge cases
 
 SEEDS_CREATE:
-- Test full continuity cycle with Claude.ai (priority: high, type: validation)
-- Update help modal with new [!wrap] format (priority: medium, type: documentation)
+- Test full continuity cycle with Claude.ai (priority: high, type: action)
+- Update help modal with new [!wrap] format (priority: medium, type: action)
 
 ENERGY_STATE: m
 
