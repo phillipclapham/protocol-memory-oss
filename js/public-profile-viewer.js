@@ -379,12 +379,11 @@ class PublicProfileViewer {
         // Priority badge helper
         const getPriorityBadge = (priority) => {
             const badges = {
-                'urgent': '<span class="priority-badge urgent">Urgent</span>',
                 'high': '<span class="priority-badge high">High</span>',
-                'normal': '<span class="priority-badge normal">Normal</span>',
+                'medium': '<span class="priority-badge medium">Medium</span>',
                 'low': '<span class="priority-badge low">Low</span>'
             };
-            return badges[priority] || badges['normal'];
+            return badges[priority] || badges['medium'];
         };
 
         // Status badge helper

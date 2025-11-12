@@ -628,17 +628,12 @@ body {
   white-space: nowrap;
 }
 
-.priority-badge.urgent {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
 .priority-badge.high {
   background: #fef3c7;
   color: #92400e;
 }
 
-.priority-badge.normal {
+.priority-badge.medium {
   background: #e0e7ff;
   color: #3730a3;
 }

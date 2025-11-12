@@ -28,9 +28,8 @@
   --color-error: #ef4444;
 
   /* Priority Badge Colors */
-  --color-urgent: #ef4444;
   --color-high: #f59e0b;
-  --color-normal: #3b82f6;
+  --color-medium: #3b82f6;
   --color-low: #6b7280;
 
   /* Typography */
@@ -1538,19 +1537,14 @@ body {
   white-space: nowrap;
 }
 
-.pm-priority-urgent {
-  background-color: #fee2e2;
-  color: var(--color-urgent);
-}
-
 .pm-priority-high {
   background-color: #fef3c7;
   color: var(--color-high);
 }
 
-.pm-priority-normal {
+.pm-priority-medium {
   background-color: #dbeafe;
-  color: var(--color-normal);
+  color: var(--color-medium);
 }
 
 .pm-priority-low {

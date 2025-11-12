@@ -289,12 +289,12 @@ class ProtocolIntegration {
     }
 
     // Priority order for sorting
-    const priorityOrder = { urgent: 0, high: 1, normal: 2, low: 3 };
+    const priorityOrder = { high: 0, medium: 1, low: 2 };
 
     // Sort seeds by priority (no artificial limit - user freedom over nannying)
     const sortedSeeds = seeds
       .sort((a, b) => {
-        return (priorityOrder[a.priority] || 3) - (priorityOrder[b.priority] || 3);
+        return (priorityOrder[a.priority] || 2) - (priorityOrder[b.priority] || 2);
       });
 
     projectsEl.innerHTML = `

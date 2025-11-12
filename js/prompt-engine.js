@@ -603,7 +603,7 @@ ai_observations_updated: |
   [Date-stamped observations, most recent first, redundancy merged]
 
 SEEDS_CREATE:
-- [Action items with optional priority: high|normal|low]
+- [Action items with optional priority: low|medium|high]
 
 ENERGY_STATE: l/m/h
 
@@ -629,7 +629,7 @@ ai_observations_updated: |
 
 SEEDS_CREATE:
 - Test full continuity cycle with Claude.ai (priority: high, type: validation)
-- Update help modal with new [!wrap] format (priority: normal, type: documentation)
+- Update help modal with new [!wrap] format (priority: medium, type: documentation)
 
 ENERGY_STATE: m
 
