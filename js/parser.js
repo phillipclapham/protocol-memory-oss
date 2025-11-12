@@ -63,28 +63,6 @@ class ResponseParser {
             relationship: {}
         };
 
-        // Parse SESSION_SUMMARY - creates reflection seed
-        const summaryMatch = content.match(/SESSION_SUMMARY:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
-        if (summaryMatch && summaryMatch[1].trim()) {
-            const summaryText = summaryMatch[1].trim();
-            // Create reflection seed for summary
-            if (!updates.base.workspace) updates.base.workspace = {};
-            if (!updates.base.workspace.conversation_seeds) {
-                updates.base.workspace.conversation_seeds = this.getExistingSeeds();
-            }
-            updates.base.workspace.conversation_seeds.push({
-                id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-                text: summaryText,
-                type: 'reflection',
-                status: 'active',
-                priority: 'normal',
-                energy: null,
-                created_at: new Date().toISOString(),
-                completed_at: null,
-                tags: ['wrap-summary']
-            });
-        }
-
         // Parse DECISIONS - append to workspace.decisions
         const decisionsMatch = content.match(/DECISIONS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
         if (decisionsMatch && decisionsMatch[1].trim() && decisionsMatch[1].trim().toLowerCase() !== 'none') {
@@ -117,50 +95,6 @@ class ResponseParser {
             // Store in workspace as last_commands_used for reference
             const timestamp = new Date().toISOString().split('T')[0];
             updates.base.workspace.last_commands_used = timestamp + ': ' + commandsText;
-
-            // Also create a reflection seed to track this in conversation history
-            if (!updates.base.workspace.conversation_seeds) {
-                updates.base.workspace.conversation_seeds = this.getExistingSeeds();
-            }
-            updates.base.workspace.conversation_seeds.push({
-                id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-                text: `Commands used: ${commandsText}`,
-                type: 'reflection',
-                status: 'active',
-                priority: 'normal',
-                energy: null,
-                created_at: new Date().toISOString(),
-                completed_at: null,
-                tags: ['wrap-commands']
-            });
-        }
-
-        // Parse NEXT_ACTIONS - creates action seeds
-        const nextMatch = content.match(/NEXT_ACTIONS:\s*([\s\S]+?)(?=\n[A-Z_]+:|$)/s);
-        if (nextMatch && nextMatch[1].trim() && nextMatch[1].trim().toLowerCase() !== 'none') {
-            const actions = nextMatch[1].split('\n')
-                .map(line => line.trim())
-                .filter(line => line && (line.startsWith('-') || line.startsWith('•') || line.match(/^\d+\./)));
-
-            if (!updates.base.workspace) updates.base.workspace = {};
-            if (!updates.base.workspace.conversation_seeds) {
-                updates.base.workspace.conversation_seeds = this.getExistingSeeds();
-            }
-
-            actions.forEach(action => {
-                const cleanAction = action.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
-                updates.base.workspace.conversation_seeds.push({
-                    id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-                    text: cleanAction,
-                    type: 'action',
-                    status: 'active',
-                    priority: 'high',
-                    energy: null,
-                    created_at: new Date().toISOString(),
-                    completed_at: null,
-                    tags: ['wrap-action']
-                });
-            });
         }
 
         // Parse BLOCKERS - creates blocked seeds
@@ -174,10 +108,10 @@ class ResponseParser {
 
             updates.base.workspace.conversation_seeds.push({
                 id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-                text: '[blocked] ' + blockersText,
+                text: blockersText,
                 type: 'action',
-                status: 'active',
-                priority: 'blocked',
+                status: 'blocked',
+                priority: 'high',
                 energy: null,
                 created_at: new Date().toISOString(),
                 completed_at: null,
@@ -242,7 +176,7 @@ class ResponseParser {
         // Known field names that should terminate extraction
         const knownFields = [
             'SESSION_SUMMARY', 'DECISIONS', 'ENERGY_STATE', 'COMMANDS_USED',
-            'NEXT_ACTIONS', 'BLOCKERS', 'OBSERVATIONS',
+            'BLOCKERS', 'OBSERVATIONS',
             'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
             'CONTEXT_STATUS', 'SEEDS_CREATE'
         ].join('|');
