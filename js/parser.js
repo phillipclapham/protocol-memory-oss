@@ -97,6 +97,47 @@ class ResponseParser {
             updates.base.workspace.last_commands_used = timestamp + ': ' + commandsText;
         }
 
+        // Parse SEEDS_CREATE - creates individual seeds with metadata (Session 22K.2 Phase 4B.3b)
+        const seedsMatch = this.extractMultilineField(content, 'SEEDS_CREATE');
+        if (seedsMatch && seedsMatch.trim() && seedsMatch.trim().toLowerCase() !== 'none') {
+            const lines = seedsMatch.split('\n')
+                .map(line => line.trim())
+                .filter(line => line && (line.startsWith('-') || line.startsWith('•') || line.match(/^\d+\./)));
+
+            if (lines.length > 0) {
+                if (!updates.base.workspace) updates.base.workspace = {};
+                if (!updates.base.workspace.conversation_seeds) {
+                    updates.base.workspace.conversation_seeds = this.getExistingSeeds();
+                }
+
+                lines.forEach(line => {
+                    // Remove bullet prefix
+                    const cleanLine = line.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
+
+                    // Parse text + metadata (handles variations like "task (priority: high, type: action)")
+                    const { text, metadata } = this.parseMetadata(cleanLine);
+
+                    // Skip empty seeds
+                    if (!text) return;
+
+                    // Create seed with normalized metadata
+                    updates.base.workspace.conversation_seeds.push({
+                        id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+                        text: text,
+                        type: metadata.type,
+                        status: 'active',
+                        priority: metadata.priority,
+                        energy: metadata.energy,
+                        created_at: new Date().toISOString(),
+                        completed_at: null,
+                        tags: ['wrap-seeds']
+                    });
+                });
+
+                console.log(`✅ Created ${lines.length} seeds from SEEDS_CREATE`);
+            }
+        }
+
         // Parse BLOCKERS - creates blocked seeds
         const blockersMatch = content.match(/BLOCKERS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
         if (blockersMatch && blockersMatch[1].trim() && blockersMatch[1].trim().toLowerCase() !== 'none') {
@@ -221,6 +262,148 @@ class ResponseParser {
         return this.extractMultilineField(content, fieldName);
     }
 
+    // ============================================================================
+    // Metadata Normalization Helpers (Session 22K.2 Phase 4B.3b)
+    // Purpose: Handle messy AI outputs with maximum leniency
+    // ============================================================================
+
+    // Normalize priority value to standard low/medium/high
+    normalizePriority(value) {
+        if (!value) return 'medium';  // Default
+
+        const normalized = value.toString().toLowerCase().trim();
+
+        // Direct matches
+        if (['low', 'medium', 'high'].includes(normalized)) {
+            return normalized;
+        }
+
+        // Legacy mappings
+        if (normalized === 'urgent') return 'high';
+        if (normalized === 'normal') return 'medium';
+
+        // Fuzzy matches (first letter)
+        if (/^l/i.test(normalized)) return 'low';      // "low", "l", "L"
+        if (/^m/i.test(normalized)) return 'medium';   // "medium", "med", "m"
+        if (/^h/i.test(normalized)) return 'high';     // "high", "hi", "h"
+
+        // Default fallback with warning
+        console.warn(`⚠️ Unknown priority "${value}", defaulting to medium`);
+        return 'medium';
+    }
+
+    // Normalize type value to standard action/question/thought
+    normalizeType(value) {
+        if (!value) return 'action';  // Default
+
+        const normalized = value.toString().toLowerCase().trim();
+
+        // Direct matches
+        if (['action', 'question', 'thought'].includes(normalized)) {
+            return normalized;
+        }
+
+        // Intelligent mapping - action synonyms
+        if (/^(task|todo|action|fix|bug|improve|implement|build|create|update|validate|test|verify|check)/.test(normalized)) {
+            return 'action';
+        }
+
+        // Intelligent mapping - question synonyms
+        if (/^(question|research|investigate|explore|learn|study|understand|analyze)/.test(normalized)) {
+            return 'question';
+        }
+
+        // Intelligent mapping - thought synonyms
+        if (/^(thought|reflection|note|observation|consider|idea|insight)/.test(normalized)) {
+            return 'thought';
+        }
+
+        // Legacy mapping
+        if (normalized === 'reflection') return 'thought';
+
+        // Default fallback with warning
+        console.warn(`⚠️ Unknown type "${value}", defaulting to action`);
+        return 'action';
+    }
+
+    // Normalize energy value to standard l/m/h
+    normalizeEnergy(value) {
+        if (!value) return null;  // Optional field
+
+        const normalized = value.toString().toLowerCase().trim();
+
+        // Direct matches
+        if (['l', 'm', 'h'].includes(normalized)) {
+            return normalized;
+        }
+
+        // Long form mappings
+        if (/^l|low/.test(normalized)) return 'l';
+        if (/^m|med/.test(normalized)) return 'm';
+        if (/^h|high/.test(normalized)) return 'h';
+
+        // Invalid value
+        console.warn(`⚠️ Unknown energy "${value}", setting to null`);
+        return null;
+    }
+
+    // Parse metadata from parentheses: (priority: high, type: action, energy: m)
+    // Handles maximum format variations for AI output leniency
+    parseMetadata(text) {
+        const metadata = {
+            priority: 'medium',  // Defaults
+            type: 'action',
+            energy: null
+        };
+
+        // Extract content from parentheses at end of line
+        const parenMatch = text.match(/\(([^)]+)\)$/);
+        if (!parenMatch) return { text: text.trim(), metadata };
+
+        // Remove parentheses from text
+        const cleanText = text.replace(/\s*\([^)]+\)$/, '').trim();
+        const metaString = parenMatch[1];
+
+        // Parse key:value pairs - ROBUST regex handles spacing variations
+        // Matches: "priority: high", "priority:high", "priority :high", "priority : high"
+        const kvRegex = /(\w+)\s*:\s*([^,]+)/g;
+        let match;
+        const parsed = {};
+
+        while ((match = kvRegex.exec(metaString)) !== null) {
+            const key = match[1].toLowerCase().trim();
+            const value = match[2].trim();
+            parsed[key] = value;
+        }
+
+        // If no key:value pairs found, try to infer from bare values
+        // Example: "(high, action, m)" → infer priority=high, type=action, energy=m
+        if (Object.keys(parsed).length === 0) {
+            const values = metaString.split(',').map(v => v.trim());
+
+            values.forEach(value => {
+                // Try to infer what this value represents
+                if (/^(low|medium|high|urgent|normal|l|m|h)$/i.test(value)) {
+                    parsed.priority = value;
+                } else if (/^(action|question|thought|task|research|reflection)$/i.test(value)) {
+                    parsed.type = value;
+                } else if (/^(l|m|h|low|medium|high)$/i.test(value) && !parsed.energy) {
+                    // Could be energy if priority already set
+                    if (parsed.priority) {
+                        parsed.energy = value;
+                    }
+                }
+            });
+        }
+
+        // Apply normalizations
+        if (parsed.priority) metadata.priority = this.normalizePriority(parsed.priority);
+        if (parsed.type) metadata.type = this.normalizeType(parsed.type);
+        if (parsed.energy) metadata.energy = this.normalizeEnergy(parsed.energy);
+
+        return { text: cleanText, metadata };
+    }
+
     // Fuzzy parser for unstructured responses
     parseFuzzy(response) {
         const updates = {
@@ -277,7 +460,7 @@ class ResponseParser {
                     text: action,
                     type: 'action',
                     status: 'active',
-                    priority: 'normal',
+                    priority: 'medium',
                     energy: null,
                     created_at: new Date().toISOString(),
                     completed_at: null,
