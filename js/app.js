@@ -1250,20 +1250,41 @@ Built by Adaptive Human | adapthuman.com`);
     // Parse AI response
     parseResponse() {
         try {
-            const responseText = document.getElementById('ai-response')?.value;
+            const responseTextArea = document.getElementById('ai-response');
+            const responseText = responseTextArea?.value;
             if (!responseText) {
                 this.updateStatus('No response to parse');
                 return;
             }
-            
+
             const updates = this.parser.parseAndApply(responseText, this.storage);
-            
+
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
-            
+
+            // UX improvements (Session 22K.2):
+            // 1. Clear the textarea (ready for next paste)
+            if (responseTextArea) {
+                responseTextArea.value = '';
+            }
+
+            // 2. Show success toast with details
+            const seedsCreated = updates.base?.workspace?.conversation_seeds?.length || 0;
+            const relationshipUpdated = Object.keys(updates.relationship || {}).length > 0;
+
+            let message = '✅ Response parsed successfully!';
+            if (seedsCreated > 0 || relationshipUpdated) {
+                const parts = [];
+                if (seedsCreated > 0) parts.push(`${seedsCreated} seeds`);
+                if (relationshipUpdated) parts.push('relationship data');
+                message += ` Updated: ${parts.join(', ')}`;
+            }
+
+            this.showToast(message, 4000);
             this.updateStatus('Response parsed and applied');
         } catch (error) {
             console.error('🤔 AI response speaks in tongues:', error);
+            this.showToast('❌ Parse failed: ' + error.message, 5000);
             this.updateStatus('Parse failed: ' + error.message);
         }
     }
