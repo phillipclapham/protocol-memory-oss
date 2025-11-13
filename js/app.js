@@ -1270,10 +1270,14 @@ Built by Adaptive Human | adapthuman.com`);
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
 
-            // CRITICAL FIX (Session 22K.2): Refresh seeds UI after parsing
-            // Parser updates data and saves, but UI component caches seeds list
-            // Must explicitly call loadSeeds() to trigger re-render
-            // Without this, seeds appear in data but not in UI until manual seed added
+            // CRITICAL FIX (Session 22K.2): Clear cache and refresh seeds UI after parsing
+            // Parser updates storage.data directly via deepMerge, bypassing seedsManager.saveSeeds()
+            // seedsManager.saveSeeds() normally calls clearCache(), but parser path doesn't
+            // Result: getAllSeeds() returns stale cached data even though storage has new seeds
+            // Fix: Explicitly clear cache before loadSeeds() to force fresh read from storage
+            if (this.seedsManager) {
+                this.seedsManager.clearCache();
+            }
             if (this.seedsUI) {
                 this.seedsUI.loadSeeds();
             }
