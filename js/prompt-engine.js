@@ -34,6 +34,13 @@ class PromptEngine {
     
     // Generate initial prompt with full context
     generateInitial() {
+        // CRITICAL FIX (Session 22K.2): Refresh data reference before generating
+        // Storage manager replaces this.data object during load/save operations,
+        // breaking our reference. Get fresh reference from storage.
+        if (window.ProtocolMemoryApp?.storage) {
+            this.data = window.ProtocolMemoryApp.storage.data;
+        }
+
         // Update data from forms first
         window.ProtocolMemory.updateFromForms();
 
