@@ -1270,6 +1270,14 @@ Built by Adaptive Human | adapthuman.com`);
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
 
+            // CRITICAL FIX (Session 22K.2): Refresh seeds UI after parsing
+            // Parser updates data and saves, but UI component caches seeds list
+            // Must explicitly call loadSeeds() to trigger re-render
+            // Without this, seeds appear in data but not in UI until manual seed added
+            if (this.seedsUI) {
+                this.seedsUI.loadSeeds();
+            }
+
             // UX improvements (Session 22K.2):
             // 1. Clear the textarea (ready for next paste)
             if (responseTextArea) {
