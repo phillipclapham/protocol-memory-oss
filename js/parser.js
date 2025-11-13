@@ -209,6 +209,11 @@ class ResponseParser {
             });
         }
 
+        // Update last session timestamp (Session 22K.2 Phase 4B.3)
+        // Auto-updates on every [!wrap] parse - zero AI cognitive overhead
+        // Displayed as: "2 hours ago (Nov 12, 2025 at 3:45 PM)"
+        updates.relationship.last_session_timestamp = new Date().toISOString();
+
         return updates;
     }
 

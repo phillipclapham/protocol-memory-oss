@@ -103,15 +103,8 @@
   color: var(--text-secondary);
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-2);
-}
-
-.stat-item {
-  padding: var(--space-3);
+.last-session-timestamp {
+  padding: var(--space-4);
   background: var(--bg-secondary);
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-sm);
@@ -120,18 +113,15 @@
   gap: var(--space-1);
 }
 
-.stat-label {
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-wide);
-  font-weight: var(--font-medium);
-}
-
-.stat-value {
+.timestamp-relative {
   font-size: var(--text-base);
   font-weight: var(--font-medium);
   color: var(--text-primary);
+}
+
+.timestamp-absolute {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
 }
 

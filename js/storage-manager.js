@@ -1220,29 +1220,18 @@ class ProtocolStorageManager {
             principlesLength.textContent = `${length.toLocaleString()}`;
         }
 
-        // Populate Session Stats
-        if (relationship.last_context_usage) {
-            try {
-                const contextData = typeof relationship.last_context_usage === 'string'
-                    ? JSON.parse(relationship.last_context_usage)
-                    : relationship.last_context_usage;
+        // Populate Last Session Timestamp (Session 22K.2 Phase 4B.3)
+        const timestampContainer = document.getElementById('last_session_timestamp');
+        if (timestampContainer && relationship.last_session_timestamp) {
+            const relativeSpan = timestampContainer.querySelector('.timestamp-relative');
+            const absoluteSpan = timestampContainer.querySelector('.timestamp-absolute');
 
-                const contextUsageDisplay = document.getElementById('context_usage_display');
-                if (contextUsageDisplay && contextData.percentage) {
-                    contextUsageDisplay.textContent = `${contextData.percentage}%`;
-                }
+            if (relativeSpan && absoluteSpan) {
+                const relativeTime = this.formatRelativeTime(relationship.last_session_timestamp);
+                const absoluteTime = this.formatDate(relationship.last_session_timestamp);
 
-                const tokensRemainingDisplay = document.getElementById('tokens_remaining_display');
-                if (tokensRemainingDisplay && contextData.tokens_remaining) {
-                    tokensRemainingDisplay.textContent = contextData.tokens_remaining.toLocaleString();
-                }
-
-                const relationshipUpdatedDisplay = document.getElementById('relationship_updated_display');
-                if (relationshipUpdatedDisplay && contextData.timestamp) {
-                    relationshipUpdatedDisplay.textContent = this.formatDate(contextData.timestamp);
-                }
-            } catch (error) {
-                console.warn('⚠️ Could not parse last_context_usage:', error);
+                relativeSpan.textContent = relativeTime;
+                absoluteSpan.textContent = `(${absoluteTime})`;
             }
         }
 
@@ -1262,6 +1251,43 @@ class ProtocolStorageManager {
             });
         } catch (error) {
             return dateString;
+        }
+    }
+
+    // Helper: Format relative time (Session 22K.2 Phase 4B.3)
+    // Returns: "2 hours ago", "Yesterday", "3 days ago", etc.
+    formatRelativeTime(dateString) {
+        try {
+            const date = new Date(dateString);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffSec = Math.floor(diffMs / 1000);
+            const diffMin = Math.floor(diffSec / 60);
+            const diffHour = Math.floor(diffMin / 60);
+            const diffDay = Math.floor(diffHour / 24);
+
+            if (diffSec < 60) {
+                return 'Just now';
+            } else if (diffMin < 60) {
+                return `${diffMin} minute${diffMin !== 1 ? 's' : ''} ago`;
+            } else if (diffHour < 24) {
+                return `${diffHour} hour${diffHour !== 1 ? 's' : ''} ago`;
+            } else if (diffDay === 1) {
+                return 'Yesterday';
+            } else if (diffDay < 7) {
+                return `${diffDay} days ago`;
+            } else if (diffDay < 30) {
+                const weeks = Math.floor(diffDay / 7);
+                return `${weeks} week${weeks !== 1 ? 's' : ''} ago`;
+            } else if (diffDay < 365) {
+                const months = Math.floor(diffDay / 30);
+                return `${months} month${months !== 1 ? 's' : ''} ago`;
+            } else {
+                const years = Math.floor(diffDay / 365);
+                return `${years} year${years !== 1 ? 's' : ''} ago`;
+            }
+        } catch (error) {
+            return 'Unknown';
         }
     }
 
