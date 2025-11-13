@@ -1257,6 +1257,14 @@ Built by Adaptive Human | adapthuman.com`);
                 return;
             }
 
+            // CRITICAL FIX (Session 22K.2): Refresh data reference before parsing
+            // Parser accesses window.ProtocolMemoryApp.storage.data via getExistingSeeds()
+            // Storage operations can replace data object, breaking parser's reference to current seeds
+            // This prevents seeds from being appended correctly
+            if (window.ProtocolMemoryApp?.storage) {
+                window.ProtocolMemoryApp.storage.data = this.storage.data;
+            }
+
             const updates = this.parser.parseAndApply(responseText, this.storage);
 
             // Update prompt engine with new data

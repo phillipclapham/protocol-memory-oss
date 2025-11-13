@@ -439,8 +439,10 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
             // SESSION 22D.10: Use simplified energy field
             const currentEnergy = data.current_state?.energy || null;
             const seedsForPrompt = window.ProtocolMemoryApp.seedsManager.getSeedsForPrompt(false, currentEnergy);
+            // CRITICAL FIX (Session 22K.2): getSeedsForPrompt() returns STRING not array
+            // Don't call .join() on already-formatted string (causes "C.join is not a function" error)
             if (seedsForPrompt && seedsForPrompt.length > 0) {
-                workFields.push(`\n${seedsForPrompt.join('\n')}`);
+                workFields.push(`\n${seedsForPrompt}`);
             }
         }
 
