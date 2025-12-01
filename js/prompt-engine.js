@@ -186,7 +186,7 @@ ${content}
 
     <available_commands>
         <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary">
-            <format>SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES (optional), CONTEXT_STATUS (if monitoring enabled)</format>
+            <format>SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES, CONTEXT_STATUS (if monitoring enabled)</format>
             <usage>Use at session boundaries or when requested. See format details below.</usage>
         </command>
     </available_commands>
@@ -595,10 +595,15 @@ When returning [!wrap] response, maintain context efficiently:
 - Total target: 20-30 lines
 - Most recent observations first
 
-**PRINCIPLES** (optional) - Extract permanent insights:
-- Only proven patterns discovered this session
-- Move key insights from recent_work here for permanent storage
-- Format: Brief statements or bullets
+**PRINCIPLES** (required) - Maintain compressed shape of earned wisdom:
+- Review existing principles shown in your context above
+- Integrate new session insights WITH existing principles
+- Actively compress: merge similar principles, absorb specifics into generals
+- Let truly superseded insights fall away naturally
+- Output the COMPLETE compressed shape, not just additions
+- Target: 5-15 lines of distilled, high-signal principles
+- Think: "How would a close friend describe what we've learned together?"
+- This is the pattern of patterns, not a list of facts
 
 **Format EXACTLY as shown:**
 
@@ -629,7 +634,8 @@ Type definitions:
 
 ENERGY_STATE: l/m/h
 
-PRINCIPLES: [Optional - permanent insights extracted]
+PRINCIPLES: |
+  [Complete compressed shape - integrate existing + new, 5-15 lines]
 [/wrap]
 
 **Example:**

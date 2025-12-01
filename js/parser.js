@@ -188,30 +188,17 @@ class ResponseParser {
             updates.relationship.ai_observations = aiObsMatch.trim();
         }
 
-        // Extract PRINCIPLES (APPENDS to relationship.learned_principles)
-        // Architecture: APPEND not REPLACE - principles are permanent insights
-        // - Different from ai_observations (AI sends compressed version → REPLACE)
-        // - Principles should accumulate over time, never be lost
-        // - Idempotency: Check for duplicate content before appending
+        // Extract PRINCIPLES (REPLACES relationship.learned_principles)
+        // Architecture: REPLACE - AI outputs complete compressed shape
+        // - Consistent with ai_observations_updated and recent_work_compressed
+        // - AI sees existing principles in context, integrates and compresses
+        // - Shape over transcript, compression over accumulation
+        // - "The pattern of patterns, not a list of facts"
         const principlesMatch = this.extractField(content, 'PRINCIPLES');
         if (principlesMatch !== null && principlesMatch.trim()) {
-            const date = new Date().toISOString().split('T')[0];
-            const newEntry = `[${date}] ${principlesMatch.trim()}`;
-
-            // Get existing principles
-            const existingPrinciples = window.ProtocolMemoryApp?.storage?.data?.relationship?.learned_principles || '';
-
-            // Idempotency check: Don't add if this exact entry already exists
-            // (handles parsing same [!wrap] twice)
-            if (!existingPrinciples.includes(newEntry)) {
-                // Append with separator
-                updates.relationship.learned_principles = existingPrinciples
-                    ? existingPrinciples + '\n\n' + newEntry
-                    : newEntry;
-                console.log('✅ Appended new principle:', newEntry.substring(0, 50) + '...');
-            } else {
-                console.log('ℹ️ Principle already exists, skipping duplicate');
-            }
+            // AI outputs complete compressed shape - full replace
+            updates.relationship.learned_principles = principlesMatch.trim();
+            console.log('✅ Principles updated (compressed shape)');
         }
 
         // Extract CONTEXT_STATUS (store as JSON metadata)
