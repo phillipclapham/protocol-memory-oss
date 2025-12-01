@@ -462,7 +462,7 @@ class PublicProfileViewer {
                                 ${getTypeBadge(context.type)}
                             </div>
                             ${context.content ? `
-                                <div class="context-preview" data-full-content="${this.escapeHtml(context.content)}">
+                                <div class="context-preview" data-full-content="${this.escapeHtmlAttribute(context.content)}">
                                     <p class="preview-text">${this.escapeHtml(previewText)}${needsExpansion ? '...' : ''}</p>
                                     ${needsExpansion ? `<button class="show-more-btn" data-expanded="false">Show more ▼</button>` : ''}
                                 </div>
@@ -530,6 +530,17 @@ class PublicProfileViewer {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    // Escape for use in HTML attributes (escapes quotes too)
+    escapeHtmlAttribute(text) {
+        if (!text) return '';
+        return text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     showError(message) {
