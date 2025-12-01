@@ -502,6 +502,13 @@ class PublicProfileViewer {
                 const fullContent = previewDiv.dataset.fullContent;
                 const isExpanded = btn.dataset.expanded === 'true';
 
+                // Detailed debugging
+                console.log('🔍 [DEBUG] fullContent length:', fullContent?.length);
+                console.log('🔍 [DEBUG] fullContent (first 200 chars):', fullContent?.substring(0, 200));
+                console.log('🔍 [DEBUG] current textContent length:', previewText?.textContent?.length);
+                console.log('🔍 [DEBUG] isExpanded:', isExpanded);
+                console.log('🔍 [DEBUG] PREVIEW_LENGTH:', PREVIEW_LENGTH);
+
                 if (isExpanded) {
                     // Collapse
                     previewText.textContent = fullContent.substring(0, PREVIEW_LENGTH) + '...';
