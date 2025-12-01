@@ -125,7 +125,7 @@ class ResponseParser {
                         id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
                         text: text,
                         type: metadata.type,
-                        status: 'active',
+                        status: metadata.status,  // Can be 'active' or 'blocked'
                         priority: metadata.priority,
                         energy: metadata.energy,
                         created_at: new Date().toISOString(),
@@ -354,11 +354,12 @@ class ResponseParser {
         return null;
     }
 
-    // Parse metadata from parentheses: (priority: high, type: action, energy: m)
+    // Parse metadata from parentheses: (status: blocked, priority: high, type: action, energy: m)
     // Handles maximum format variations for AI output leniency
     parseMetadata(text) {
         const metadata = {
-            priority: 'medium',  // Defaults
+            status: 'active',    // Defaults
+            priority: 'medium',
             type: 'action',
             energy: null
         };
@@ -384,19 +385,21 @@ class ResponseParser {
         }
 
         // If no key:value pairs found, try to infer from bare values
-        // Example: "(high, action, m)" → infer priority=high, type=action, energy=m
+        // Example: "(blocked, high, action, m)" → infer status=blocked, priority=high, type=action, energy=m
         if (Object.keys(parsed).length === 0) {
             const values = metaString.split(',').map(v => v.trim());
 
             values.forEach(value => {
                 // Try to infer what this value represents
-                if (/^(low|medium|high|urgent|normal|l|m|h)$/i.test(value)) {
+                if (/^(active|blocked|waiting|pending|stuck|paused)$/i.test(value)) {
+                    parsed.status = value;
+                } else if (/^(low|medium|high|urgent|normal)$/i.test(value)) {
                     parsed.priority = value;
                 } else if (/^(action|question|thought|task|research|reflection)$/i.test(value)) {
                     parsed.type = value;
-                } else if (/^(l|m|h|low|medium|high)$/i.test(value) && !parsed.energy) {
-                    // Could be energy if priority already set
-                    if (parsed.priority) {
+                } else if (/^(l|m|h)$/i.test(value)) {
+                    // Single letter could be energy
+                    if (!parsed.energy) {
                         parsed.energy = value;
                     }
                 }
@@ -404,11 +407,32 @@ class ResponseParser {
         }
 
         // Apply normalizations
+        if (parsed.status) metadata.status = this.normalizeStatus(parsed.status);
         if (parsed.priority) metadata.priority = this.normalizePriority(parsed.priority);
         if (parsed.type) metadata.type = this.normalizeType(parsed.type);
         if (parsed.energy) metadata.energy = this.normalizeEnergy(parsed.energy);
 
         return { text: cleanText, metadata };
+    }
+
+    // Normalize status value to standard active/blocked
+    normalizeStatus(value) {
+        if (!value) return 'active';  // Default
+
+        const normalized = value.toString().toLowerCase().trim();
+
+        // Direct matches
+        if (['active', 'blocked'].includes(normalized)) {
+            return normalized;
+        }
+
+        // Synonyms for blocked
+        if (/^(blocked|waiting|pending|stuck|paused)/.test(normalized)) {
+            return 'blocked';
+        }
+
+        // Default to active
+        return 'active';
     }
 
     // Fuzzy parser for unstructured responses

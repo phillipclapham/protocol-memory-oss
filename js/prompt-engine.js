@@ -617,20 +617,24 @@ ai_observations_updated: |
   [Date-stamped observations, most recent first, redundancy merged]
 
 SEEDS_CREATE:
-- [Task description (priority: low|medium|high, type: action|question|thought, energy: l|m|h)]
+- [Task description (status: active|blocked, priority: low|medium|high, type: action|question|thought, energy: l|m|h)]
 
 All metadata optional. Examples:
 - Fix authentication bug (priority: high, type: action, energy: m)
-- Research OAuth patterns (type: question)
-- Document findings (priority: low)
-- Test edge cases
+- How should we handle rate limiting? (type: question)
+- Consider documentation pass before launch (type: thought, priority: low)
+- Waiting on Stripe integration (status: blocked, type: action)
 
-Defaults: priority=medium, type=action, energy=null
+Defaults: status=active, priority=medium, type=action, energy=null
 
-Type definitions:
-- action: Tasks to complete, things to fix, validations to run
-- question: Research, exploration, investigation
-- thought: Observations, reflections, things to consider
+Type definitions (each renders in its own section):
+- action: Tasks to complete, things to fix → renders as 🔴 Active Tasks
+- question: Questions in user's mind/problem space → renders as ❓ Open Questions
+- thought: Observations, reflections to consider → renders as 💭 Thoughts & Notes
+
+Status definitions:
+- active: Ready to work on (default)
+- blocked: Waiting on something, can't proceed yet → renders as 🚫 Blocked Items
 
 ENERGY_STATE: l/m/h
 
@@ -706,6 +710,15 @@ ai_observations_updated: |
 \`\`\`
 
 Be specific and concrete. Base observations on actual evidence from our interactions.
+
+### Energy-Aware Task Selection
+
+When suggesting tasks or focusing conversation, respect energy alignment:
+- **User energy LOW (l)**: Prefer [L] tasks. Gently note if suggesting [M] or [H] tasks
+- **User energy MEDIUM (m)**: Any task appropriate
+- **User energy HIGH (h)**: Good opportunity for [H] tasks requiring deep focus
+
+This is guidance, not a hard rule. User can override. But default to respecting the energy match - don't push high-energy work on a low-energy day without acknowledging it.
 `;
 
         // Add context window monitoring instructions if enabled
