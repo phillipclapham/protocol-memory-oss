@@ -314,9 +314,17 @@ class ConversationSeedsManager {
             seeds = seeds.filter(s => s.status === 'active' || s.status === 'blocked');
         }
 
-        // Filter by energy if provided
+        // Filter by energy if provided (CHAIN filter, don't replace!)
+        // FIX (Session 22K.2 Phase 4B.3f): Include null-energy seeds at ALL energy levels
+        // Seeds without explicit energy = "no specific requirement" = always shown
         if (currentEnergy) {
-            seeds = this.getSeedsByEnergy(currentEnergy);
+            const energyLevels = {
+                'h': ['h', null],           // High energy tasks + untagged
+                'm': ['h', 'm', null],      // Medium+ tasks + untagged
+                'l': ['h', 'm', 'l', null]  // All tasks
+            };
+            const acceptableLevels = energyLevels[currentEnergy] || ['h', 'm', 'l', null];
+            seeds = seeds.filter(s => acceptableLevels.includes(s.energy));
         }
 
         // Group by type and status
