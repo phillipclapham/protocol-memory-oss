@@ -489,8 +489,13 @@ class PublicProfileViewer {
         container.appendChild(section);
 
         // Add event listeners for expand/collapse buttons
-        section.querySelectorAll('.show-more-btn').forEach(button => {
+        const buttons = section.querySelectorAll('.show-more-btn');
+        console.log(`🔍 [DEBUG] Found ${buttons.length} show-more buttons`);
+
+        buttons.forEach((button, index) => {
+            console.log(`🔍 [DEBUG] Attaching listener to button ${index}:`, button);
             button.addEventListener('click', (e) => {
+                console.log('🔍 [DEBUG] Button clicked!', e.target);
                 const btn = e.target;
                 const previewDiv = btn.closest('.context-preview');
                 const previewText = previewDiv.querySelector('.preview-text');

@@ -454,11 +454,15 @@ class App {
         const aboutBtn = document.getElementById('settings-about');
         if (aboutBtn) {
             aboutBtn.addEventListener('click', () => {
-                this.showToast(`[!Protocol_Memory] v1.0 - Your cognitive OS for AI conversations.
+                this.showToast(`Protocol Memory
 
-The missing layer between humans and AI. Maintain context, state, and relationship across all interactions. Multiple workspaces for work, creative, personal. Commands that inject capabilities. Memory that persists.
+Native AI memory is shallow and siloed.
+This goes deeper. This goes everywhere.
 
-Built by Adaptive Human | adapthuman.com`);
+Energy. Relationship. Context. Commands.
+Your cognitive layer across all AI.
+
+protocolmemory.com`);
             });
         }
 
