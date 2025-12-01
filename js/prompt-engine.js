@@ -619,6 +619,9 @@ ai_observations_updated: |
 SEEDS_CREATE:
 - [Task description (status: active|blocked, priority: low|medium|high, type: action|question|thought, energy: l|m|h)]
 
+**IMPORTANT: Only include NEW seeds.** Do not repeat seeds already shown in Current Workspace above.
+Parser will skip duplicates, but omitting them saves tokens.
+
 All metadata optional. Examples:
 - Fix authentication bug (priority: high, type: action, energy: m)
 - How should we handle rate limiting? (type: question)

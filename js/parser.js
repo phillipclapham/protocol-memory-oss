@@ -119,6 +119,17 @@ class ResponseParser {
                     updates.base.workspace.conversation_seeds = this.getExistingSeeds();
                 }
 
+                // DEDUPLICATION (Session 22K.2 Phase 4B.3f): Check against ACTIVE seeds only
+                // Allows users to "revive" completed seeds without deleting old ones
+                const activeSeeds = updates.base.workspace.conversation_seeds
+                    .filter(s => s.status === 'active' || s.status === 'blocked');
+                const existingTexts = new Set(
+                    activeSeeds.map(s => s.text.toLowerCase().trim())
+                );
+
+                let createdCount = 0;
+                let skippedCount = 0;
+
                 lines.forEach(line => {
                     // Remove bullet prefix
                     const cleanLine = line.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
@@ -128,6 +139,17 @@ class ResponseParser {
 
                     // Skip empty seeds
                     if (!text) return;
+
+                    // Skip duplicates (exact match, case-insensitive)
+                    const normalizedText = text.toLowerCase().trim();
+                    if (existingTexts.has(normalizedText)) {
+                        console.log(`⏭️ Skipping duplicate seed: "${text.substring(0, 50)}..."`);
+                        skippedCount++;
+                        return;
+                    }
+
+                    // Add to existing texts set to catch duplicates within same SEEDS_CREATE block
+                    existingTexts.add(normalizedText);
 
                     // Create seed with normalized metadata
                     updates.base.workspace.conversation_seeds.push({
@@ -141,9 +163,10 @@ class ResponseParser {
                         completed_at: null,
                         tags: ['wrap-seeds']
                     });
+                    createdCount++;
                 });
 
-                console.log(`✅ Created ${lines.length} seeds from SEEDS_CREATE`);
+                console.log(`✅ SEEDS_CREATE: ${createdCount} created, ${skippedCount} duplicates skipped`);
             }
         }
 
