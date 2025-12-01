@@ -164,9 +164,17 @@ class PromptEngine {
         const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[energyLevel] || 'Medium';
         const staleWarning = this.getStaleEnergyWarning();
 
+        // Context window monitoring affects [!wrap] format field
+        const contextMonitoring = this.data.base.settings?.contextWindowMonitoring;
+        const wrapFormat = contextMonitoring
+            ? 'SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES, CONTEXT_STATUS'
+            : 'SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES';
+
         let formatted = `<protocol_memory>
     <conversation_mode>
         <type>${convType.name}</type>
+        <verbosity>${convType.verbosity}</verbosity>
+        <tone>${convType.tone}</tone>
         <instructions>${convType.instructions}</instructions>
     </conversation_mode>
 
@@ -186,7 +194,7 @@ ${content}
 
     <available_commands>
         <command name="wrap" syntax="[!wrap]" purpose="Create session boundary with structured summary">
-            <format>SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES, CONTEXT_STATUS (if monitoring enabled)</format>
+            <format>${wrapFormat}</format>
             <usage>Use at session boundaries or when requested. See format details below.</usage>
         </command>
     </available_commands>
@@ -214,6 +222,8 @@ ${deviceContext}
         let formatted = `# Protocol Memory Context
 
 ## Conversation Mode: ${convType.name}
+- **Verbosity**: ${convType.verbosity}
+- **Tone**: ${convType.tone}
 
 ${convType.instructions}
 
@@ -253,6 +263,8 @@ ${deviceContext}
         let formatted = `PROTOCOL MEMORY CONTEXT
 
 CONVERSATION MODE: ${convType.name}
+Verbosity: ${convType.verbosity}
+Tone: ${convType.tone}
 Instructions: ${convType.instructions}
 
 CURRENT STATE:
@@ -290,6 +302,8 @@ ${deviceContext}`;
         let formatted = `=== Protocol Memory Context ===
 
 Conversation Mode: ${convType.name}
+Verbosity: ${convType.verbosity}
+Tone: ${convType.tone}
 ${convType.instructions}
 
 Energy: ${energyDisplay}${staleWarning ? `\n${staleWarning}` : ''}
@@ -676,18 +690,6 @@ PRINCIPLES: Test incrementally. Deploy to all repos synchronously. User freedom 
 - Fields with |  are multiline (recent_work_compressed, ai_observations_updated)
 - This maintains continuity across conversations`;
 
-        // Add context window monitoring if enabled
-        if (data.settings.contextWindowMonitoring) {
-            prompt += `
-
-### Context Window Monitoring
-
-If context window >75%, warn me and [!wrap] soon. Reserve 1500 tokens for [!wrap].
-
-In [!wrap]: CONTEXT_STATUS: {percentage}% used, ~{tokens} remaining
-`;
-        }
-
         prompt += `
 
 ### Behavioral Observations
@@ -724,14 +726,21 @@ When suggesting tasks or focusing conversation, respect energy alignment:
 This is guidance, not a hard rule. User can override. But default to respecting the energy match - don't push high-energy work on a low-energy day without acknowledging it.
 `;
 
-        // Add context window monitoring instructions if enabled
+        // Add context window monitoring instructions if enabled (consolidated single location)
         if (data.settings.contextWindowMonitoring) {
-            prompt += `\n### Context Window Monitoring\n\n`;
-            prompt += `Actively monitor context window usage throughout this conversation:\n`;
-            prompt += `- Report at **50% capacity**: "Context window: ~50% - still plenty of room"\n`;
-            prompt += `- Report at **75% capacity**: "Context window: ~75% - consider wrapping soon"\n`;
-            prompt += `- Report at **90% capacity**: "Context window: ~90% - should wrap this session"\n`;
-            prompt += `- Suggest [!wrap] to manage context when approaching limits\n`;
+            prompt += `
+
+### Context Window Monitoring
+
+Actively monitor context window usage throughout this conversation:
+- At **50%**: "Context: ~50% - plenty of room"
+- At **75%**: "Context: ~75% - consider wrapping soon"
+- At **90%**: "Context: ~90% - should wrap now"
+
+When approaching limits, suggest [!wrap]. Reserve ~1500 tokens for wrap output.
+
+In [!wrap] response, include: \`CONTEXT_STATUS: {percentage}% used, ~{tokens} remaining\`
+`;
         }
 
         prompt += `\n*Adapt behavior based on active contexts and user preferences above.*`;
