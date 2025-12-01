@@ -1,0 +1,21 @@
+[!wrap]
+SESSION_SUMMARY: Protocol Memory app test revealed communication preferences configuration bug - userPreferences and Protocol Memory settings sent conflicting profanity/tone directives. System correctly detected conflict and flagged it immediately.
+
+recent_work_compressed: |
+  Session Test (Nov 12): Configuration conflict test - preferences not syncing properly between userPreferences and Protocol Memory context. AI detected mismatch (profanity yes/no conflict) and surfaced it immediately for debugging.
+
+ai_observations_updated: |
+  Nov 12: Testing systematically - using real conversations to validate app behavior rather than synthetic tests. Values catching bugs in actual usage.
+
+SEEDS_CREATE:
+
+- Debug Protocol Memory communication preferences not syncing to context properly (priority: high, type: action, energy: m)
+- Verify userPreferences vs Protocol Memory settings merge logic (priority: high, type: action, energy: m)
+- Add configuration validation to catch conflicting settings before sending to AI (priority: medium, type: action, energy: m)
+
+ENERGY_STATE: m
+
+PRINCIPLES: Configuration conflicts should be caught and surfaced immediately. Real-world testing reveals integration issues synthetic tests miss.
+
+CONTEXT_STATUS: ~15% used, plenty of room (but session ending anyway)
+[/wrap]

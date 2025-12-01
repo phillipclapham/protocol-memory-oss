@@ -188,15 +188,30 @@ class ResponseParser {
             updates.relationship.ai_observations = aiObsMatch.trim();
         }
 
-        // Extract PRINCIPLES (REPLACES relationship.learned_principles)
-        // Architecture: REPLACE not APPEND for idempotency
-        // - Consistent with ai_observations_updated (also REPLACE)
-        // - Parsing same response twice produces same result (no duplicates)
-        // - User controls what persists by including it in [!wrap] content
+        // Extract PRINCIPLES (APPENDS to relationship.learned_principles)
+        // Architecture: APPEND not REPLACE - principles are permanent insights
+        // - Different from ai_observations (AI sends compressed version → REPLACE)
+        // - Principles should accumulate over time, never be lost
+        // - Idempotency: Check for duplicate content before appending
         const principlesMatch = this.extractField(content, 'PRINCIPLES');
         if (principlesMatch !== null && principlesMatch.trim()) {
             const date = new Date().toISOString().split('T')[0];
-            updates.relationship.learned_principles = `[${date}]\n${principlesMatch}`;
+            const newEntry = `[${date}] ${principlesMatch.trim()}`;
+
+            // Get existing principles
+            const existingPrinciples = window.ProtocolMemoryApp?.storage?.data?.relationship?.learned_principles || '';
+
+            // Idempotency check: Don't add if this exact entry already exists
+            // (handles parsing same [!wrap] twice)
+            if (!existingPrinciples.includes(newEntry)) {
+                // Append with separator
+                updates.relationship.learned_principles = existingPrinciples
+                    ? existingPrinciples + '\n\n' + newEntry
+                    : newEntry;
+                console.log('✅ Appended new principle:', newEntry.substring(0, 50) + '...');
+            } else {
+                console.log('ℹ️ Principle already exists, skipping duplicate');
+            }
         }
 
         // Extract CONTEXT_STATUS (store as JSON metadata)
