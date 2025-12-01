@@ -1282,6 +1282,10 @@ Built by Adaptive Human | adapthuman.com`);
                 this.seedsUI.loadSeeds();
             }
 
+            // FIX (Session 22K.2 Phase 4B.3f): Refresh energy timestamp UI after parsing
+            // Parser sets energy_updated_at but UI wasn't being updated to reflect new timestamp
+            this.updateEnergyTimestamp();
+
             // UX improvements (Session 22K.2):
             // 1. Clear the textarea (ready for next paste)
             if (responseTextArea) {

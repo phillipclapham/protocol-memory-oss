@@ -99,10 +99,19 @@ class ResponseParser {
 
         // Parse SEEDS_CREATE - creates individual seeds with metadata (Session 22K.2 Phase 4B.3b)
         const seedsMatch = this.extractMultilineField(content, 'SEEDS_CREATE');
+        console.log('🌱 [SEEDS DEBUG] extractMultilineField result:', seedsMatch);
+        console.log('🌱 [SEEDS DEBUG] seedsMatch truthy?', !!seedsMatch);
+        console.log('🌱 [SEEDS DEBUG] seedsMatch trimmed:', seedsMatch?.trim());
         if (seedsMatch && seedsMatch.trim() && seedsMatch.trim().toLowerCase() !== 'none') {
-            const lines = seedsMatch.split('\n')
+            const rawLines = seedsMatch.split('\n');
+            console.log('🌱 [SEEDS DEBUG] Raw lines after split:', rawLines);
+            // FIX (Session 22K.2 Phase 4B.3f): Accept ANY non-empty line as a seed
+            // Claude often outputs seeds without bullets - be maximally lenient
+            // Remove bullet prefixes if present, but don't require them
+            const lines = rawLines
                 .map(line => line.trim())
-                .filter(line => line && (line.startsWith('-') || line.startsWith('•') || line.match(/^\d+\./)));
+                .filter(line => line.length > 0);  // Any non-empty line
+            console.log('🌱 [SEEDS DEBUG] Filtered lines (non-empty):', lines);
 
             if (lines.length > 0) {
                 if (!updates.base.workspace) updates.base.workspace = {};
