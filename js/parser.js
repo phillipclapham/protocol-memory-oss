@@ -217,7 +217,8 @@ class ResponseParser {
         // Extract ai_observations_updated (REPLACES relationship.ai_observations)
         const aiObsMatch = this.extractMultilineField(content, 'ai_observations_updated');
         if (aiObsMatch !== null) {  // Check !== null to handle empty strings
-            updates.relationship.ai_observations = aiObsMatch.trim();
+            // Normalize formatting that may be degraded by text-selection copy/paste
+            updates.relationship.ai_observations = this.normalizeObservations(aiObsMatch.trim());
         }
 
         // Extract PRINCIPLES (REPLACES relationship.learned_principles)
@@ -249,6 +250,25 @@ class ResponseParser {
         updates.relationship.last_session_timestamp = new Date().toISOString();
 
         return updates;
+    }
+
+    // Normalize ai_observations formatting that may be degraded by copy/paste
+    // Restores ## headers and bullet points if stripped during text selection copy
+    normalizeObservations(text) {
+        if (!text) return text;
+
+        // Restore ## headers (line must be ONLY the header text)
+        text = text.replace(/^Understanding\s*$/gm, '## Understanding');
+        text = text.replace(/^Recent\s*\(pending integration\)\s*$/gim, '## Recent (pending integration)');
+
+        // Restore bullets on date-stamped lines (Month Day: pattern at line start)
+        // Matches lines starting with month abbreviation + day + colon, without existing bullet
+        text = text.replace(
+            /^(?!-\s*)(\s*)((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+\d{1,2}:)/gim,
+            '$1- $2'
+        );
+
+        return text;
     }
 
     // Helper: Extract multiline field (for recent_work_compressed, ai_observations_updated)
