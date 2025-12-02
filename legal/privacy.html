@@ -4,144 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - Protocol Memory</title>
-    <style>
-        :root {
-            --bg-primary: #fafafa;
-            --bg-secondary: #ffffff;
-            --text-primary: #1a1a1a;
-            --text-secondary: #666666;
-            --border-color: #e5e5e5;
-            --accent-color: #7c3aed;
-            --link-color: #7c3aed;
-        }
-
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-primary: #0a0a0f;
-                --bg-secondary: #1a1a24;
-                --text-primary: #e8e8e8;
-                --text-secondary: #a0a0a0;
-                --border-color: #2a2a3a;
-                --accent-color: #9d6fff;
-                --link-color: #9d6fff;
-            }
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background-color: var(--bg-primary);
-            color: var(--text-primary);
-            line-height: 1.6;
-            padding: 2rem 1rem;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background-color: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 3rem;
-        }
-
-        h1 {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-            color: var(--accent-color);
-        }
-
-        .last-updated {
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-            margin-bottom: 2rem;
-        }
-
-        h2 {
-            font-size: 1.5rem;
-            margin-top: 2.5rem;
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        h3 {
-            font-size: 1.2rem;
-            margin-top: 1.5rem;
-            margin-bottom: 0.75rem;
-            color: var(--text-primary);
-        }
-
-        p, li {
-            margin-bottom: 1rem;
-            color: var(--text-primary);
-        }
-
-        ul, ol {
-            margin-left: 1.5rem;
-            margin-bottom: 1rem;
-        }
-
-        a {
-            color: var(--link-color);
-            text-decoration: none;
-        }
-
-        a:hover {
-            text-decoration: underline;
-        }
-
-        .info-box {
-            background-color: rgba(124, 58, 237, 0.1);
-            border-left: 4px solid var(--accent-color);
-            padding: 1rem;
-            margin: 1.5rem 0;
-            border-radius: 4px;
-        }
-
-        .info-box strong {
-            color: var(--accent-color);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1.5rem 0;
-        }
-
-        th, td {
-            padding: 0.75rem;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        th {
-            font-weight: 600;
-            color: var(--accent-color);
-        }
-
-        @media (max-width: 768px) {
-            .container {
-                padding: 1.5rem;
-            }
-
-            h1 {
-                font-size: 1.5rem;
-            }
-
-            h2 {
-                font-size: 1.25rem;
-            }
-
-            table {
-                font-size: 0.9rem;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/css/design-system.css">
+    <link rel="stylesheet" href="/css/legal.css">
 </head>
 <body>
     <div class="container">
@@ -332,7 +196,7 @@
         </ul>
 
         <h3>5.3 Development Status Disclaimer</h3>
-        <div class="info-box">
+        <div class="warning">
             <strong>⚠️ Important:</strong> During the development phase, we may need to reset the database for testing purposes. This means your data could be lost without notice. We will notify users when data persistence is guaranteed (expected at official launch).
         </div>
 
@@ -444,12 +308,12 @@
 
         <p>For GDPR-related requests, please include "GDPR Request" in the subject line and specify which right you're exercising.</p>
 
-        <hr style="margin: 3rem 0; border: 0; border-top: 1px solid var(--border-color);">
-
-        <p style="text-align: center; color: var(--text-secondary); font-size: 0.9rem;">
-            <a href="/">Return to Protocol Memory</a> |
-            <a href="/legal/terms.html">Terms of Service</a>
-        </p>
+        <div class="legal-footer">
+            <p>
+                <a href="/">Return to Protocol Memory</a> |
+                <a href="/legal/terms.html">Terms of Service</a>
+            </p>
+        </div>
     </div>
 </body>
 </html>

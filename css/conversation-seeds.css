@@ -442,9 +442,44 @@
         grid-template-columns: 1fr;
     }
 
+    /* Mobile seed item: Use grid for proper 2-row layout */
+    .seed-item {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        grid-template-rows: auto auto;
+        gap: var(--space-2) var(--space-3);
+        align-items: start;
+    }
+
+    .seed-item .seed-status {
+        grid-row: 1;
+        grid-column: 1;
+    }
+
     .seed-content {
+        grid-row: 1;
+        grid-column: 2;
         flex-direction: column;
         align-items: flex-start;
+        gap: var(--space-2);
+    }
+
+    .seed-text {
+        min-width: 0; /* Override 200px min-width */
+        width: 100%;
+    }
+
+    .seed-actions {
+        grid-row: 2;
+        grid-column: 1 / -1; /* Span full width */
+        justify-content: flex-end;
+        padding-top: var(--space-2);
+        border-top: 1px solid var(--border-light);
+    }
+
+    /* Always show actions on mobile (no hover) */
+    .seed-actions button {
+        opacity: 0.6;
     }
 
     .seeds-list {

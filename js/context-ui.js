@@ -125,13 +125,6 @@ class ContextUI {
                 return;
             }
 
-            // Check for share recipe button
-            if (e.target.closest('.share-recipe')) {
-                const contextId = e.target.closest('.context-item').dataset.contextId;
-                this.shareContextRecipe(contextId);
-                return;
-            }
-
             // Check for unlock template button
             if (e.target.closest('.unlock-template')) {
                 e.preventDefault();
@@ -518,8 +511,7 @@ class ContextUI {
                 <div class="context-actions">
                     ${isLocked ?
                         '<button class="unlock-template" data-context-id="' + context.id + '">Unlock</button>' :
-                        `<button class="share-recipe" data-context-id="${context.id}" title="Copy recipe to clipboard">📋</button>
-                         <button class="edit-context" data-context-id="${context.id}">Edit</button>
+                        `<button class="edit-context" data-context-id="${context.id}">Edit</button>
                          <button class="delete-context" data-context-id="${context.id}">Delete</button>`
                     }
                 </div>

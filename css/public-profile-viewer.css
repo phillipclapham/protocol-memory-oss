@@ -288,10 +288,9 @@ body {
 .profile-section:nth-child(3) { animation-delay: 0.3s; }
 .profile-section:nth-child(4) { animation-delay: 0.4s; }
 
+/* Subtle section highlight - no lift (cards handle their own hover) */
 .profile-section:hover {
   border-color: var(--color-accent);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
 }
 
 .profile-section h2 {
@@ -881,4 +880,45 @@ body {
 [data-theme="dark"] .theme-toggle:hover {
   background: var(--bg-hover);
   border-color: var(--color-accent);
+}
+
+/* Dark mode badge colors */
+[data-theme="dark"] .priority-badge.high {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
+}
+
+[data-theme="dark"] .priority-badge.medium {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+}
+
+[data-theme="dark"] .priority-badge.low {
+  background: rgba(156, 163, 175, 0.2);
+  color: #9ca3af;
+}
+
+[data-theme="dark"] .status-badge.active {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+[data-theme="dark"] .status-badge.blocked {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+[data-theme="dark"] .status-badge.completed {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+}
+
+[data-theme="dark"] .type-badge.reference {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+}
+
+[data-theme="dark"] .type-badge.command {
+  background: rgba(251, 191, 36, 0.2);
+  color: #fbbf24;
 }
