@@ -266,7 +266,7 @@ body {
 
   /* Header can wrap taller at narrow widths - add more body padding */
   body {
-    padding-top: 70px !important;
+    padding-top: 85px !important;
   }
 }
 
@@ -390,6 +390,18 @@ a.settings-menu-item:visited {
 .settings-menu-item:hover {
   background: var(--bg-hover);
   color: var(--text-primary); /* Prevent link color change on hover */
+}
+
+/* Consistent icon/text spacing in menu items */
+.menu-icon {
+  font-size: 1rem;
+  width: 1.25rem;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.menu-text {
+  flex: 1;
 }
 
 .settings-divider {

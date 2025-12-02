@@ -45,8 +45,8 @@ class ThemeManager {
     const toggleBtn = document.getElementById('theme-toggle');
     if (!toggleBtn) return;
 
-    const icon = toggleBtn.querySelector('.theme-icon');
-    const text = toggleBtn.querySelector('.theme-text');
+    const icon = toggleBtn.querySelector('.menu-icon');
+    const text = toggleBtn.querySelector('.menu-text');
 
     if (this.isDarkMode()) {
       icon.textContent = '☀️';
