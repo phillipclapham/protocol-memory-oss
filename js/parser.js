@@ -211,14 +211,16 @@ class ResponseParser {
         // Extract recent_work_compressed (REPLACES relationship.recent_work)
         const recentWorkMatch = this.extractMultilineField(content, 'recent_work_compressed');
         if (recentWorkMatch !== null) {  // Check !== null (not truthy) to handle empty strings
-            updates.relationship.recent_work = recentWorkMatch.trim();
+            // Level 1 normalization: strip consistent YAML indentation, preserve paragraphs
+            updates.relationship.recent_work = this.stripLeadingIndent(recentWorkMatch);
         }
 
         // Extract ai_observations_updated (REPLACES relationship.ai_observations)
         const aiObsMatch = this.extractMultilineField(content, 'ai_observations_updated');
         if (aiObsMatch !== null) {  // Check !== null to handle empty strings
-            // Normalize formatting that may be degraded by text-selection copy/paste
-            updates.relationship.ai_observations = this.normalizeObservations(aiObsMatch.trim());
+            // Aggressive whitespace strip (prose content, structure from ## headers)
+            // Then restore markdown if text-selection copy degraded it
+            updates.relationship.ai_observations = this.normalizeObservations(this.stripAllLeadingWhitespace(aiObsMatch));
         }
 
         // Extract PRINCIPLES (REPLACES relationship.learned_principles)
@@ -229,8 +231,9 @@ class ResponseParser {
         // - "The pattern of patterns, not a list of facts"
         const principlesMatch = this.extractField(content, 'PRINCIPLES');
         if (principlesMatch !== null && principlesMatch.trim()) {
-            // AI outputs complete compressed shape - full replace
-            updates.relationship.learned_principles = principlesMatch.trim();
+            // Level 2 normalization: strip indent + collapse line wraps to single paragraph
+            // Preserves paragraph breaks (double newlines) if AI uses them
+            updates.relationship.learned_principles = this.normalizePrinciples(principlesMatch);
             console.log('✅ Principles updated (compressed shape)');
         }
 
@@ -269,6 +272,59 @@ class ResponseParser {
         );
 
         return text;
+    }
+
+    // ============================================================================
+    // Whitespace Normalization (Special Session Part 2 - Dec 2, 2025)
+    // Purpose: Strip YAML artifacts while preserving semantic structure
+    // ============================================================================
+
+    // Level 1 (Conservative): Strip consistent leading indentation
+    // Use for: recent_work_compressed (may have intentional paragraph structure)
+    // Finds minimum indent across all non-empty lines, strips that from each line
+    stripLeadingIndent(text) {
+        if (!text) return text;
+        const lines = text.split('\n');
+        const nonEmpty = lines.filter(l => l.trim());
+        if (nonEmpty.length === 0) return text;
+
+        // Find minimum indentation (spaces only, not tabs)
+        const minIndent = Math.min(...nonEmpty.map(l => {
+            const match = l.match(/^(\s*)/);
+            return match ? match[1].length : 0;
+        }));
+
+        if (minIndent > 0) {
+            return lines.map(l => l.slice(minIndent)).join('\n').trim();
+        }
+        return text.trim();
+    }
+
+    // Aggressive: Strip ALL leading whitespace from each line
+    // Use for: ai_observations_updated (prose content, structure from ## headers not indent)
+    // Ensures everything is flush left for clean display
+    stripAllLeadingWhitespace(text) {
+        if (!text) return text;
+        return text.split('\n').map(l => l.trimStart()).join('\n').trim();
+    }
+
+    // Level 2: Strip indent + collapse single line breaks
+    // Use for: PRINCIPLES/learned_principles (prose that got line-wrapped by AI)
+    // Preserves paragraph breaks (double newlines) while removing artificial wrapping
+    normalizePrinciples(text) {
+        if (!text) return text;
+
+        // First strip consistent leading indent
+        text = this.stripLeadingIndent(text);
+
+        // Collapse single newlines to spaces (preserve \n\n paragraph breaks)
+        // Regex: match \n that is NOT preceded by \n AND NOT followed by \n
+        text = text.replace(/(?<!\n)\n(?!\n)/g, ' ');
+
+        // Collapse multiple spaces to single space
+        text = text.replace(/  +/g, ' ');
+
+        return text.trim();
     }
 
     // Helper: Extract multiline field (for recent_work_compressed, ai_observations_updated)
