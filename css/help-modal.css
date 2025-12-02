@@ -372,10 +372,12 @@
 @media (max-width: 640px) {
     .help-overlay {
         padding: 1rem;
+        align-items: flex-start; /* Allow scrolling from top instead of centering */
     }
 
     .help-modal {
         max-width: 100%;
+        max-height: calc(100vh - 2rem); /* Account for overlay padding */
         border-radius: var(--radius-xl);
     }
 
