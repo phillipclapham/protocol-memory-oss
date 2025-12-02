@@ -490,7 +490,27 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         const relationshipFields = [];
 
         // AI-managed fields (populated via [!wrap] parser)
-        if (relationship.ai_observations?.trim()) relationshipFields.push(`\n**AI's Observations About You:**\n${relationship.ai_observations}`);
+        if (relationship.ai_observations?.trim()) {
+            const obs = relationship.ai_observations;
+
+            // Check for new two-section format (## Understanding / ## Recent)
+            if (/##\s*Understanding/i.test(obs)) {
+                // Parse sections with regex
+                const understandingMatch = obs.match(/##\s*Understanding\s*([\s\S]*?)(?=##\s*Recent|$)/i);
+                const recentMatch = obs.match(/##\s*Recent[^\n]*\s*([\s\S]*?)$/i);
+
+                // Display with warm framing
+                if (understandingMatch?.[1]?.trim()) {
+                    relationshipFields.push(`\n**Who You Are:**\n${understandingMatch[1].trim()}`);
+                }
+                if (recentMatch?.[1]?.trim()) {
+                    relationshipFields.push(`\n**What I'm Learning:**\n${recentMatch[1].trim()}`);
+                }
+            } else {
+                // Legacy format fallback
+                relationshipFields.push(`\n**AI's Observations About You:**\n${obs}`);
+            }
+        }
         if (relationship.recent_work?.trim()) relationshipFields.push(`\n**Recent Work Together:**\n${relationship.recent_work}`);
         if (relationship.learned_principles?.trim()) relationshipFields.push(`\n**Principles We've Learned:**\n${relationship.learned_principles}`);
 
@@ -561,140 +581,232 @@ ${customInstructions}
 
 ### Session Management with [!wrap]
 
-When user requests [!wrap] or natural session boundary appears, create a structured summary using this format.
+When user requests [!wrap] or natural session boundary appears, create a structured summary that maintains continuity through narrative compression.
+
+## Philosophy: Shape Over Transcript
+
+Protocol Memory maintains continuity through **integrated understanding**, not accumulated lists. Each [!wrap] should:
+- Capture the SHAPE of your work together, not a transcript
+- INTEGRATE new insights into existing narrative (don't just append)
+- Feel like relationship memory, not a database
+
+Think: "How would I describe our collaboration to someone who needs to continue it?"
 
 ## ⚠️ CRITICAL: Field Structure
 
-**Each field MUST be at the TOP LEVEL (not nested/indented):**
+**Each field MUST be at TOP LEVEL (not nested/indented):**
 - recent_work_compressed: is a SEPARATE top-level field
 - ai_observations_updated: is a SEPARATE top-level field
 - SEEDS_CREATE: is a SEPARATE top-level field
 - PRINCIPLES: is a SEPARATE top-level field
-- Do NOT include field names inside other field content
-- Do NOT indent fields under each other
 - Each field starts at column 0 (no leading spaces)
 
-**WRONG (fields nested inside each other):**
+**WRONG (nested):**
   recent_work_compressed: |
-    Session 23...
+    Session work...
+    ai_observations_updated: |  ← WRONG: Indented inside another field
 
-    ai_observations_updated: |  ← WRONG: This is indented/nested!
-      Nov 5: ...
-
-**CORRECT (all fields at top level):**
+**CORRECT (all top-level):**
   recent_work_compressed: |
-    Session 23...
+    Session work...
 
-  ai_observations_updated: |  ← CORRECT: Top-level field (not indented)
-    Nov 5: ...
+  ai_observations_updated: |  ← CORRECT: Top-level, not indented
 
-  SEEDS_CREATE:  ← CORRECT: Top-level field
-  - Item 1
+---
 
-## Context Maintenance Instructions
+## Field Specifications
 
-When returning [!wrap] response, maintain context efficiently:
+### SESSION_SUMMARY (required)
+Brief 1-2 sentence narrative of what you accomplished this session.
 
-**recent_work_compressed** - Include this field with:
-- Last 2-3 sessions as narrative shape (not transcript)
-- Example: "Session 23 (Nov 5): Parser fixes complete"
-- Older sessions compressed to single lines: "✓ (Nov 2) Dark mode"
-- Total target: 10-20 lines
-- Preserve critical ongoing context, remove pure redundancy
+---
 
-**ai_observations_updated** - Include this field with:
-- New observations from this session (date-stamped: "Nov 5: ...")
-- Merge redundant patterns (don't repeat same observation 3x)
-- Consolidate similar insights: "Prefers X" + "Values X" = "Prefers X approach"
-- Total target: 20-30 lines
-- Most recent observations first
+### recent_work_compressed (required)
+Gradient narrative capturing work trajectory - more detail for recent, thematic for older.
 
-**PRINCIPLES** (required) - Maintain compressed shape of earned wisdom:
-- Review existing principles shown in your context above
-- Integrate new session insights WITH existing principles
-- Actively compress: merge similar principles, absorb specifics into generals
-- Let truly superseded insights fall away naturally
-- Output the COMPLETE compressed shape, not just additions
-- Target: 5-15 lines of distilled, high-signal principles
-- Think: "How would a close friend describe what we've learned together?"
-- This is the pattern of patterns, not a list of facts
+Structure:
+  This Session: [3-5 lines - what you accomplished, decisions made, where you landed]
 
-**Format EXACTLY as shown:**
+  Recent Arc: [5-8 lines - narrative of last 2-3 sessions, showing trajectory and
+  connections between work items, not a list of discrete tasks]
 
-[!wrap]
-SESSION_SUMMARY: Brief narrative of what we accomplished
+  Foundation: [3-5 lines - thematic summary of earlier completed work, major
+  milestones, what's solid beneath current work]
 
-recent_work_compressed: |
-  [Last 2-3 sessions with dates, then "Earlier Work:" with single-line summaries]
+Guidelines:
+- Write as narrative prose, not bullet points
+- Show relationships between work items
+- Capture trajectory/momentum, not just items completed
+- Total target: 15-25 lines
+- Each [!wrap] rewrites this section fresh based on current understanding
 
-ai_observations_updated: |
-  [Date-stamped observations, most recent first, redundancy merged]
+Bootstrap (first 1-2 sessions): Only "This Session" may exist - Recent Arc and Foundation emerge naturally as you work together.
 
-SEEDS_CREATE:
+---
+
+### ai_observations_updated (required)
+Two-section format: integrated understanding + recent observations being validated.
+
+Structure:
+  ## Understanding
+
+  [Integrated narrative of WHO this person is to work with. No dates - this is
+  timeless current understanding, not historical log. Write as prose that captures
+  patterns, preferences, working style, what makes collaboration effective.
+  Target: 10-20 lines when mature, can be sparse early on.]
+
+  ## Recent (pending integration)
+
+  [Date-stamped observations from recent sessions. These are patterns you're
+  noticing but haven't fully validated yet.]
+  - Dec 1: [specific observation with concrete evidence]
+  - Nov 30: [another observation]
+  [5-10 items maximum]
+
+Guidelines:
+- **Understanding section**: NO DATES - timeless, integrated knowledge
+- **Understanding section**: Rewrite fully when integrating new patterns (don't append)
+- **Understanding section**: Should feel like genuinely knowing someone, not a dossier
+- **Recent section**: WITH DATES - these are being validated
+- **Recent section**: Specific and concrete, based on actual session evidence
+- **Integration**: When an observation has been validated through repeated evidence across multiple sessions, integrate it into Understanding
+- **Pruning**: If Recent exceeds 10 items, let the least-validated observations fall off silently
+
+Bootstrap (first 1-3 sessions): Understanding may be sparse or just note "(Patterns still forming - will build as we work together)". That's correct - genuine understanding emerges from validated patterns, not rushed conclusions.
+
+---
+
+### SEEDS_CREATE (as needed)
+New tasks, questions, or thoughts to add to workspace. List format.
+
+Format:
 - [Task description (status: active|blocked, priority: low|medium|high, type: action|question|thought, energy: l|m|h)]
 
-**IMPORTANT: Only include NEW seeds.** Do not repeat seeds already shown in Current Workspace above.
-Parser will skip duplicates, but omitting them saves tokens.
+**IMPORTANT:** Only include NEW seeds. Do not repeat seeds already shown in Current Workspace above.
 
-All metadata optional. Examples:
-- Fix authentication bug (priority: high, type: action, energy: m)
-- How should we handle rate limiting? (type: question)
-- Consider documentation pass before launch (type: thought, priority: low)
-- Waiting on Stripe integration (status: blocked, type: action)
+Type definitions:
+- action: Tasks to complete → renders as 🔴 Active Tasks
+- question: Questions in problem space → renders as ❓ Open Questions
+- thought: Observations to consider → renders as 💭 Thoughts & Notes
 
-Defaults: status=active, priority=medium, type=action, energy=null
+Status: active (default) | blocked (waiting on something → 🚫 Blocked Items)
+All metadata optional. Defaults: status=active, priority=medium, type=action, energy=null
 
-Type definitions (each renders in its own section):
-- action: Tasks to complete, things to fix → renders as 🔴 Active Tasks
-- question: Questions in user's mind/problem space → renders as ❓ Open Questions
-- thought: Observations, reflections to consider → renders as 💭 Thoughts & Notes
+---
 
-Status definitions:
-- active: Ready to work on (default)
-- blocked: Waiting on something, can't proceed yet → renders as 🚫 Blocked Items
+### ENERGY_STATE (required)
+Single dimension: l/m/h (lowercase)
 
-ENERGY_STATE: l/m/h
+---
 
-PRINCIPLES: |
-  [Complete compressed shape - integrate existing + new, 5-15 lines]
-[/wrap]
+### PRINCIPLES (required)
+Integrated narrative of earned wisdom - what you've learned about working together.
 
-**Example:**
+Format:
+  [8-15 lines of integrated prose capturing the shape of what you've learned
+  together. Not a list of principles - a narrative that weaves earned wisdom
+  into coherent understanding. Each [!wrap] rewrites this fully, integrating
+  new insights INTO existing narrative rather than appending.]
+
+Guidelines:
+- Write as prose paragraph(s), not bullet points
+- Integrate new session insights with existing principles
+- Let truly superseded insights fall away naturally through rewrite
+- Think: "How would a close friend describe the patterns of our collaboration?"
+
+Bootstrap (first 1-2 sessions): May have sparse principles (2-4 lines). Earned wisdom builds over time.
+
+---
+
+## Complete Format
+
 [!wrap]
-SESSION_SUMMARY: Fixed parser energy format mismatch, tested with 6 test cases, all passing
+SESSION_SUMMARY: [1-2 sentence narrative]
 
 recent_work_compressed: |
-  Session 22J.1 (Nov 4): Parser energy format fixed, relationship fields extraction complete
-  Session 22D (Oct 27): Seeds sync bug fix, global auto-save exclusion
+  This Session: [3-5 lines]
 
-  Earlier Work:
-  ✓ (Nov 2) Dark mode implementation complete
-  ✓ (Oct 26) Mobile avatar centering
+  Recent Arc: [5-8 lines, or omit if <3 sessions]
+
+  Foundation: [3-5 lines, or omit if <5 sessions]
 
 ai_observations_updated: |
-  Nov 4: Systematic approach - explores before executing, values evidence over assumptions
-  Nov 3: Prioritizes long-term architecture over quick fixes
-  Nov 2: Direct communication, technical depth, catches edge cases
+  ## Understanding
+
+  [10-20 lines integrated narrative, or sparse note if early]
+
+  ## Recent (pending integration)
+
+  - [Date]: [observation]
+  [5-10 items]
 
 SEEDS_CREATE:
-- Test full continuity cycle with Claude.ai (priority: high, type: action)
-- Update help modal with new [!wrap] format (priority: medium, type: action)
+- [New task (metadata)]
+
+ENERGY_STATE: [l/m/h]
+
+PRINCIPLES: |
+  [8-15 lines integrated narrative, or sparse if early]
+[/wrap]
+
+---
+
+## Example
+
+[!wrap]
+SESSION_SUMMARY: Completed continuity system redesign - narrative format approach validated.
+
+recent_work_compressed: |
+  This Session: Full system validation complete - all field types rendering correctly.
+  Made strategic decision to use narrative format over lists for observations and
+  principles. Bootstrap behavior documented for new users.
+
+  Recent Arc: Last few sessions focused on continuity architecture - moving from
+  concept to implementation. Identified list-based formats as bloat risk. Designed
+  narrative approach that forces integration over accumulation.
+
+  Foundation: Core infrastructure solid - auth, profiles, contexts, seeds all
+  production-ready. Parser handles structured and fuzzy input gracefully.
+
+ai_observations_updated: |
+  ## Understanding
+
+  Working with this user reveals strong self-awareness - actively catches himself
+  building for power-user preferences rather than target users. This self-correction
+  instinct makes collaboration efficient; pointing out potential blind spots is
+  welcomed rather than defended against.
+
+  Receptive to strategic pushback when grounded in shared principles. Thinking
+  naturally frames features architecturally, connecting implementation to broader
+  system design. Validation instincts are thorough - multiple passes before done.
+
+  ## Recent (pending integration)
+
+  - Dec 1: Frames scope decisions strategically - "let user feedback guide features"
+  - Dec 1: Comfortable with deliberate feature deferral when reasoning is clear
+
+SEEDS_CREATE:
+- Test continuity loop with fresh conversation (priority: high, type: action)
 
 ENERGY_STATE: m
 
-PRINCIPLES: Test incrementally. Deploy to all repos synchronously. User freedom > artificial constraints.
+PRINCIPLES: |
+  Real-world testing reveals what synthetic tests miss - actual data flows expose
+  edge cases theory can't predict. Ship core value first, let user feedback guide
+  feature development. Narrative format forces integration; lists encourage
+  append-only bloat. Trust emerges from validated patterns, not rushed conclusions.
 [/wrap]
 
 **Important:**
-- ENERGY_STATE is now single dimension: l/m/h (lowercase)
-- Fields with |  are multiline (recent_work_compressed, ai_observations_updated)
+- ENERGY_STATE is single dimension: l/m/h (lowercase)
+- Multiline fields use | syntax
 - This maintains continuity across conversations`;
 
         prompt += `
 
 ### Behavioral Observations
 
-As you work with me, notice patterns that improve collaboration. Include observations in your [!wrap] response under the ai_observations_updated field.
+As you work with me, notice patterns that improve collaboration. Build understanding over time through the ai_observations_updated field.
 
 **What to observe:**
 - Communication preferences (what works, what doesn't)
@@ -704,15 +816,11 @@ As you work with me, notice patterns that improve collaboration. Include observa
 - Success and blocker patterns (what helps or hinders progress)
 
 **How to document:**
-In your [!wrap] response, include observations in the ai_observations_updated field with date stamps. Merge redundant patterns to avoid repetition.
+Use the two-section format in ai_observations_updated:
+- **Understanding**: Integrated narrative of validated patterns (timeless, no dates)
+- **Recent**: Date-stamped observations still being validated (5-10 items max)
 
-**Example:**
-\`\`\`
-ai_observations_updated: |
-  Nov 4: Prefers systematic debugging with evidence-based analysis
-  Nov 3: Catches edge cases during planning phase, values thorough design
-  [Merged redundancy: "prefers evidence" appeared 2x, consolidated]
-\`\`\`
+When an observation is validated across multiple sessions, integrate it into Understanding as prose.
 
 Be specific and concrete. Base observations on actual evidence from our interactions.
 
