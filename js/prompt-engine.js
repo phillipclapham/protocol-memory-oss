@@ -493,11 +493,12 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (relationship.ai_observations?.trim()) {
             const obs = relationship.ai_observations;
 
-            // Check for new two-section format (## Understanding / ## Recent)
-            if (/##\s*Understanding/i.test(obs)) {
-                // Parse sections with regex
-                const understandingMatch = obs.match(/##\s*Understanding\s*([\s\S]*?)(?=##\s*Recent|$)/i);
-                const recentMatch = obs.match(/##\s*Recent[^\n]*\s*([\s\S]*?)$/i);
+            // Check for two-section format (with or without ## markdown headers)
+            // Handles both "## Understanding" and just "Understanding"
+            if (/(?:##\s*)?Understanding/i.test(obs)) {
+                // Parse sections with regex - ## is optional
+                const understandingMatch = obs.match(/(?:##\s*)?Understanding\s*([\s\S]*?)(?=(?:##\s*)?Recent|$)/i);
+                const recentMatch = obs.match(/(?:##\s*)?Recent[^\n]*\s*([\s\S]*?)$/i);
 
                 // Display with warm framing
                 if (understandingMatch?.[1]?.trim()) {
