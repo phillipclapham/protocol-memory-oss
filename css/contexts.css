@@ -616,10 +616,12 @@
 
     .context-actions {
         width: 100%;
+        justify-content: center;
     }
 
     .context-actions button {
-        flex: 1;
+        flex: 0 0 40%;
+        text-align: center;
     }
 }
 
@@ -867,12 +869,13 @@
     }
 
     .context-actions {
-        flex-direction: column;
         width: 100%;
+        justify-content: center;
     }
 
     .context-actions button {
-        width: 100%;
+        flex: 0 0 40%;
+        text-align: center;
     }
 }
 
