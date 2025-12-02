@@ -100,12 +100,7 @@ body {
 .theme-toggle:hover {
   background: var(--bg-hover);
   border-color: var(--color-accent);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-sm);
-}
-
-.theme-toggle:active {
-  transform: translateY(0);
 }
 
 .theme-icon {
@@ -591,7 +586,6 @@ body {
 }
 
 .seed-card-public:hover {
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
@@ -687,7 +681,6 @@ body {
 }
 
 .context-card-public:hover {
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 

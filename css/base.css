@@ -328,7 +328,7 @@ button {
       0 0 0 1px var(--accent-color-faint),
       0 4px 12px var(--accent-color-faint),
       var(--shadow-md);
-    transform: translateY(-2px);
+    /* Removed translateY(-2px) - restraint philosophy: only CTAs should lift */
   }
 }
 

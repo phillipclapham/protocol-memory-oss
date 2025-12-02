@@ -370,6 +370,7 @@ class ProtocolStorageManager {
                             learned_principles: relationshipData.learned_principles || '',
                             collaboration_notes: relationshipData.collaboration_notes || '',
                             last_context_usage: relationshipData.last_context_usage || null,
+                            last_session_timestamp: relationshipData.last_session_timestamp || null,
                             updated_at: new Date().toISOString()
                         };
 

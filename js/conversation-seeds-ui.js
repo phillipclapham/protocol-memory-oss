@@ -460,8 +460,8 @@ class ConversationSeedsUI {
                     ${tags}
                 </div>
                 <div class="seed-actions">
-                    <button class="edit-seed" title="Edit">✏️</button>
-                    <button class="delete-seed" title="Delete">🗑️</button>
+                    <button class="edit-seed">Edit</button>
+                    <button class="delete-seed">Delete</button>
                 </div>
             </div>
         `;

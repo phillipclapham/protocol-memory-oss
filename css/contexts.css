@@ -360,7 +360,6 @@
     .context-item:hover {
         border-color: var(--accent-color);
         box-shadow: var(--shadow-md);
-        transform: translateY(-2px);
     }
 }
 

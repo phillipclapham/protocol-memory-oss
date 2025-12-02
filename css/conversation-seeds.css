@@ -114,7 +114,6 @@
     .seed-item:hover {
         border-color: var(--accent-color);
         box-shadow: var(--shadow-md);
-        transform: translateY(-2px);
     }
 }
 
@@ -238,21 +237,31 @@
 }
 
 .seed-actions button {
-    background: transparent;
-    border: none;
+    padding: 6px var(--space-3);
+    font-size: 13px;
+    border: var(--border-width) solid var(--border-color);
+    background: var(--bg-secondary);
+    border-radius: 4px;
     cursor: pointer;
-    font-size: 16px;
-    opacity: 0.3;
-    transition: opacity 0.2s ease;
-    padding: 4px;
-}
-
-.seed-item:hover .seed-actions button {
-    opacity: 0.6;
+    transition: all 0.15s ease;
 }
 
 .seed-actions button:hover {
-    opacity: 1 !important;
+    background: var(--bg-hover);
+    border-color: var(--border-dark);
+}
+
+.edit-seed {
+    color: var(--text-secondary);
+}
+
+.delete-seed {
+    color: var(--color-error);
+}
+
+.delete-seed:hover {
+    background: #fee2e2;
+    border-color: var(--color-error);
 }
 
 /* Create Button */
@@ -475,11 +484,6 @@
         justify-content: flex-end;
         padding-top: var(--space-2);
         border-top: 1px solid var(--border-light);
-    }
-
-    /* Always show actions on mobile (no hover) */
-    .seed-actions button {
-        opacity: 0.6;
     }
 
     .seeds-list {
