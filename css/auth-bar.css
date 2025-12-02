@@ -376,6 +376,7 @@ body {
   font-size: var(--text-base);
   font-family: "Plus Jakarta Sans", sans-serif;
   text-decoration: none; /* For <a> tags */
+  text-transform: none; /* Override global button uppercase */
 }
 
 /* Ensure <a> tags look identical to buttons */
