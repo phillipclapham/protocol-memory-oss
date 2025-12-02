@@ -508,7 +508,7 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
                 }
             } else {
                 // Legacy format fallback
-                relationshipFields.push(`\n**AI's Observations About You:**\n${obs}`);
+                relationshipFields.push(`\n**Relationship Memory:**\n${obs}`);
             }
         }
         if (relationship.recent_work?.trim()) relationshipFields.push(`\n**Recent Work Together:**\n${relationship.recent_work}`);
