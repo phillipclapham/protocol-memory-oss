@@ -211,13 +211,9 @@ class ResponseParser {
         // Extract recent_work_compressed (REPLACES relationship.recent_work)
         const recentWorkMatch = this.extractMultilineField(content, 'recent_work_compressed');
         if (recentWorkMatch !== null) {  // Check !== null (not truthy) to handle empty strings
-            // Level 1 normalization: strip consistent YAML indentation, preserve paragraphs
-            console.log('🔍 [DEBUG] recent_work BEFORE stripLeadingIndent:');
-            console.log(JSON.stringify(recentWorkMatch.substring(0, 200)));
-            const normalized = this.stripLeadingIndent(recentWorkMatch);
-            console.log('🔍 [DEBUG] recent_work AFTER stripLeadingIndent:');
-            console.log(JSON.stringify(normalized.substring(0, 200)));
-            updates.relationship.recent_work = normalized;
+            // Aggressive whitespace strip - structure comes from paragraph breaks, not indent
+            // (extractMultilineField's .trim() strips first line's indent, breaking Level 1)
+            updates.relationship.recent_work = this.stripAllLeadingWhitespace(recentWorkMatch);
         }
 
         // Extract ai_observations_updated (REPLACES relationship.ai_observations)
