@@ -15,7 +15,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        'public-profile': resolve(__dirname, 'public-profile.html')
+        'public-profile': resolve(__dirname, 'public-profile.html'),
+        'legal-terms': resolve(__dirname, 'legal/terms.html'),
+        'legal-privacy': resolve(__dirname, 'legal/privacy.html')
       },
       output: {
         manualChunks: undefined
@@ -31,9 +33,10 @@ export default defineConfig({
       targets: ['defaults', 'not IE 11']
     }),
     {
-      name: 'copy-functions-and-legal',
+      name: 'copy-functions',
       closeBundle() {
-        // Copy Cloudflare Pages Functions and legal files to dist after build
+        // Copy Cloudflare Pages Functions to dist after build
+        // Note: legal pages are now Vite inputs (processed with CSS bundling)
         import('fs').then(fs => {
           import('path').then(path => {
             // Copy functions folder
@@ -43,15 +46,6 @@ export default defineConfig({
             if (fs.existsSync(functionsSource)) {
               fs.cpSync(functionsSource, functionsDest, { recursive: true });
               console.log('✓ Copied functions/ to dist/functions/');
-            }
-
-            // Copy legal folder
-            const legalSource = path.resolve(__dirname, 'legal');
-            const legalDest = path.resolve(__dirname, 'dist/legal');
-
-            if (fs.existsSync(legalSource)) {
-              fs.cpSync(legalSource, legalDest, { recursive: true });
-              console.log('✓ Copied legal/ to dist/legal/');
             }
           });
         });
