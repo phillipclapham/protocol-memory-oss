@@ -29,8 +29,7 @@ let protocolMemory = {
         },
         workspace: {
             activeProjects: "",
-            conversation_seeds: [],
-            decisions: ""
+            conversation_seeds: []
         },
         commands: {
             available: [
@@ -110,13 +109,9 @@ function migrateOldStructure(data) {
     if (migrated.base.current_work && !migrated.base.workspace) {
         migrated.base.workspace = {
             activeProjects: migrated.base.current_work.active_projects || "",
-            conversation_seeds: [],
-            decisions: migrated.base.current_work.recent_decisions || ""
+            conversation_seeds: []
         };
-        // Also migrate next_actions to decisions if decisions is empty
-        if (!migrated.base.workspace.decisions && migrated.base.current_work.next_actions) {
-            migrated.base.workspace.decisions = migrated.base.current_work.next_actions;
-        }
+        // Note: recent_decisions and next_actions dropped (decisions field removed - Special Session Part 3)
         delete migrated.base.current_work;
     }
 
@@ -150,8 +145,7 @@ function migrateOldStructure(data) {
         if (!migrated.base.workspace) {
             migrated.base.workspace = {
                 activeProjects: "",
-                conversation_seeds: [],
-                decisions: ""
+                conversation_seeds: []
             };
         }
         if (!migrated.base.workspace.conversation_seeds) {
@@ -223,8 +217,7 @@ function migrateOldStructure(data) {
         if (!migrated.base.workspace) {
             migrated.base.workspace = {
                 activeProjects: "",
-                conversation_seeds: [],
-                decisions: ""
+                conversation_seeds: []
             };
         }
         if (!migrated.base.workspace.conversation_seeds) {
@@ -529,7 +522,7 @@ const ProtocolMemory = {
         // CRITICAL FIX: Restore preserved dynamic arrays after form processing
         // Ensure workspace object exists
         if (!this.data.base.workspace) {
-            this.data.base.workspace = { activeProjects: '', conversation_seeds: [], decisions: '' };
+            this.data.base.workspace = { activeProjects: '', conversation_seeds: [] };
         }
 
         // Restore the preserved arrays

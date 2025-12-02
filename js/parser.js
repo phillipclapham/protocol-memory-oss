@@ -63,17 +63,6 @@ class ResponseParser {
             relationship: {}
         };
 
-        // Parse DECISIONS - append to workspace.decisions
-        const decisionsMatch = content.match(/DECISIONS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
-        if (decisionsMatch && decisionsMatch[1].trim() && decisionsMatch[1].trim().toLowerCase() !== 'none') {
-            const decisionsText = decisionsMatch[1].trim();
-            if (!updates.base.workspace) updates.base.workspace = {};
-            const currentDecisions = window.ProtocolMemoryApp?.storage?.data?.base?.workspace?.decisions || '';
-            updates.base.workspace.decisions = currentDecisions ?
-                currentDecisions + '\n\n' + new Date().toISOString().split('T')[0] + ':\n' + decisionsText :
-                new Date().toISOString().split('T')[0] + ':\n' + decisionsText;
-        }
-
         // Parse ENERGY_STATE - NEW format: ENERGY_STATE: m (single dimension: l/m/h)
         const energyMatch = content.match(/ENERGY_STATE:\s*([lmh])/i);
         if (energyMatch) {
@@ -332,7 +321,7 @@ class ResponseParser {
     extractMultilineField(content, fieldName) {
         // Known field names that should terminate extraction
         const knownFields = [
-            'SESSION_SUMMARY', 'DECISIONS', 'ENERGY_STATE', 'COMMANDS_USED',
+            'SESSION_SUMMARY', 'ENERGY_STATE', 'COMMANDS_USED',
             'BLOCKERS', 'OBSERVATIONS',
             'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
             'CONTEXT_STATUS', 'SEEDS_CREATE'
@@ -609,33 +598,6 @@ class ResponseParser {
             });
         }
 
-        // Decision patterns
-        const decisionPatterns = [
-            /(?:decided?|decision)s?:?\s*(.+)/gi,
-            /(?:will|going to|should)\s+(.+)/gi
-        ];
-
-        const foundDecisions = [];
-        decisionPatterns.forEach(pattern => {
-            const matches = response.matchAll(pattern);
-            for (const match of matches) {
-                const decision = match[1].trim();
-                if (decision && decision.length > 10 && !foundDecisions.includes(decision)) {
-                    foundDecisions.push(decision);
-                }
-            }
-        });
-
-        if (foundDecisions.length > 0) {
-            if (!updates.base.workspace) updates.base.workspace = {};
-            const currentDecisions = window.ProtocolMemoryApp?.storage?.data?.base?.workspace?.decisions || '';
-            const timestamp = new Date().toISOString().split('T')[0];
-            const newDecisions = foundDecisions.join('\n- ');
-            updates.base.workspace.decisions = currentDecisions ?
-                currentDecisions + '\n\n' + timestamp + ' (auto-parsed):\n- ' + newDecisions :
-                timestamp + ' (auto-parsed):\n- ' + newDecisions;
-        }
-
         // Fuzzy relationship field extraction (for when [!wrap] not used)
 
         // Pattern 1: AI Observations (informal)
@@ -721,11 +683,10 @@ class ResponseParser {
 
         // Only return updates if we found something
         const hasRelationship = observations.length > 0 || workItems.length > 0 || principles.length > 0;
-        if (foundEnergy || foundActions.length > 0 || foundDecisions.length > 0 || hasRelationship) {
+        if (foundEnergy || foundActions.length > 0 || hasRelationship) {
             console.log('🎲 Fuzzy parser found:', {
                 energy: foundEnergy,
                 actions: foundActions.length,
-                decisions: foundDecisions.length,
                 observations: observations.length,
                 work: workItems.length,
                 principles: principles.length

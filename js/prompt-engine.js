@@ -446,7 +446,6 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         // Workspace section - only include fields with values
         const workFields = [];
         if (data.workspace.activeProjects?.trim()) workFields.push(`- **Active Projects**: ${data.workspace.activeProjects}`);
-        if (data.workspace.decisions?.trim()) workFields.push(`- **Recent Decisions**: ${data.workspace.decisions}`);
 
         // Add conversation seeds if any exist
         if (window.ProtocolMemoryApp?.seedsManager) {
