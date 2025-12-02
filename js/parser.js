@@ -212,7 +212,12 @@ class ResponseParser {
         const recentWorkMatch = this.extractMultilineField(content, 'recent_work_compressed');
         if (recentWorkMatch !== null) {  // Check !== null (not truthy) to handle empty strings
             // Level 1 normalization: strip consistent YAML indentation, preserve paragraphs
-            updates.relationship.recent_work = this.stripLeadingIndent(recentWorkMatch);
+            console.log('🔍 [DEBUG] recent_work BEFORE stripLeadingIndent:');
+            console.log(JSON.stringify(recentWorkMatch.substring(0, 200)));
+            const normalized = this.stripLeadingIndent(recentWorkMatch);
+            console.log('🔍 [DEBUG] recent_work AFTER stripLeadingIndent:');
+            console.log(JSON.stringify(normalized.substring(0, 200)));
+            updates.relationship.recent_work = normalized;
         }
 
         // Extract ai_observations_updated (REPLACES relationship.ai_observations)
