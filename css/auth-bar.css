@@ -258,6 +258,13 @@ body {
   }
 }
 
+/* Very narrow screens - hide help button to reduce crowding */
+@media (max-width: 480px) {
+  .help-button-user {
+    display: none;
+  }
+}
+
 @media (max-width: 400px) {
   .user-bar {
     flex-wrap: wrap;

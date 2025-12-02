@@ -354,16 +354,22 @@ body.dark-mode .dropdown-arrow {
   .profile-switcher {
     margin-left: 0;
     margin-right: 0;
-    width: 100%;
     max-width: none;
+    /* Let flex: 1 from auth-bar.css control sizing, not width: 100% */
   }
 
   .profile-button {
-    width: 100%;
     min-width: unset;
     padding: 10px 12px;
     font-size: var(--text-base);
     justify-content: space-between;
+  }
+
+  .profile-name {
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .profile-dropdown {
@@ -406,7 +412,7 @@ body.dark-mode .dropdown-arrow {
 
 @media (max-width: 480px) {
   .profile-switcher {
-    max-width: 160px;
+    max-width: 140px;
   }
 
   .profile-button {
@@ -417,6 +423,7 @@ body.dark-mode .dropdown-arrow {
 
   .profile-name {
     font-size: 12px;
+    max-width: 80px; /* Tighter truncation at narrow widths */
   }
 
   .profile-avatar {
