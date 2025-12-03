@@ -258,10 +258,26 @@ body {
   }
 }
 
-/* Very narrow screens - hide help button to reduce crowding */
+/* Help in dropdown - hidden on desktop (standalone visible) */
+.settings-help-item,
+.settings-help-divider {
+  display: none;
+}
+
+/* Very narrow screens - hide standalone help, show in dropdown */
 @media (max-width: 480px) {
   .help-button-user {
     display: none;
+  }
+
+  /* Show help in dropdown menu on mobile */
+  .settings-help-item,
+  .settings-help-divider {
+    display: flex;
+  }
+
+  .settings-help-divider {
+    display: block;
   }
 }
 

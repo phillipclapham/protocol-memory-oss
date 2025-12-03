@@ -93,6 +93,12 @@
             <span class="gear-icon">⚙️</span>
           </button>
           <div class="settings-menu" id="settings-menu" style="display: none;">
+            <!-- Help in dropdown (visible on mobile when standalone is hidden) -->
+            <button class="settings-menu-item settings-help-item" id="settings-help">
+              <span class="menu-icon">❓</span>
+              <span class="menu-text">Help</span>
+            </button>
+            <div class="settings-divider settings-help-divider"></div>
             <button class="settings-menu-item" id="theme-toggle">
               <span class="menu-icon">🌙</span>
               <span class="menu-text">Dark Mode</span>
@@ -116,6 +122,7 @@
               <span class="menu-icon">📜</span>
               <span class="menu-text">Terms of Service</span>
             </a>
+            <div class="settings-divider"></div>
             <a href="/legal/privacy.html" class="settings-menu-item" target="_blank">
               <span class="menu-icon">🔒</span>
               <span class="menu-text">Privacy Policy</span>
@@ -144,9 +151,13 @@
           </div>
         </div>
         <div class="session-hero__actions">
-          <button id="generate-prompt" class="session-hero__generate-btn">Generate Prompt</button>
-          <button id="copy-prompt" class="session-hero__copy-btn">Copy to Clipboard</button>
-          <button id="download-prompt" class="session-hero__download-btn">Download</button>
+          <!-- Primary action: Copy (auto-generates if needed) -->
+          <button id="copy-prompt" class="session-hero__copy-btn">Copy Context</button>
+          <!-- Secondary actions: Generate + Download -->
+          <div class="session-hero__secondary-actions">
+            <button id="generate-prompt" class="session-hero__generate-btn">Regenerate</button>
+            <button id="download-prompt" class="session-hero__download-btn">Download</button>
+          </div>
         </div>
         <details class="session-hero__preview">
           <summary class="session-hero__preview-toggle">Preview Prompt</summary>
@@ -1267,6 +1278,25 @@
 
     <!-- Session-First Layout Enhancements (beta only) -->
     <script type="module">
+      // Settings dropdown help button - wire up to help modal
+      document.addEventListener('DOMContentLoaded', () => {
+        const settingsHelp = document.getElementById('settings-help');
+        const helpButtonUser = document.getElementById('help-button-user');
+
+        if (settingsHelp) {
+          settingsHelp.addEventListener('click', (e) => {
+            e.preventDefault();
+            // Close settings menu
+            const settingsMenu = document.getElementById('settings-menu');
+            if (settingsMenu) settingsMenu.style.display = 'none';
+            // Trigger the same action as the standalone help button
+            if (helpButtonUser) {
+              helpButtonUser.click();
+            }
+          });
+        }
+      });
+
       // Smart Copy: Auto-generate if prompt is empty
       document.addEventListener('DOMContentLoaded', () => {
         const copyBtn = document.getElementById('copy-prompt');
@@ -1323,18 +1353,30 @@
         }
 
         // New user detection: collapse accordion for returning users
+        // Use multiple signals to detect returning users (not just session-first flag)
         const customizeAccordion = document.getElementById('customize-accordion');
-        const isReturningUser = localStorage.getItem('protocol_memory_session_first_returning');
+
+        // Check for any existing Protocol Memory data
+        const hasDemoProfile = localStorage.getItem('protocol-memory-demo-profile');
+        const hasCurrentProfile = localStorage.getItem('protocol-memory-current-profile');
+        const hasSeenWelcome = localStorage.getItem('protocol_memory_welcome_seen');
+        const hasSessionFirstFlag = localStorage.getItem('protocol_memory_session_first_returning');
+
+        const isReturningUser = hasDemoProfile || hasCurrentProfile || hasSeenWelcome || hasSessionFirstFlag;
 
         if (customizeAccordion) {
-          if (isReturningUser) {
-            // Returning user - collapse accordion
-            customizeAccordion.removeAttribute('open');
-          } else {
-            // New user - ensure accordion is open + set flag for next time
-            customizeAccordion.setAttribute('open', '');
+          // Use setTimeout to run after other scripts that might modify the accordion
+          setTimeout(() => {
+            if (isReturningUser) {
+              // Returning user - collapse accordion for quick copy workflow
+              customizeAccordion.removeAttribute('open');
+            } else {
+              // True new user - ensure accordion is open for onboarding
+              customizeAccordion.setAttribute('open', '');
+            }
+            // Set flag for future visits
             localStorage.setItem('protocol_memory_session_first_returning', 'true');
-          }
+          }, 100);
         }
 
         // Download button functionality
@@ -1372,9 +1414,26 @@
           const a = document.createElement('a');
           a.href = url;
 
-          // Generate filename with date
+          // Generate filename with date and platform suffix
           const date = new Date().toISOString().split('T')[0];
-          a.download = `protocol-memory-context-${date}.txt`;
+          const platformSelect = document.getElementById('ai-platform');
+          const platform = platformSelect?.value || 'universal';
+
+          // Platform-specific extensions: Claude/GPT use .md, Gemini uses .txt
+          let extension = '.txt';
+          let platformSuffix = '';
+          if (platform === 'claude') {
+            extension = '.md';
+            platformSuffix = '.claude';
+          } else if (platform === 'gpt') {
+            extension = '.md';
+            platformSuffix = '.gpt';
+          } else if (platform === 'gemini') {
+            extension = '.txt';
+            platformSuffix = '.gemini';
+          }
+
+          a.download = `protocol-memory-${date}${platformSuffix}${extension}`;
 
           document.body.appendChild(a);
           a.click();

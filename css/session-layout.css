@@ -17,12 +17,14 @@
   padding: 0 var(--space-4);
 }
 
+/* Integrated flow: hero flows into accordions instead of floating card */
 .session-hero__card {
-  background: var(--bg-secondary);
-  border: 2px solid var(--color-accent);
-  border-radius: var(--radius-xl);
-  padding: var(--space-6);
-  box-shadow: var(--shadow-md);
+  background: var(--bg-primary);
+  border: none;
+  border-radius: 0;
+  padding: var(--space-6) 0;
+  box-shadow: none;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .session-hero__header {
@@ -58,41 +60,28 @@
   border-radius: var(--radius-full);
 }
 
+/* Hide token-info when empty to prevent layout space */
+.session-hero .token-info:empty {
+  display: none;
+}
+
+/* Button hierarchy: Copy is primary, Generate/Download are secondary */
 .session-hero__actions {
   display: flex;
+  flex-direction: column;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
-.session-hero__generate-btn {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  padding: var(--space-3) var(--space-5);
-  font-size: var(--text-md);
-  font-weight: var(--font-medium);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.session-hero__generate-btn:hover {
-  background: var(--bg-hover);
-  border-color: var(--color-accent);
-}
-
-.session-hero__generate-btn:active {
-  transform: scale(0.98);
-}
-
+/* Primary action: Copy Context - full prominence */
 .session-hero__copy-btn {
-  flex: 1;
+  width: 100%;
   background: var(--color-accent);
   color: white;
   border: none;
-  padding: var(--space-3) var(--space-6);
-  font-size: var(--text-md);
-  font-weight: var(--font-medium);
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: background var(--transition-fast);
@@ -106,21 +95,37 @@
   transform: scale(0.98);
 }
 
+/* Secondary actions container: Generate + Download grouped */
+.session-hero__secondary-actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Secondary buttons: smaller, less prominent */
+.session-hero__generate-btn,
 .session-hero__download-btn {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  padding: var(--space-3) var(--space-4);
-  font-size: var(--text-md);
+  flex: 1;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-light);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
   font-weight: var(--font-medium);
   border-radius: var(--radius-md);
   cursor: pointer;
   transition: all var(--transition-fast);
 }
 
+.session-hero__generate-btn:hover,
 .session-hero__download-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--border-color);
   background: var(--bg-hover);
-  border-color: var(--border-dark);
+}
+
+.session-hero__generate-btn:active,
+.session-hero__download-btn:active {
+  transform: scale(0.98);
 }
 
 /* Preview toggle */
@@ -378,12 +383,12 @@
     font-size: var(--text-xl);
   }
 
-  .session-hero__actions {
-    flex-direction: column;
+  /* Actions already stack vertically, just ensure full width */
+  .session-hero__copy-btn {
+    width: 100%;
   }
 
-  .session-hero__copy-btn,
-  .session-hero__download-btn {
+  .session-hero__secondary-actions {
     width: 100%;
   }
 
@@ -420,15 +425,13 @@
 
 @media (prefers-color-scheme: dark) {
   .session-hero__card {
-    border-color: var(--color-accent);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    border-bottom-color: var(--border-color);
   }
 }
 
 /* Manual dark mode class support */
 .dark-mode .session-hero__card {
-  border-color: var(--color-accent);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  border-bottom-color: var(--border-color);
 }
 
 /* ==========================================================================
