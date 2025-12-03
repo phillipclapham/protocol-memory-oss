@@ -144,6 +144,7 @@
           </div>
         </div>
         <div class="session-hero__actions">
+          <button id="generate-prompt" class="session-hero__generate-btn">Generate Prompt</button>
           <button id="copy-prompt" class="session-hero__copy-btn">Copy to Clipboard</button>
           <button id="download-prompt" class="session-hero__download-btn">Download</button>
         </div>
@@ -912,10 +913,6 @@
       ></textarea>
     </div>
 
-    <div class="actions">
-      <button id="generate-prompt">Generate Prompt</button>
-    </div>
-
       </div><!-- /.customize-accordion__content -->
     </details><!-- /.customize-accordion -->
 
@@ -1267,5 +1264,77 @@
     <!-- Load scripts (Vite entry point) -->
     <script type="module" src="/js/supabase.js"></script>
     <script type="module" src="/js/main.js"></script>
+
+    <!-- Session-First Layout Enhancements (beta only) -->
+    <script type="module">
+      // Smart Copy: Auto-generate if prompt is empty
+      document.addEventListener('DOMContentLoaded', () => {
+        const copyBtn = document.getElementById('copy-prompt');
+        const generateBtn = document.getElementById('generate-prompt');
+        const promptTextarea = document.getElementById('generated-prompt');
+
+        if (copyBtn && generateBtn && promptTextarea) {
+          // Store original click handler reference
+          const originalCopyHandler = copyBtn.onclick;
+
+          // Override copy button behavior
+          copyBtn.addEventListener('click', async (e) => {
+            const promptText = promptTextarea.value?.trim();
+
+            // If prompt is empty, generate first
+            if (!promptText) {
+              e.stopImmediatePropagation();
+
+              // Show generating state
+              const originalText = copyBtn.textContent;
+              copyBtn.textContent = 'Generating...';
+              copyBtn.disabled = true;
+
+              // Trigger generate
+              generateBtn.click();
+
+              // Wait for generation (poll for content)
+              let attempts = 0;
+              const maxAttempts = 50; // 5 seconds max
+              const checkInterval = setInterval(() => {
+                attempts++;
+                const newPromptText = promptTextarea.value?.trim();
+
+                if (newPromptText || attempts >= maxAttempts) {
+                  clearInterval(checkInterval);
+                  copyBtn.textContent = originalText;
+                  copyBtn.disabled = false;
+
+                  // Now copy if we have content
+                  if (newPromptText) {
+                    navigator.clipboard.writeText(newPromptText).then(() => {
+                      copyBtn.textContent = 'Copied!';
+                      setTimeout(() => {
+                        copyBtn.textContent = originalText;
+                      }, 2000);
+                    }).catch(err => {
+                      console.error('Copy failed:', err);
+                    });
+                  }
+                }
+              }, 100);
+            }
+          }, true); // Use capture phase to run before existing handlers
+        }
+
+        // New user detection: collapse accordion for returning users
+        const customizeAccordion = document.getElementById('customize-accordion');
+        const isReturningUser = localStorage.getItem('protocol_memory_session_first_returning');
+
+        if (customizeAccordion) {
+          if (isReturningUser) {
+            customizeAccordion.removeAttribute('open');
+          } else {
+            // First visit - set flag for next time
+            localStorage.setItem('protocol_memory_session_first_returning', 'true');
+          }
+        }
+      });
+    </script>
   </body>
 </html>
