@@ -1,0 +1,85 @@
+/**
+ * Session-First Layout - Special Session Part 6
+ *
+ * This file will contain styles for the Session-First Redesign.
+ * The goal: Make the prompt the hero, configuration the secondary.
+ *
+ * Structure (to be implemented in Phase 2):
+ *
+ * 1. SESSION HERO SECTION
+ *    - "Your AI Context" card
+ *    - Token count display
+ *    - Copy to Clipboard (primary action)
+ *    - Download button (secondary action)
+ *    - Preview toggle
+ *
+ * 2. CUSTOMIZE ACCORDION
+ *    - Collapsible section containing all tabs
+ *    - New users: expanded by default
+ *    - Power users: collapsed (localStorage detection)
+ *    - Contains: Configure / Operate / Relate tabs
+ *
+ * 3. END SESSION ACCORDION
+ *    - Collapsible section for parse functionality
+ *    - Paste [!wrap] response area
+ *    - Parse & Update button
+ *
+ * 4. MOBILE CONSIDERATIONS
+ *    - Touch-friendly accordion behavior
+ *    - Appropriate touch targets
+ *    - Integration with existing bottom nav
+ *
+ * Design Psychology:
+ * - "Your AI Context" = gift framing (not task framing)
+ * - Copy = minimal commitment action
+ * - Ownership psychology ("Your") + curiosity ("Context")
+ */
+
+/* ==========================================================================
+   1. SESSION HERO SECTION
+   ========================================================================== */
+
+/* .session-hero {} */
+/* .session-hero__title {} */
+/* .session-hero__token-count {} */
+/* .session-hero__actions {} */
+/* .session-hero__copy-btn {} */
+/* .session-hero__download-btn {} */
+/* .session-hero__preview-toggle {} */
+/* .session-hero__preview-content {} */
+
+/* ==========================================================================
+   2. CUSTOMIZE ACCORDION
+   ========================================================================== */
+
+/* .customize-accordion {} */
+/* .customize-accordion__header {} */
+/* .customize-accordion__toggle {} */
+/* .customize-accordion__content {} */
+/* .customize-accordion--expanded {} */
+/* .customize-accordion--collapsed {} */
+
+/* ==========================================================================
+   3. END SESSION ACCORDION
+   ========================================================================== */
+
+/* .end-session-accordion {} */
+/* .end-session-accordion__header {} */
+/* .end-session-accordion__toggle {} */
+/* .end-session-accordion__content {} */
+/* .end-session-accordion__paste-area {} */
+/* .end-session-accordion__parse-btn {} */
+
+/* ==========================================================================
+   4. MOBILE STYLES
+   ========================================================================== */
+
+/* @media (max-width: 768px) {} */
+/* Touch targets, accordion behavior adjustments */
+
+/* ==========================================================================
+   5. ANIMATIONS & TRANSITIONS
+   ========================================================================== */
+
+/* Accordion open/close transitions */
+/* Hero section entrance animations */

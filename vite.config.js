@@ -15,6 +15,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
+        beta: resolve(__dirname, 'beta.html'),
         'public-profile': resolve(__dirname, 'public-profile.html'),
         'legal-terms': resolve(__dirname, 'legal/terms.html'),
         'legal-privacy': resolve(__dirname, 'legal/privacy.html')
