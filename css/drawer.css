@@ -1,0 +1,483 @@
+/**
+ * Drawer Component - Full-screen mobile, slide-in panel desktop
+ *
+ * Design Philosophy:
+ * - Drawers are focused workspaces for specific tasks
+ * - Main screen is the "command center" - always accessible
+ * - Entry should feel intentional, exit should feel easy
+ */
+
+/* ==========================================================================
+   1. DRAWER FOUNDATION
+   ========================================================================== */
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.drawer.open {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Backdrop - dims the main screen */
+.drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.drawer.open .drawer__backdrop {
+  opacity: 1;
+}
+
+/* Content container - the actual drawer */
+.drawer__content {
+  position: absolute;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   2. MOBILE DRAWER - Full screen, slides up from bottom
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  .drawer__content {
+    inset: 0;
+    top: 56px; /* Below auth bar */
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    transform: translateY(100%);
+    transition: transform var(--transition-normal) ease-out;
+  }
+
+  .drawer.open .drawer__content {
+    transform: translateY(0);
+  }
+
+  /* Drawer handle for visual affordance */
+  .drawer__content::before {
+    content: '';
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 4px;
+    background: var(--border-color);
+    border-radius: var(--radius-full);
+    z-index: 1;
+  }
+}
+
+/* ==========================================================================
+   3. DESKTOP DRAWER - Slide-in panel from right
+   ========================================================================== */
+
+@media (min-width: 769px) {
+  .drawer__content {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(600px, 50vw);
+    transform: translateX(100%);
+    transition: transform var(--transition-normal) ease-out;
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.15);
+  }
+
+  .drawer.open .drawer__content {
+    transform: translateX(0);
+  }
+
+  /* Wider drawer for customize (lots of content) */
+  #customize-drawer .drawer__content {
+    width: min(800px, 60vw);
+  }
+}
+
+/* ==========================================================================
+   4. DRAWER HEADER
+   ========================================================================== */
+
+.drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+  background: var(--bg-primary);
+  /* Extra top padding on mobile for handle */
+}
+
+@media (max-width: 768px) {
+  .drawer__header {
+    padding-top: var(--space-6);
+  }
+}
+
+.drawer__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.drawer__close {
+  background: none;
+  border: none;
+  padding: var(--space-2);
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: var(--text-xl);
+  line-height: 1;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.drawer__close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.drawer__done {
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.drawer__done:hover {
+  background: var(--color-accent-hover);
+}
+
+/* ==========================================================================
+   5. DRAWER BODY
+   ========================================================================== */
+
+.drawer__body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--space-5);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* More generous padding on mobile for touch */
+@media (max-width: 768px) {
+  .drawer__body {
+    padding: var(--space-4);
+  }
+}
+
+/* ==========================================================================
+   6. ACTION CARDS - Triggers for drawers on main screen
+   ========================================================================== */
+
+.action-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 1100px;
+  margin: var(--space-4) auto;
+  padding: 0 var(--space-4);
+}
+
+.action-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-align: left;
+}
+
+.action-card:hover {
+  border-color: var(--color-accent);
+  background: var(--bg-hover);
+}
+
+.action-card:active {
+  transform: scale(0.99);
+}
+
+.action-card__icon {
+  font-size: var(--text-2xl);
+  flex-shrink: 0;
+}
+
+.action-card__content {
+  flex: 1;
+  min-width: 0;
+}
+
+.action-card__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-1) 0;
+}
+
+.action-card__desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.action-card__arrow {
+  color: var(--text-tertiary);
+  font-size: var(--text-lg);
+  transition: transform var(--transition-fast);
+}
+
+.action-card:hover .action-card__arrow {
+  transform: translateX(4px);
+  color: var(--color-accent);
+}
+
+/* Desktop: cards in a row */
+@media (min-width: 769px) {
+  .action-cards {
+    flex-direction: row;
+  }
+
+  .action-card {
+    flex: 1;
+  }
+}
+
+/* ==========================================================================
+   7. CUSTOMIZE DRAWER - Navigation
+   ========================================================================== */
+
+/* Mode navigation (CONFIGURE / OPERATE / RELATE) */
+.drawer-mode-nav {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0 0 var(--space-4) 0;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: var(--space-4);
+}
+
+.drawer-mode-btn {
+  flex: 1;
+  padding: var(--space-3) var(--space-2);
+  background: transparent;
+  border: none;
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-tertiary);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.drawer-mode-btn:hover {
+  color: var(--text-secondary);
+  background: var(--bg-hover);
+}
+
+.drawer-mode-btn.active {
+  color: var(--color-accent);
+  background: rgba(13, 148, 136, 0.1);
+}
+
+/* Sub-navigation (Identity / Thinking Style / Settings, etc.) */
+.drawer-sub-nav {
+  display: flex;
+  gap: var(--space-2);
+  padding-bottom: var(--space-4);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.drawer-sub-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.drawer-sub-btn {
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: 1px solid var(--border-light);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  border-radius: var(--radius-full);
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.drawer-sub-btn:hover {
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.drawer-sub-btn.active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: white;
+}
+
+/* ==========================================================================
+   8. DRAWER PANELS - Content areas
+   ========================================================================== */
+
+.drawer-panel {
+  display: none;
+}
+
+.drawer-panel.active {
+  display: block;
+}
+
+/* Form groups inside drawer - more breathing room */
+.drawer-panel .form-group {
+  margin-bottom: var(--space-5);
+}
+
+.drawer-panel textarea,
+.drawer-panel input[type="text"],
+.drawer-panel select {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-base);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  transition: border-color var(--transition-fast);
+}
+
+.drawer-panel textarea:focus,
+.drawer-panel input[type="text"]:focus,
+.drawer-panel select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.drawer-panel textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+/* ==========================================================================
+   9. UPDATE DRAWER - Parse section
+   ========================================================================== */
+
+.update-drawer__hint {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-4) 0;
+  line-height: var(--line-relaxed);
+}
+
+.update-drawer__textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--line-relaxed);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  resize: vertical;
+  margin-bottom: var(--space-4);
+}
+
+.update-drawer__textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.update-drawer__parse-btn {
+  width: 100%;
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  padding: var(--space-4);
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.update-drawer__parse-btn:hover {
+  background: var(--color-accent-hover);
+}
+
+/* ==========================================================================
+   10. DARK MODE
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+  .drawer__backdrop {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .drawer__content {
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4);
+  }
+}
+
+.dark-mode .drawer__backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.dark-mode .drawer__content {
+  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ==========================================================================
+   11. ANIMATIONS
+   ========================================================================== */
+
+/* Prevent body scroll when drawer is open */
+body.drawer-open {
+  overflow: hidden;
+}
+
+/* Smooth content transitions within drawer */
+.drawer-panel {
+  animation: fadeIn var(--transition-fast) ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

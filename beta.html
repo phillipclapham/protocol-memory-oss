@@ -24,6 +24,8 @@
     <link rel="stylesheet" href="css/sign-in-modal.css" />
     <!-- Session-First Layout (Special Session Part 6) -->
     <link rel="stylesheet" href="css/session-layout.css" />
+    <!-- Drawer Component (Special Session Part 7+) -->
+    <link rel="stylesheet" href="css/drawer.css" />
   </head>
   <body>
     <!-- BETA INDICATOR - Remove before merging to production -->
@@ -145,7 +147,10 @@
     <section class="session-hero">
       <div class="session-hero__card">
         <div class="session-hero__header">
-          <h1 class="session-hero__title">Your AI Context</h1>
+          <div class="session-hero__titles">
+            <h1 class="session-hero__title">Your AI Context</h1>
+            <p class="session-hero__subtitle">Ready to copy. Works with any AI.</p>
+          </div>
           <div class="session-hero__meta">
             <div id="token-info" class="token-info"></div>
           </div>
@@ -160,24 +165,50 @@
           </div>
         </div>
         <details class="session-hero__preview">
-          <summary class="session-hero__preview-toggle">Preview Prompt</summary>
+          <summary class="session-hero__preview-toggle">
+            <span class="preview-toggle__text">Preview Prompt</span>
+            <span class="preview-toggle__icon">▼</span>
+          </summary>
           <textarea
             id="generated-prompt"
             class="session-hero__preview-content"
             readonly
-            placeholder="Configure your settings below, then click 'Generate Prompt' to see your AI context here..."
+            placeholder="Your AI context will appear here after generation..."
           ></textarea>
         </details>
       </div>
     </section>
 
-    <!-- CUSTOMIZE YOUR CONTEXT ACCORDION -->
-    <details class="customize-accordion" id="customize-accordion" open>
-      <summary class="customize-accordion__header">
-        <span class="customize-accordion__title">Customize Your Context</span>
-        <span class="customize-accordion__icon">▼</span>
-      </summary>
-      <div class="customize-accordion__content">
+    <!-- ACTION CARDS - Triggers for drawers -->
+    <section class="action-cards">
+      <button class="action-card" id="open-customize-drawer">
+        <span class="action-card__icon">⚙️</span>
+        <div class="action-card__content">
+          <h3 class="action-card__title">Customize</h3>
+          <p class="action-card__desc">Configure your AI context settings</p>
+        </div>
+        <span class="action-card__arrow">→</span>
+      </button>
+      <button class="action-card" id="open-update-drawer">
+        <span class="action-card__icon">📝</span>
+        <div class="action-card__content">
+          <h3 class="action-card__title">Update Context</h3>
+          <p class="action-card__desc">Parse your session wrap response</p>
+        </div>
+        <span class="action-card__arrow">→</span>
+      </button>
+    </section>
+
+    <!-- CUSTOMIZE DRAWER -->
+    <div class="drawer" id="customize-drawer">
+      <div class="drawer__backdrop" data-close-drawer></div>
+      <div class="drawer__content">
+        <header class="drawer__header">
+          <button class="drawer__close" data-close-drawer>&times;</button>
+          <h2 class="drawer__title">Customize</h2>
+          <button class="drawer__done" data-close-drawer>Done</button>
+        </header>
+        <div class="drawer__body">
 
     <div class="tab-container">
       <!-- Mode radio inputs -->
@@ -924,25 +955,30 @@
       ></textarea>
     </div>
 
-      </div><!-- /.customize-accordion__content -->
-    </details><!-- /.customize-accordion -->
+        </div><!-- /.drawer__body -->
+      </div><!-- /.drawer__content -->
+    </div><!-- /#customize-drawer -->
 
-    <!-- END SESSION ACCORDION -->
-    <details class="end-session-accordion" id="end-session-accordion">
-      <summary class="end-session-accordion__header">
-        <span class="end-session-accordion__title">End Session</span>
-        <span class="end-session-accordion__icon">▼</span>
-      </summary>
-      <div class="end-session-accordion__content">
-        <p class="end-session-accordion__hint">When your AI conversation ends, paste the [!wrap] response here to update your profile:</p>
-        <textarea
-          id="ai-response"
-          class="end-session-accordion__textarea"
-          placeholder="Paste AI response here..."
-        ></textarea>
-        <button id="parse-response" class="end-session-accordion__parse-btn">Parse & Update</button>
-      </div>
-    </details>
+    <!-- UPDATE CONTEXT DRAWER -->
+    <div class="drawer" id="update-drawer">
+      <div class="drawer__backdrop" data-close-drawer></div>
+      <div class="drawer__content">
+        <header class="drawer__header">
+          <button class="drawer__close" data-close-drawer>&times;</button>
+          <h2 class="drawer__title">Update Context</h2>
+          <button class="drawer__done" data-close-drawer>Done</button>
+        </header>
+        <div class="drawer__body">
+          <p class="update-drawer__hint">When your AI conversation ends, paste the <code>[!wrap]</code> response here to update your profile:</p>
+          <textarea
+            id="ai-response"
+            class="update-drawer__textarea"
+            placeholder="Paste AI response here..."
+          ></textarea>
+          <button id="parse-response" class="update-drawer__parse-btn">Parse & Update</button>
+        </div><!-- /.drawer__body -->
+      </div><!-- /.drawer__content -->
+    </div><!-- /#update-drawer -->
 
     <div id="status"></div>
 
@@ -1260,12 +1296,7 @@
       </div>
     </div>
 
-    <!-- Mobile Navigation (hidden on desktop) -->
-    <nav class="bottom-nav">
-      <button class="nav-button" data-mode="configure">CONFIGURE</button>
-      <button class="nav-button" data-mode="operate">OPERATE</button>
-      <button class="nav-button" data-mode="relate">RELATE</button>
-    </nav>
+    <!-- Bottom nav removed - navigation now lives inside customize drawer -->
 
     <!-- Footer -->
     <footer class="site-footer">
@@ -1278,54 +1309,98 @@
 
     <!-- Session-First Layout Enhancements (beta only) -->
     <script type="module">
-      // Settings dropdown help button - wire up to help modal
       document.addEventListener('DOMContentLoaded', () => {
-        const settingsHelp = document.getElementById('settings-help');
-        const helpButtonUser = document.getElementById('help-button-user');
+        // =======================================================================
+        // DRAWER SYSTEM
+        // =======================================================================
 
-        if (settingsHelp) {
-          settingsHelp.addEventListener('click', (e) => {
-            e.preventDefault();
-            // Close settings menu
-            const settingsMenu = document.getElementById('settings-menu');
-            if (settingsMenu) settingsMenu.style.display = 'none';
-            // Trigger the same action as the standalone help button
-            if (helpButtonUser) {
-              helpButtonUser.click();
+        const drawers = {
+          customize: document.getElementById('customize-drawer'),
+          update: document.getElementById('update-drawer')
+        };
+
+        function openDrawer(drawerId) {
+          const drawer = drawers[drawerId];
+          if (drawer) {
+            drawer.classList.add('open');
+            document.body.classList.add('drawer-open');
+          }
+        }
+
+        function closeDrawer(drawerId) {
+          const drawer = drawers[drawerId];
+          if (drawer) {
+            drawer.classList.remove('open');
+            document.body.classList.remove('drawer-open');
+          }
+        }
+
+        function closeAllDrawers() {
+          Object.keys(drawers).forEach(id => closeDrawer(id));
+        }
+
+        // Open drawer buttons
+        document.getElementById('open-customize-drawer')?.addEventListener('click', () => openDrawer('customize'));
+        document.getElementById('open-update-drawer')?.addEventListener('click', () => openDrawer('update'));
+
+        // Close drawer buttons (any element with data-close-drawer)
+        document.querySelectorAll('[data-close-drawer]').forEach(el => {
+          el.addEventListener('click', (e) => {
+            const drawer = e.target.closest('.drawer');
+            if (drawer) {
+              const drawerId = drawer.id.replace('-drawer', '');
+              closeDrawer(drawerId);
             }
           });
-        }
-      });
+        });
 
-      // Smart Copy: Auto-generate if prompt is empty
-      document.addEventListener('DOMContentLoaded', () => {
+        // Close on Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeAllDrawers();
+          }
+        });
+
+        // New user detection: open customize drawer for first-time users
+        const hasDemoProfile = localStorage.getItem('protocol-memory-demo-profile');
+        const hasCurrentProfile = localStorage.getItem('protocol-memory-current-profile');
+        const hasSeenWelcome = localStorage.getItem('protocol_memory_welcome_seen');
+        const hasSessionFirstFlag = localStorage.getItem('protocol_memory_session_first_returning');
+        const isReturningUser = hasDemoProfile || hasCurrentProfile || hasSeenWelcome || hasSessionFirstFlag;
+
+        // Set flag for future visits
+        localStorage.setItem('protocol_memory_session_first_returning', 'true');
+
+        // For true new users, auto-open customize drawer after a brief delay
+        if (!isReturningUser) {
+          setTimeout(() => {
+            openDrawer('customize');
+          }, 500);
+        }
+
+        // =======================================================================
+        // SMART COPY: Auto-generate if prompt is empty
+        // =======================================================================
+
         const copyBtn = document.getElementById('copy-prompt');
         const generateBtn = document.getElementById('generate-prompt');
         const promptTextarea = document.getElementById('generated-prompt');
 
         if (copyBtn && generateBtn && promptTextarea) {
-          // Store original click handler reference
-          const originalCopyHandler = copyBtn.onclick;
-
-          // Override copy button behavior
           copyBtn.addEventListener('click', async (e) => {
             const promptText = promptTextarea.value?.trim();
 
-            // If prompt is empty, generate first
             if (!promptText) {
               e.stopImmediatePropagation();
 
-              // Show generating state
               const originalText = copyBtn.textContent;
               copyBtn.textContent = 'Generating...';
               copyBtn.disabled = true;
 
-              // Trigger generate
               generateBtn.click();
 
-              // Wait for generation (poll for content)
               let attempts = 0;
-              const maxAttempts = 50; // 5 seconds max
+              const maxAttempts = 50;
               const checkInterval = setInterval(() => {
                 attempts++;
                 const newPromptText = promptTextarea.value?.trim();
@@ -1335,7 +1410,6 @@
                   copyBtn.textContent = originalText;
                   copyBtn.disabled = false;
 
-                  // Now copy if we have content
                   if (newPromptText) {
                     navigator.clipboard.writeText(newPromptText).then(() => {
                       copyBtn.textContent = 'Copied!';
@@ -1349,47 +1423,21 @@
                 }
               }, 100);
             }
-          }, true); // Use capture phase to run before existing handlers
+          }, true);
         }
 
-        // New user detection: collapse accordion for returning users
-        // Use multiple signals to detect returning users (not just session-first flag)
-        const customizeAccordion = document.getElementById('customize-accordion');
+        // =======================================================================
+        // DOWNLOAD FUNCTIONALITY
+        // =======================================================================
 
-        // Check for any existing Protocol Memory data
-        const hasDemoProfile = localStorage.getItem('protocol-memory-demo-profile');
-        const hasCurrentProfile = localStorage.getItem('protocol-memory-current-profile');
-        const hasSeenWelcome = localStorage.getItem('protocol_memory_welcome_seen');
-        const hasSessionFirstFlag = localStorage.getItem('protocol_memory_session_first_returning');
-
-        const isReturningUser = hasDemoProfile || hasCurrentProfile || hasSeenWelcome || hasSessionFirstFlag;
-
-        if (customizeAccordion) {
-          // Use setTimeout to run after other scripts that might modify the accordion
-          setTimeout(() => {
-            if (isReturningUser) {
-              // Returning user - collapse accordion for quick copy workflow
-              customizeAccordion.removeAttribute('open');
-            } else {
-              // True new user - ensure accordion is open for onboarding
-              customizeAccordion.setAttribute('open', '');
-            }
-            // Set flag for future visits
-            localStorage.setItem('protocol_memory_session_first_returning', 'true');
-          }, 100);
-        }
-
-        // Download button functionality
         const downloadBtn = document.getElementById('download-prompt');
         if (downloadBtn && promptTextarea) {
           downloadBtn.addEventListener('click', () => {
             const promptText = promptTextarea.value?.trim();
 
             if (!promptText) {
-              // If empty, generate first then download
               generateBtn.click();
 
-              // Wait for generation
               let attempts = 0;
               const checkInterval = setInterval(() => {
                 attempts++;
@@ -1414,12 +1462,10 @@
           const a = document.createElement('a');
           a.href = url;
 
-          // Generate filename with date and platform suffix
           const date = new Date().toISOString().split('T')[0];
           const platformSelect = document.getElementById('ai-platform');
           const platform = platformSelect?.value || 'universal';
 
-          // Platform-specific extensions: Claude/GPT use .md, Gemini uses .txt
           let extension = '.txt';
           let platformSuffix = '';
           if (platform === 'claude') {
@@ -1439,6 +1485,22 @@
           a.click();
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
+        }
+
+        // =======================================================================
+        // SETTINGS DROPDOWN HELP BUTTON
+        // =======================================================================
+
+        const settingsHelp = document.getElementById('settings-help');
+        const helpButtonUser = document.getElementById('help-button-user');
+
+        if (settingsHelp) {
+          settingsHelp.addEventListener('click', (e) => {
+            e.preventDefault();
+            const settingsMenu = document.getElementById('settings-menu');
+            if (settingsMenu) settingsMenu.style.display = 'none';
+            if (helpButtonUser) helpButtonUser.click();
+          });
         }
       });
     </script>

@@ -36,6 +36,11 @@
   margin-bottom: var(--space-4);
 }
 
+.session-hero__titles {
+  flex: 1;
+  min-width: 0;
+}
+
 .session-hero__title {
   font-family: var(--font-heading);
   font-size: var(--text-2xl);
@@ -43,6 +48,12 @@
   color: var(--text-primary);
   margin: 0;
   letter-spacing: var(--tracking-tight);
+}
+
+.session-hero__subtitle {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin: var(--space-1) 0 0 0;
 }
 
 .session-hero__meta {
@@ -128,44 +139,73 @@
   transform: scale(0.98);
 }
 
-/* Preview toggle */
+/* Preview toggle - clear dropdown affordance */
 .session-hero__preview {
   border-top: 1px solid var(--border-light);
   padding-top: var(--space-4);
 }
 
 .session-hero__preview-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   color: var(--text-secondary);
   cursor: pointer;
-  padding: var(--space-2) 0;
   user-select: none;
+  transition: all var(--transition-fast);
+  list-style: none;
+}
+
+.session-hero__preview-toggle::-webkit-details-marker {
+  display: none;
 }
 
 .session-hero__preview-toggle:hover {
   color: var(--text-primary);
+  border-color: var(--border-color);
+  background: var(--bg-hover);
 }
 
-.session-hero__preview-toggle::marker {
-  color: var(--color-accent);
+.preview-toggle__text {
+  flex: 1;
+}
+
+.preview-toggle__icon {
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+  transition: transform var(--transition-normal);
+}
+
+.session-hero__preview[open] .preview-toggle__icon {
+  transform: rotate(180deg);
+}
+
+.session-hero__preview[open] .session-hero__preview-toggle {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
 }
 
 .session-hero__preview-content {
   width: 100%;
   min-height: 150px;
   max-height: 400px;
-  margin-top: var(--space-3);
-  padding: var(--space-3);
+  margin-top: 0;
+  padding: var(--space-4);
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   line-height: var(--line-relaxed);
-  background: var(--bg-tertiary);
+  background: var(--bg-secondary);
   border: 1px solid var(--border-light);
-  border-radius: var(--radius-md);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
   resize: vertical;
 }
 
