@@ -1,85 +1,432 @@
 /**
  * Session-First Layout - Special Session Part 6
  *
- * This file will contain styles for the Session-First Redesign.
- * The goal: Make the prompt the hero, configuration the secondary.
- *
- * Structure (to be implemented in Phase 2):
- *
- * 1. SESSION HERO SECTION
- *    - "Your AI Context" card
- *    - Token count display
- *    - Copy to Clipboard (primary action)
- *    - Download button (secondary action)
- *    - Preview toggle
- *
- * 2. CUSTOMIZE ACCORDION
- *    - Collapsible section containing all tabs
- *    - New users: expanded by default
- *    - Power users: collapsed (localStorage detection)
- *    - Contains: Configure / Operate / Relate tabs
- *
- * 3. END SESSION ACCORDION
- *    - Collapsible section for parse functionality
- *    - Paste [!wrap] response area
- *    - Parse & Update button
- *
- * 4. MOBILE CONSIDERATIONS
- *    - Touch-friendly accordion behavior
- *    - Appropriate touch targets
- *    - Integration with existing bottom nav
- *
- * Design Psychology:
- * - "Your AI Context" = gift framing (not task framing)
- * - Copy = minimal commitment action
- * - Ownership psychology ("Your") + curiosity ("Context")
+ * Structure:
+ * 1. Session Hero - "Your AI Context" (primary focus)
+ * 2. Customize Accordion - All configuration tabs
+ * 3. End Session Accordion - Parse [!wrap] responses
  */
 
 /* ==========================================================================
    1. SESSION HERO SECTION
    ========================================================================== */
 
-/* .session-hero {} */
-/* .session-hero__title {} */
-/* .session-hero__token-count {} */
-/* .session-hero__actions {} */
-/* .session-hero__copy-btn {} */
-/* .session-hero__download-btn {} */
-/* .session-hero__preview-toggle {} */
-/* .session-hero__preview-content {} */
+.session-hero {
+  max-width: 800px;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-4);
+}
+
+.session-hero__card {
+  background: var(--bg-secondary);
+  border: 2px solid var(--color-accent);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+}
+
+.session-hero__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.session-hero__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: var(--tracking-tight);
+}
+
+.session-hero__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Token info inherits existing .token-info styles */
+.session-hero .token-info {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+}
+
+.session-hero__actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.session-hero__copy-btn {
+  flex: 1;
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-md);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.session-hero__copy-btn:hover {
+  background: var(--color-accent-hover);
+}
+
+.session-hero__copy-btn:active {
+  transform: scale(0.98);
+}
+
+.session-hero__download-btn {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-md);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.session-hero__download-btn:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-dark);
+}
+
+/* Preview toggle */
+.session-hero__preview {
+  border-top: 1px solid var(--border-light);
+  padding-top: var(--space-4);
+}
+
+.session-hero__preview-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: var(--space-2) 0;
+  user-select: none;
+}
+
+.session-hero__preview-toggle:hover {
+  color: var(--text-primary);
+}
+
+.session-hero__preview-toggle::marker {
+  color: var(--color-accent);
+}
+
+.session-hero__preview-content {
+  width: 100%;
+  min-height: 150px;
+  max-height: 400px;
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--line-relaxed);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  resize: vertical;
+}
 
 /* ==========================================================================
    2. CUSTOMIZE ACCORDION
    ========================================================================== */
 
-/* .customize-accordion {} */
-/* .customize-accordion__header {} */
-/* .customize-accordion__toggle {} */
-/* .customize-accordion__content {} */
-/* .customize-accordion--expanded {} */
-/* .customize-accordion--collapsed {} */
+.customize-accordion {
+  max-width: 800px;
+  margin: var(--space-4) auto;
+  padding: 0 var(--space-4);
+}
+
+.customize-accordion__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+  list-style: none;
+}
+
+.customize-accordion__header::-webkit-details-marker {
+  display: none;
+}
+
+.customize-accordion__header:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-dark);
+}
+
+.customize-accordion__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.customize-accordion__icon {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  transition: transform var(--transition-normal);
+}
+
+.customize-accordion[open] .customize-accordion__icon {
+  transform: rotate(180deg);
+}
+
+.customize-accordion[open] .customize-accordion__header {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.customize-accordion__content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Adjust tab container when inside accordion */
+.customize-accordion .tab-container {
+  margin: 0;
+  padding: 0;
+}
+
+/* Adjust custom instructions group when inside accordion */
+.customize-accordion .custom-instructions-group {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-light);
+}
+
+/* Adjust actions/generate button when inside accordion */
+.customize-accordion .actions {
+  margin-top: var(--space-4);
+}
 
 /* ==========================================================================
    3. END SESSION ACCORDION
    ========================================================================== */
 
-/* .end-session-accordion {} */
-/* .end-session-accordion__header {} */
-/* .end-session-accordion__toggle {} */
-/* .end-session-accordion__content {} */
-/* .end-session-accordion__paste-area {} */
-/* .end-session-accordion__parse-btn {} */
+.end-session-accordion {
+  max-width: 800px;
+  margin: var(--space-4) auto var(--space-8);
+  padding: 0 var(--space-4);
+}
+
+.end-session-accordion__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  user-select: none;
+  transition: all var(--transition-fast);
+  list-style: none;
+}
+
+.end-session-accordion__header::-webkit-details-marker {
+  display: none;
+}
+
+.end-session-accordion__header:hover {
+  background: var(--bg-hover);
+  border-color: var(--border-dark);
+}
+
+.end-session-accordion__title {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.end-session-accordion__icon {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+  transition: transform var(--transition-normal);
+}
+
+.end-session-accordion[open] .end-session-accordion__icon {
+  transform: rotate(180deg);
+}
+
+.end-session-accordion[open] .end-session-accordion__header {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.end-session-accordion__content {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-top: none;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  padding: var(--space-5);
+}
+
+.end-session-accordion__hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-4) 0;
+  line-height: var(--line-relaxed);
+}
+
+.end-session-accordion__textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--line-relaxed);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  resize: vertical;
+  margin-bottom: var(--space-4);
+}
+
+.end-session-accordion__textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-focus);
+}
+
+.end-session-accordion__parse-btn {
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--text-base);
+  font-weight: var(--font-medium);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.end-session-accordion__parse-btn:hover {
+  background: var(--color-accent-hover);
+}
 
 /* ==========================================================================
    4. MOBILE STYLES
    ========================================================================== */
 
-/* @media (max-width: 768px) {} */
-/* Touch targets, accordion behavior adjustments */
+@media (max-width: 768px) {
+  .session-hero {
+    margin: var(--space-4) auto;
+    padding: 0 var(--space-3);
+  }
+
+  .session-hero__card {
+    padding: var(--space-4);
+  }
+
+  .session-hero__header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .session-hero__title {
+    font-size: var(--text-xl);
+  }
+
+  .session-hero__actions {
+    flex-direction: column;
+  }
+
+  .session-hero__copy-btn,
+  .session-hero__download-btn {
+    width: 100%;
+  }
+
+  .customize-accordion,
+  .end-session-accordion {
+    padding: 0 var(--space-3);
+  }
+
+  .customize-accordion__header,
+  .end-session-accordion__header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .customize-accordion__title,
+  .end-session-accordion__title {
+    font-size: var(--text-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .session-hero__title {
+    font-size: var(--text-lg);
+  }
+
+  .session-hero__copy-btn {
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--text-base);
+  }
+}
 
 /* ==========================================================================
-   5. ANIMATIONS & TRANSITIONS
+   5. DARK MODE ADJUSTMENTS
    ========================================================================== */
 
-/* Accordion open/close transitions */
-/* Hero section entrance animations */
+@media (prefers-color-scheme: dark) {
+  .session-hero__card {
+    border-color: var(--color-accent);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* Manual dark mode class support */
+.dark-mode .session-hero__card {
+  border-color: var(--color-accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ==========================================================================
+   6. ANIMATIONS
+   ========================================================================== */
+
+/* Smooth accordion open/close */
+.customize-accordion__content,
+.end-session-accordion__content {
+  animation: accordionSlideIn var(--transition-normal) ease-out;
+}
+
+@keyframes accordionSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

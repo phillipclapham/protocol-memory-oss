@@ -134,6 +134,39 @@
            style="display:none"
            onchange="window.ProtocolMemoryApp.restoreBackup(event)">
 
+    <!-- SESSION HERO SECTION -->
+    <section class="session-hero">
+      <div class="session-hero__card">
+        <div class="session-hero__header">
+          <h1 class="session-hero__title">Your AI Context</h1>
+          <div class="session-hero__meta">
+            <div id="token-info" class="token-info"></div>
+          </div>
+        </div>
+        <div class="session-hero__actions">
+          <button id="copy-prompt" class="session-hero__copy-btn">Copy to Clipboard</button>
+          <button id="download-prompt" class="session-hero__download-btn">Download</button>
+        </div>
+        <details class="session-hero__preview">
+          <summary class="session-hero__preview-toggle">Preview Prompt</summary>
+          <textarea
+            id="generated-prompt"
+            class="session-hero__preview-content"
+            readonly
+            placeholder="Configure your settings below, then click 'Generate Prompt' to see your AI context here..."
+          ></textarea>
+        </details>
+      </div>
+    </section>
+
+    <!-- CUSTOMIZE YOUR CONTEXT ACCORDION -->
+    <details class="customize-accordion" id="customize-accordion" open>
+      <summary class="customize-accordion__header">
+        <span class="customize-accordion__title">Customize Your Context</span>
+        <span class="customize-accordion__icon">▼</span>
+      </summary>
+      <div class="customize-accordion__content">
+
     <div class="tab-container">
       <!-- Mode radio inputs -->
       <input type="radio" id="mode-configure" name="modes" checked />
@@ -883,27 +916,25 @@
       <button id="generate-prompt">Generate Prompt</button>
     </div>
 
-    <div class="output-section">
-      <div class="prompt-header">
-        <h2>Generated Prompt</h2>
-        <div id="token-info" class="token-info"></div>
-      </div>
-      <textarea
-        id="generated-prompt"
-        readonly
-        placeholder="Generated prompt will appear here..."
-      ></textarea>
-      <button id="copy-prompt">Copy to Clipboard</button>
-    </div>
+      </div><!-- /.customize-accordion__content -->
+    </details><!-- /.customize-accordion -->
 
-    <div class="output-section">
-      <h2>AI Response</h2>
-      <textarea
-        id="ai-response"
-        placeholder="Paste AI response here..."
-      ></textarea>
-      <button id="parse-response">Parse Response</button>
-    </div>
+    <!-- END SESSION ACCORDION -->
+    <details class="end-session-accordion" id="end-session-accordion">
+      <summary class="end-session-accordion__header">
+        <span class="end-session-accordion__title">End Session</span>
+        <span class="end-session-accordion__icon">▼</span>
+      </summary>
+      <div class="end-session-accordion__content">
+        <p class="end-session-accordion__hint">When your AI conversation ends, paste the [!wrap] response here to update your profile:</p>
+        <textarea
+          id="ai-response"
+          class="end-session-accordion__textarea"
+          placeholder="Paste AI response here..."
+        ></textarea>
+        <button id="parse-response" class="end-session-accordion__parse-btn">Parse & Update</button>
+      </div>
+    </details>
 
     <div id="status"></div>
 
