@@ -12,7 +12,7 @@
    ========================================================================== */
 
 .session-hero {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: var(--space-6) auto;
   padding: 0 var(--space-4);
 }
@@ -169,7 +169,7 @@
    ========================================================================== */
 
 .customize-accordion {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: var(--space-4) auto;
   padding: 0 var(--space-4);
 }
@@ -252,7 +252,7 @@
    ========================================================================== */
 
 .end-session-accordion {
-  max-width: 1000px;
+  max-width: 1100px;
   margin: var(--space-4) auto var(--space-8);
   padding: 0 var(--space-4);
 }

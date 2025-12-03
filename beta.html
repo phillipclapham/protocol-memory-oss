@@ -1328,11 +1328,58 @@
 
         if (customizeAccordion) {
           if (isReturningUser) {
+            // Returning user - collapse accordion
             customizeAccordion.removeAttribute('open');
           } else {
-            // First visit - set flag for next time
+            // New user - ensure accordion is open + set flag for next time
+            customizeAccordion.setAttribute('open', '');
             localStorage.setItem('protocol_memory_session_first_returning', 'true');
           }
+        }
+
+        // Download button functionality
+        const downloadBtn = document.getElementById('download-prompt');
+        if (downloadBtn && promptTextarea) {
+          downloadBtn.addEventListener('click', () => {
+            const promptText = promptTextarea.value?.trim();
+
+            if (!promptText) {
+              // If empty, generate first then download
+              generateBtn.click();
+
+              // Wait for generation
+              let attempts = 0;
+              const checkInterval = setInterval(() => {
+                attempts++;
+                const newPromptText = promptTextarea.value?.trim();
+
+                if (newPromptText || attempts >= 50) {
+                  clearInterval(checkInterval);
+                  if (newPromptText) {
+                    triggerDownload(newPromptText);
+                  }
+                }
+              }, 100);
+            } else {
+              triggerDownload(promptText);
+            }
+          });
+        }
+
+        function triggerDownload(text) {
+          const blob = new Blob([text], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+
+          // Generate filename with date
+          const date = new Date().toISOString().split('T')[0];
+          a.download = `protocol-memory-context-${date}.txt`;
+
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
         }
       });
     </script>
