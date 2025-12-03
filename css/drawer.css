@@ -488,3 +488,163 @@ body.drawer-open {
     transform: translateY(0);
   }
 }
+
+/* ==========================================================================
+   12. MOBILE DRAWER - Flat Navigation (Session 7c)
+
+   First principles: Two-level navigation (mode → tab) forces TWO decisions
+   when ONE would suffice. Hick's Law + working memory = show all 8 tabs
+   in flat list with visual section grouping.
+
+   One tap to content. No intermediate decisions.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Hide mode buttons - section headers replace them */
+  .drawer__body .mode-nav {
+    display: none !important;
+  }
+
+  /* Reset mode container from desktop styling */
+  .drawer__body .mode-container {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  /* Reset sub-nav container */
+  .drawer__body .sub-nav {
+    background: transparent;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  /* Show ALL sub-tabs groups - override radio-based visibility */
+  .drawer__body .sub-tabs {
+    display: flex !important;
+    flex-direction: column;
+    gap: var(--space-2);
+    position: relative;
+    padding-top: var(--space-8);
+    animation: none; /* Disable mode-switch animation */
+  }
+
+  /* Section headers via ::before pseudo-elements */
+  .drawer__body .sub-tabs::before {
+    position: absolute;
+    top: 0;
+    left: var(--space-1);
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-widest);
+  }
+
+  .drawer__body .configure-tabs::before {
+    content: 'CONFIGURE';
+  }
+
+  .drawer__body .operate-tabs::before {
+    content: 'OPERATE';
+  }
+
+  .drawer__body .relate-tabs::before {
+    content: 'RELATE';
+  }
+
+  /* Tab labels as full-width touch-friendly rows */
+  .drawer__body .sub-tabs label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: var(--space-4);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-md);
+    font-size: var(--text-base);
+    font-weight: var(--font-medium);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    min-height: 48px; /* Touch-friendly (exceeds 44px minimum) */
+    margin: 0; /* Reset margin from modes.css */
+    box-shadow: none; /* Reset any inherited shadows */
+    transform: none; /* Reset any inherited transforms */
+  }
+
+  /* Arrow indicator via ::after */
+  .drawer__body .sub-tabs label::after {
+    content: '→';
+    color: var(--text-tertiary);
+    font-size: var(--text-base);
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+    margin-left: var(--space-2);
+  }
+
+  /* Hover state */
+  .drawer__body .sub-tabs label:hover {
+    border-color: var(--color-accent);
+    background: var(--bg-hover);
+  }
+
+  .drawer__body .sub-tabs label:hover::after {
+    transform: translateX(4px);
+    color: var(--color-accent);
+  }
+
+  /* Active (pressed) state for touch feedback */
+  .drawer__body .sub-tabs label:active {
+    transform: scale(0.98);
+    background: var(--bg-tertiary);
+  }
+}
+
+/* ==========================================================================
+   12b. MOBILE DRAWER - Active Tab Indicator
+
+   Override the desktop "button" active style with a subtler "current location"
+   indicator. Shows where you ARE, not a selectable button.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Reset the dramatic desktop active styles in drawer context */
+  .drawer__body #tab-identity:checked ~ .mode-container .sub-tabs label[for="tab-identity"],
+  .drawer__body #tab-thinking-style:checked ~ .mode-container .sub-tabs label[for="tab-thinking-style"],
+  .drawer__body #tab-settings:checked ~ .mode-container .sub-tabs label[for="tab-settings"],
+  .drawer__body #tab-seeds:checked ~ .mode-container .sub-tabs label[for="tab-seeds"],
+  .drawer__body #tab-commands:checked ~ .mode-container .sub-tabs label[for="tab-commands"],
+  .drawer__body #tab-contexts:checked ~ .mode-container .sub-tabs label[for="tab-contexts"],
+  .drawer__body #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"],
+  .drawer__body #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
+    /* Subtle "you are here" indicator */
+    background: var(--bg-tertiary);
+    border-color: var(--color-accent);
+    border-left: 3px solid var(--color-accent);
+    color: var(--text-primary);
+    font-weight: var(--font-semibold);
+    /* Reset desktop transforms and shadows */
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Active tab arrow stays teal */
+  .drawer__body #tab-identity:checked ~ .mode-container .sub-tabs label[for="tab-identity"]::after,
+  .drawer__body #tab-thinking-style:checked ~ .mode-container .sub-tabs label[for="tab-thinking-style"]::after,
+  .drawer__body #tab-settings:checked ~ .mode-container .sub-tabs label[for="tab-settings"]::after,
+  .drawer__body #tab-seeds:checked ~ .mode-container .sub-tabs label[for="tab-seeds"]::after,
+  .drawer__body #tab-commands:checked ~ .mode-container .sub-tabs label[for="tab-commands"]::after,
+  .drawer__body #tab-contexts:checked ~ .mode-container .sub-tabs label[for="tab-contexts"]::after,
+  .drawer__body #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"]::after,
+  .drawer__body #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"]::after {
+    color: var(--color-accent);
+  }
+}

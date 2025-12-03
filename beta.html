@@ -5,27 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>[!Protocol_Memory] BETA</title>
     <link rel="icon" type="image/png" href="assets/images/p_m-favicon.png" />
-    <link rel="stylesheet" href="css/design-system.css" />
-    <link rel="stylesheet" href="css/animations.css" />
-    <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/modes.css" />
-    <link rel="stylesheet" href="css/responsive.css" />
-    <link rel="stylesheet" href="css/auth-bar.css?v=20251203a" />
-    <link rel="stylesheet" href="css/profile-switcher.css" />
-    <link rel="stylesheet" href="css/profile-modal.css?v=20251203a" />
-    <link rel="stylesheet" href="css/profile-management.css" />
-    <link rel="stylesheet" href="css/contexts.css?v=20251203a" />
-    <link rel="stylesheet" href="css/conversation-seeds.css?v=20251202" />
-    <link rel="stylesheet" href="css/public-profiles.css" />
-    <link rel="stylesheet" href="css/relationship.css" />
-    <link rel="stylesheet" href="css/confirmation-modal.css" />
-    <link rel="stylesheet" href="css/welcome-modal.css" />
-    <link rel="stylesheet" href="css/help-modal.css?v=20251202b" />
-    <link rel="stylesheet" href="css/sign-in-modal.css" />
+    <link rel="stylesheet" href="css/design-system.css?v=20251203b" />
+    <link rel="stylesheet" href="css/animations.css?v=20251203b" />
+    <link rel="stylesheet" href="css/base.css?v=20251203b" />
+    <link rel="stylesheet" href="css/modes.css?v=20251203b" />
+    <link rel="stylesheet" href="css/responsive.css?v=20251203b" />
+    <link rel="stylesheet" href="css/auth-bar.css?v=20251203b" />
+    <link rel="stylesheet" href="css/profile-switcher.css?v=20251203b" />
+    <link rel="stylesheet" href="css/profile-modal.css?v=20251203b" />
+    <link rel="stylesheet" href="css/profile-management.css?v=20251203b" />
+    <link rel="stylesheet" href="css/contexts.css?v=20251203b" />
+    <link rel="stylesheet" href="css/conversation-seeds.css?v=20251203b" />
+    <link rel="stylesheet" href="css/public-profiles.css?v=20251203b" />
+    <link rel="stylesheet" href="css/relationship.css?v=20251203b" />
+    <link rel="stylesheet" href="css/confirmation-modal.css?v=20251203b" />
+    <link rel="stylesheet" href="css/welcome-modal.css?v=20251203b" />
+    <link rel="stylesheet" href="css/help-modal.css?v=20251203b" />
+    <link rel="stylesheet" href="css/sign-in-modal.css?v=20251203b" />
     <!-- Session-First Layout (Special Session Part 6) -->
-    <link rel="stylesheet" href="css/session-layout.css" />
+    <link rel="stylesheet" href="css/session-layout.css?v=20251203b" />
     <!-- Drawer Component (Special Session Part 7+) -->
-    <link rel="stylesheet" href="css/drawer.css?v=20251203a" />
+    <link rel="stylesheet" href="css/drawer.css?v=20251203b" />
   </head>
   <body>
     <!-- BETA INDICATOR - Remove before merging to production -->
@@ -1360,6 +1360,10 @@
             closeAllDrawers();
           }
         });
+
+        // NOTE: Close-on-tap was considered for mobile flat nav (Session 7c)
+        // but rejected because tab CONTENT is inside the drawer.
+        // Drawer = workspace, not just navigation menu. User closes when done.
 
         // NOTE: Auto-open drawer for new users was removed (Session 7b)
         // Reason: Showing config UI before login is backwards onboarding
