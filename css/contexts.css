@@ -919,3 +919,64 @@
     color: var(--text-secondary);
     font-style: italic;
 }
+
+/* ==========================================================================
+   DARK MODE SUPPORT (Session 7c)
+   ========================================================================== */
+
+/* Category header gradient - use dark mode compatible background */
+body.dark-mode .context-category-header {
+    background: linear-gradient(to right, var(--bg-tertiary), transparent);
+}
+
+/* Category name - ensure readable in dark mode */
+body.dark-mode .category-name {
+    color: var(--text-primary);
+}
+
+/* Category count badge */
+body.dark-mode .category-count {
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+}
+
+/* Locked template - dark mode gradient */
+body.dark-mode .context-item.template-locked {
+    background: linear-gradient(to right, rgba(251, 191, 36, 0.15), var(--bg-secondary));
+    border-color: rgba(251, 191, 36, 0.4);
+}
+
+/* Browse Templates button (btn-secondary in contexts) */
+body.dark-mode #contexts-content .btn-secondary,
+body.dark-mode .contexts-header .btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+body.dark-mode #contexts-content .btn-secondary:hover,
+body.dark-mode .contexts-header .btn-secondary:hover {
+    background: var(--color-accent);
+    color: white;
+    border-color: var(--color-accent);
+}
+
+/* Empty state button */
+body.dark-mode .empty-state .btn-secondary {
+    color: var(--text-primary);
+}
+
+/* Error message - dark mode */
+body.dark-mode .error-message {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* Template library modal category headers */
+body.dark-mode .category-header {
+    background: linear-gradient(to right, var(--bg-tertiary), transparent);
+}
+
+body.dark-mode .category-header .category-name {
+    color: var(--text-primary);
+}

@@ -5,34 +5,29 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>[!Protocol_Memory] BETA</title>
     <link rel="icon" type="image/png" href="assets/images/p_m-favicon.png" />
-    <link rel="stylesheet" href="css/design-system.css?v=20251203b" />
-    <link rel="stylesheet" href="css/animations.css?v=20251203b" />
-    <link rel="stylesheet" href="css/base.css?v=20251203b" />
-    <link rel="stylesheet" href="css/modes.css?v=20251203b" />
-    <link rel="stylesheet" href="css/responsive.css?v=20251203b" />
-    <link rel="stylesheet" href="css/auth-bar.css?v=20251203b" />
-    <link rel="stylesheet" href="css/profile-switcher.css?v=20251203b" />
-    <link rel="stylesheet" href="css/profile-modal.css?v=20251203b" />
-    <link rel="stylesheet" href="css/profile-management.css?v=20251203b" />
-    <link rel="stylesheet" href="css/contexts.css?v=20251203b" />
-    <link rel="stylesheet" href="css/conversation-seeds.css?v=20251203b" />
-    <link rel="stylesheet" href="css/public-profiles.css?v=20251203b" />
-    <link rel="stylesheet" href="css/relationship.css?v=20251203b" />
-    <link rel="stylesheet" href="css/confirmation-modal.css?v=20251203b" />
-    <link rel="stylesheet" href="css/welcome-modal.css?v=20251203b" />
-    <link rel="stylesheet" href="css/help-modal.css?v=20251203b" />
-    <link rel="stylesheet" href="css/sign-in-modal.css?v=20251203b" />
+    <link rel="stylesheet" href="css/design-system.css?v=20251203c" />
+    <link rel="stylesheet" href="css/animations.css?v=20251203c" />
+    <link rel="stylesheet" href="css/base.css?v=20251203c" />
+    <link rel="stylesheet" href="css/modes.css?v=20251203c" />
+    <link rel="stylesheet" href="css/responsive.css?v=20251203c" />
+    <link rel="stylesheet" href="css/auth-bar.css?v=20251203c" />
+    <link rel="stylesheet" href="css/profile-switcher.css?v=20251203c" />
+    <link rel="stylesheet" href="css/profile-modal.css?v=20251203c" />
+    <link rel="stylesheet" href="css/profile-management.css?v=20251203c" />
+    <link rel="stylesheet" href="css/contexts.css?v=20251203c" />
+    <link rel="stylesheet" href="css/conversation-seeds.css?v=20251203c" />
+    <link rel="stylesheet" href="css/public-profiles.css?v=20251203c" />
+    <link rel="stylesheet" href="css/relationship.css?v=20251203c" />
+    <link rel="stylesheet" href="css/confirmation-modal.css?v=20251203c" />
+    <link rel="stylesheet" href="css/welcome-modal.css?v=20251203c" />
+    <link rel="stylesheet" href="css/help-modal.css?v=20251203c" />
+    <link rel="stylesheet" href="css/sign-in-modal.css?v=20251203c" />
     <!-- Session-First Layout (Special Session Part 6) -->
-    <link rel="stylesheet" href="css/session-layout.css?v=20251203b" />
+    <link rel="stylesheet" href="css/session-layout.css?v=20251203c" />
     <!-- Drawer Component (Special Session Part 7+) -->
-    <link rel="stylesheet" href="css/drawer.css?v=20251203b" />
+    <link rel="stylesheet" href="css/drawer.css?v=20251203c" />
   </head>
   <body>
-    <!-- BETA INDICATOR - Remove before merging to production -->
-    <div id="beta-indicator" style="background: linear-gradient(90deg, #0d9488, #0f766e); color: white; text-align: center; padding: 8px 16px; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0.5px;">
-      BETA VERSION - Session-First Redesign Testing
-    </div>
-
     <!-- Auth Bar - Always visible -->
     <div id="auth-bar" class="auth-bar">
       <!-- Demo mode bar (default visible) -->
@@ -204,8 +199,10 @@
       <div class="drawer__backdrop" data-close-drawer></div>
       <div class="drawer__content">
         <header class="drawer__header">
+          <!-- Close button (nav view) / Back button (content view) -->
           <button class="drawer__close" data-close-drawer>&times;</button>
-          <h2 class="drawer__title">Customize</h2>
+          <button class="drawer__back" id="drawer-back-btn" aria-label="Back to navigation">←</button>
+          <h2 class="drawer__title" id="drawer-title">Customize</h2>
           <button class="drawer__done" data-close-drawer>Done</button>
         </header>
         <div class="drawer__body">
@@ -741,10 +738,6 @@
               <div class="command">
                 <code>[!wrap]</code>
                 <p>Create structured summary at session boundaries. Includes: SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES (optional)</p>
-              </div>
-              <div class="command">
-                <code>[!observation]</code>
-                <p>Document behavioral patterns to improve collaboration. Use after 3+ instances or when noticing correlations.</p>
               </div>
             </div>
 
@@ -1361,9 +1354,85 @@
           }
         });
 
-        // NOTE: Close-on-tap was considered for mobile flat nav (Session 7c)
-        // but rejected because tab CONTENT is inside the drawer.
-        // Drawer = workspace, not just navigation menu. User closes when done.
+        // =======================================================================
+        // iOS SETTINGS DRILL-DOWN PATTERN (Session 7c)
+        // On mobile: nav view → tap tab → content view → back → nav view
+        // =======================================================================
+
+        const TAB_NAMES = {
+          'tab-identity': 'Identity',
+          'tab-thinking-style': 'Thinking Style',
+          'tab-settings': 'Settings',
+          'tab-seeds': 'Seeds',
+          'tab-commands': 'Commands',
+          'tab-contexts': 'Contexts',
+          'tab-current-state': 'Current State',
+          'tab-relationship': 'Relationship'
+        };
+
+        const customizeDrawer = drawers.customize;
+        const drawerTitle = document.getElementById('drawer-title');
+        const backBtn = document.getElementById('drawer-back-btn');
+
+        function isMobile() {
+          return window.innerWidth <= 768;
+        }
+
+        function switchToNavView() {
+          if (!customizeDrawer) return;
+          customizeDrawer.classList.remove('drawer--content-view');
+          customizeDrawer.classList.add('drawer--nav-view');
+          if (drawerTitle) drawerTitle.textContent = 'Customize';
+        }
+
+        function switchToContentView(tabId) {
+          if (!customizeDrawer) return;
+          customizeDrawer.classList.remove('drawer--nav-view');
+          customizeDrawer.classList.add('drawer--content-view');
+          if (drawerTitle && TAB_NAMES[tabId]) {
+            drawerTitle.textContent = TAB_NAMES[tabId];
+          }
+        }
+
+        // Tab click → switch to content view (mobile only)
+        if (customizeDrawer) {
+          customizeDrawer.addEventListener('click', (e) => {
+            if (!isMobile()) return;
+
+            const label = e.target.closest('.sub-tabs label');
+            if (label) {
+              const tabId = label.getAttribute('for');
+              // Small delay to let radio button update first
+              setTimeout(() => switchToContentView(tabId), 10);
+            }
+          });
+        }
+
+        // Back button → return to nav view
+        if (backBtn) {
+          backBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchToNavView();
+          });
+        }
+
+        // Reset to nav view when drawer closes
+        const originalCloseDrawer = closeDrawer;
+        closeDrawer = function(drawerId) {
+          originalCloseDrawer(drawerId);
+          if (drawerId === 'customize' && isMobile()) {
+            switchToNavView();
+          }
+        };
+
+        // Reset to nav view when drawer opens (in case it was left in content view)
+        const originalOpenDrawer = openDrawer;
+        openDrawer = function(drawerId) {
+          if (drawerId === 'customize' && isMobile()) {
+            switchToNavView();
+          }
+          originalOpenDrawer(drawerId);
+        };
 
         // NOTE: Auto-open drawer for new users was removed (Session 7b)
         // Reason: Showing config UI before login is backwards onboarding

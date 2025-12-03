@@ -158,6 +158,25 @@
   color: var(--text-primary);
 }
 
+/* Back button (hidden by default, shown in content view on mobile) */
+.drawer__back {
+  display: none; /* Hidden on desktop and in nav view */
+  background: none;
+  border: none;
+  padding: var(--space-2);
+  cursor: pointer;
+  color: var(--color-accent);
+  font-size: var(--text-xl);
+  line-height: 1;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.drawer__back:hover {
+  background: var(--bg-hover);
+  color: var(--color-accent-hover);
+}
+
 .drawer__done {
   background: var(--color-accent);
   color: white;
@@ -646,5 +665,85 @@ body.drawer-open {
   .drawer__body #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"]::after,
   .drawer__body #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"]::after {
     color: var(--color-accent);
+  }
+}
+
+/* ==========================================================================
+   13. MOBILE DRAWER - iOS Settings Drill-Down Pattern (Session 7c)
+
+   First principles: On mobile, nav list fills viewport. Content below fold.
+   Clicking tab appears to do nothing = broken feedback loop.
+
+   Solution: Established iOS Settings pattern.
+   - Nav view: Full list of tabs (what we built in section 12)
+   - Content view: Selected tab's form fields (full screen)
+   - Back button: Returns to nav view
+   - Clear states: User is EITHER browsing OR editing, never both
+
+   This only applies to mobile. Desktop has room for both nav + content.
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Default state: nav view (drawer opens to nav list) */
+  .drawer.drawer--nav-view .drawer__body .mode-container,
+  .drawer:not(.drawer--content-view) .drawer__body .mode-container {
+    display: block;
+  }
+
+  .drawer.drawer--nav-view .drawer__body .tab-panels,
+  .drawer:not(.drawer--content-view) .drawer__body .tab-panels {
+    display: none;
+  }
+
+  /* Content view: show content, hide nav */
+  .drawer.drawer--content-view .drawer__body .mode-container {
+    display: none;
+  }
+
+  .drawer.drawer--content-view .drawer__body .tab-panels {
+    display: block;
+  }
+
+  /* Header: show close button in nav view */
+  .drawer.drawer--nav-view .drawer__close,
+  .drawer:not(.drawer--content-view) .drawer__close {
+    display: block;
+  }
+
+  .drawer.drawer--nav-view .drawer__back,
+  .drawer:not(.drawer--content-view) .drawer__back {
+    display: none;
+  }
+
+  /* Header: show back button in content view */
+  .drawer.drawer--content-view .drawer__close {
+    display: none;
+  }
+
+  .drawer.drawer--content-view .drawer__back {
+    display: block;
+  }
+
+  /* Smooth transitions between views */
+  .drawer__body .mode-container,
+  .drawer__body .tab-panels {
+    transition: opacity var(--transition-fast) ease-out;
+  }
+
+  /* Content view: ensure active tab-content is visible */
+  .drawer.drawer--content-view .drawer__body .tab-content {
+    /* Tab visibility still controlled by radio buttons in modes.css */
+    /* This just ensures the container is ready */
+  }
+
+  /* Larger textareas in content view - mobile needs more vertical space */
+  .drawer__body .tab-panels textarea {
+    min-height: 150px;
+  }
+
+  /* Identity/philosophy textareas especially benefit from more room */
+  .drawer__body #identity-content textarea,
+  .drawer__body #thinking-style-content textarea {
+    min-height: 180px;
   }
 }
