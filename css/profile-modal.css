@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal); /* Above drawer (z-index: 2000) */
   opacity: 0;
   visibility: hidden;
   transition: opacity var(--transition-slow) var(--ease-out), visibility var(--transition-slow) var(--ease-out);
