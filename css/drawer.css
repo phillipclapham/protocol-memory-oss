@@ -78,6 +78,12 @@
     border-radius: var(--radius-full);
     z-index: 1;
   }
+
+  /* Override responsive.css hiding of mode-nav on mobile
+     Tabs live inside drawer now, so they need to be visible */
+  .drawer__body .mode-nav {
+    display: flex !important;
+  }
 }
 
 /* ==========================================================================
@@ -99,9 +105,10 @@
     transform: translateX(0);
   }
 
-  /* Wider drawer for customize (lots of content) */
+  /* Wider drawer for customize (lots of content)
+     Form-heavy UI needs breathing room */
   #customize-drawer .drawer__content {
-    width: min(800px, 60vw);
+    width: min(1100px, 80vw);
   }
 }
 

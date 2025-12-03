@@ -258,27 +258,19 @@ body {
   }
 }
 
-/* Help in dropdown - hidden on desktop (standalone visible) */
-.settings-help-item,
-.settings-help-divider {
-  display: none;
+/* Help button: Always in dropdown, never standalone
+   Simpler UX - help is always in the same place (settings menu) */
+.help-button-user {
+  display: none !important;
 }
 
-/* Very narrow screens - hide standalone help, show in dropdown */
-@media (max-width: 480px) {
-  .help-button-user {
-    display: none;
-  }
+/* Help item always visible in dropdown menu */
+.settings-help-item {
+  display: flex;
+}
 
-  /* Show help in dropdown menu on mobile */
-  .settings-help-item,
-  .settings-help-divider {
-    display: flex;
-  }
-
-  .settings-help-divider {
-    display: block;
-  }
+.settings-help-divider {
+  display: block;
 }
 
 @media (max-width: 400px) {

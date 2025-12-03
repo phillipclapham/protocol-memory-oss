@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/modes.css" />
     <link rel="stylesheet" href="css/responsive.css" />
-    <link rel="stylesheet" href="css/auth-bar.css?v=20251202d" />
+    <link rel="stylesheet" href="css/auth-bar.css?v=20251203a" />
     <link rel="stylesheet" href="css/profile-switcher.css" />
     <link rel="stylesheet" href="css/profile-modal.css" />
     <link rel="stylesheet" href="css/profile-management.css" />
@@ -25,7 +25,7 @@
     <!-- Session-First Layout (Special Session Part 6) -->
     <link rel="stylesheet" href="css/session-layout.css" />
     <!-- Drawer Component (Special Session Part 7+) -->
-    <link rel="stylesheet" href="css/drawer.css" />
+    <link rel="stylesheet" href="css/drawer.css?v=20251203a" />
   </head>
   <body>
     <!-- BETA INDICATOR - Remove before merging to production -->
@@ -1361,22 +1361,10 @@
           }
         });
 
-        // New user detection: open customize drawer for first-time users
-        const hasDemoProfile = localStorage.getItem('protocol-memory-demo-profile');
-        const hasCurrentProfile = localStorage.getItem('protocol-memory-current-profile');
-        const hasSeenWelcome = localStorage.getItem('protocol_memory_welcome_seen');
-        const hasSessionFirstFlag = localStorage.getItem('protocol_memory_session_first_returning');
-        const isReturningUser = hasDemoProfile || hasCurrentProfile || hasSeenWelcome || hasSessionFirstFlag;
-
-        // Set flag for future visits
-        localStorage.setItem('protocol_memory_session_first_returning', 'true');
-
-        // For true new users, auto-open customize drawer after a brief delay
-        if (!isReturningUser) {
-          setTimeout(() => {
-            openDrawer('customize');
-          }, 500);
-        }
+        // NOTE: Auto-open drawer for new users was removed (Session 7b)
+        // Reason: Showing config UI before login is backwards onboarding
+        // The welcome modal + self-explanatory UI (hero + action cards) is sufficient
+        // Users discover at their own pace - click "Customize" when ready
 
         // =======================================================================
         // SMART COPY: Auto-generate if prompt is empty
