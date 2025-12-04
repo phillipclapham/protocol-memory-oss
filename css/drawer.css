@@ -242,13 +242,19 @@
   border: 1px solid var(--border-light);
   border-radius: var(--radius-lg);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  /* Spring easing for transform, smooth ease-out for colors */
+  transition:
+    transform var(--transition-normal) var(--ease-spring),
+    border-color var(--transition-fast) var(--ease-out),
+    background var(--transition-fast) var(--ease-out);
   text-align: left;
 }
 
 .action-card:hover {
   border-color: var(--color-accent);
   background: var(--bg-hover);
+  /* Subtle lift + scale for premium feel without being theatrical */
+  transform: translateY(-2px) scale(1.01);
 }
 
 .action-card:active {
@@ -599,7 +605,12 @@ body.drawer-open {
     font-weight: var(--font-medium);
     color: var(--text-primary);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    /* Spring easing for transform, smooth for colors */
+    transition:
+      transform var(--transition-normal) var(--ease-spring),
+      border-color var(--transition-fast) var(--ease-out),
+      background var(--transition-fast) var(--ease-out),
+      color var(--transition-fast) var(--ease-out);
     min-height: 48px; /* Touch-friendly (exceeds 44px minimum) */
     margin: 0; /* Reset margin from modes.css */
     box-shadow: none; /* Reset any inherited shadows */
@@ -824,7 +835,12 @@ body.drawer-open {
     border-radius: var(--radius-full);
     color: var(--text-secondary);
     cursor: pointer;
-    transition: all var(--transition-fast);
+    /* Spring easing for transform, smooth for colors */
+    transition:
+      transform var(--transition-normal) var(--ease-spring),
+      border-color var(--transition-fast) var(--ease-out),
+      background var(--transition-fast) var(--ease-out),
+      color var(--transition-fast) var(--ease-out);
     white-space: nowrap;
     margin: 0; /* Reset any inherited margins */
     min-height: auto; /* Reset mobile min-height */

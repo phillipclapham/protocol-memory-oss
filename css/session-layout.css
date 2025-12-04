@@ -95,7 +95,10 @@
   font-weight: var(--font-semibold);
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: background var(--transition-fast);
+  /* Spring easing for snappy transforms, smooth color transitions */
+  transition:
+    transform var(--transition-normal) var(--ease-spring),
+    background var(--transition-fast) var(--ease-out);
 }
 
 .session-hero__copy-btn:hover {
@@ -104,6 +107,25 @@
 
 .session-hero__copy-btn:active {
   transform: scale(0.98);
+}
+
+/* Success state: Reward completion with satisfying pulse
+   Philosophy: Reward the action AFTER, don't beckon BEFORE */
+.session-hero__copy-btn.success {
+  background: var(--color-success);
+  animation: copySuccessPulse 0.5s var(--ease-spring);
+}
+
+@keyframes copySuccessPulse {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.03); /* Subtle expand - "yes, it worked!" */
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 /* Secondary actions container: Generate + Download grouped */

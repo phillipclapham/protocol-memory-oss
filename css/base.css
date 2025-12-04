@@ -315,7 +315,12 @@ button {
   font-weight: var(--font-medium);
   text-transform: uppercase;
   letter-spacing: var(--tracking-wide);
-  transition: all var(--transition-normal) var(--ease-out);
+  /* Spring easing for transform (snappy), ease-out for colors (smooth) */
+  transition:
+    transform var(--transition-normal) var(--ease-spring),
+    background var(--transition-normal) var(--ease-out),
+    border-color var(--transition-normal) var(--ease-out),
+    box-shadow var(--transition-normal) var(--ease-out);
   box-shadow: var(--shadow-sm);
 }
 

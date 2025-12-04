@@ -220,7 +220,7 @@
   .token-info {
     font-size: 12px;
     flex: 1;
-    min-width: 200px; /* Ensure it doesn't get crushed */
+    min-width: min(200px, 100%); /* Responsive: 200px or container width, whichever smaller */
   }
 
   /* Ensure savings percentage stays BOLD and GREEN - the money shot! */

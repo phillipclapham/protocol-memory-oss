@@ -475,10 +475,16 @@ body.dark-mode .public-profile-link:hover {
   }
 
   /* Dropdown needs to be wider than the narrow button
-     Remove right constraint and increase min-width for better text visibility */
+     Center the dropdown and use responsive min-width to prevent overflow at 320px */
   .profile-dropdown {
-    right: auto; /* Don't constrain to parent width */
-    min-width: 280px; /* Wider for better profile name visibility */
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: min(260px, calc(100vw - 32px)); /* Responsive: 260px or viewport minus padding */
+  }
+
+  /* Override the open state transform to maintain centering */
+  .profile-dropdown.open {
+    transform: translateX(-50%) translateY(0) scale(1);
   }
 }
 
