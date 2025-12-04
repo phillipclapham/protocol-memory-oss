@@ -93,6 +93,19 @@
     padding: 1.5rem;
 }
 
+/* Hook - The differentiating statement */
+.sign-in-hook {
+    margin: 0 0 1.25rem 0;
+    font-size: 15px;
+    line-height: var(--line-relaxed);
+    color: var(--text-primary);
+}
+
+.sign-in-hook strong {
+    color: var(--color-accent);
+    font-weight: var(--font-semibold);
+}
+
 .sign-in-benefits {
     background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
     border: var(--border-width) solid #bae6fd;
@@ -352,6 +365,14 @@
 .dark .sign-in-close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--bg-secondary);
+}
+
+.dark .sign-in-hook {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.dark .sign-in-hook strong {
+    color: var(--color-accent);
 }
 
 .dark .sign-in-description {

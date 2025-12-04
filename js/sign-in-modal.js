@@ -28,30 +28,32 @@ class SignInModal {
         // Close button removed - modal can only be closed programmatically after auth succeeds
         this.modal.innerHTML = `
             <div class="sign-in-header">
-                <h3 class="sign-in-title">✨ Start Your AI Memory <span class="sign-in-beta-badge">BETA</span></h3>
+                <h3 class="sign-in-title">✨ Your AI Context Layer <span class="sign-in-beta-badge">BETA</span></h3>
             </div>
             <div class="sign-in-body">
+                <p class="sign-in-hook">Unlike ChatGPT's memory, this is <strong>your</strong> context—portable across any AI, controlled entirely by you.</p>
+
                 <div class="sign-in-benefits">
-                    <p class="sign-in-benefits-title"><strong>Free Forever Includes:</strong></p>
+                    <p class="sign-in-benefits-title"><strong>Free Forever:</strong></p>
                     <ul class="sign-in-benefits-list">
-                        <li class="sign-in-benefit-item">Continuous AI conversations across sessions</li>
-                        <li class="sign-in-benefit-item">Unlimited contexts and conversation seeds</li>
-                        <li class="sign-in-benefit-item">Context system with 19 templates</li>
-                        <li class="sign-in-benefit-item">Cross-device sync</li>
+                        <li class="sign-in-benefit-item">Works with ANY AI (Claude, GPT, Gemini, local models)</li>
+                        <li class="sign-in-benefit-item">Same conversation, any device, any browser</li>
+                        <li class="sign-in-benefit-item">You control what's in your context</li>
+                        <li class="sign-in-benefit-item">Enhances native AI memory—symbiotic, not competing</li>
                     </ul>
                 </div>
 
                 <div class="sign-in-warning">
                     <p class="sign-in-warning-text">
-                        🚧 <strong>Under Active Development:</strong> Protocol Memory is not ready for use yet. We're finalizing core features and preparing for launch. The database may be reset for testing—any data you create could be lost.
+                        🚧 <strong>Beta:</strong> Protocol Memory is functional but under active development. Features may change, and data may be reset before official launch.
                     </p>
                     <p class="sign-in-warning-subtext">
-                        <strong>Coming Soon.</strong> Create an account to reserve your username and get notified when we launch.
+                        Create an account to reserve your username and start exploring.
                     </p>
                 </div>
 
                 <p class="sign-in-description">
-                    Enter your email to reserve your spot. No password needed—we'll send a magic link.
+                    Enter your email to get started. No password needed—we'll send a magic link.
                 </p>
 
                 <div class="sign-in-form">
@@ -79,8 +81,8 @@ class SignInModal {
 
                 <div class="sign-in-pro-callout">
                     <p class="sign-in-pro-text">
-                        <strong>💎 Go Pro (at launch):</strong> Unlimited profiles + public showcase + API access
-                        <span class="sign-in-pro-price">→ $25/month</span>
+                        <strong>💎 Go Pro:</strong> Unlimited profiles + public showcase + API access
+                        <span class="sign-in-pro-price">→ $9.99/mo or $99/yr</span>
                     </p>
                 </div>
             </div>

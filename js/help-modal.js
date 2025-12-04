@@ -27,163 +27,120 @@ class HelpModal {
                 <button class="help-close" aria-label="Close">&times;</button>
             </div>
             <div class="help-body">
-                <section class="help-section">
-                    <h3>The Continuous Conversation Loop</h3>
-                    <p>Protocol Memory creates persistent AI context across sessions. Here's the workflow:</p>
+                <section class="help-section help-quickstart">
+                    <h3>Quick Start</h3>
                     <ol class="help-steps">
-                        <li><strong>Configure</strong> your workspace with identity and preferences</li>
-                        <li><strong>Generate</strong> a structured prompt containing all your context</li>
-                        <li><strong>Converse</strong> with your AI (Claude, ChatGPT, or any AI)</li>
-                        <li><strong>Close the loop</strong> by telling your AI <code>[!wrap]</code></li>
-                        <li><strong>Parse</strong> the wrap block back here to update your state</li>
-                        <li><strong>Continue</strong> - your next prompt includes everything</li>
+                        <li><strong>Copy Context</strong> — Hit the button. Your prompt is ready.</li>
+                        <li><strong>Paste into any AI</strong> — Claude, GPT, Gemini, anything.</li>
+                        <li><strong>Have your conversation</strong> — AI knows who you are.</li>
+                        <li><strong>Close the loop</strong> — Tell AI <code>[!wrap]</code>, click <strong>Update Context</strong>.</li>
                     </ol>
+                    <p class="help-quickstart-note">Your AI context persists. Pick up where you left off, on any AI, any device.</p>
                 </section>
 
                 <section class="help-section">
-                    <h3>The Three Modes</h3>
+                    <h3>Your Context (Click "Customize")</h3>
+                    <p class="help-section-intro">8 tabs organized into three groups:</p>
+
                     <div class="help-mode">
                         <h4>📝 CONFIGURE</h4>
-                        <p><strong>Identity:</strong> Who you are, your role, philosophy, and communication preferences</p>
-                        <p><strong>Thinking Style:</strong> Choose cognitive preferences (6 dimensions) and operating mode (8 modes)</p>
-                        <p><strong>Settings:</strong> Current workspace, active projects, tools, and constraints</p>
+                        <ul class="help-compact-list">
+                            <li><strong>Identity:</strong> Who you are, role, philosophy, communication style</li>
+                            <li><strong>Thinking Style:</strong> Cognitive preferences (8 preset modes or custom)</li>
+                            <li><strong>Settings:</strong> AI platform, conversation type, public profile, custom instructions</li>
+                        </ul>
                     </div>
                     <div class="help-mode">
                         <h4>⚡ OPERATE</h4>
-                        <p><strong>Seeds:</strong> Tasks and notes that grow into conversations. Use <code>!</code> for urgent, <code>?</code> for questions, <code>[blocked]</code> for blockers. Filter by energy level.</p>
-                        <p><strong>Commands:</strong> View all available [!commands] you can use in your AI conversations</p>
-                        <p><strong>Contexts:</strong> Two types - Reference contexts (auto-included in prompts) and Command contexts (activated with [!command] syntax). Create custom contexts for repeated needs.</p>
+                        <ul class="help-compact-list">
+                            <li><strong>Seeds:</strong> Tasks and notes your AI sees. Use <code>!</code> for urgent, <code>?</code> for questions.</li>
+                            <li><strong>Commands:</strong> All <code>[!commands]</code> available in conversations</li>
+                            <li><strong>Contexts:</strong> Reusable prompt modules. Reference (always on) or Command (on-demand).</li>
+                        </ul>
                     </div>
                     <div class="help-mode">
                         <h4>🤝 RELATE</h4>
-                        <p><strong>Current State:</strong> Your energy level (Low/Medium/High), location, focus, and time availability. AI adapts to your current capacity.</p>
-                        <p><strong>Relationship:</strong> The evolving relationship between you and your AI. Dynamics, interaction style, and collaboration notes.</p>
+                        <ul class="help-compact-list">
+                            <li><strong>Current State:</strong> Energy level, location, focus. AI adapts to your capacity.</li>
+                            <li><strong>Relationship:</strong> AI-managed memory of your collaboration (auto-updated via [!wrap])</li>
+                        </ul>
                     </div>
                 </section>
 
                 <section class="help-section">
-                    <h3>Key Features Explained</h3>
+                    <h3>Key Features</h3>
 
                     <div class="help-feature">
-                        <h4>Conversation Seeds</h4>
-                        <p>Tasks and notes that can grow into full conversations:</p>
+                        <h4>Seeds — What You're Working On</h4>
                         <ul>
-                            <li><code>!</code> prefix = Urgent/high priority</li>
+                            <li><code>!</code> prefix = Urgent/priority</li>
                             <li><code>?</code> prefix = Question/exploration</li>
-                            <li><code>[blocked]</code> tag = Blocked task</li>
                             <li>Energy markers: <code>(H)</code> high, <code>(M)</code> medium, <code>(L)</code> low</li>
+                            <li>Filter by type or energy to focus your AI</li>
                         </ul>
                     </div>
 
                     <div class="help-feature">
-                        <h4>Context System</h4>
-                        <p>Two types of reusable contexts:</p>
+                        <h4>Contexts — Reusable Prompt Modules</h4>
                         <ul>
-                            <li><strong>Reference:</strong> Always included in prompts (project info, guidelines, background)</li>
-                            <li><strong>Command:</strong> Activate on-demand with <code>[!command]</code> syntax (workflows, checklists)</li>
-                            <li>19 built-in templates across 5 categories</li>
-                            <li>Create custom contexts for your specific needs</li>
+                            <li><strong>Reference:</strong> Always included (project info, guidelines)</li>
+                            <li><strong>Command:</strong> Activate with <code>[!command]</code> (workflows, checklists)</li>
+                            <li>19 built-in templates + create your own</li>
                         </ul>
                     </div>
 
                     <div class="help-feature">
-                        <h4>Energy Tracking</h4>
-                        <p>Track your current energy level with a simple 3-level system:</p>
+                        <h4>Profiles — Separate AI Relationships</h4>
                         <ul>
-                            <li><strong>Low:</strong> Minimal energy, need simple tasks</li>
-                            <li><strong>Medium:</strong> Normal capacity, standard work</li>
-                            <li><strong>High:</strong> Peak energy, ready for complex work</li>
-                        </ul>
-                        <p>Your AI sees when you last updated your energy and prompts you to refresh if it's stale (>3 days old). Energy tracking helps AI adapt to your current capacity.</p>
-                    </div>
-
-                    <div class="help-feature">
-                        <h4>Multiple Profiles</h4>
-                        <p>Create separate identities for different contexts:</p>
-                        <ul>
-                            <li>Work, Personal, Creative - each with its own complete context</li>
-                            <li>Full data isolation between profiles</li>
-                            <li>Quick switching to change identity instantly</li>
-                            <li>Each profile can have different cognitive preferences</li>
+                            <li>Work, Personal, Creative — each with full data isolation</li>
+                            <li>Quick switching via profile dropdown</li>
+                            <li>Free: 1 profile. Pro: Unlimited ($9.99/mo)</li>
                         </ul>
                     </div>
 
                     <div class="help-feature">
-                        <h4>Public Profiles</h4>
-                        <p>Share your AI personality publicly and power your personal website:</p>
+                        <h4>The Continuity Loop</h4>
+                        <p>When you tell your AI <code>[!wrap]</code>, it creates a structured summary. Paste that into <strong>Update Context</strong> to:</p>
                         <ul>
-                            <li><strong>Enable:</strong> Settings → Public Profile → Toggle "Make this profile publicly viewable"</li>
-                            <li><strong>Username:</strong> Choose your public URL: <code>protocolmemory.com/u/yourname</code></li>
-                            <li><strong>Control what's shared:</strong> Select which sections to include (Identity, Current State, About, Seeds, Contexts)</li>
-                            <li><strong>Live updates:</strong> Your public profile auto-updates when you change your Protocol Memory data</li>
-                            <li><strong>Privacy:</strong> Only one profile can be public at a time. Choose wisely.</li>
-                            <li><strong>Pro feature:</strong> Public profiles available on Pro tier ($25/month)</li>
+                            <li>Create new seeds from your conversation</li>
+                            <li>Update AI's observations about you</li>
+                            <li>Record what you worked on together</li>
+                            <li>Capture any principles that emerged</li>
                         </ul>
-                    </div>
-
-                    <div class="help-feature">
-                        <h4>Site Integration (JavaScript Library)</h4>
-                        <p>Power your personal website with live data from your Protocol Memory profile:</p>
-
-                        <p><strong>Quick Start</strong> (3 lines of code):</p>
-                        <pre style="background: var(--surface, #f5f5f5); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0;">
-&lt;script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js"&gt;&lt;/script&gt;
-&lt;script&gt;
-  new ProtocolIntegration('your-username').init();
-&lt;/script&gt;</pre>
-
-                        <p><strong>Features:</strong></p>
-                        <ul>
-                            <li><strong>Drop-in ready:</strong> No configuration needed, works with any site</li>
-                            <li><strong>Auto-refresh:</strong> Updates every 5 minutes automatically</li>
-                            <li><strong>Displays:</strong> Current state, about info, active notes (seeds), expertise (contexts)</li>
-                            <li><strong>Graceful fallback:</strong> Shows static content if API unavailable</li>
-                            <li><strong>Framework-agnostic:</strong> Works with any HTML/CSS/JS site</li>
-                        </ul>
-
-                        <p><strong>API Key:</strong> For custom integrations (Python, Ruby, PHP, etc.), find your API key at <strong>Settings → API Integration</strong></p>
-
-                        <p><strong>Full documentation:</strong> <a href="https://github.com/phillipclapham/protocol-memory-integration" target="_blank" rel="noopener noreferrer">Integration Guide</a> with examples in 7 languages</p>
+                        <p style="font-size: 14px; color: var(--text-secondary); margin-top: 0.5rem;">This is how your AI relationship grows over time.</p>
                     </div>
                 </section>
 
                 <section class="help-section">
-                    <h3>Combining Features for Power</h3>
-                    <p>Protocol Memory's strength is how features work together. Here's how to leverage combinations:</p>
+                    <h3>Advanced Features</h3>
 
                     <div class="help-feature">
-                        <h4>Understanding the Layers</h4>
+                        <h4>Public Profiles (Pro)</h4>
+                        <p>Share your AI personality at <code>protocolmemory.com/u/yourname</code></p>
                         <ul>
-                            <li><strong>Conversation Type:</strong> HOW the AI thinks (behavioral mode)</li>
-                            <li><strong>Contexts:</strong> WHAT the AI focuses on (domain knowledge)</li>
-                            <li><strong>Thinking Style:</strong> Your cognitive preferences</li>
-                            <li><strong>Commands:</strong> On-demand mode shifts</li>
+                            <li>Control what's shared (identity, state, seeds)</li>
+                            <li>Auto-updates when you change your data</li>
+                            <li>Enable in Settings → Public Profile</li>
                         </ul>
                     </div>
 
                     <div class="help-feature">
-                        <h4>Powerful Combinations (Examples)</h4>
-                        <ul>
-                            <li><strong>Analytical + [!review]</strong> = Systematic code/document review</li>
-                            <li><strong>Creative + [!brainstorm]</strong> = Unrestricted ideation session</li>
-                            <li><strong>Directive + [!decision]</strong> = Fast decision-making framework</li>
-                            <li><strong>Analytical + [!debug]</strong> = Methodical troubleshooting</li>
-                            <li><strong>Your Type + custom context</strong> = Build your own combinations</li>
-                        </ul>
-                        <p style="margin-top: 0.5rem; font-size: 14px; color: #6b7280; font-style: italic;">→ Create custom contexts in the Contexts tab to build specialized workflows</p>
+                        <h4>Site Integration</h4>
+                        <p>Power your website with live Protocol Memory data:</p>
+                        <pre style="background: var(--surface, #f5f5f5); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0;">&lt;script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js"&gt;&lt;/script&gt;
+&lt;script&gt;new ProtocolIntegration('your-username').init();&lt;/script&gt;</pre>
+                        <p style="font-size: 13px;"><a href="https://github.com/phillipclapham/protocol-memory-integration" target="_blank" rel="noopener noreferrer">Full documentation</a> with examples in 7 languages</p>
                     </div>
                 </section>
 
                 <section class="help-section">
                     <h3>Pro Tips</h3>
                     <ul class="help-tips">
-                        <li>Update your <strong>Current State</strong> before each conversation - AI adapts to your capacity</li>
-                        <li>Use <strong>[!wrap]</strong> consistently to maintain continuity</li>
-                        <li>Keep <strong>Seeds</strong> fresh - archive or delete completed items</li>
-                        <li>Combine <strong>Conversation Types + Contexts</strong> for specialized AI behavior</li>
+                        <li>Update <strong>Current State</strong> before conversations — AI adapts to your energy</li>
+                        <li>Use <strong>[!wrap]</strong> consistently — this is how continuity works</li>
+                        <li>Keep <strong>Seeds</strong> fresh — archive or delete completed items</li>
+                        <li>Combine <strong>Conversation Type + Contexts</strong> for specialized behavior</li>
                         <li>Create <strong>custom contexts</strong> for frequently used instructions</li>
-                        <li>Start with one profile, add more when you need different AI relationships</li>
-                        <li>Energy tracking becomes more valuable over time as patterns emerge</li>
                     </ul>
                 </section>
             </div>

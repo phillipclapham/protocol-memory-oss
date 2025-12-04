@@ -27,57 +27,41 @@ class WelcomeModal {
                 <button class="welcome-close" aria-label="Close">&times;</button>
             </div>
             <div class="welcome-body">
-                <p class="welcome-intro">You've found the missing layer between humans and AI.</p>
-
-                <p class="welcome-section-title"><strong>Here's how continuous conversations work:</strong></p>
+                <p class="welcome-intro">Your AI context is ready. Here's how to use it:</p>
 
                 <ol class="welcome-steps">
                     <li>
-                        <strong>Configure Your Workspace</strong><br>
-                        Fill in your identity, preferences, and current state. This becomes your AI's context.
+                        <strong>Copy Your Context</strong><br>
+                        Hit <strong>"Copy Context"</strong> to grab your prompt. It auto-generates from your profile.
                     </li>
                     <li>
-                        <strong>Generate Your Prompt</strong><br>
-                        Hit "Generate Prompt" to create a structured prompt containing everything your AI needs to know.
+                        <strong>Paste Into Any AI</strong><br>
+                        Claude, ChatGPT, Gemini—your choice. They all understand you now.
                     </li>
                     <li>
-                        <strong>Converse With Your AI</strong><br>
-                        Copy the prompt to Claude, ChatGPT, or any AI. Have your conversation with full context.
+                        <strong>Have Your Conversation</strong><br>
+                        Work, create, explore. The AI knows who you are from the first message.
                     </li>
                     <li>
-                        <strong>Close The Loop</strong><br>
-                        At session end, tell your AI <code>[!wrap]</code>. It creates a structured summary of what happened.
-                    </li>
-                    <li>
-                        <strong>Parse & Continue</strong><br>
-                        Paste the wrap block back here. Protocol Memory updates your state automatically.
-                    </li>
-                    <li>
-                        <strong>Next Conversation</strong><br>
-                        Generate a new prompt. Your AI remembers everything. The loop continues.
+                        <strong>Close the Loop</strong><br>
+                        Tell your AI <code>[!wrap]</code>. Click <strong>"Update Context"</strong> here. Your profile grows.
                     </li>
                 </ol>
 
                 <div class="welcome-power-tip">
-                    <p><strong>💡 Power Move:</strong> Combine features for specialized AI behavior</p>
+                    <p><strong>💡 Composability:</strong> Mix and match for exactly what you need</p>
                     <ul class="welcome-examples">
-                        <li><strong>Analytical</strong> + <code>[!review]</code> = Systematic code/doc reviews</li>
-                        <li><strong>Creative</strong> + <code>[!brainstorm]</code> = Unrestricted ideation</li>
-                        <li><strong>Your Type</strong> + custom context = Build your own</li>
+                        <li><strong>Seeds</strong> = Tasks and notes your AI sees</li>
+                        <li><strong>Contexts</strong> = Reusable instructions you can activate with <code>[!commands]</code></li>
+                        <li><strong>Thinking Styles</strong> = How your AI approaches problems</li>
                     </ul>
-                    <p class="welcome-hint">→ Conversation Types set HOW AI thinks, Contexts set WHAT it focuses on</p>
+                    <p class="welcome-hint">→ Click <strong>"Customize"</strong> to configure everything</p>
                 </div>
 
-                <div class="welcome-public-profiles">
-                    <p><strong>🌐 Go Public:</strong> Share your AI personality publicly. Power your personal website with live data from your Protocol Memory profile. Drop-in integration in 3 lines of code.</p>
-                </div>
-
-                <p class="welcome-pro-tip"><strong>Pro tip:</strong> Start with one workspace. Add more when you realize work-you and creative-you need different AI relationships.</p>
-
-                <p class="welcome-cta"><strong>Create a free account</strong> to sync across devices and unlock the full continuous conversation system.</p>
+                <p class="welcome-pro-tip"><strong>Pro tip:</strong> Start with one profile. Add more when you realize work-you and creative-you need different AI relationships.</p>
             </div>
             <div class="welcome-footer">
-                <button class="welcome-primary-btn">Get Started</button>
+                <button class="welcome-primary-btn">Let's Go</button>
             </div>
         `;
 
@@ -90,15 +74,10 @@ class WelcomeModal {
         const closeBtn = this.modal.querySelector('.welcome-close');
         closeBtn.addEventListener('click', () => this.close());
 
-        // Get Started button
+        // Let's Go button - just close the modal, user is already authenticated
         const startBtn = this.modal.querySelector('.welcome-primary-btn');
         startBtn.addEventListener('click', () => {
             this.close();
-            // Optionally scroll to auth bar
-            const authBar = document.getElementById('auth-bar');
-            if (authBar) {
-                authBar.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
         });
 
         // Click outside to close
