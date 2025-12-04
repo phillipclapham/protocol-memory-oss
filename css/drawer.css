@@ -754,3 +754,111 @@ body.drawer-open {
     min-height: 180px;
   }
 }
+
+/* ==========================================================================
+   14. DESKTOP DRAWER - Flat Navigation (Session 7d)
+
+   Same first principles as mobile: Hick's Law (one decision), working memory.
+   Different implementation: horizontal tabs with spacing-based visual grouping.
+
+   Gestalt proximity creates grouping without explicit dividers:
+   - Large gap between groups (24px)
+   - Small gap within groups (8px)
+
+   No borders needed - the spacing IS the grouping.
+   ========================================================================== */
+
+@media (min-width: 769px) {
+  /* Hide mode buttons in drawer - grouping is implicit via spacing */
+  .drawer__body .mode-nav {
+    display: none !important;
+  }
+
+  /* Reset mode container from desktop main page styling */
+  .drawer__body .mode-container {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0 0 var(--space-4) 0;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  /* Sub-nav becomes horizontal flex container with group spacing */
+  .drawer__body .sub-nav {
+    background: transparent;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 24px; /* Large gap between groups (Gestalt proximity) */
+    align-items: center;
+  }
+
+  /* Show ALL sub-tabs groups - override radio-based visibility */
+  .drawer__body .sub-tabs {
+    display: flex !important;
+    flex-direction: row;
+    gap: 8px; /* Small gap within groups */
+    animation: none; /* Disable mode-switch animation */
+    padding: 0;
+    position: static; /* Reset any absolute positioning */
+  }
+
+  /* Remove section header pseudo-elements (not needed on desktop) */
+  .drawer__body .sub-tabs::before {
+    display: none;
+  }
+
+  /* Tab labels as horizontal pills */
+  .drawer__body .sub-tabs label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--text-sm);
+    font-weight: var(--font-medium);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+    margin: 0; /* Reset any inherited margins */
+    min-height: auto; /* Reset mobile min-height */
+    width: auto; /* Reset mobile full-width */
+  }
+
+  /* Remove arrow indicator (mobile-only) */
+  .drawer__body .sub-tabs label::after {
+    display: none;
+  }
+
+  /* Hover state */
+  .drawer__body .sub-tabs label:hover {
+    border-color: var(--border-color);
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  /* Active tab: Bold contrast, minimal theater
+     Solid teal background, white text, no lift or shadow */
+  .drawer__body #tab-identity:checked ~ .mode-container .sub-tabs label[for="tab-identity"],
+  .drawer__body #tab-thinking-style:checked ~ .mode-container .sub-tabs label[for="tab-thinking-style"],
+  .drawer__body #tab-settings:checked ~ .mode-container .sub-tabs label[for="tab-settings"],
+  .drawer__body #tab-seeds:checked ~ .mode-container .sub-tabs label[for="tab-seeds"],
+  .drawer__body #tab-commands:checked ~ .mode-container .sub-tabs label[for="tab-commands"],
+  .drawer__body #tab-contexts:checked ~ .mode-container .sub-tabs label[for="tab-contexts"],
+  .drawer__body #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"],
+  .drawer__body #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
+    background: var(--color-accent);
+    color: white;
+    border-color: var(--color-accent);
+    font-weight: var(--font-semibold);
+    /* Minimal theater - no lift, no shadow */
+    transform: none;
+    box-shadow: none;
+  }
+}
