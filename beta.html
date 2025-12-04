@@ -1314,6 +1314,114 @@
     <script type="module">
       document.addEventListener('DOMContentLoaded', () => {
         // =======================================================================
+        // HERO STATE MANAGEMENT (Part 8)
+        // States: empty, ready, generating, copied
+        // =======================================================================
+
+        const HERO_STATES = {
+          empty: {
+            subtitle: 'Configure below to build your context',
+            copyBtnText: 'Copy Context'
+          },
+          ready: {
+            subtitle: 'Ready to copy. Works with any AI.',
+            copyBtnText: 'Copy Context'
+          },
+          generating: {
+            subtitle: 'Generating your context...',
+            copyBtnText: 'Generating...'
+          },
+          copied: {
+            subtitle: 'Copied to clipboard!',
+            copyBtnText: 'Copied!'
+          }
+        };
+
+        const heroSection = document.querySelector('.session-hero');
+        const heroSubtitle = document.querySelector('.session-hero__subtitle');
+        let currentHeroState = 'empty';
+        let heroStateTimer = null;
+
+        function setHeroState(state, options = {}) {
+          if (!HERO_STATES[state]) {
+            console.warn('Unknown hero state:', state);
+            return;
+          }
+
+          // Clear any pending state transitions (e.g., copied → ready timer)
+          if (heroStateTimer) {
+            clearTimeout(heroStateTimer);
+            heroStateTimer = null;
+          }
+
+          currentHeroState = state;
+          const config = HERO_STATES[state];
+
+          // Update data attribute for CSS targeting
+          if (heroSection) {
+            heroSection.dataset.state = state;
+          }
+
+          // Update subtitle
+          if (heroSubtitle) {
+            heroSubtitle.textContent = config.subtitle;
+          }
+
+          // Auto-transition: copied → ready after 2 seconds
+          if (state === 'copied') {
+            heroStateTimer = setTimeout(() => {
+              setHeroState('ready');
+            }, 2000);
+          }
+
+          console.log('Hero state →', state);
+        }
+
+        // Expose for use by other code (app.js copyPrompt, etc.)
+        window.setHeroState = setHeroState;
+        window.getHeroState = () => currentHeroState;
+
+        // =======================================================================
+        // AUTO-GENERATE FOR RETURNING USERS (Part 8)
+        // Listen for app ready event, then decide: auto-generate or show empty
+        // =======================================================================
+
+        document.addEventListener('protocolmemory:ready', (e) => {
+          const { hasUserData } = e.detail || {};
+          console.log('App ready received, hasUserData:', hasUserData);
+
+          if (hasUserData) {
+            // Returning user with data → auto-generate
+            setHeroState('generating');
+
+            // Trigger generate button click (app.js handles the actual generation)
+            const generateBtn = document.getElementById('generate-prompt');
+            if (generateBtn) {
+              generateBtn.click();
+
+              // Poll for prompt completion, then set ready
+              const promptTextarea = document.getElementById('generated-prompt');
+              let attempts = 0;
+              const checkInterval = setInterval(() => {
+                attempts++;
+                const promptText = promptTextarea?.value?.trim();
+
+                if (promptText || attempts >= 50) {
+                  clearInterval(checkInterval);
+                  setHeroState('ready');
+                }
+              }, 100);
+            } else {
+              // No generate button? Just go to ready
+              setHeroState('ready');
+            }
+          } else {
+            // New user or empty profile → show empty state
+            setHeroState('empty');
+          }
+        });
+
+        // =======================================================================
         // DRAWER SYSTEM
         // =======================================================================
 
@@ -1535,7 +1643,7 @@
         // Users discover at their own pace - click "Customize" when ready
 
         // =======================================================================
-        // SMART COPY: Auto-generate if prompt is empty
+        // SMART COPY: Auto-generate if prompt is empty + Hero State Integration
         // =======================================================================
 
         const copyBtn = document.getElementById('copy-prompt');
@@ -1547,11 +1655,13 @@
             const promptText = promptTextarea.value?.trim();
 
             if (!promptText) {
+              // No prompt yet - need to generate first
               e.stopImmediatePropagation();
 
               const originalText = copyBtn.textContent;
               copyBtn.textContent = 'Generating...';
               copyBtn.disabled = true;
+              setHeroState('generating');
 
               generateBtn.click();
 
@@ -1570,18 +1680,33 @@
                     navigator.clipboard.writeText(newPromptText).then(() => {
                       copyBtn.textContent = 'Copied!';
                       copyBtn.classList.add('success');
+                      setHeroState('copied'); // Auto-transitions to 'ready' after 2s
 
-                      // Reset after animation completes
+                      // Reset button after animation
                       setTimeout(() => {
                         copyBtn.classList.remove('success');
                         copyBtn.textContent = originalText;
                       }, 2000);
                     }).catch(err => {
                       console.error('Copy failed:', err);
+                      setHeroState('ready'); // Fallback on error
                     });
+                  } else {
+                    // Generation failed/timed out
+                    setHeroState('empty');
                   }
                 }
               }, 100);
+            } else {
+              // Prompt already exists - just copy and update state
+              // Note: app.js copyPrompt handles the actual clipboard operation
+              // We just need to set the hero state after it succeeds
+              // The app.js handler will trigger, we set state after a brief delay
+              setTimeout(() => {
+                if (copyBtn.classList.contains('success')) {
+                  setHeroState('copied');
+                }
+              }, 50);
             }
           }, true);
         }

@@ -331,6 +331,14 @@ class App {
 
         // Mark initialization as complete
         this.fullyInitialized = true;
+
+        // Part 8: Dispatch ready event for hero state management
+        // Includes flag for whether user has meaningful data (for empty vs ready state)
+        const hasUserData = this.storage?.data?.base?.identity?.identity?.trim()?.length > 0;
+        document.dispatchEvent(new CustomEvent('protocolmemory:ready', {
+            detail: { hasUserData }
+        }));
+        console.log('✅ App ready, dispatching event', { hasUserData });
     }
 
     // SESSION 22D: Defensive logout - always works even if Supabase fails
@@ -999,24 +1007,39 @@ protocolmemory.com`);
     // Generate initial prompt
     generatePrompt() {
         try {
+            // Part 8: Set generating state if hero state manager exists
+            if (window.setHeroState && window.getHeroState && window.getHeroState() !== 'generating') {
+                window.setHeroState('generating');
+            }
+
             const prompt = this.promptEngine.generateInitial();
             const textarea = document.getElementById('generated-prompt');
             const tokenInfo = document.getElementById('token-info');
-            
+
             if (textarea) {
                 textarea.value = prompt;
             }
-            
+
             if (tokenInfo && this.promptEngine.lastGeneratedInfo) {
                 const info = this.promptEngine.lastGeneratedInfo;
                 tokenInfo.innerHTML = `<strong>Initial Prompt</strong> • ${info.tokenCount.toLocaleString()} tokens`;
                 tokenInfo.className = 'token-info initial';
             }
-            
+
             this.updateStatus('Prompt generated');
+
+            // Part 8: Set ready state after successful generation
+            if (window.setHeroState) {
+                window.setHeroState('ready');
+            }
         } catch (error) {
             console.error('🎭 Prompt generation spell misfired:', error);
             this.updateStatus('Error generating prompt: ' + error.message);
+
+            // Part 8: Set empty state on error
+            if (window.setHeroState) {
+                window.setHeroState('empty');
+            }
         }
     }
 
@@ -1034,6 +1057,11 @@ protocolmemory.com`);
             if (copyBtn) {
                 copyBtn.textContent = 'Copied!';
                 copyBtn.classList.add('success');
+
+                // Part 8: Set hero state to copied (auto-transitions to ready after 2s)
+                if (window.setHeroState) {
+                    window.setHeroState('copied');
+                }
 
                 // Reset after animation completes (500ms animation + buffer)
                 setTimeout(() => {

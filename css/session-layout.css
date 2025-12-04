@@ -54,6 +54,16 @@
   font-size: var(--text-base);
   color: var(--text-secondary);
   margin: var(--space-1) 0 0 0;
+  transition: color var(--transition-fast);
+}
+
+/* Part 8: State-based subtitle styling */
+.session-hero[data-state="empty"] .session-hero__subtitle {
+  color: var(--text-tertiary); /* Slightly muted - encourages action */
+}
+
+.session-hero[data-state="copied"] .session-hero__subtitle {
+  color: var(--color-success); /* Matches button success state */
 }
 
 .session-hero__meta {
