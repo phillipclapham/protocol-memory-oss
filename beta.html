@@ -156,6 +156,8 @@
             <p class="session-hero__subtitle">Loading your context...</p>
           </div>
           <div class="session-hero__meta">
+            <!-- Pulse indicator: relationship data summary (Part 9) -->
+            <span id="pulse-indicator" class="pulse-indicator"></span>
             <div id="token-info" class="token-info"></div>
           </div>
         </div>
@@ -1382,6 +1384,60 @@
         window.getHeroState = () => currentHeroState;
 
         // =======================================================================
+        // PULSE INDICATOR (Part 9)
+        // Shows accumulated relationship data: "X seeds • Last: Y ago"
+        // Creates loss aversion by making accumulated value visible
+        // =======================================================================
+
+        const pulseIndicator = document.getElementById('pulse-indicator');
+
+        function updatePulseIndicator() {
+          if (!pulseIndicator) return;
+
+          const app = window.ProtocolMemoryApp;
+          if (!app?.storage?.data) {
+            pulseIndicator.textContent = '';
+            return;
+          }
+
+          // Count active seeds
+          const seeds = app.storage.data.base?.workspace?.conversation_seeds || [];
+          const activeSeeds = seeds.filter(s => s.status === 'active' || s.status === 'blocked');
+          const seedCount = activeSeeds.length;
+
+          // Get last session timestamp
+          const lastSession = app.storage.data.relationship?.last_session_timestamp;
+
+          // Build pulse text
+          const parts = [];
+
+          if (seedCount > 0) {
+            parts.push(`${seedCount} seed${seedCount !== 1 ? 's' : ''}`);
+          }
+
+          if (lastSession) {
+            // Use storage manager's formatRelativeTime if available
+            let relativeTime = 'recently';
+            if (app.storage.formatRelativeTime) {
+              relativeTime = app.storage.formatRelativeTime(lastSession);
+            }
+            parts.push(`Last: ${relativeTime}`);
+          }
+
+          // Only show if we have something to display
+          if (parts.length > 0) {
+            pulseIndicator.textContent = parts.join(' • ');
+          } else {
+            pulseIndicator.textContent = '';
+          }
+
+          console.log('📊 Pulse updated:', parts.join(' • ') || '(empty)');
+        }
+
+        // Expose globally for parser to call after successful parse
+        window.updatePulseIndicator = updatePulseIndicator;
+
+        // =======================================================================
         // AUTO-GENERATE FOR RETURNING USERS (Part 8)
         // Listen for app ready event, then decide: auto-generate or show empty
         // app.js generatePrompt() handles all state transitions (generating → ready)
@@ -1390,6 +1446,16 @@
         document.addEventListener('protocolmemory:ready', (e) => {
           const { hasUserData } = e.detail || {};
           console.log('App ready received, hasUserData:', hasUserData);
+
+          // Part 9: Update pulse indicator on app ready
+          updatePulseIndicator();
+
+          // Part 9: Hide "Update Context" card for new users
+          // New users have nothing to parse INTO - showing the card is confusing
+          const updateCard = document.getElementById('open-update-drawer');
+          if (updateCard) {
+            updateCard.style.display = hasUserData ? '' : 'none';
+          }
 
           if (hasUserData) {
             // Returning user with data → trigger auto-generate

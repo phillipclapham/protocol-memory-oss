@@ -1369,20 +1369,35 @@ protocolmemory.com`);
                 responseTextArea.value = '';
             }
 
-            // 2. Show success toast with details
+            // 2. Show success toast with details (Part 9: enhanced feedback)
             const seedsCreated = updates.base?.workspace?.conversation_seeds?.length || 0;
-            const relationshipUpdated = Object.keys(updates.relationship || {}).length > 0;
+            const rel = updates.relationship || {};
 
-            let message = '✅ Response parsed successfully!';
-            if (seedsCreated > 0 || relationshipUpdated) {
-                const parts = [];
-                if (seedsCreated > 0) parts.push(`${seedsCreated} seeds`);
-                if (relationshipUpdated) parts.push('relationship data');
-                message += ` Updated: ${parts.join(', ')}`;
+            // Build specific list of what was updated
+            const parts = [];
+            if (seedsCreated > 0) {
+                parts.push(`+${seedsCreated} seed${seedsCreated !== 1 ? 's' : ''} created`);
+            }
+            if (rel.ai_observations) parts.push('Observations updated');
+            if (rel.recent_work) parts.push('Recent work updated');
+            if (rel.learned_principles) parts.push('Principles updated');
+            if (rel.last_session_timestamp && parts.length === 0) {
+                // Only show timestamp update if nothing else changed
+                parts.push('Session timestamp recorded');
+            }
+
+            let message = '✅ Session recorded!';
+            if (parts.length > 0) {
+                message += ' ' + parts.join(' • ');
             }
 
             this.showToast(message, 4000);
             this.updateStatus('Response parsed and applied');
+
+            // Part 9: Update pulse indicator after successful parse
+            if (window.updatePulseIndicator) {
+                window.updatePulseIndicator();
+            }
         } catch (error) {
             console.error('🤔 AI response speaks in tongues:', error);
             this.showToast('❌ Parse failed: ' + error.message, 5000);

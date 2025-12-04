@@ -72,6 +72,19 @@
   gap: var(--space-3);
 }
 
+/* Pulse indicator: relationship data summary (Part 9)
+   Format: "X seeds • Last: Y ago" - shows accumulated value */
+.session-hero .pulse-indicator {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* Hide pulse indicator when empty */
+.session-hero .pulse-indicator:empty {
+  display: none;
+}
+
 /* Token info inherits existing .token-info styles */
 .session-hero .token-info {
   font-size: var(--text-sm);
