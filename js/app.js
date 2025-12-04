@@ -1737,22 +1737,6 @@ protocolmemory.com`);
             });
         }
 
-        // Make gravatar clickable - same behavior as profile button
-        // Follows universal pattern: avatar click → account/profile menu
-        const gravatar = document.getElementById('profile-gravatar');
-        if (gravatar) {
-            gravatar.style.cursor = 'pointer';
-            gravatar.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const isOpen = profileDropdown?.classList.contains('open');
-                if (isOpen) {
-                    this.closeProfileDropdown();
-                } else {
-                    this.openProfileDropdown();
-                }
-            });
-        }
-
         if (createProfileBtn) {
             createProfileBtn.addEventListener('click', () => {
                 this.showCreateProfileDialog();
@@ -1945,14 +1929,22 @@ protocolmemory.com`);
     }
 
     async updateProfileGravatar() {
-        const gravatarImg = document.getElementById('profile-gravatar');
-        if (!gravatarImg) return;
+        // Gravatar now lives INSIDE the profile button's avatar area
+        // This creates a unified clickable element (no separate gravatar)
+        const profileAvatar = document.getElementById('profile-avatar');
+        const profileIcon = profileAvatar?.querySelector('.profile-icon');
+        if (!profileAvatar) return;
+
+        // Get or create gravatar img element inside profile-avatar
+        let gravatarImg = profileAvatar.querySelector('.profile-gravatar');
 
         try {
             // Get current user's email
             const { data: { session } } = await supabase.auth.getSession();
             if (!session?.user?.email) {
-                gravatarImg.style.display = 'none';
+                // No session - show emoji icon, hide gravatar
+                if (gravatarImg) gravatarImg.style.display = 'none';
+                if (profileIcon) profileIcon.style.display = '';
                 return;
             }
 
@@ -1960,14 +1952,28 @@ protocolmemory.com`);
             const gravatarUrl = await GravatarHelper.getAvatarUrl(session.user.email, 48, 'identicon');
 
             if (gravatarUrl) {
+                // Create gravatar img if it doesn't exist
+                if (!gravatarImg) {
+                    gravatarImg = document.createElement('img');
+                    gravatarImg.className = 'profile-gravatar';
+                    gravatarImg.alt = 'Your avatar';
+                    profileAvatar.insertBefore(gravatarImg, profileIcon);
+                }
+
                 gravatarImg.src = gravatarUrl;
                 gravatarImg.style.display = 'block';
+                // Hide the emoji icon when gravatar is shown
+                if (profileIcon) profileIcon.style.display = 'none';
             } else {
-                gravatarImg.style.display = 'none';
+                // No gravatar URL - show emoji, hide gravatar
+                if (gravatarImg) gravatarImg.style.display = 'none';
+                if (profileIcon) profileIcon.style.display = '';
             }
         } catch (error) {
             console.error('Failed to load Gravatar:', error);
-            gravatarImg.style.display = 'none';
+            // On error - show emoji, hide gravatar
+            if (gravatarImg) gravatarImg.style.display = 'none';
+            if (profileIcon) profileIcon.style.display = '';
         }
     }
 
