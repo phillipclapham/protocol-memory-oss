@@ -396,3 +396,75 @@
   0% { transform: translate(-50%, -50%) rotate(0deg); }
   100% { transform: translate(-50%, -50%) rotate(360deg); }
 }
+
+/* ==========================================================================
+   DARK MODE SUPPORT (Session 7f)
+   ========================================================================== */
+
+body.dark-mode .modal-header {
+  border-bottom-color: var(--border-color);
+}
+
+body.dark-mode .modal-header h3 {
+  color: var(--text-primary);
+}
+
+body.dark-mode .modal-close {
+  color: var(--text-tertiary);
+}
+
+body.dark-mode .modal-close:hover {
+  color: var(--text-primary);
+}
+
+body.dark-mode .modal-body h4 {
+  color: var(--text-primary);
+}
+
+body.dark-mode .template-description {
+  color: var(--text-secondary);
+}
+
+body.dark-mode .template-card {
+  border-color: var(--border-color);
+}
+
+body.dark-mode .template-name {
+  color: var(--text-primary);
+}
+
+body.dark-mode .template-description-text {
+  color: var(--text-secondary);
+}
+
+body.dark-mode .template-use-case {
+  color: var(--text-tertiary);
+}
+
+body.dark-mode .profile-customization label {
+  color: var(--text-primary);
+}
+
+body.dark-mode .profile-customization input {
+  color: var(--text-primary);
+}
+
+body.dark-mode .color-option.selected {
+  border-color: var(--text-primary);
+}
+
+body.dark-mode .icon-option {
+  border-color: var(--border-color);
+}
+
+body.dark-mode .modal-footer {
+  border-top-color: var(--border-color);
+}
+
+body.dark-mode .btn-primary:disabled {
+  background: var(--text-tertiary);
+}
+
+body.dark-mode .btn-secondary {
+  color: var(--text-primary);
+}

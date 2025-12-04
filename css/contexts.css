@@ -488,7 +488,7 @@
 }
 
 .delete-context:hover {
-    background: #fee2e2;
+    background: rgba(239, 68, 68, 0.1);
     border-color: var(--color-error);
 }
 
@@ -979,4 +979,19 @@ body.dark-mode .category-header {
 
 body.dark-mode .category-header .category-name {
     color: var(--text-primary);
+}
+
+/* Command builder - dark mode (Session 7f) */
+body.dark-mode .command-preview {
+    background: rgba(162, 28, 175, 0.15);
+    border-color: rgba(162, 28, 175, 0.3);
+}
+
+body.dark-mode .command-prefix,
+body.dark-mode .command-suffix {
+    color: #e879f9;  /* Lighter purple for dark mode */
+}
+
+body.dark-mode .command-preview code {
+    color: #e879f9;
 }

@@ -221,13 +221,13 @@ body.dark-mode .public-profile-link:hover {
 }
 
 .profile-item.active {
-  background: #ecfdf5;
+  background: rgba(16, 185, 129, 0.1);
   color: var(--color-success);
   border-right: 3px solid var(--color-success);
 }
 
 .profile-item.active:hover {
-  background: #d1fae5;
+  background: rgba(16, 185, 129, 0.15);
 }
 
 /* Profile Item Avatar */
@@ -348,9 +348,9 @@ body.dark-mode .public-profile-link:hover {
 }
 
 .create-profile-btn.creating {
-  background: #f0f9ff;
+  background: var(--accent-color-faint);
   border-color: var(--color-accent);
-  color: #1d4ed8;
+  color: var(--color-accent);
 }
 
 .create-profile-btn.creating::after {
