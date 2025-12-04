@@ -91,19 +91,8 @@ class PublicProfileUI {
         // Store original username for comparison (to skip validation if unchanged)
         this.originalUsername = profile.public_username || '';
 
-        // Check user tier (from profile or user metadata)
-        const userTier = await this.getUserTier();
-
-        if (userTier === 'free') {
-            // Show upgrade prompt
-            const upgradePrompt = document.getElementById('public-profile-upgrade-prompt');
-            const configSection = document.getElementById('public-profile-config');
-            if (upgradePrompt) upgradePrompt.style.display = 'block';
-            if (configSection) configSection.style.display = 'none';
-            return;
-        }
-
-        // Pro user - show config
+        // Public profiles are free for all users (network effect > subscription revenue)
+        // Show config section directly, hide upgrade prompt
         const upgradePrompt = document.getElementById('public-profile-upgrade-prompt');
         const configSection = document.getElementById('public-profile-config');
         if (upgradePrompt) upgradePrompt.style.display = 'none';
@@ -526,10 +515,11 @@ class PublicProfileUI {
     }
 
     async getUserTier() {
-        // Check user subscription tier
-        // For now, return 'pro' (Session 23-25 will add tier enforcement)
-        // TODO: Session 23 - Check actual tier from Supabase user metadata
-        return 'pro';
+        // Public profiles are now FREE for all users (network effect strategy)
+        // This function is no longer used for gating public profiles
+        // Kept for potential future Pro features (analytics, custom domains, etc.)
+        // TODO: Session 23 - Implement actual tier checking for unlimited profiles
+        return 'free';
     }
 }
 
