@@ -1444,6 +1444,91 @@
           originalOpenDrawer(drawerId);
         };
 
+        // =======================================================================
+        // SWIPE-TO-CLOSE FOR MOBILE DRAWERS (Session 7f-extended)
+        // The handle bar at top of drawer implies "swipe down to close"
+        // This honors that visual affordance with matching behavior
+        // =======================================================================
+
+        (function initDrawerSwipeToClose() {
+          Object.values(drawers).forEach(drawerEl => {
+            if (!drawerEl) return;
+
+            const content = drawerEl.querySelector('.drawer__content');
+            const header = drawerEl.querySelector('.drawer__header');
+            if (!content || !header) return;
+
+            let startY = 0;
+            let startTime = 0;
+            let currentY = 0;
+            let isDragging = false;
+
+            header.addEventListener('touchstart', (e) => {
+              if (!isMobile()) return;
+              if (!drawerEl.classList.contains('open')) return;
+
+              startY = e.touches[0].clientY;
+              startTime = Date.now();
+              currentY = startY;
+              isDragging = true;
+
+              // Disable CSS transition for immediate finger-following
+              content.style.transition = 'none';
+            }, { passive: true });
+
+            header.addEventListener('touchmove', (e) => {
+              if (!isDragging) return;
+
+              currentY = e.touches[0].clientY;
+              const deltaY = currentY - startY;
+
+              // Only allow downward drag (positive deltaY)
+              if (deltaY > 0) {
+                content.style.transform = `translateY(${deltaY}px)`;
+              }
+            }, { passive: true });
+
+            header.addEventListener('touchend', () => {
+              if (!isDragging) return;
+              isDragging = false;
+
+              const deltaY = currentY - startY;
+              const deltaTime = Date.now() - startTime;
+              const velocity = deltaTime > 0 ? deltaY / deltaTime : 0;
+
+              // Re-enable CSS transition for smooth animation
+              content.style.transition = '';
+
+              // Close if: dragged far enough OR flicked fast enough
+              const distanceThreshold = window.innerHeight * 0.2; // 20% of screen
+              const velocityThreshold = 0.5; // pixels per ms (fast flick)
+
+              if (deltaY > distanceThreshold || (deltaY > 50 && velocity > velocityThreshold)) {
+                // Animate to closed position
+                content.style.transform = 'translateY(100%)';
+
+                // After animation completes, properly close the drawer
+                setTimeout(() => {
+                  content.style.transform = '';
+                  const drawerId = drawerEl.id.replace('-drawer', '');
+                  closeDrawer(drawerId);
+                }, 250); // Match CSS transition duration
+              } else {
+                // Snap back - remove inline style, CSS handles animation
+                content.style.transform = '';
+              }
+            });
+
+            // Handle touch cancel (e.g., incoming call interrupts touch)
+            header.addEventListener('touchcancel', () => {
+              if (!isDragging) return;
+              isDragging = false;
+              content.style.transition = '';
+              content.style.transform = '';
+            });
+          });
+        })();
+
         // NOTE: Auto-open drawer for new users was removed (Session 7b)
         // Reason: Showing config UI before login is backwards onboarding
         // The welcome modal + self-explanatory UI (hero + action cards) is sufficient
