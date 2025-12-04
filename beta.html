@@ -1490,6 +1490,20 @@
             drawer.classList.remove('open');
             document.body.classList.remove('drawer-open');
           }
+
+          // Part 9: When Customize drawer closes, check if user now has data
+          // This handles the flow: new user → fills identity → closes drawer → Update Context should appear
+          if (drawerId === 'customize') {
+            const hasUserData = window.ProtocolMemoryApp?.storage?.data?.base?.identity?.identity?.trim()?.length > 0;
+            const updateCard = document.getElementById('open-update-drawer');
+            if (updateCard) {
+              updateCard.style.display = hasUserData ? '' : 'none';
+            }
+            // Also update pulse indicator (user may have added seeds)
+            if (window.updatePulseIndicator) {
+              updatePulseIndicator();
+            }
+          }
         }
 
         function closeAllDrawers() {
