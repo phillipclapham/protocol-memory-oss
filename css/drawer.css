@@ -110,6 +110,13 @@
   #customize-drawer .drawer__content {
     width: min(1100px, 80vw);
   }
+
+  /* Update drawer: wider than default for comfortable text reading
+     Optimal line length is 60-80 chars; 800px gives ~70 chars with padding
+     Not as wide as customize (simpler content - just textarea + button) */
+  #update-drawer .drawer__content {
+    width: min(800px, 60vw);
+  }
 }
 
 /* ==========================================================================

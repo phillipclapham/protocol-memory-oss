@@ -90,17 +90,19 @@
             <span class="gear-icon">⚙️</span>
           </button>
           <div class="settings-menu" id="settings-menu" style="display: none;">
-            <!-- Help in dropdown (visible on mobile when standalone is hidden) -->
+            <!-- Help -->
             <button class="settings-menu-item settings-help-item" id="settings-help">
               <span class="menu-icon">❓</span>
               <span class="menu-text">Help</span>
             </button>
-            <div class="settings-divider settings-help-divider"></div>
+            <div class="settings-divider"></div>
+            <!-- Appearance -->
             <button class="settings-menu-item" id="theme-toggle">
               <span class="menu-icon">🌙</span>
               <span class="menu-text">Dark Mode</span>
             </button>
             <div class="settings-divider"></div>
+            <!-- Data -->
             <button class="settings-menu-item" id="backup-everything">
               <span class="menu-icon">📥</span>
               <span class="menu-text">Backup Everything</span>
@@ -110,23 +112,31 @@
               <span class="menu-text">Restore from Backup</span>
             </button>
             <div class="settings-divider"></div>
+            <!-- Info -->
             <button class="settings-menu-item" id="settings-about">
               <span class="menu-icon">ℹ️</span>
               <span class="menu-text">About</span>
             </button>
             <div class="settings-divider"></div>
+            <!-- Legal -->
             <a href="/legal/terms.html" class="settings-menu-item" target="_blank">
               <span class="menu-icon">📜</span>
               <span class="menu-text">Terms of Service</span>
             </a>
-            <div class="settings-divider"></div>
             <a href="/legal/privacy.html" class="settings-menu-item" target="_blank">
               <span class="menu-icon">🔒</span>
               <span class="menu-text">Privacy Policy</span>
             </a>
+            <div class="settings-divider"></div>
+            <!-- Account -->
+            <button class="settings-menu-item settings-menu-signout" id="settings-sign-out">
+              <span class="menu-icon">🚪</span>
+              <span class="menu-text">Sign Out</span>
+            </button>
           </div>
         </div>
 
+        <!-- Standalone sign-out button (hidden at narrow widths via CSS) -->
         <button id="sign-out" class="sign-out-button">Sign Out</button>
       </div>
     </div>
@@ -1562,6 +1572,23 @@
             const settingsMenu = document.getElementById('settings-menu');
             if (settingsMenu) settingsMenu.style.display = 'none';
             if (helpButtonUser) helpButtonUser.click();
+          });
+        }
+
+        // =======================================================================
+        // SETTINGS DROPDOWN SIGN OUT BUTTON
+        // =======================================================================
+
+        const settingsSignOut = document.getElementById('settings-sign-out');
+        const standaloneSignOut = document.getElementById('sign-out');
+
+        if (settingsSignOut && standaloneSignOut) {
+          settingsSignOut.addEventListener('click', (e) => {
+            e.preventDefault();
+            const settingsMenu = document.getElementById('settings-menu');
+            if (settingsMenu) settingsMenu.style.display = 'none';
+            // Trigger the standalone sign-out button's click handler
+            standaloneSignOut.click();
           });
         }
       });

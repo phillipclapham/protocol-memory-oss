@@ -435,6 +435,13 @@ body.dark-mode .dropdown-arrow {
   .dropdown-arrow {
     font-size: 8px;
   }
+
+  /* Dropdown needs to be wider than the narrow button
+     Remove right constraint and increase min-width for better text visibility */
+  .profile-dropdown {
+    right: auto; /* Don't constrain to parent width */
+    min-width: 280px; /* Wider for better profile name visibility */
+  }
 }
 
 /* Hover Support Check */

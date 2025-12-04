@@ -283,6 +283,15 @@ body {
   }
 }
 
+/* Very small mobile (395px): Hide standalone sign-out button
+   Sign-out is available in settings dropdown menu instead.
+   This prevents header overflow at narrow widths (364-395px range). */
+@media (max-width: 395px) {
+  .sign-out-button {
+    display: none;
+  }
+}
+
 @media (max-width: 400px) {
   .user-bar {
     flex-wrap: wrap;
