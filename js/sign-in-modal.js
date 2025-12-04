@@ -24,10 +24,11 @@ class SignInModal {
         // Create modal container
         this.modal = document.createElement('div');
         this.modal.className = 'sign-in-modal';
+        // Non-dismissible modal: Auth is required to use the app
+        // Close button removed - modal can only be closed programmatically after auth succeeds
         this.modal.innerHTML = `
             <div class="sign-in-header">
                 <h3 class="sign-in-title">✨ Start Your AI Memory <span class="sign-in-beta-badge">BETA</span></h3>
-                <button class="sign-in-close" aria-label="Close">&times;</button>
             </div>
             <div class="sign-in-body">
                 <div class="sign-in-benefits">
@@ -95,23 +96,8 @@ class SignInModal {
     }
 
     setupEventListeners() {
-        // Close button
-        const closeBtn = this.modal.querySelector('.sign-in-close');
-        closeBtn.addEventListener('click', () => this.close());
-
-        // Click outside to close
-        this.overlay.addEventListener('click', (e) => {
-            if (e.target === this.overlay) {
-                this.close();
-            }
-        });
-
-        // ESC key to close
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && this.overlay.style.display === 'flex') {
-                this.close();
-            }
-        });
+        // Non-dismissible modal: No close button, backdrop click, or ESC key handlers
+        // Auth is required - modal can only be closed programmatically after auth succeeds
 
         // Submit button
         this.submitBtn.addEventListener('click', () => this.handleSubmit());
@@ -179,22 +165,23 @@ class SignInModal {
                 }
 
                 // Success! Show enhanced message
-                this.showMessage('✅ Magic link sent! Check your inbox (and spam folder). Your spot is reserved. We\'ll notify you when Protocol Memory launches. 🚀', 'success');
+                // Modal stays open - user must click magic link to authenticate
+                // This prevents the "can interact but not authenticated" state
+                this.showMessage('✅ Magic link sent! Check your inbox (and spam folder). Click the link to sign in.', 'success');
                 this.emailInput.value = '';
-
-                // Auto-close modal after 4 seconds (longer for new message)
-                setTimeout(() => {
-                    this.close();
-                }, 4000);
+                // Re-enable button so user can try different email if they mistyped
+                this.submitBtn.disabled = false;
+                this.submitBtn.textContent = 'Resend Link';
             } else {
-                // Error from Supabase
+                // Error from Supabase - reset button
                 this.showMessage(result.error || 'Failed to send magic link. Please try again.', 'error');
+                this.submitBtn.disabled = false;
+                this.submitBtn.textContent = 'Reserve Your Spot';
             }
         } catch (error) {
             console.error('Sign-in error:', error);
             this.showMessage('An error occurred. Please try again.', 'error');
-        } finally {
-            // Re-enable button
+            // Only reset button on error (success case keeps "Check Your Email")
             this.submitBtn.disabled = false;
             this.submitBtn.textContent = 'Reserve Your Spot';
         }
