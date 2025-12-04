@@ -94,7 +94,8 @@ class HelpModal {
                         <ul>
                             <li>Work, Personal, Creative — each with full data isolation</li>
                             <li>Quick switching via profile dropdown</li>
-                            <li>Free: 1 profile. Pro: Unlimited ($9.99/mo)</li>
+                            <li>Free: 1 profile + public profile + site integration</li>
+                            <li>Pro ($9.99/mo): Unlimited profiles</li>
                         </ul>
                     </div>
 
@@ -115,7 +116,7 @@ class HelpModal {
                     <h3>Advanced Features</h3>
 
                     <div class="help-feature">
-                        <h4>Public Profiles (Pro)</h4>
+                        <h4>Public Profiles</h4>
                         <p>Share your AI personality at <code>protocolmemory.com/u/yourname</code></p>
                         <ul>
                             <li>Control what's shared (identity, state, seeds)</li>

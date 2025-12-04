@@ -81,7 +81,7 @@ class SignInModal {
 
                 <div class="sign-in-pro-callout">
                     <p class="sign-in-pro-text">
-                        <strong>💎 Go Pro:</strong> Unlimited profiles + public showcase + API access
+                        <strong>💎 Go Pro:</strong> Unlimited profiles for work, personal, creative, and more
                         <span class="sign-in-pro-price">→ $9.99/mo or $99/yr</span>
                     </p>
                 </div>
