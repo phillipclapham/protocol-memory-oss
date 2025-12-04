@@ -156,6 +156,57 @@ body.dark-mode .dropdown-arrow {
   border-bottom: 1px solid var(--bg-tertiary);
 }
 
+/* Public Profile Link - shown at top of dropdown if user has public profile */
+.public-profile-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-accent);
+  text-decoration: none;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  transition: all var(--transition-fast);
+  border-radius: var(--radius-md);
+  margin: 0 var(--space-2) var(--space-2);
+}
+
+.public-profile-link:hover {
+  background: rgba(0, 107, 109, 0.08);
+  color: var(--color-accent-hover);
+}
+
+.public-profile-link-icon {
+  font-size: var(--text-base);
+}
+
+.public-profile-link-text {
+  flex: 1;
+}
+
+.public-profile-link-arrow {
+  font-size: var(--text-xs);
+  opacity: 0.7;
+  transition: transform var(--transition-fast);
+}
+
+.public-profile-link:hover .public-profile-link-arrow {
+  transform: translate(2px, -2px);
+  opacity: 1;
+}
+
+/* Divider between public link and profile list */
+.profile-dropdown-divider {
+  height: 1px;
+  background: var(--border-light);
+  margin: 0 var(--space-3) var(--space-2);
+}
+
+/* Dark mode adjustments */
+body.dark-mode .public-profile-link:hover {
+  background: rgba(0, 168, 171, 0.12);
+}
+
 .profile-item {
   display: flex;
   align-items: center;

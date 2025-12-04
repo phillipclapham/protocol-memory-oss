@@ -1737,6 +1737,22 @@ protocolmemory.com`);
             });
         }
 
+        // Make gravatar clickable - same behavior as profile button
+        // Follows universal pattern: avatar click → account/profile menu
+        const gravatar = document.getElementById('profile-gravatar');
+        if (gravatar) {
+            gravatar.style.cursor = 'pointer';
+            gravatar.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = profileDropdown?.classList.contains('open');
+                if (isOpen) {
+                    this.closeProfileDropdown();
+                } else {
+                    this.openProfileDropdown();
+                }
+            });
+        }
+
         if (createProfileBtn) {
             createProfileBtn.addEventListener('click', () => {
                 this.showCreateProfileDialog();
@@ -1802,7 +1818,18 @@ protocolmemory.com`);
                 return;
             }
 
-            profileList.innerHTML = profiles.map((profile, index) => {
+            // Check if user has a public profile (any profile with is_public && public_username)
+            const publicProfile = profiles.find(p => p.is_public && p.public_username);
+            const publicProfileLink = publicProfile
+                ? `<a class="public-profile-link" href="/u/${publicProfile.public_username}" target="_blank" rel="noopener">
+                       <span class="public-profile-link-icon">🌐</span>
+                       <span class="public-profile-link-text">View Public Profile</span>
+                       <span class="public-profile-link-arrow">↗</span>
+                   </a>
+                   <div class="profile-dropdown-divider"></div>`
+                : '';
+
+            profileList.innerHTML = publicProfileLink + profiles.map((profile, index) => {
                 const isActive = currentProfile?.id === profile.id;
                 const avatarClass = `profile-item-avatar ${profile.type}`;
                 const itemClass = `profile-item ${profile.type} ${isActive ? 'active' : ''}`;
