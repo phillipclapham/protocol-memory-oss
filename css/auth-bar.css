@@ -390,7 +390,7 @@ body {
   border: var(--border-width) solid var(--border-light);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  min-width: 200px;
+  min-width: 260px; /* Matches profile-dropdown for visual consistency */
   z-index: 1000;
   overflow: hidden;
 }

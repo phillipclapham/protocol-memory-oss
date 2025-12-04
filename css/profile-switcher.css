@@ -122,7 +122,7 @@ body.dark-mode .dropdown-arrow {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   z-index: var(--z-modal-nested);
-  min-width: 220px;
+  min-width: 260px; /* Matches settings-menu for visual consistency */
   opacity: 0;
   visibility: hidden;
   transform: translateY(-10px) scale(0.97);
