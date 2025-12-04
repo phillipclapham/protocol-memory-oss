@@ -400,6 +400,8 @@ body {
   padding: 0.75rem 1rem;
   background: none;
   border: none;
+  border-radius: 0; /* Reset global button border-radius */
+  box-shadow: none; /* Reset global button box-shadow */
   text-align: left;
   cursor: pointer;
   transition: background 0.2s;
