@@ -273,6 +273,16 @@ body {
   display: block;
 }
 
+/* Small mobile (480px): Fix header element overlap
+   Problem: profile-switcher has flex: 1 (from 768px) but max-width: 140px (from 480px)
+   This creates flex gap - remaining space goes nowhere, items hug left.
+   Fix: Push settings dropdown to right edge with margin-left: auto */
+@media (max-width: 480px) {
+  .settings-dropdown {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 400px) {
   .user-bar {
     flex-wrap: wrap;

@@ -459,6 +459,17 @@
         </div>
 
         <div id="settings-content" class="tab-content">
+          <!-- Custom Instructions - The escape hatch -->
+          <div class="form-group custom-instructions-group">
+            <label class="field-label" for="custom-instructions">Custom Instructions</label>
+            <textarea
+              id="custom-instructions"
+              rows="4"
+              placeholder="Add anything you want to your prompt. Use markdown, YAML, or any format. Perfect for experimental prompting, custom instruction sets, or context that doesn't fit other fields."
+            ></textarea>
+            <small class="field-hint">Complete freedom - this gets injected directly into your prompt</small>
+          </div>
+
           <div class="form-group">
             <label class="field-label">Operational Settings</label>
             <div class="checkbox-group">
@@ -936,16 +947,6 @@
           </div>
         </div>
       </div>
-    </div>
-
-    <div class="form-group custom-instructions-group">
-      <label class="field-label" for="custom-instructions"
-        >Custom Instructions</label
-      >
-      <textarea
-        id="custom-instructions"
-        placeholder="Additional instructions for this conversation..."
-      ></textarea>
     </div>
 
         </div><!-- /.drawer__body -->
