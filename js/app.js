@@ -1022,10 +1022,25 @@ protocolmemory.com`);
 
     // Copy prompt to clipboard
     async copyPrompt() {
+        const copyBtn = document.getElementById('copy-prompt');
+        const originalText = copyBtn?.textContent || 'Copy Context';
+
         try {
             const promptText = document.getElementById('generated-prompt')?.value;
             const message = await this.promptEngine.copyToClipboard(promptText);
             this.updateStatus(message);
+
+            // Success feedback: add class for animation, change text
+            if (copyBtn) {
+                copyBtn.textContent = 'Copied!';
+                copyBtn.classList.add('success');
+
+                // Reset after animation completes (500ms animation + buffer)
+                setTimeout(() => {
+                    copyBtn.classList.remove('success');
+                    copyBtn.textContent = originalText;
+                }, 2000);
+            }
         } catch (error) {
             console.error('📋 Copy ritual interrupted:', error);
             this.updateStatus('Error: ' + error.message);

@@ -1484,7 +1484,11 @@
                   if (newPromptText) {
                     navigator.clipboard.writeText(newPromptText).then(() => {
                       copyBtn.textContent = 'Copied!';
+                      copyBtn.classList.add('success');
+
+                      // Reset after animation completes
                       setTimeout(() => {
+                        copyBtn.classList.remove('success');
                         copyBtn.textContent = originalText;
                       }, 2000);
                     }).catch(err => {
