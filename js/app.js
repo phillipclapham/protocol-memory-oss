@@ -1043,17 +1043,41 @@ protocolmemory.com`);
         }
     }
 
-    // Copy prompt to clipboard
+    // Copy prompt to clipboard (auto-generates if empty)
     async copyPrompt() {
         const copyBtn = document.getElementById('copy-prompt');
         const originalText = copyBtn?.textContent || 'Copy Context';
+        const textarea = document.getElementById('generated-prompt');
 
         try {
-            const promptText = document.getElementById('generated-prompt')?.value;
+            let promptText = textarea?.value?.trim();
+
+            // Auto-generate if prompt is empty (smart copy)
+            if (!promptText) {
+                if (copyBtn) {
+                    copyBtn.textContent = 'Generating...';
+                    copyBtn.disabled = true;
+                }
+
+                this.generatePrompt(); // Synchronous - populates textarea immediately
+                promptText = textarea?.value?.trim();
+
+                if (copyBtn) {
+                    copyBtn.disabled = false;
+                }
+            }
+
+            // If still no prompt after generation, user needs to configure profile
+            if (!promptText) {
+                if (copyBtn) copyBtn.textContent = originalText;
+                this.updateStatus('Configure your profile first');
+                return;
+            }
+
             const message = await this.promptEngine.copyToClipboard(promptText);
             this.updateStatus(message);
 
-            // Success feedback: add class for animation, change text
+            // Success feedback
             if (copyBtn) {
                 copyBtn.textContent = 'Copied!';
                 copyBtn.classList.add('success');
@@ -1063,7 +1087,7 @@ protocolmemory.com`);
                     window.setHeroState('copied');
                 }
 
-                // Reset after animation completes (500ms animation + buffer)
+                // Reset after animation completes
                 setTimeout(() => {
                     copyBtn.classList.remove('success');
                     copyBtn.textContent = originalText;
@@ -1072,6 +1096,12 @@ protocolmemory.com`);
         } catch (error) {
             console.error('📋 Copy ritual interrupted:', error);
             this.updateStatus('Error: ' + error.message);
+
+            // Reset button on error
+            if (copyBtn) {
+                copyBtn.textContent = originalText;
+                copyBtn.disabled = false;
+            }
         }
     }
     

@@ -153,7 +153,7 @@
         <div class="session-hero__header">
           <div class="session-hero__titles">
             <h1 class="session-hero__title">Your AI Context</h1>
-            <p class="session-hero__subtitle">Ready to copy. Works with any AI.</p>
+            <p class="session-hero__subtitle">Loading your context...</p>
           </div>
           <div class="session-hero__meta">
             <div id="token-info" class="token-info"></div>
@@ -1384,6 +1384,7 @@
         // =======================================================================
         // AUTO-GENERATE FOR RETURNING USERS (Part 8)
         // Listen for app ready event, then decide: auto-generate or show empty
+        // app.js generatePrompt() handles all state transitions (generating → ready)
         // =======================================================================
 
         document.addEventListener('protocolmemory:ready', (e) => {
@@ -1391,30 +1392,9 @@
           console.log('App ready received, hasUserData:', hasUserData);
 
           if (hasUserData) {
-            // Returning user with data → auto-generate
-            setHeroState('generating');
-
-            // Trigger generate button click (app.js handles the actual generation)
-            const generateBtn = document.getElementById('generate-prompt');
-            if (generateBtn) {
-              generateBtn.click();
-
-              // Poll for prompt completion, then set ready
-              const promptTextarea = document.getElementById('generated-prompt');
-              let attempts = 0;
-              const checkInterval = setInterval(() => {
-                attempts++;
-                const promptText = promptTextarea?.value?.trim();
-
-                if (promptText || attempts >= 50) {
-                  clearInterval(checkInterval);
-                  setHeroState('ready');
-                }
-              }, 100);
-            } else {
-              // No generate button? Just go to ready
-              setHeroState('ready');
-            }
+            // Returning user with data → trigger auto-generate
+            // app.js generatePrompt() sets generating → ready states
+            document.getElementById('generate-prompt')?.click();
           } else {
             // New user or empty profile → show empty state
             setHeroState('empty');
@@ -1642,100 +1622,29 @@
         // The welcome modal + self-explanatory UI (hero + action cards) is sufficient
         // Users discover at their own pace - click "Customize" when ready
 
-        // =======================================================================
-        // SMART COPY: Auto-generate if prompt is empty + Hero State Integration
-        // =======================================================================
-
-        const copyBtn = document.getElementById('copy-prompt');
-        const generateBtn = document.getElementById('generate-prompt');
-        const promptTextarea = document.getElementById('generated-prompt');
-
-        if (copyBtn && generateBtn && promptTextarea) {
-          copyBtn.addEventListener('click', async (e) => {
-            const promptText = promptTextarea.value?.trim();
-
-            if (!promptText) {
-              // No prompt yet - need to generate first
-              e.stopImmediatePropagation();
-
-              const originalText = copyBtn.textContent;
-              copyBtn.textContent = 'Generating...';
-              copyBtn.disabled = true;
-              setHeroState('generating');
-
-              generateBtn.click();
-
-              let attempts = 0;
-              const maxAttempts = 50;
-              const checkInterval = setInterval(() => {
-                attempts++;
-                const newPromptText = promptTextarea.value?.trim();
-
-                if (newPromptText || attempts >= maxAttempts) {
-                  clearInterval(checkInterval);
-                  copyBtn.textContent = originalText;
-                  copyBtn.disabled = false;
-
-                  if (newPromptText) {
-                    navigator.clipboard.writeText(newPromptText).then(() => {
-                      copyBtn.textContent = 'Copied!';
-                      copyBtn.classList.add('success');
-                      setHeroState('copied'); // Auto-transitions to 'ready' after 2s
-
-                      // Reset button after animation
-                      setTimeout(() => {
-                        copyBtn.classList.remove('success');
-                        copyBtn.textContent = originalText;
-                      }, 2000);
-                    }).catch(err => {
-                      console.error('Copy failed:', err);
-                      setHeroState('ready'); // Fallback on error
-                    });
-                  } else {
-                    // Generation failed/timed out
-                    setHeroState('empty');
-                  }
-                }
-              }, 100);
-            } else {
-              // Prompt already exists - just copy and update state
-              // Note: app.js copyPrompt handles the actual clipboard operation
-              // We just need to set the hero state after it succeeds
-              // The app.js handler will trigger, we set state after a brief delay
-              setTimeout(() => {
-                if (copyBtn.classList.contains('success')) {
-                  setHeroState('copied');
-                }
-              }, 50);
-            }
-          }, true);
-        }
+        // NOTE: Smart copy handler removed (Part 8 cleanup)
+        // app.js copyPrompt() now handles auto-generation if prompt is empty
+        // This eliminates duplicate logic and ensures single source of truth
 
         // =======================================================================
         // DOWNLOAD FUNCTIONALITY
         // =======================================================================
 
+        const generateBtn = document.getElementById('generate-prompt');
+        const promptTextarea = document.getElementById('generated-prompt');
         const downloadBtn = document.getElementById('download-prompt');
-        if (downloadBtn && promptTextarea) {
-          downloadBtn.addEventListener('click', () => {
-            const promptText = promptTextarea.value?.trim();
 
+        if (downloadBtn && promptTextarea && generateBtn) {
+          downloadBtn.addEventListener('click', () => {
+            let promptText = promptTextarea.value?.trim();
+
+            // Auto-generate if empty (generatePrompt is synchronous)
             if (!promptText) {
               generateBtn.click();
+              promptText = promptTextarea.value?.trim();
+            }
 
-              let attempts = 0;
-              const checkInterval = setInterval(() => {
-                attempts++;
-                const newPromptText = promptTextarea.value?.trim();
-
-                if (newPromptText || attempts >= 50) {
-                  clearInterval(checkInterval);
-                  if (newPromptText) {
-                    triggerDownload(newPromptText);
-                  }
-                }
-              }, 100);
-            } else {
+            if (promptText) {
               triggerDownload(promptText);
             }
           });
