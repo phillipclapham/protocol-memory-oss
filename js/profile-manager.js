@@ -117,6 +117,13 @@ class ProfileManager {
     // Get default profile for user
     async getDefaultProfile() {
         const profiles = await this.getUserProfiles();
+
+        // Handle query failure gracefully
+        if (profiles === null) {
+            console.warn('🎭 Cannot fetch profiles for default selection');
+            return null;
+        }
+
         const defaultProfile = profiles.find(p => p.is_default);
 
         if (!defaultProfile && profiles.length > 0) {
@@ -228,6 +235,12 @@ class ProfileManager {
 
         // Don't allow deletion of default profile if it's the only one
         const profiles = await this.getUserProfiles();
+
+        // Handle query failure
+        if (profiles === null) {
+            throw new Error('Cannot verify profiles. Please try again.');
+        }
+
         const profileToDelete = profiles.find(p => p.id === profileId);
 
         if (!profileToDelete) {
@@ -280,6 +293,12 @@ class ProfileManager {
 
         // Find the profile in our cached list
         const profiles = await this.getUserProfiles();
+
+        // Handle query failure
+        if (profiles === null) {
+            throw new Error('Cannot fetch profiles. Please try again.');
+        }
+
         const targetProfile = profiles.find(p => p.id === profileId);
 
         if (!targetProfile) {
