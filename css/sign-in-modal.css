@@ -325,10 +325,10 @@
     border: var(--border-width) solid var(--color-accent);
 }
 
-/* Pro Callout - Gold theme (Session 24) */
+/* Pro Callout - Brand teal (Session 24) */
 .sign-in-pro-callout {
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    border: var(--border-width) solid #fcd34d;
+    background: var(--accent-color-faint);
+    border: var(--border-width) solid rgba(0, 107, 109, 0.2);
     border-radius: var(--radius-xl);
     padding: 1rem 1.25rem;
     margin-top: 1.5rem;
@@ -343,7 +343,7 @@
 
 .sign-in-pro-text strong {
     font-weight: var(--font-semibold);
-    color: #b45309;
+    color: var(--color-accent);
 }
 
 .sign-in-pro-price {
@@ -465,10 +465,10 @@
     color: #fbbf24;
 }
 
-/* Dark mode - Pro Callout - Gold theme (Session 24) */
+/* Dark mode - Pro Callout - Brand teal (Session 24) */
 .dark .sign-in-pro-callout {
-    background: linear-gradient(135deg, rgba(251, 191, 36, 0.12) 0%, rgba(245, 158, 11, 0.08) 100%);
-    border: var(--border-width) solid rgba(251, 191, 36, 0.3);
+    background: var(--accent-color-faint);
+    border: var(--border-width) solid rgba(0, 168, 171, 0.25);
 }
 
 .dark .sign-in-pro-text {
@@ -476,7 +476,7 @@
 }
 
 .dark .sign-in-pro-text strong {
-    color: #fbbf24;
+    color: var(--color-accent);
 }
 
 .dark .sign-in-pro-price {
