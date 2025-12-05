@@ -90,7 +90,7 @@ class ProfileManager {
         // Pro mode: get from Supabase
         if (!this.supabase) {
             console.warn('☁️ Cloud consciousness offline');
-            return [];
+            return null; // FAIL-CLOSED: Return null, not empty array
         }
 
         try {
@@ -103,14 +103,14 @@ class ProfileManager {
 
             if (error) {
                 console.error('🎭 Identity archive corrupted:', error);
-                return [];
+                return null; // FAIL-CLOSED: Return null, not empty array
             }
 
             this.profiles = data || [];
             return this.profiles;
         } catch (error) {
             console.error('👥 Profile constellation unreachable:', error);
-            return [];
+            return null; // FAIL-CLOSED: Return null, not empty array
         }
     }
 
@@ -148,6 +148,9 @@ class ProfileManager {
 
         // Check if name already exists (case-insensitive)
         const existingProfiles = await this.getUserProfiles();
+        if (existingProfiles === null) {
+            throw new Error('Cannot verify profile names. Please try again.');
+        }
         const conflictingProfile = existingProfiles.find(p => p.name.toLowerCase() === name.toLowerCase());
         if (conflictingProfile) {
             // Suggest an alternative name
@@ -368,6 +371,12 @@ class ProfileManager {
             // Get user's profiles
             const profiles = await this.getUserProfiles();
 
+            // Handle query failure
+            if (profiles === null) {
+                console.error('🎪 Cannot fetch user profiles - initialization blocked');
+                return false;
+            }
+
             if (profiles.length === 0) {
                 // New user - convert demo profile to Personal
                 console.log('👋 Welcome! Converting your demo profile to Personal...');
@@ -462,6 +471,13 @@ class ProfileManager {
         try {
             // Get current profile count
             const profiles = await this.getUserProfiles();
+
+            // FAIL-CLOSED: If we can't get profiles, block creation
+            if (profiles === null) {
+                console.log('📈 Tier check: Cannot verify profile count (query failed), blocking creation');
+                return false;
+            }
+
             const currentCount = profiles.length;
 
             // Default to FREE tier (1 profile max) - this is the SAFE default
@@ -500,6 +516,12 @@ class ProfileManager {
 
         try {
             const profiles = await this.getUserProfiles();
+
+            // Handle query failure
+            if (profiles === null) {
+                console.warn('📉 Profile query failed, returning null usage');
+                return null;
+            }
 
             // Default to free tier
             let isPro = false;
@@ -592,11 +614,6 @@ class ProfileManager {
         return this.profiles;
     }
 
-    // Check if user can create new profiles
-    canCreateProfile() {
-        // Only authenticated users can create profiles
-        return this.isAuthenticated();
-    }
 
     // Check if user can switch profiles
     canSwitchProfiles() {
