@@ -1,0 +1,399 @@
+/* Upgrade Modal Styles
+ * Session 24: Conversion flow for free → Pro upgrade
+ * Follows sign-in-modal.css pattern with Pro purple accents
+ */
+
+/* Overlay */
+.upgrade-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--overlay-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    opacity: 0;
+    transition: opacity var(--transition-medium) var(--ease-out);
+}
+
+.upgrade-overlay.visible {
+    opacity: 1;
+}
+
+/* Modal Container */
+.upgrade-modal {
+    background: var(--bg-secondary);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-2xl);
+    max-width: 420px;
+    width: 90%;
+    overflow: hidden;
+    transform: scale(0.95) translateY(20px);
+    transition: transform var(--transition-medium) var(--ease-out),
+                opacity var(--transition-medium) var(--ease-out);
+    opacity: 0;
+}
+
+.upgrade-overlay.visible .upgrade-modal {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+/* Header */
+.upgrade-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: var(--border-width) solid var(--border-light);
+}
+
+.upgrade-title {
+    margin: 0;
+    font-size: var(--text-lg);
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.upgrade-close {
+    background: none;
+    border: none;
+    font-size: var(--text-2xl);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    transition: var(--transition-all-normal);
+}
+
+.upgrade-close:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+/* Body */
+.upgrade-body {
+    padding: 1.5rem;
+}
+
+/* Hook - The punchy opening line */
+.upgrade-hook {
+    margin: 0 0 1.25rem 0;
+    font-size: 15px;
+    line-height: var(--line-relaxed);
+    color: var(--text-primary);
+    text-align: center;
+}
+
+/* Benefits Box */
+.upgrade-benefits {
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    border: var(--border-width) solid #e9d5ff;
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.upgrade-benefits-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style-type: none;
+}
+
+.upgrade-benefit-item {
+    position: relative;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.upgrade-benefit-item:last-child {
+    margin-bottom: 0;
+}
+
+.upgrade-benefit-item::before {
+    content: "✓";
+    position: absolute;
+    left: -1.25rem;
+    color: #7c3aed;
+    font-weight: var(--font-bold);
+}
+
+/* Pricing Cards */
+.upgrade-pricing {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.upgrade-plan {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem;
+    background: var(--bg-tertiary);
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    cursor: pointer;
+    transition: var(--transition-all-normal);
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.upgrade-plan:hover {
+    border-color: #c4b5fd;
+    background: #faf5ff;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.upgrade-plan:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.upgrade-plan.recommended {
+    border-color: #7c3aed;
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+}
+
+.upgrade-plan.recommended:hover {
+    border-color: #6d28d9;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+
+/* Save badge */
+.plan-badge {
+    position: absolute;
+    top: -10px;
+    right: -8px;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: white;
+    font-size: 10px;
+    font-weight: var(--font-bold);
+    padding: 3px 8px;
+    border-radius: var(--radius-full);
+    letter-spacing: 0.02em;
+}
+
+.plan-name {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+}
+
+.plan-price {
+    font-size: 20px;
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+}
+
+.plan-period {
+    font-size: 13px;
+    font-weight: var(--font-normal);
+    color: var(--text-tertiary);
+}
+
+.plan-loading {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Footer */
+.upgrade-footer {
+    text-align: center;
+    padding-top: 0.5rem;
+}
+
+.upgrade-later {
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    transition: color var(--transition-fast);
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.upgrade-later:hover {
+    color: var(--text-secondary);
+}
+
+/* ===========================================
+   DARK MODE
+   =========================================== */
+
+.dark .upgrade-modal {
+    background: var(--bg-secondary);
+}
+
+.dark .upgrade-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .upgrade-title {
+    color: #f9fafb;
+}
+
+.dark .upgrade-close {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.dark .upgrade-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #f9fafb;
+}
+
+.dark .upgrade-hook {
+    color: rgba(255, 255, 255, 0.95);
+}
+
+/* Dark mode benefits */
+.dark .upgrade-benefits {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+    border-color: rgba(139, 92, 246, 0.3);
+}
+
+.dark .upgrade-benefit-item {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.dark .upgrade-benefit-item::before {
+    color: #c4b5fd;
+}
+
+/* Dark mode pricing cards */
+.dark .upgrade-plan {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.dark .upgrade-plan:hover {
+    background: rgba(139, 92, 246, 0.1);
+    border-color: rgba(139, 92, 246, 0.4);
+}
+
+.dark .upgrade-plan.recommended {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
+    border-color: rgba(139, 92, 246, 0.5);
+}
+
+.dark .upgrade-plan.recommended:hover {
+    border-color: #a78bfa;
+}
+
+.dark .plan-name {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.dark .plan-price {
+    color: #f9fafb;
+}
+
+.dark .plan-period {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.dark .upgrade-later {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.dark .upgrade-later:hover {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* ===========================================
+   MOBILE RESPONSIVE
+   =========================================== */
+
+@media (max-width: 480px) {
+    .upgrade-modal {
+        max-width: 95%;
+    }
+
+    .upgrade-header {
+        padding: 1rem;
+    }
+
+    .upgrade-title {
+        font-size: var(--text-md);
+    }
+
+    .upgrade-body {
+        padding: 1rem;
+    }
+
+    .upgrade-hook {
+        font-size: 14px;
+    }
+
+    .upgrade-benefits {
+        padding: 0.875rem;
+    }
+
+    .upgrade-benefit-item {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .upgrade-pricing {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+
+    .upgrade-plan {
+        padding: 0.875rem;
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .upgrade-plan.recommended {
+        order: -1; /* Annual first on mobile */
+    }
+
+    .plan-badge {
+        position: static;
+        margin-left: 0.5rem;
+    }
+
+    .plan-name {
+        font-size: 14px;
+    }
+
+    .plan-price {
+        font-size: 18px;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 320px) {
+    .upgrade-modal {
+        width: 95%;
+    }
+
+    .upgrade-hook {
+        font-size: 13px;
+    }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .upgrade-overlay,
+    .upgrade-modal,
+    .upgrade-plan {
+        transition: none;
+    }
+}

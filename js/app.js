@@ -409,7 +409,11 @@ class App {
 
         if (checkoutStatus === 'success') {
             console.log('🎉 Checkout success detected');
-            this.showToast('🎉 Welcome to Pro! Unlimited profiles unlocked.', 5000);
+
+            // Session 24: Show welcome modal instead of toast
+            setTimeout(() => {
+                window.welcomeProModal?.show();
+            }, 500);
 
             // Refresh profile usage info (tier should be updated via webhook)
             if (this.profileManager?.getProfileUsage) {
@@ -417,13 +421,16 @@ class App {
                     console.log('📊 Updated tier info:', usage);
                 });
             }
+
+            // Update subscription UI to reflect Pro status
+            this.updateSubscriptionUI();
         } else if (checkoutStatus === 'canceled') {
             console.log('⏸️ Checkout canceled');
             this.showToast('Checkout canceled. No charges made.', 3000);
         }
     }
 
-    // Session 23: Update subscription-related UI elements
+    // Session 23/24: Update subscription-related UI elements
     async updateSubscriptionUI() {
         if (!window.stripeManager) {
             console.log('⏸️ StripeManager not loaded yet');
@@ -432,9 +439,10 @@ class App {
 
         try {
             const isPro = await window.stripeManager.isPro();
+
+            // Pro users: show Manage Subscription
             const manageSubBtn = document.getElementById('manage-subscription');
             const subDivider = document.querySelector('.subscription-divider');
-
             if (manageSubBtn) {
                 manageSubBtn.style.display = isPro ? 'flex' : 'none';
             }
@@ -442,9 +450,35 @@ class App {
                 subDivider.style.display = isPro ? 'block' : 'none';
             }
 
+            // Session 24: Free users: show Upgrade to Pro
+            const upgradeBtn = document.getElementById('settings-upgrade');
+            const upgradeDivider = document.querySelector('.upgrade-divider');
+            if (upgradeBtn) {
+                upgradeBtn.style.display = isPro ? 'none' : 'flex';
+            }
+            if (upgradeDivider) {
+                upgradeDivider.style.display = isPro ? 'none' : 'block';
+            }
+
             console.log('💎 Subscription UI updated:', isPro ? 'Pro' : 'Free');
         } catch (error) {
             console.error('Failed to update subscription UI:', error);
+        }
+    }
+
+    // Session 24: Set up upgrade button click handler
+    setupUpgradeButton() {
+        const upgradeBtn = document.getElementById('settings-upgrade');
+        if (upgradeBtn) {
+            upgradeBtn.addEventListener('click', () => {
+                // Close settings menu
+                const settingsMenu = document.getElementById('settings-menu');
+                if (settingsMenu) {
+                    settingsMenu.style.display = 'none';
+                }
+                // Show upgrade modal
+                window.upgradeModal?.show();
+            });
         }
     }
 
@@ -484,6 +518,9 @@ class App {
 
         // Session 23: Check Pro status and show/hide subscription management
         this.updateSubscriptionUI()
+
+        // Session 24: Set up upgrade button click handler
+        this.setupUpgradeButton();
 
         // API key copy button (SESSION 22I)
         const copyApiKeyBtn = document.getElementById('copy-api-key-btn');
@@ -1875,7 +1912,14 @@ protocolmemory.com`);
         }
 
         if (createProfileBtn) {
-            createProfileBtn.addEventListener('click', () => {
+            createProfileBtn.addEventListener('click', async () => {
+                // Session 24: Check tier before allowing profile creation
+                const canCreate = await this.profileManager.canCreateProfile();
+                if (!canCreate) {
+                    this.closeProfileDropdown();
+                    window.upgradeModal?.show();
+                    return;
+                }
                 this.showCreateProfileDialog();
             });
         }
@@ -1968,9 +2012,38 @@ protocolmemory.com`);
                     </button>
                 `;
             }).join('');
+
+            // Session 24: Update PRO badge on create button based on tier
+            this.updateCreateProfileBadge();
         } catch (error) {
             console.error('🎭 Mask inventory update failed:', error);
             profileList.innerHTML = '<div class="profile-error">Error loading profiles</div>';
+        }
+    }
+
+    /**
+     * Session 24: Update PRO badge on create profile button based on tier
+     */
+    async updateCreateProfileBadge() {
+        const createBtn = document.getElementById('create-profile-btn');
+        if (!createBtn) return;
+
+        try {
+            const canCreate = await this.profileManager.canCreateProfile();
+            const existingBadge = createBtn.querySelector('.pro-badge');
+
+            if (!canCreate && !existingBadge) {
+                // Add PRO badge for free users
+                const badge = document.createElement('span');
+                badge.className = 'pro-badge';
+                badge.textContent = 'PRO';
+                createBtn.appendChild(badge);
+            } else if (canCreate && existingBadge) {
+                // Remove badge for Pro users
+                existingBadge.remove();
+            }
+        } catch (error) {
+            console.warn('Failed to update create profile badge:', error);
         }
     }
 

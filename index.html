@@ -22,6 +22,8 @@
     <link rel="stylesheet" href="css/welcome-modal.css?v=20251203c" />
     <link rel="stylesheet" href="css/help-modal.css?v=20251203c" />
     <link rel="stylesheet" href="css/sign-in-modal.css?v=20251203c" />
+    <link rel="stylesheet" href="css/upgrade-modal.css?v=20251205" />
+    <link rel="stylesheet" href="css/welcome-pro-modal.css?v=20251205" />
     <!-- Session-First Layout (Special Session Part 6) -->
     <link rel="stylesheet" href="css/session-layout.css?v=20251203c" />
     <!-- Drawer Component (Special Session Part 7+) -->
@@ -107,9 +109,15 @@
               <span class="menu-text">Download My Data</span>
             </button>
             <div class="settings-divider"></div>
+            <!-- Session 24: Upgrade to Pro (Free users only) -->
+            <button class="settings-menu-item settings-upgrade-item" id="settings-upgrade" style="display: none;">
+              <span class="menu-icon">💎</span>
+              <span class="menu-text">Upgrade to Pro</span>
+            </button>
+            <div class="settings-divider upgrade-divider" style="display: none;"></div>
             <!-- Subscription Management (Pro users only) -->
             <button class="settings-menu-item" id="manage-subscription" style="display: none;">
-              <span class="menu-icon">💎</span>
+              <span class="menu-icon">⚙️</span>
               <span class="menu-text">Manage Subscription</span>
             </button>
             <div class="settings-divider subscription-divider" style="display: none;"></div>
@@ -1307,6 +1315,8 @@
     <script type="module" src="/js/supabase.js"></script>
     <script type="module" src="/js/main.js"></script>
     <script type="module" src="/js/stripe.js"></script>
+    <script type="module" src="/js/upgrade-modal.js"></script>
+    <script type="module" src="/js/welcome-pro-modal.js"></script>
 
     <!-- Session-First Layout Enhancements -->
     <script type="module">
