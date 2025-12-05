@@ -18,8 +18,8 @@ class StripeManager {
   // Price IDs - Test mode
   // TODO: Update these for production when ready
   static PRICES = {
-    MONTHLY: 'price_1SZin79v5dsfk74Js1YtuqCX',  // $9.99/month
-    ANNUAL: 'price_1SZinp9v5dsfk74J87ciScTS',   // $99/year
+    MONTHLY: 'price_1Sb3698JKwnHKo5TfXIJpUjE',  // $9.99/month
+    ANNUAL: 'price_1Sb36T8JKwnHKo5T100m2X4O',   // $99/year
   };
 
   /**

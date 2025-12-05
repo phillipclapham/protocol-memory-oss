@@ -59,8 +59,8 @@ serve(async (req: Request) => {
 
     // Validate price ID (only allow known prices - prevents abuse)
     const validPrices = [
-      'price_1SZin79v5dsfk74Js1YtuqCX', // Monthly $9.99
-      'price_1SZinp9v5dsfk74J87ciScTS', // Annual $99
+      'price_1Sb3698JKwnHKo5TfXIJpUjE', // Monthly $9.99 (test mode)
+      'price_1Sb36T8JKwnHKo5T100m2X4O', // Annual $99 (test mode)
     ];
 
     if (!validPrices.includes(priceId)) {
