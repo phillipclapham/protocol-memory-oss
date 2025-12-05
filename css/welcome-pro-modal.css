@@ -168,12 +168,19 @@
     font-size: 13px;
     cursor: pointer;
     padding: 0.5rem;
-    transition: color var(--transition-fast);
+    transition: all var(--transition-fast);
     font-family: "Plus Jakarta Sans", sans-serif;
+    border-radius: var(--radius-md);
 }
 
 .welcome-pro-secondary:hover {
-    color: var(--text-secondary);
+    background: var(--color-accent);
+    color: white;
+}
+
+.welcome-pro-secondary:active {
+    background: var(--color-accent-hover);
+    color: white;
 }
 
 /* ===========================================
@@ -228,7 +235,13 @@
 }
 
 .dark .welcome-pro-secondary:hover {
-    color: rgba(255, 255, 255, 0.7);
+    background: var(--color-accent);
+    color: white;
+}
+
+.dark .welcome-pro-secondary:active {
+    background: var(--color-accent-hover);
+    color: white;
 }
 
 /* ===========================================

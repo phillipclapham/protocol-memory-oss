@@ -1555,34 +1555,158 @@ protocolmemory.com`);
             });
         }
 
-        // Account management - Change Email
-        const changeEmailBtn = document.getElementById('change-email-btn');
-        const saveEmailBtn = document.getElementById('save-email-btn');
-        const cancelEmailBtn = document.getElementById('cancel-email-btn');
-        const newEmailInput = document.getElementById('new-email-input');
-        const currentEmailDisplay = document.getElementById('current-email-display');
+        // Session 24b: Account management moved to Account Settings modal
+        // Old drawer handlers removed - now setup in modals below
+        this.setupDeleteAccountModal();
+        this.setupAccountSettingsModal();
+    }
 
+    // Session 24b: Delete Account Modal
+    setupDeleteAccountModal() {
+        const modal = document.getElementById('delete-account-modal');
+        const input = document.getElementById('delete-account-input');
+        const confirmBtn = document.getElementById('delete-account-confirm');
+        const cancelBtn = document.getElementById('delete-account-cancel');
+
+        if (!modal || !input || !confirmBtn || !cancelBtn) return;
+
+        // Enable/disable confirm button based on input
+        input.addEventListener('input', () => {
+            confirmBtn.disabled = input.value !== 'DELETE';
+        });
+
+        // Cancel button
+        cancelBtn.addEventListener('click', () => {
+            this.closeDeleteAccountModal();
+        });
+
+        // Confirm button
+        confirmBtn.addEventListener('click', async () => {
+            if (input.value !== 'DELETE') return;
+
+            try {
+                confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Deleting...';
+
+                const result = await this.authManager.deleteAccount();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Failed to delete account');
+                }
+
+                this.showToast('Account deleted successfully', 'success');
+
+                // Redirect to home after brief delay
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            } catch (error) {
+                this.showToast(`Failed to delete account: ${error.message}`, 'error');
+                confirmBtn.disabled = false;
+                confirmBtn.textContent = 'Delete Account';
+            }
+        });
+
+        // Close on overlay click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                this.closeDeleteAccountModal();
+            }
+        });
+
+        // Close on escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('visible')) {
+                this.closeDeleteAccountModal();
+            }
+        });
+    }
+
+    showDeleteAccountModal() {
+        const modal = document.getElementById('delete-account-modal');
+        const input = document.getElementById('delete-account-input');
+        const confirmBtn = document.getElementById('delete-account-confirm');
+
+        if (!modal) return;
+
+        // Reset state
+        if (input) {
+            input.value = '';
+        }
+        if (confirmBtn) {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = 'Delete Account';
+        }
+
+        modal.classList.add('visible');
+        input?.focus();
+    }
+
+    closeDeleteAccountModal() {
+        const modal = document.getElementById('delete-account-modal');
+        if (modal) {
+            modal.classList.remove('visible');
+        }
+    }
+
+    // Session 24b: Account Settings Modal
+    setupAccountSettingsModal() {
+        const modal = document.getElementById('account-settings-modal');
+        const closeBtn = document.getElementById('account-settings-close');
+        const settingsAccountBtn = document.getElementById('settings-account');
+
+        // Email elements
+        const emailDisplay = document.getElementById('account-email-display');
+        const changeEmailBtn = document.getElementById('account-change-email-btn');
+        const emailEditRow = modal?.querySelector('.email-edit-row');
+        const emailDisplayRow = modal?.querySelector('.email-display-row');
+        const newEmailInput = document.getElementById('account-new-email-input');
+        const saveEmailBtn = document.getElementById('account-save-email-btn');
+        const cancelEmailBtn = document.getElementById('account-cancel-email-btn');
+        const deleteBtn = document.getElementById('account-delete-btn');
+
+        if (!modal) return;
+
+        // Open modal from settings menu
+        if (settingsAccountBtn) {
+            settingsAccountBtn.addEventListener('click', () => {
+                const settingsMenu = document.getElementById('settings-menu');
+                if (settingsMenu) settingsMenu.style.display = 'none';
+                this.showAccountSettingsModal();
+            });
+        }
+
+        // Close button
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => this.closeAccountSettingsModal());
+        }
+
+        // Close on overlay click
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                this.closeAccountSettingsModal();
+            }
+        });
+
+        // Change email button - toggle to edit mode
         if (changeEmailBtn) {
             changeEmailBtn.addEventListener('click', () => {
-                currentEmailDisplay.style.display = 'none';
-                changeEmailBtn.style.display = 'none';
-                newEmailInput.style.display = 'block';
-                saveEmailBtn.style.display = 'inline-block';
-                cancelEmailBtn.style.display = 'inline-block';
+                emailDisplayRow.style.display = 'none';
+                emailEditRow.style.display = 'block';
+                newEmailInput.value = '';
+                newEmailInput.focus();
             });
         }
 
+        // Cancel email change
         if (cancelEmailBtn) {
             cancelEmailBtn.addEventListener('click', () => {
-                currentEmailDisplay.style.display = 'block';
-                changeEmailBtn.style.display = 'inline-block';
-                newEmailInput.style.display = 'none';
-                saveEmailBtn.style.display = 'none';
-                cancelEmailBtn.style.display = 'none';
-                newEmailInput.value = '';
+                emailEditRow.style.display = 'none';
+                emailDisplayRow.style.display = 'flex';
             });
         }
 
+        // Save email - with better UX from original implementation
         if (saveEmailBtn) {
             saveEmailBtn.addEventListener('click', async () => {
                 const newEmail = newEmailInput.value.trim();
@@ -1591,40 +1715,36 @@ protocolmemory.com`);
                     return;
                 }
 
+                // Helper to mask email addresses (e.g., p***@gmail.com)
+                const maskEmail = (email) => {
+                    const [local, domain] = email.split('@');
+                    if (!domain) return email;
+                    const maskedLocal = local.length > 2 ? local[0] + '***' : local;
+                    return `${maskedLocal}@${domain}`;
+                };
+
                 try {
                     saveEmailBtn.disabled = true;
-                    saveEmailBtn.textContent = 'Updating...';
+                    saveEmailBtn.textContent = 'Saving...';
 
                     const result = await this.authManager.updateEmail(newEmail);
 
-                    // Helper to mask email addresses (e.g., p***@gmail.com)
-                    const maskEmail = (email) => {
-                        const [local, domain] = email.split('@');
-                        if (!domain) return email;
-                        const maskedLocal = local.length > 2 ? local[0] + '***' : local;
-                        return `${maskedLocal}@${domain}`;
-                    };
+                    const currentUser = this.authManager.getCurrentUser();
+                    const currentEmail = currentUser?.email || 'your current email';
+                    const maskedCurrent = maskEmail(currentEmail);
+                    const maskedNew = maskEmail(newEmail);
 
                     if (!result.success) {
-                        // Check for rate limiting
+                        // Rate limiting is expected - emails are still sent
                         if (result.error === 'RATE_LIMIT') {
-                            // Rate limiting is expected - emails are still sent
-                            // Show helpful modal instead of error toast
-                            const currentUser = this.authManager.getCurrentUser();
-                            const currentEmail = currentUser?.email || 'your current email';
-                            const maskedCurrent = maskEmail(currentEmail);
-                            const maskedNew = maskEmail(newEmail);
-
-                            await window.confirmModal.show(
+                            await window.confirmModal?.show(
                                 '✉️ Email Change in Progress',
                                 `We've sent confirmation links to:\n\n` +
                                 `• Current email: ${maskedCurrent}\n` +
                                 `• New email: ${maskedNew}\n\n` +
-                                `Please check BOTH inboxes and click the confirmation links. ` +
-                                `Your email will be updated once both are confirmed.\n\n` +
-                                `Why both? This security measure prevents unauthorized email changes.`,
+                                `Please check BOTH inboxes and click the confirmation links.`,
                                 'Got it',
-                                '', // No cancel button
+                                '',
                                 { isHtml: false }
                             );
                         } else {
@@ -1634,89 +1754,63 @@ protocolmemory.com`);
                     }
 
                     // Success - show informative modal
-                    const currentUser = this.authManager.getCurrentUser();
-                    const currentEmail = currentUser?.email || 'your current email';
-                    const maskedCurrent = maskEmail(currentEmail);
-                    const maskedNew = maskEmail(newEmail);
-
-                    await window.confirmModal.show(
+                    await window.confirmModal?.show(
                         '✉️ Email Change Confirmation Sent',
                         `We've sent confirmation links to:\n\n` +
                         `• Current email: ${maskedCurrent}\n` +
                         `• New email: ${maskedNew}\n\n` +
-                        `Please check BOTH inboxes and click the confirmation links. ` +
-                        `Your email will be updated once both are confirmed.\n\n` +
-                        `Why both? This security measure prevents unauthorized email changes.`,
+                        `Please check BOTH inboxes and click the confirmation links.`,
                         'Got it',
-                        '', // No cancel button
+                        '',
                         { isHtml: false }
                     );
 
-                    // Reset UI
-                    currentEmailDisplay.style.display = 'block';
-                    changeEmailBtn.style.display = 'inline-block';
-                    newEmailInput.style.display = 'none';
-                    saveEmailBtn.style.display = 'none';
-                    cancelEmailBtn.style.display = 'none';
-                    newEmailInput.value = '';
+                    emailEditRow.style.display = 'none';
+                    emailDisplayRow.style.display = 'flex';
                 } catch (error) {
                     this.showToast(`Failed to update email: ${error.message}`, 'error');
                 } finally {
                     saveEmailBtn.disabled = false;
-                    saveEmailBtn.textContent = 'Save Email';
+                    saveEmailBtn.textContent = 'Save';
                 }
             });
         }
 
-        // Account management - Delete Account
-        const deleteAccountBtn = document.getElementById('delete-account-btn');
-        if (deleteAccountBtn) {
-            // Remove existing listeners first to prevent double-binding
-            deleteAccountBtn.replaceWith(deleteAccountBtn.cloneNode(true));
-            const newDeleteAccountBtn = document.getElementById('delete-account-btn');
-
-            newDeleteAccountBtn.addEventListener('click', async () => {
-                const confirmText = prompt(
-                    '⚠️ PERMANENT DELETION WARNING\n\n' +
-                    'This will permanently delete:\n' +
-                    '• All your profiles\n' +
-                    '• All your conversation seeds\n' +
-                    '• All your contexts\n' +
-                    '• All your data\n' +
-                    '• Your account\n\n' +
-                    'This action CANNOT be undone!\n\n' +
-                    'Type DELETE (all caps) to confirm:'
-                );
-
-                if (confirmText !== 'DELETE') {
-                    if (confirmText !== null) {
-                        this.showToast('Account deletion cancelled', 'info');
-                    }
-                    return;
-                }
-
-                try {
-                    newDeleteAccountBtn.disabled = true;
-                    newDeleteAccountBtn.textContent = 'Deleting...';
-
-                    const result = await this.authManager.deleteAccount();
-
-                    if (!result.success) {
-                        throw new Error(result.error || 'Failed to delete account');
-                    }
-
-                    this.showToast('Account deleted successfully', 'success');
-
-                    // Redirect to home after brief delay
-                    setTimeout(() => {
-                        window.location.reload();
-                    }, 2000);
-                } catch (error) {
-                    this.showToast(`Failed to delete account: ${error.message}`, 'error');
-                    newDeleteAccountBtn.disabled = false;
-                    newDeleteAccountBtn.textContent = 'Delete Account';
-                }
+        // Delete account button - opens delete confirmation modal
+        if (deleteBtn) {
+            deleteBtn.addEventListener('click', () => {
+                this.closeAccountSettingsModal();
+                setTimeout(() => {
+                    this.showDeleteAccountModal();
+                }, 200);
             });
+        }
+    }
+
+    showAccountSettingsModal() {
+        const modal = document.getElementById('account-settings-modal');
+        const emailDisplay = document.getElementById('account-email-display');
+        const emailEditRow = modal?.querySelector('.email-edit-row');
+        const emailDisplayRow = modal?.querySelector('.email-display-row');
+
+        if (!modal) return;
+
+        // Reset to display mode
+        if (emailEditRow) emailEditRow.style.display = 'none';
+        if (emailDisplayRow) emailDisplayRow.style.display = 'flex';
+
+        // Update email display
+        if (emailDisplay && this.authManager?.session?.user?.email) {
+            emailDisplay.textContent = this.authManager.session.user.email;
+        }
+
+        modal.classList.add('visible');
+    }
+
+    closeAccountSettingsModal() {
+        const modal = document.getElementById('account-settings-modal');
+        if (modal) {
+            modal.classList.remove('visible');
         }
     }
 
@@ -3261,6 +3355,7 @@ class ProfileManagementModal {
 
             const wasPublic = this.profileToDelete.is_public;
             const publicUsername = this.profileToDelete.public_username;
+            const wasCurrentProfile = this.app.profileManager.currentProfile?.id === this.profileToDelete.id;
 
             await this.app.profileManager.deleteProfile(this.profileToDelete.id);
 
@@ -3270,6 +3365,12 @@ class ProfileManagementModal {
 
             // Update dropdown
             await this.app.updateProfileDropdown();
+
+            // Session 24b: If deleted profile was current, trigger full UI refresh for new profile
+            // profileManager.deleteProfile() internally switches, but we need the full UI updates
+            if (wasCurrentProfile && this.app.profileManager.currentProfile) {
+                await this.app.switchToProfile(this.app.profileManager.currentProfile.id);
+            }
 
             this.closeDeleteModal();
 

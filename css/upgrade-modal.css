@@ -210,18 +210,19 @@
     color: inherit;
 }
 
-/* Save badge */
+/* Save badge - Coral accent for visibility on teal button */
 .plan-badge {
     position: absolute;
     top: -10px;
     right: -8px;
-    background: var(--color-accent);
+    background: #FF6B6B;
     color: white;
     font-size: 10px;
     font-weight: var(--font-bold);
     padding: 3px 8px;
     border-radius: var(--radius-full);
     letter-spacing: 0.02em;
+    box-shadow: 0 2px 4px rgba(255, 107, 107, 0.3);
 }
 
 .plan-name {
@@ -263,7 +264,15 @@
 }
 
 .upgrade-later:hover {
-    color: var(--text-secondary);
+    background: var(--color-accent);
+    color: white;
+    border-radius: var(--radius-md);
+}
+
+.upgrade-later:active {
+    background: var(--color-accent-hover);
+    color: white;
+    border-radius: var(--radius-md);
 }
 
 /* ===========================================
@@ -345,7 +354,8 @@
 
 /* Dark mode badge */
 .dark .plan-badge {
-    background: var(--color-accent);
+    background: #FF6B6B;
+    box-shadow: 0 2px 6px rgba(255, 107, 107, 0.4);
 }
 
 .dark .upgrade-later {
@@ -353,7 +363,13 @@
 }
 
 .dark .upgrade-later:hover {
-    color: rgba(255, 255, 255, 0.7);
+    background: var(--color-accent);
+    color: white;
+}
+
+.dark .upgrade-later:active {
+    background: var(--color-accent-hover);
+    color: white;
 }
 
 /* ===========================================

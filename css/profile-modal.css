@@ -499,3 +499,217 @@ body.dark-mode .btn-primary:disabled {
 body.dark-mode .btn-secondary {
   color: var(--text-primary);
 }
+
+/* ==========================================================================
+   ACCOUNT DELETION MODAL (Session 24b)
+   ========================================================================== */
+
+.delete-account-modal {
+  max-width: 420px;
+}
+
+.delete-account-header {
+  background: rgba(239, 68, 68, 0.08);
+  border-bottom-color: rgba(239, 68, 68, 0.2) !important;
+}
+
+.delete-account-header h3 {
+  color: #dc2626;
+}
+
+.delete-account-warning-title {
+  margin: 0 0 1rem 0;
+  font-weight: var(--font-semibold);
+  color: #dc2626;
+  font-size: 15px;
+  text-align: center;
+}
+
+.delete-account-list {
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.delete-account-list p {
+  margin: 0 0 0.75rem 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.delete-account-list ul {
+  margin: 0;
+  padding-left: 1.5rem;
+  list-style: disc;
+}
+
+.delete-account-list li {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.delete-account-confirm-section {
+  margin-top: 1rem;
+}
+
+.delete-account-confirm-section label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.delete-account-confirm-section strong {
+  color: #dc2626;
+  font-weight: var(--font-bold);
+}
+
+.delete-account-confirm-section input {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-family: monospace;
+  text-align: center;
+  letter-spacing: 0.1em;
+  transition: border-color 0.2s ease;
+}
+
+.delete-account-confirm-section input:focus {
+  outline: none;
+  border-color: #dc2626;
+}
+
+.delete-account-confirm-section input::placeholder {
+  color: var(--text-tertiary);
+  letter-spacing: 0.1em;
+}
+
+/* Dark mode for account deletion modal */
+body.dark-mode .delete-account-header {
+  background: rgba(239, 68, 68, 0.12);
+  border-bottom-color: rgba(239, 68, 68, 0.25) !important;
+}
+
+body.dark-mode .delete-account-header h3 {
+  color: #f87171;
+}
+
+body.dark-mode .delete-account-warning-title {
+  color: #f87171;
+}
+
+body.dark-mode .delete-account-list {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .delete-account-confirm-section strong {
+  color: #f87171;
+}
+
+body.dark-mode .delete-account-confirm-section input:focus {
+  border-color: #f87171;
+}
+
+/* ==========================================================================
+   ACCOUNT SETTINGS MODAL (Session 24b)
+   ========================================================================== */
+
+.account-settings-modal {
+  max-width: 440px;
+}
+
+.account-settings-section {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.account-settings-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.account-settings-section h4 {
+  margin: 0 0 0.75rem 0;
+  font-size: 14px;
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.email-display-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.email-text {
+  font-size: 15px;
+  color: var(--text-primary);
+  font-weight: var(--font-medium);
+}
+
+.email-edit-row {
+  margin-bottom: 0.5rem;
+}
+
+.email-edit-row input {
+  width: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.email-edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn-small {
+  padding: 0.5rem 1rem;
+  font-size: 13px;
+}
+
+.account-settings-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* Danger Section */
+.account-settings-section.danger-section {
+  border-bottom: none;
+  padding: 1rem;
+  background: rgba(239, 68, 68, 0.05);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(239, 68, 68, 0.15);
+}
+
+.account-settings-section.danger-section h4 {
+  color: #dc2626;
+}
+
+.danger-description {
+  margin: 0 0 1rem 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Dark mode for account settings */
+body.dark-mode .account-settings-section.danger-section {
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+body.dark-mode .account-settings-section.danger-section h4 {
+  color: #f87171;
+}

@@ -137,7 +137,13 @@
               <span class="menu-text">Privacy Policy</span>
             </a>
             <div class="settings-divider"></div>
-            <!-- Account -->
+            <!-- Account Settings (Session 24b) -->
+            <button class="settings-menu-item" id="settings-account">
+              <span class="menu-icon">👤</span>
+              <span class="menu-text">Account Settings</span>
+            </button>
+            <div class="settings-divider"></div>
+            <!-- Sign Out -->
             <button class="settings-menu-item settings-menu-signout" id="settings-sign-out">
               <span class="menu-icon">🚪</span>
               <span class="menu-text">Sign Out</span>
@@ -648,36 +654,7 @@
             </div>
           </div>
 
-          <!-- Account Management Section -->
-          <div class="account-management-section">
-            <h3 class="section-title">Account Management</h3>
-
-            <!-- Change Email -->
-            <div class="form-group">
-              <label class="field-label">Email Address</label>
-              <div class="email-change-controls">
-                <input
-                  type="email"
-                  id="new-email-input"
-                  placeholder="Enter new email address"
-                  class="form-control"
-                  style="display: none;"
-                />
-                <p id="current-email-display" class="text-muted" style="margin: 8px 0;"></p>
-                <button class="btn-secondary" id="change-email-btn">Change Email</button>
-                <button class="btn-primary" id="save-email-btn" style="display: none;">Save Email</button>
-                <button class="btn-secondary" id="cancel-email-btn" style="display: none;">Cancel</button>
-              </div>
-              <small class="field-hint">You'll receive a confirmation link at your new email address</small>
-            </div>
-
-            <!-- Delete Account -->
-            <div class="form-group danger-zone">
-              <label class="field-label">Danger Zone</label>
-              <p class="text-muted">Once you delete your account, there is no going back. All your profiles and data will be permanently deleted.</p>
-              <button class="btn-danger" id="delete-account-btn">Delete Account</button>
-            </div>
-          </div>
+          <!-- Session 24b: Account Management moved to Account Settings modal (gear icon > Account Settings) -->
 
           <!-- API Integration Section -->
           <div class="api-integration-section">
@@ -1069,6 +1046,70 @@
       </div>
     </div>
 
+    <!-- Account Delete Confirmation Modal - Session 24b -->
+    <div id="delete-account-modal" class="modal-overlay">
+      <div class="modal-content modal-compact delete-account-modal">
+        <div class="modal-header delete-account-header">
+          <h3>⚠️ Delete Account</h3>
+        </div>
+        <div class="modal-body">
+          <p class="delete-account-warning-title">This action is permanent and cannot be undone.</p>
+          <div class="delete-account-list">
+            <p>This will permanently delete:</p>
+            <ul>
+              <li>All your profiles</li>
+              <li>All your conversation seeds</li>
+              <li>All your contexts</li>
+              <li>All your data</li>
+              <li>Your account</li>
+            </ul>
+          </div>
+          <div class="delete-account-confirm-section">
+            <label for="delete-account-input">Type <strong>DELETE</strong> to confirm:</label>
+            <input type="text" id="delete-account-input" placeholder="DELETE" autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="delete-account-cancel">Cancel</button>
+          <button class="btn-danger" id="delete-account-confirm" disabled>Delete Account</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Account Settings Modal - Session 24b -->
+    <div id="account-settings-modal" class="modal-overlay">
+      <div class="modal-content account-settings-modal">
+        <div class="modal-header">
+          <h3>Account Settings</h3>
+          <button class="modal-close" id="account-settings-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <!-- Email Section -->
+          <div class="account-settings-section">
+            <h4>Email Address</h4>
+            <div class="email-display-row">
+              <span id="account-email-display" class="email-text">Loading...</span>
+              <button class="btn-secondary btn-small" id="account-change-email-btn">Change</button>
+            </div>
+            <div class="email-edit-row" style="display: none;">
+              <input type="email" id="account-new-email-input" placeholder="Enter new email address" class="form-control">
+              <div class="email-edit-actions">
+                <button class="btn-primary btn-small" id="account-save-email-btn">Save</button>
+                <button class="btn-secondary btn-small" id="account-cancel-email-btn">Cancel</button>
+              </div>
+            </div>
+            <p class="account-settings-hint">You'll receive a confirmation link at your new email address.</p>
+          </div>
+
+          <!-- Danger Zone -->
+          <div class="account-settings-section danger-section">
+            <h4>Danger Zone</h4>
+            <p class="danger-description">Permanently delete your account and all associated data. This action cannot be undone.</p>
+            <button class="btn-danger" id="account-delete-btn">Delete Account</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <!-- Profile Edit Modal (for color/icon changes) -->
     <div id="profile-edit-modal" class="modal-overlay">
