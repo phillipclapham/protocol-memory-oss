@@ -1785,6 +1785,24 @@ protocolmemory.com`);
                 }, 200);
             });
         }
+
+        // Copy API key button
+        const copyApiKeyBtn = document.getElementById('account-copy-api-key-btn');
+        const apiKeyValue = document.getElementById('account-api-key-value');
+        if (copyApiKeyBtn && apiKeyValue) {
+            copyApiKeyBtn.addEventListener('click', async () => {
+                try {
+                    await navigator.clipboard.writeText(apiKeyValue.textContent);
+                    const originalText = copyApiKeyBtn.textContent;
+                    copyApiKeyBtn.textContent = '✓ Copied!';
+                    setTimeout(() => {
+                        copyApiKeyBtn.textContent = originalText;
+                    }, 2000);
+                } catch (error) {
+                    this.showToast('Failed to copy API key', 'error');
+                }
+            });
+        }
     }
 
     showAccountSettingsModal() {
@@ -1800,8 +1818,9 @@ protocolmemory.com`);
         if (emailDisplayRow) emailDisplayRow.style.display = 'flex';
 
         // Update email display
-        if (emailDisplay && this.authManager?.session?.user?.email) {
-            emailDisplay.textContent = this.authManager.session.user.email;
+        const currentUser = this.authManager?.getCurrentUser();
+        if (emailDisplay && currentUser?.email) {
+            emailDisplay.textContent = currentUser.email;
         }
 
         modal.classList.add('visible');

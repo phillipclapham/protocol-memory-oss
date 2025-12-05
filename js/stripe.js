@@ -27,8 +27,8 @@ class StripeManager {
 
   // Price IDs - LIVE MODE (Session 24b)
   static PRICES = {
-    MONTHLY: 'price_1SZin79v5dsfk74Js1YtuqCX',  // $9.99/month
-    ANNUAL: 'price_1SZinp9v5dsfk74J87ciScTS',   // $99/year
+    MONTHLY: 'price_1Sb88a9v5dsfk74JqC2hqz37',  // $9.99/month
+    ANNUAL: 'price_1Sb88z9v5dsfk74JF4zUihJn',   // $99/year
   };
 
   /**

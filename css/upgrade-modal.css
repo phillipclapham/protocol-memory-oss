@@ -171,10 +171,11 @@
     box-shadow: 0 4px 12px rgba(0, 107, 109, 0.15);
 }
 
-.upgrade-plan-monthly:active {
-    background: rgba(0, 107, 109, 0.15);
+.upgrade-plan-monthly:active,
+.upgrade-plan-monthly:disabled {
+    background: var(--color-accent);
     border-color: var(--color-accent);
-    color: var(--color-accent);
+    color: white;
     transform: translateY(0);
     box-shadow: none;
 }
@@ -198,8 +199,10 @@
     box-shadow: 0 4px 12px rgba(0, 107, 109, 0.3);
 }
 
-.upgrade-plan-annual:active {
+.upgrade-plan-annual:active,
+.upgrade-plan-annual:disabled {
     background: #005456;
+    color: white;
     transform: translateY(0);
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
 }

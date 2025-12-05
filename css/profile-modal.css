@@ -713,3 +713,29 @@ body.dark-mode .account-settings-section.danger-section {
 body.dark-mode .account-settings-section.danger-section h4 {
   color: #f87171;
 }
+
+/* API Key Display in Account Settings Modal */
+.api-key-display-modal {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-lg);
+  padding: 0.75rem;
+}
+
+.api-key-display-modal code {
+  flex: 1;
+  font-size: 11px;
+  word-break: break-all;
+  color: var(--text-secondary);
+  font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+}
+
+body.dark-mode .api-key-display-modal {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+body.dark-mode .api-key-display-modal code {
+  color: rgba(255, 255, 255, 0.7);
+}
