@@ -462,28 +462,40 @@ class ProfileManager {
         }
 
         try {
+            // Verify auth session is valid before querying
+            const { data: { session } } = await this.supabase.auth.getSession();
+            if (!session) {
+                console.log('📈 No active session for tier check');
+                return false; // Block if not authenticated
+            }
+
             // Get current profile count
             const profiles = await this.getUserProfiles();
             const currentCount = profiles.length;
 
-            // Get user's tier limits
+            // Get user's tier limits from profile_limits table
+            // Note: New users won't have a record yet - that's OK, we default to free tier
             const { data: limits, error } = await this.supabase
                 .from('profile_limits')
                 .select('max_profiles')
-                .eq('user_id', this.session.user.id)
-                .single();
+                .eq('user_id', session.user.id)
+                .maybeSingle(); // Use maybeSingle() to avoid PGRST116 errors on no rows
 
-            if (error && error.code !== 'PGRST116') {
-                console.error('📈 Profile limit divination failed:', error);
-                // Default to free tier limits if error
+            // Any error (including 406) = default to free tier limits
+            if (error) {
+                console.warn('📈 Profile limit check issue:', error.message || error);
+                // Be strict: if we can't verify limits, only allow if they have 0 profiles
                 return currentCount < 1;
             }
 
-            const maxProfiles = limits?.max_profiles || 1; // Default to free tier
+            // No profile_limits record = free tier (max 1 profile)
+            const maxProfiles = limits?.max_profiles ?? 1;
+
+            console.log(`📈 Tier check: ${currentCount} profiles, max ${maxProfiles}`);
             return currentCount < maxProfiles;
         } catch (error) {
             console.error('✨ Profile possibility check misfired:', error);
-            return false;
+            return false; // Block on any unexpected error
         }
     }
 
@@ -494,18 +506,29 @@ class ProfileManager {
         }
 
         try {
+            // Verify auth session
+            const { data: { session } } = await this.supabase.auth.getSession();
+            if (!session) {
+                return null;
+            }
+
             const profiles = await this.getUserProfiles();
 
             const { data: limits, error } = await this.supabase
                 .from('profile_limits')
                 .select('*')
-                .eq('user_id', this.session.user.id)
-                .single();
+                .eq('user_id', session.user.id)
+                .maybeSingle(); // Don't error on no rows
+
+            // Log any errors but continue with defaults
+            if (error) {
+                console.warn('📉 Profile limits query issue:', error.message || error);
+            }
 
             return {
                 current: profiles.length,
-                max: limits?.max_profiles || 1,
-                tier: limits?.tier || 'free',
+                max: limits?.max_profiles ?? 1,
+                tier: limits?.tier ?? 'free',
                 canCreate: await this.canCreateProfile()
             };
         } catch (error) {
