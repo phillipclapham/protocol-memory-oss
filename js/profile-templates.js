@@ -1,59 +1,47 @@
 /**
- * Profile Templates Module
+ * Profile Purposes Module
  *
- * Provides starter templates for creating new profiles with sensible defaults
- * for different use cases. Templates include default identity and thinking style data.
+ * Provides purpose categories for creating new profiles.
+ * Purposes define the TYPE and visual identity of a profile, NOT the content.
+ * Content must come from the user to be meaningful to the AI.
  */
 
 /**
- * Profile Template Definitions
- * Each template includes:
+ * Profile Purpose Definitions
+ *
+ * Purposes provide categorization and visual identity for profiles.
+ * They do NOT pre-fill content - that must come from the user to be meaningful.
+ *
+ * Each purpose includes:
  * - Basic profile metadata (name, type, colors, icon)
- * - Default data for identity and thinking_style sections
  * - Use case description for UI
+ * - Guidance hints for contextual placeholder text
  */
 const profileTemplates = {
     personal: {
         name: "Personal",
         type: "personal",
-        description: "For personal conversations, learning, and casual AI assistance",
+        description: "For personal conversations, learning, and everyday AI assistance",
         icon: "home",
         avatarColor: "#10b981", // Emerald green
-        useCase: "Perfect for everyday questions, learning new topics, and personal productivity",
-        defaultData: {
-            identity: {
-                role: "Individual",
-                style: "Casual, personal",
-                background: "Personal life, hobbies, learning",
-                goals: "Understanding, growth, personal development"
-            },
-            thinking_style: {
-                approach: "Exploratory",
-                depth: "Balanced",
-                style: "Conversational and supportive"
-            }
+        useCase: "Perfect for everyday questions, learning new topics, and personal growth",
+        // Guidance for placeholder text - NOT pre-filled content
+        guidance: {
+            identity: "Who are you outside of work? Your values, interests, how you think and learn...",
+            identityExample: "Example: Lifelong learner, curious about science and philosophy, prefer thorough explanations with examples"
         }
     },
 
     work: {
         name: "Work",
         type: "work",
-        description: "For professional tasks, decision-making, and business communications",
+        description: "For professional tasks, decisions, and business communications",
         icon: "briefcase",
         avatarColor: "#3b82f6", // Blue
         useCase: "Ideal for business strategy, professional communications, and workplace productivity",
-        defaultData: {
-            identity: {
-                role: "Professional",
-                style: "Direct, focused",
-                background: "Business environment, professional responsibilities",
-                goals: "Efficiency, results, professional growth"
-            },
-            thinking_style: {
-                approach: "Analytical",
-                depth: "Thorough",
-                style: "Professional and results-oriented"
-            }
+        guidance: {
+            identity: "Your professional role, expertise, and how you prefer to communicate at work...",
+            identityExample: "Example: Senior product manager, 8 years in SaaS, prefer concise decision-focused communication"
         }
     },
 
@@ -63,19 +51,10 @@ const profileTemplates = {
         description: "For brainstorming, artistic projects, and innovative thinking",
         icon: "palette",
         avatarColor: "#8b5cf6", // Purple
-        useCase: "Best for brainstorming, artistic projects, and breaking conventional thinking",
-        defaultData: {
-            identity: {
-                role: "Creator",
-                style: "Open, experimental",
-                background: "Creative projects, artistic endeavors, innovation",
-                goals: "Innovation, artistic expression, creative breakthroughs"
-            },
-            thinking_style: {
-                approach: "Divergent",
-                depth: "Expansive",
-                style: "Creative and exploratory"
-            }
+        useCase: "Best for creative projects, artistic work, and breaking conventional thinking",
+        guidance: {
+            identity: "Your creative pursuits and artistic values. How you like to brainstorm and create...",
+            identityExample: "Example: Fiction writer working on a fantasy novel, care about prose quality and world-consistency"
         }
     }
 };
@@ -130,7 +109,7 @@ function createProfileFromTemplate(templateKey, customName = null) {
     return {
         profileOptions,
         template,
-        defaultData: template.defaultData // Return default data for populating forms
+        guidance: template.guidance // Return guidance for contextual placeholders (no pre-filled content)
     };
 }
 
@@ -178,31 +157,20 @@ function generateNameSuggestions(templateKey, existingProfiles = []) {
 }
 
 /**
- * Validate template data structure
- * @param {Object} template - Template object to validate
- * @returns {boolean} True if valid template
+ * Validate purpose data structure
+ * @param {Object} template - Purpose object to validate
+ * @returns {boolean} True if valid purpose
  */
 function validateTemplate(template) {
     const requiredFields = [
-        'name', 'type', 'description', 'icon', 'avatarColor',
-        'useCase', 'defaultData'
+        'name', 'type', 'description', 'icon', 'avatarColor', 'useCase'
     ];
 
     const hasRequiredFields = requiredFields.every(field =>
         template.hasOwnProperty(field) && template[field]
     );
 
-    if (!hasRequiredFields) {
-        return false;
-    }
-
-    // Validate defaultData structure
-    const defaultData = template.defaultData;
-    if (!defaultData.identity || !defaultData.thinking_style) {
-        return false;
-    }
-
-    return true;
+    return hasRequiredFields;
 }
 
 /**
@@ -218,21 +186,21 @@ function getTemplateStats() {
 }
 
 /**
- * Initialize template system when page loads
+ * Initialize purpose system when page loads
  */
 function initializeTemplateSystem() {
-    // Validate all templates
-    let validTemplates = 0;
+    // Validate all purposes
+    let validPurposes = 0;
     Object.entries(profileTemplates).forEach(([key, template]) => {
         if (validateTemplate(template)) {
-            validTemplates++;
+            validPurposes++;
         } else {
-            console.warn(`📚 Invalid template detected: ${key}`);
+            console.warn(`🎯 Invalid purpose detected: ${key}`);
         }
     });
 
-    console.log(`📚 Profile Template System initialized: ${validTemplates} valid templates`);
-    console.log('📚 Available templates:', Object.keys(profileTemplates));
+    console.log(`🎯 Profile Purpose System initialized: ${validPurposes} valid purposes`);
+    console.log('🎯 Available purposes:', Object.keys(profileTemplates));
 }
 
 // Export functions for use by other modules

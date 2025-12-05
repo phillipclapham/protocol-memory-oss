@@ -291,7 +291,7 @@ class App {
             window.PersonaPresets.initializePersonaSystem();
         }
 
-        // Initialize profile template system
+        // Initialize profile purpose system
         if (window.ProfileTemplates && window.ProfileTemplates.initializeTemplateSystem) {
             window.ProfileTemplates.initializeTemplateSystem();
         }
@@ -2112,62 +2112,6 @@ protocolmemory.com`);
         }
     }
 
-    // Convert template data structure to storage format
-    convertTemplateDataToStorageFormat(templateData) {
-        if (!templateData) return {};
-
-        const converted = {};
-
-        // Convert identity from template structure to storage structure
-        if (templateData.identity) {
-            converted.identity = {
-                identity: `${templateData.identity.role || ''}\n${templateData.identity.style || ''}\n${templateData.identity.background || ''}\n${templateData.identity.goals || ''}`.trim()
-            };
-        }
-
-        // Convert thinking_style from template structure to storage structure
-        if (templateData.thinking_style) {
-            converted.thinking_style = {
-                thinking_style: `${templateData.thinking_style.approach || ''}\n${templateData.thinking_style.depth || ''}\n${templateData.thinking_style.style || ''}`.trim()
-            };
-        }
-
-        return converted;
-    }
-
-    // Apply template default data to current profile forms
-    applyTemplateDefaultData(defaultData) {
-        if (!defaultData) return;
-
-        console.log('📚 Applying template default data to forms');
-
-        try {
-            // Apply identity data
-            if (defaultData.identity) {
-                const identityFields = {
-                    'identity': `${defaultData.identity.role || ''}\n${defaultData.identity.style || ''}\n${defaultData.identity.background || ''}\n${defaultData.identity.goals || ''}`
-                };
-
-                Object.entries(identityFields).forEach(([fieldId, value]) => {
-                    const field = document.getElementById(fieldId);
-                    if (field && value.trim()) {
-                        field.value = value.trim();
-                        field.dispatchEvent(new Event('change', { bubbles: true }));
-                    }
-                });
-            }
-
-            // Save the applied changes
-            if (this.storage) {
-                this.storage.save();
-            }
-
-            console.log('📚 Template default data applied successfully');
-        } catch (error) {
-            console.error('📚 Error applying template default data:', error);
-        }
-    }
-
     getProfileIcon(iconName) {
         const icons = {
             home: '🏠',
@@ -2325,7 +2269,7 @@ protocolmemory.com`);
 
 /**
  * Profile Creation Modal
- * Handles the beautiful modal interface for template-based profile creation
+ * Handles the modal interface for purpose-based profile creation
  */
 class ProfileCreationModal {
     constructor(app) {
@@ -2498,16 +2442,18 @@ class ProfileCreationModal {
 
         this.templateCards.innerHTML = Object.keys(templates).map(key => {
             const template = templates[key];
+            const guidanceHint = template.guidance?.identity || '';
             return `
-                <div class="template-card" data-template="${key}">
-                    <div class="template-card-header">
-                        <div class="template-icon" style="background-color: ${template.avatarColor}">
+                <div class="purpose-card" data-template="${key}">
+                    <div class="purpose-card-header">
+                        <div class="purpose-icon" style="background-color: ${template.avatarColor}">
                             ${this.getIconEmoji(template.avatarIcon || template.icon)}
                         </div>
-                        <h5 class="template-name">${template.name}</h5>
+                        <h5 class="purpose-name">${template.name}</h5>
                     </div>
-                    <p class="template-description-text">${template.description}</p>
-                    <p class="template-use-case">${template.useCase}</p>
+                    <p class="purpose-description">${template.description}</p>
+                    <p class="purpose-use-case">${template.useCase}</p>
+                    ${guidanceHint ? `<p class="purpose-hint">${guidanceHint}</p>` : ''}
                 </div>
             `;
         }).join('');
@@ -2519,7 +2465,7 @@ class ProfileCreationModal {
         }
 
         const clickListener = (e) => {
-            const card = e.target.closest('.template-card');
+            const card = e.target.closest('.purpose-card');
             if (card) {
                 this.selectTemplate(card.dataset.template);
             }
@@ -2531,7 +2477,7 @@ class ProfileCreationModal {
 
     selectTemplate(templateKey) {
         // Remove previous selection
-        document.querySelectorAll('.template-card').forEach(card => {
+        document.querySelectorAll('.purpose-card').forEach(card => {
             card.classList.remove('selected');
         });
 
@@ -2735,14 +2681,10 @@ class ProfileCreationModal {
             // Switch to new profile
             await this.app.switchToProfile(profile.id);
 
-            // Apply template's default data if available
-            if (template.defaultData && this.app.storage) {
-                setTimeout(() => {
-                    this.app.applyTemplateDefaultData(template.defaultData);
-                }, 500);
-            }
+            // Note: Profiles are created empty - content must come from the user
+            // This is by design: generic template text isn't useful to the AI
 
-            this.app.updateStatus(`Created profile: ${profile.name} (${template.description})`);
+            this.app.updateStatus(`Created profile: ${profile.name}`);
             this.close();
 
         } catch (error) {
