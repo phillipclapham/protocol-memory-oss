@@ -453,11 +453,9 @@ class ProfileManager {
 
     // Check if user can create more profiles
     async canCreateProfile() {
+        // Must be authenticated
         if (!this.session?.user?.id) {
-            return false;
-        }
-
-        if (!this.supabase) {
+            console.log('📈 Tier check: Not authenticated');
             return false;
         }
 
@@ -466,20 +464,31 @@ class ProfileManager {
             const profiles = await this.getUserProfiles();
             const currentCount = profiles.length;
 
-            // Check Pro status via stripeManager (uses subscriptions table)
-            // Pro = unlimited profiles, Free = 1 profile
+            // Default to FREE tier (1 profile max) - this is the SAFE default
+            let maxProfiles = 1;
             let isPro = false;
-            if (window.stripeManager) {
-                isPro = await window.stripeManager.isPro();
+
+            // Only upgrade to Pro if we can CONFIRM they have an active subscription
+            // Any error or uncertainty = stay on free tier (protects revenue)
+            try {
+                if (window.stripeManager) {
+                    isPro = await window.stripeManager.isPro();
+                    if (isPro) {
+                        maxProfiles = 999; // Unlimited for Pro
+                    }
+                }
+            } catch (proError) {
+                // Pro check failed - stay on free tier
+                console.warn('📈 Pro check failed, using free tier:', proError.message || proError);
             }
 
-            const maxProfiles = isPro ? 999 : 1; // Pro = unlimited, Free = 1
+            const canCreate = currentCount < maxProfiles;
+            console.log(`📈 Tier check: ${currentCount} profiles, max ${maxProfiles}, isPro: ${isPro}, canCreate: ${canCreate}`);
 
-            console.log(`📈 Tier check: ${currentCount} profiles, max ${maxProfiles}, isPro: ${isPro}`);
-            return currentCount < maxProfiles;
+            return canCreate;
         } catch (error) {
-            console.error('✨ Profile possibility check misfired:', error);
-            return false; // Block on any unexpected error
+            console.error('📈 Profile check error:', error);
+            return false; // Block on any error - safe default
         }
     }
 
@@ -492,16 +501,28 @@ class ProfileManager {
         try {
             const profiles = await this.getUserProfiles();
 
-            // Check Pro status via stripeManager
+            // Default to free tier
             let isPro = false;
-            if (window.stripeManager) {
-                isPro = await window.stripeManager.isPro();
+            let tier = 'free';
+            let max = 1;
+
+            // Check Pro status
+            try {
+                if (window.stripeManager) {
+                    isPro = await window.stripeManager.isPro();
+                    if (isPro) {
+                        tier = 'pro';
+                        max = 999;
+                    }
+                }
+            } catch (proError) {
+                console.warn('📉 Pro check failed in getProfileUsage:', proError.message || proError);
             }
 
             return {
                 current: profiles.length,
-                max: isPro ? 999 : 1,
-                tier: isPro ? 'pro' : 'free',
+                max: max,
+                tier: tier,
                 canCreate: await this.canCreateProfile()
             };
         } catch (error) {

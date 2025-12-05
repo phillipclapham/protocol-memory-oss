@@ -10,9 +10,19 @@
 
 class StripeManager {
   constructor() {
-    this.supabase = window.supabase;
-    // Get Supabase URL from the client (it's stored internally)
-    this.supabaseUrl = this.supabase?.supabaseUrl || 'https://urfuxifxphtqsrkuoifn.supabase.co';
+    // Don't cache supabase - access window.supabase directly in each method
+    // This ensures we always use the fully-initialized client
+    this.supabaseUrl = 'https://urfuxifxphtqsrkuoifn.supabase.co';
+  }
+
+  // Helper to get supabase client safely
+  getSupabase() {
+    const client = window.supabase;
+    if (!client) {
+      console.warn('💳 Supabase client not available');
+      return null;
+    }
+    return client;
   }
 
   // Price IDs - Test mode
@@ -30,15 +40,20 @@ class StripeManager {
     try {
       console.log('💳 Starting checkout for price:', priceId);
 
-      const session = await this.supabase.auth.getSession();
-      if (!session.data.session) {
+      const supabase = this.getSupabase();
+      if (!supabase) {
+        throw new Error('Supabase not ready. Please refresh and try again.');
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
         throw new Error('Not authenticated. Please sign in first.');
       }
 
       const response = await fetch(`${this.supabaseUrl}/functions/v1/create-checkout-session`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${session.data.session.access_token}`,
+          'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ priceId }),
@@ -83,15 +98,20 @@ class StripeManager {
     try {
       console.log('🔗 Opening customer portal...');
 
-      const session = await this.supabase.auth.getSession();
-      if (!session.data.session) {
+      const supabase = this.getSupabase();
+      if (!supabase) {
+        throw new Error('Supabase not ready. Please refresh and try again.');
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
         throw new Error('Not authenticated. Please sign in first.');
       }
 
       const response = await fetch(`${this.supabaseUrl}/functions/v1/create-portal-session`, {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${session.data.session.access_token}`,
+          'Authorization': `Bearer ${session.access_token}`,
           'Content-Type': 'application/json',
         },
       });
@@ -116,25 +136,29 @@ class StripeManager {
 
   /**
    * Get current user's subscription from database
-   * @returns {Object|null} Subscription object or null if none
+   * @returns {Object|null} Subscription object or null if none/error
    */
   async getSubscription() {
     try {
-      // Check if user is authenticated first
-      const { data: { session } } = await this.supabase.auth.getSession();
+      const supabase = this.getSupabase();
+      if (!supabase) {
+        return null;
+      }
+
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
         return null; // Not logged in, no subscription
       }
 
-      const { data, error } = await this.supabase
+      const { data, error } = await supabase
         .from('subscriptions')
         .select('*')
-        .eq('user_id', session.user.id) // Explicit filter (belt + suspenders with RLS)
-        .single();
+        .eq('user_id', session.user.id)
+        .maybeSingle(); // Use maybeSingle to avoid errors on no rows
 
-      // PGRST116 = no rows found (normal for free users)
-      if (error && error.code !== 'PGRST116') {
-        console.error('📋 Subscription fetch error:', error);
+      if (error) {
+        // Log but don't throw - return null to indicate no subscription
+        console.warn('📋 Subscription query issue:', error.message || error);
         return null;
       }
 
@@ -147,11 +171,18 @@ class StripeManager {
 
   /**
    * Check if current user has active Pro subscription
-   * @returns {boolean} True if user is Pro
+   * @returns {boolean} True if user is Pro, false otherwise (including on errors)
    */
   async isPro() {
-    const subscription = await this.getSubscription();
-    return subscription?.status === 'active' || subscription?.status === 'trialing';
+    try {
+      const subscription = await this.getSubscription();
+      const result = subscription?.status === 'active' || subscription?.status === 'trialing';
+      console.log('💳 isPro check:', result, subscription?.status || 'no subscription');
+      return result;
+    } catch (error) {
+      console.warn('💳 isPro check failed, defaulting to false:', error);
+      return false; // Safe default: not Pro
+    }
   }
 
   /**
