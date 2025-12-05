@@ -29,6 +29,8 @@
     width: 90%;
     max-height: 90vh;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     transform: scale(0.95) translateY(20px);
     transition: transform var(--transition-medium) var(--ease-out), opacity var(--transition-medium) var(--ease-out);
     opacity: 0;
@@ -91,6 +93,16 @@
 
 .sign-in-body {
     padding: 1.5rem;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0; /* Allows flex child to shrink below content size */
+}
+
+/* Supporting content section - visual separation */
+.sign-in-details {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: var(--border-width) solid var(--border-light);
 }
 
 /* Hook - The differentiating statement */
@@ -489,13 +501,22 @@
     border-color: rgba(59, 130, 246, 0.3);
 }
 
+/* Dark mode - Details section */
+.dark .sign-in-details {
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
 /* Mobile responsive */
 @media (max-width: 640px) {
     .sign-in-modal {
         max-width: 95%;
+        max-height: 85vh; /* Slightly smaller on mobile to account for browser chrome */
     }
 
-    .sign-in-header,
+    .sign-in-header {
+        padding: 0.875rem 1rem;
+    }
+
     .sign-in-body {
         padding: 1rem;
     }
@@ -504,59 +525,100 @@
         font-size: var(--text-md);
     }
 
-    .sign-in-benefits {
-        padding: 1rem;
+    .sign-in-hook {
+        font-size: 14px;
         margin-bottom: 1rem;
     }
 
-    .sign-in-warning {
-        padding: 0.875rem 1rem;
-        margin-bottom: 1rem;
+    .sign-in-description {
+        font-size: 13px;
+        margin-bottom: 0.75rem;
     }
 
-    .sign-in-warning-text,
-    .sign-in-warning-subtext {
-        font-size: 12px;
+    .sign-in-form {
+        gap: 0.5rem;
+    }
+
+    .sign-in-email-input,
+    .sign-in-submit-btn {
+        font-size: var(--text-base);
+        padding: 0.625rem 0.875rem;
     }
 
     .sign-in-checkbox-label {
-        font-size: 12px;
+        font-size: 11px;
     }
 
     .sign-in-legal p {
         font-size: 10px;
     }
 
+    /* Details section - more compact on mobile */
+    .sign-in-details {
+        margin-top: 1rem;
+        padding-top: 1rem;
+    }
+
+    .sign-in-benefits {
+        padding: 0.875rem;
+        margin-bottom: 0.75rem;
+    }
+
     .sign-in-benefits-title {
-        font-size: 14px;
+        font-size: 13px;
+        margin-bottom: 0.5rem;
     }
 
     .sign-in-benefit-item {
-        font-size: 13px;
+        font-size: 12px;
+        line-height: 1.6;
+        margin-bottom: 0.25rem;
     }
 
-    .sign-in-description {
-        font-size: var(--text-base);
-        margin-bottom: 1rem;
+    .sign-in-warning {
+        padding: 0.75rem;
+        margin-bottom: 0.75rem;
     }
 
-    .sign-in-email-input,
-    .sign-in-submit-btn {
-        font-size: var(--text-base);
+    .sign-in-warning-text {
+        font-size: 12px;
+        margin: 0;
     }
 
     .sign-in-pro-callout {
-        padding: 0.875rem 1rem;
-        margin-top: 1.25rem;
+        padding: 0.75rem;
     }
 
     .sign-in-pro-text {
-        font-size: 13px;
+        font-size: 12px;
     }
 
     .sign-in-pro-price {
-        display: block;
-        margin-left: 0;
-        margin-top: 0.25rem;
+        display: inline;
+        margin-left: 0.25rem;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 375px) {
+    .sign-in-modal {
+        max-height: 80vh;
+        width: 95%;
+    }
+
+    .sign-in-header {
+        padding: 0.75rem;
+    }
+
+    .sign-in-body {
+        padding: 0.75rem;
+    }
+
+    .sign-in-title {
+        font-size: 15px;
+    }
+
+    .sign-in-hook {
+        font-size: 13px;
     }
 }

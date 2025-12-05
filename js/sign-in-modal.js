@@ -26,6 +26,9 @@ class SignInModal {
         this.modal.className = 'sign-in-modal';
         // Non-dismissible modal: Auth is required to use the app
         // Close button removed - modal can only be closed programmatically after auth succeeds
+        // Mobile-first structure: Action above the fold, details below
+        // Users on mobile see: Hook → Form → Button (everything needed to convert)
+        // Scroll for: Benefits, Warning, Pro callout (supporting content)
         this.modal.innerHTML = `
             <div class="sign-in-header">
                 <h3 class="sign-in-title">✨ Your AI Context Layer <span class="sign-in-beta-badge">BETA</span></h3>
@@ -33,30 +36,12 @@ class SignInModal {
             <div class="sign-in-body">
                 <p class="sign-in-hook">Unlike ChatGPT's memory, this is <strong>your</strong> context—portable across any AI, controlled entirely by you.</p>
 
-                <div class="sign-in-benefits">
-                    <p class="sign-in-benefits-title"><strong>Free Forever:</strong></p>
-                    <ul class="sign-in-benefits-list">
-                        <li class="sign-in-benefit-item">Works with ANY AI (Claude, GPT, Gemini, local models)</li>
-                        <li class="sign-in-benefit-item">Same conversation, any device, any browser</li>
-                        <li class="sign-in-benefit-item">You control what's in your context</li>
-                        <li class="sign-in-benefit-item">Enhances native AI memory—symbiotic, not competing</li>
-                    </ul>
-                </div>
-
-                <div class="sign-in-warning">
-                    <p class="sign-in-warning-text">
-                        🚧 <strong>Beta:</strong> Protocol Memory is functional but under active development. Features may change, and data may be reset before official launch.
-                    </p>
-                    <p class="sign-in-warning-subtext">
-                        Create an account to reserve your username and start exploring.
-                    </p>
-                </div>
-
-                <p class="sign-in-description">
-                    Enter your email to get started. No password needed—we'll send a magic link.
-                </p>
-
+                <!-- ACTION FIRST: Form at top for mobile conversion -->
                 <div class="sign-in-form">
+                    <p class="sign-in-description">
+                        Enter your email to get started. No password needed—we'll send a magic link.
+                    </p>
+
                     <input
                         type="email"
                         class="sign-in-email-input"
@@ -64,26 +49,45 @@ class SignInModal {
                         autocomplete="email"
                     />
 
+                    <button class="sign-in-submit-btn">Reserve Your Spot</button>
+
                     <div class="sign-in-checkbox-group">
                         <label class="sign-in-checkbox-label">
                             <input type="checkbox" class="sign-in-notify-checkbox" checked />
-                            <span>Notify me when Protocol Memory launches (we'll only email you once)</span>
+                            <span>Notify me when Protocol Memory launches</span>
                         </label>
                     </div>
 
                     <div class="sign-in-legal">
-                        <p>By signing up, you agree to our <a href="/legal/terms.html" target="_blank">Terms of Service</a> and <a href="/legal/privacy.html" target="_blank">Privacy Policy</a>.</p>
+                        <p>By signing up, you agree to our <a href="/legal/terms.html" target="_blank">Terms</a> and <a href="/legal/privacy.html" target="_blank">Privacy Policy</a>.</p>
                     </div>
-
-                    <button class="sign-in-submit-btn">Reserve Your Spot</button>
                 </div>
+
                 <div class="sign-in-message" style="display: none;"></div>
 
-                <div class="sign-in-pro-callout">
-                    <p class="sign-in-pro-text">
-                        <strong>💎 Go Pro:</strong> Unlimited profiles for work, personal, creative, and more
-                        <span class="sign-in-pro-price">→ $9.99/mo or $99/yr</span>
-                    </p>
+                <!-- SUPPORTING CONTENT: Below the fold on mobile, visible on desktop -->
+                <div class="sign-in-details">
+                    <div class="sign-in-benefits">
+                        <p class="sign-in-benefits-title"><strong>Free Forever:</strong></p>
+                        <ul class="sign-in-benefits-list">
+                            <li class="sign-in-benefit-item">Works with ANY AI (Claude, GPT, Gemini, local models)</li>
+                            <li class="sign-in-benefit-item">Same conversation, any device, any browser</li>
+                            <li class="sign-in-benefit-item">You control what's in your context</li>
+                        </ul>
+                    </div>
+
+                    <div class="sign-in-warning">
+                        <p class="sign-in-warning-text">
+                            🚧 <strong>Beta:</strong> Features may change before launch.
+                        </p>
+                    </div>
+
+                    <div class="sign-in-pro-callout">
+                        <p class="sign-in-pro-text">
+                            <strong>💎 Pro:</strong> Unlimited profiles
+                            <span class="sign-in-pro-price">→ $9.99/mo</span>
+                        </p>
+                    </div>
                 </div>
             </div>
         `;
