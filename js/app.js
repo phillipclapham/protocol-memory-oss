@@ -1956,6 +1956,37 @@ protocolmemory.com`);
             }
 
             this.updateStatus(`Switched to ${profile.name}`);
+
+            // Re-initialize hero state after profile switch (same logic as page load)
+            // This ensures the prompt reflects the new profile's data
+
+            // 1. Clear the prompt textarea (old profile's prompt)
+            const textarea = document.getElementById('generated-prompt');
+            if (textarea) {
+                textarea.value = '';
+            }
+
+            // 2. Check if new profile has data
+            const hasUserData = this.storage?.data?.base?.identity?.identity?.trim()?.length > 0;
+
+            // 3. Update pulse indicator for new profile
+            if (window.updatePulseIndicator) {
+                window.updatePulseIndicator();
+            }
+
+            // 4. Show/hide Update Context card based on new profile's data
+            const updateCard = document.getElementById('open-update-drawer');
+            if (updateCard) {
+                updateCard.style.display = hasUserData ? '' : 'none';
+            }
+
+            // 5. Generate prompt or show empty state
+            if (hasUserData) {
+                this.generatePrompt();
+            } else if (window.setHeroState) {
+                window.setHeroState('empty');
+            }
+
         } catch (error) {
             console.error('🔄 Identity shift malfunction:', error);
 
