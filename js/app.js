@@ -404,18 +404,12 @@ class App {
             copyBtn.addEventListener('click', this.copyPrompt);
         }
         
-        // Backup & Restore buttons
+        // Download My Data button (GDPR export)
         const backupBtn = document.getElementById('backup-everything');
         if (backupBtn) {
             backupBtn.addEventListener('click', () => this.backupEverything());
         }
-
-        const restoreBtn = document.getElementById('restore-trigger');
-        if (restoreBtn) {
-            restoreBtn.addEventListener('click', () => {
-                document.getElementById('restore-file').click();
-            });
-        }
+        // NOTE: Restore functionality removed - cloud sync is the backup
 
         // API key copy button (SESSION 22I)
         const copyApiKeyBtn = document.getElementById('copy-api-key-btn');
@@ -1150,159 +1144,140 @@ protocolmemory.com`);
         event.target.value = '';
     }
 
-    // Backup everything - all profiles, contexts, and data
+    // Download My Data - comprehensive export of ALL profiles, contexts, and data
+    // GDPR Article 20 compliant data portability export
     async backupEverything() {
         try {
-            // Get all contexts from storage
-            const contextsResult = await this.storage.getAllContexts();
-            const contexts = contextsResult.success ? contextsResult.data : [];
+            this.showToast('📦 Preparing your data export...');
 
-            const backup = {
-                version: '1.0',
-                created: new Date().toISOString(),
-                app: 'protocol-memory',
-                data: {
-                    profiles: this.profileManager.getAllProfiles(),
-                    contexts: contexts,
-                    localStorage: this.storage.legacyStorage.data,  // Get data from the actual storage object
-                    currentProfileId: this.profileManager.currentProfileId,
-                    metadata: {
-                        profileCount: this.profileManager.getAllProfiles().length,
-                        contextCount: contexts.length
+            // Get all profiles metadata
+            const allProfiles = this.profileManager.getAllProfiles();
+
+            // For authenticated users, fetch complete data for ALL profiles from Supabase
+            const isAuthenticated = this.profileManager.isAuthenticated();
+            const profilesWithData = [];
+
+            if (isAuthenticated && this.storage.supabaseStorage) {
+                // Fetch data for each profile from Supabase
+                for (const profile of allProfiles) {
+                    try {
+                        // Fetch protocol_memory data for this profile
+                        const memoryResult = await this.storage.supabaseStorage.loadProtocolMemory(
+                            this.storage.session.user.id,
+                            profile.id
+                        );
+
+                        // Fetch relationship_memory data for this profile
+                        const relationshipResult = await this.storage.supabaseStorage.loadRelationshipMemory(
+                            profile.id
+                        );
+
+                        profilesWithData.push({
+                            metadata: {
+                                id: profile.id,
+                                name: profile.name,
+                                type: profile.type,
+                                avatar_color: profile.avatar_color,
+                                avatar_icon: profile.avatar_icon,
+                                is_default: profile.is_default,
+                                is_public: profile.is_public,
+                                public_username: profile.public_username,
+                                custom_bio: profile.custom_bio,
+                                created_at: profile.created_at,
+                                updated_at: profile.updated_at
+                            },
+                            protocolMemory: memoryResult.success && memoryResult.data ? {
+                                base_data: memoryResult.data.base_data,
+                                metadata: memoryResult.data.metadata
+                            } : null,
+                            relationshipMemory: relationshipResult.success && relationshipResult.data ? {
+                                ai_observations: relationshipResult.data.ai_observations,
+                                recent_work: relationshipResult.data.recent_work,
+                                learned_principles: relationshipResult.data.learned_principles,
+                                collaboration_notes: relationshipResult.data.collaboration_notes,
+                                last_context_usage: relationshipResult.data.last_context_usage,
+                                last_session_timestamp: relationshipResult.data.last_session_timestamp,
+                                updated_at: relationshipResult.data.updated_at
+                            } : null
+                        });
+                    } catch (err) {
+                        console.error(`Failed to fetch data for profile ${profile.name}:`, err);
+                        // Still include profile metadata even if data fetch fails
+                        profilesWithData.push({
+                            metadata: profile,
+                            protocolMemory: null,
+                            relationshipMemory: null,
+                            _error: `Failed to fetch data: ${err.message}`
+                        });
                     }
+                }
+            } else {
+                // Demo mode: only have localStorage data for single profile
+                profilesWithData.push({
+                    metadata: allProfiles[0] || { name: 'Demo Profile' },
+                    protocolMemory: {
+                        base_data: this.storage.legacyStorage.data?.base || null,
+                        metadata: this.storage.legacyStorage.data?.metadata || null
+                    },
+                    relationshipMemory: this.storage.legacyStorage.data?.relationship || null
+                });
+            }
+
+            // Get all user contexts
+            let contexts = [];
+            if (isAuthenticated && this.storage.contextManager) {
+                try {
+                    const contextsResult = await this.storage.contextManager.getUserContexts();
+                    if (contextsResult.success) {
+                        contexts = contextsResult.data;
+                    }
+                } catch (err) {
+                    console.error('Failed to fetch contexts:', err);
+                }
+            } else {
+                // Demo mode: get contexts from localStorage
+                contexts = this.storage.legacyStorage.data?.contexts || [];
+            }
+
+            // Build comprehensive export
+            const exportData = {
+                _note: 'This is your complete Protocol Memory data export. Keep it safe.',
+                version: '2.0',
+                exported_at: new Date().toISOString(),
+                app: 'protocol-memory',
+                user_email: this.storage.session?.user?.email || 'demo-user',
+                profiles: profilesWithData,
+                contexts: contexts,
+                currentProfileId: this.profileManager.currentProfile?.id || null,
+                summary: {
+                    profile_count: profilesWithData.length,
+                    context_count: contexts.length,
+                    exported_by: 'Protocol Memory v2.0'
                 }
             };
 
-            const blob = new Blob([JSON.stringify(backup, null, 2)], {
+            // Download the file
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], {
                 type: 'application/json'
             });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `protocol-memory-backup-${Date.now()}.json`;
+            a.download = `protocol-memory-export-${new Date().toISOString().split('T')[0]}.json`;
             a.click();
             URL.revokeObjectURL(url);
 
-            this.showToast('✅ Backup complete! Your data is safe.');
+            this.showToast(`✅ Export complete! ${profilesWithData.length} profile(s), ${contexts.length} context(s)`);
         } catch (error) {
-            console.error('Backup failed:', error);
-            this.showToast('❌ Backup failed: ' + error.message);
+            console.error('Export failed:', error);
+            this.showToast('❌ Export failed: ' + error.message);
         }
     }
 
-    // Restore from backup
-    async restoreBackup(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = async (e) => {
-            try {
-                const backup = JSON.parse(e.target.result);
-
-                // Verify backup format
-                if (backup.app !== 'protocol-memory' || !backup.data) {
-                    throw new Error('Invalid backup file');
-                }
-
-                const confirmed = await window.confirmModal.show(
-                    'Restore Backup?',
-                    `Restore from backup? This will replace ALL current data with the backup from ${new Date(backup.created).toLocaleDateString()}. Make sure you're cool with that.`,
-                    'Restore',
-                    'Cancel'
-                );
-
-                if (!confirmed) {
-                    event.target.value = '';
-                    return;
-                }
-
-                // For demo/unauthenticated users, we can only restore localStorage data
-                // Profiles and contexts are managed differently for authenticated users
-                const isAuthenticated = this.profileManager.isAuthenticated();
-
-                if (!isAuthenticated) {
-                    // Demo mode: Only restore the localStorage data (base memory)
-                    if (backup.data.localStorage) {
-                        // IMPORTANT: Update the legacyStorage data, not the outer storage data
-                        this.storage.legacyStorage.data = backup.data.localStorage;
-                        // Save using the storage manager which handles profile-specific keys
-                        await this.storage.save();
-                        this.showToast('✅ Memory data restored! Refreshing...');
-                    } else {
-                        this.showToast('⚠️ No memory data found in backup');
-                    }
-                } else {
-                    // Authenticated mode: Restore profiles and contexts
-                    let profilesRestored = 0;
-                    let contextsRestored = 0;
-
-                    // Restore profiles (create new ones with the backed up data)
-                    if (backup.data.profiles && backup.data.profiles.length > 0) {
-                        for (const profile of backup.data.profiles) {
-                            try {
-                                // Create a new profile with the backed up data
-                                await this.profileManager.createProfile(
-                                    profile.name || 'Restored Profile',
-                                    profile.type || 'custom',
-                                    {
-                                        avatarColor: profile.avatar_color || profile.color,
-                                        avatarIcon: profile.avatar_icon || profile.icon,
-                                        preferences: profile.preferences
-                                    }
-                                );
-                                profilesRestored++;
-                            } catch (err) {
-                                console.error('Failed to restore profile:', err);
-                            }
-                        }
-                    }
-
-                    // Restore contexts
-                    if (backup.data.contexts && backup.data.contexts.length > 0) {
-                        for (const context of backup.data.contexts) {
-                            try {
-                                const commandData = context.type === 'command' ? {
-                                    syntax: context.command_syntax,
-                                    definition: context.command_definition
-                                } : null;
-
-                                await this.storage.createContext(
-                                    context.name,
-                                    context.type,
-                                    context.content,
-                                    commandData,
-                                    context.tags,
-                                    context.category_id
-                                );
-                                contextsRestored++;
-                            } catch (err) {
-                                console.error('Failed to restore context:', err);
-                            }
-                        }
-                    }
-
-                    // Restore localStorage data
-                    if (backup.data.localStorage) {
-                        // IMPORTANT: Update the legacyStorage data, not the outer storage data
-                        this.storage.legacyStorage.data = backup.data.localStorage;
-                        // Save using the storage manager which handles profile-specific keys
-                        await this.storage.save();
-                    }
-
-                    this.showToast(`✅ Restored ${profilesRestored} profiles, ${contextsRestored} contexts. Refreshing...`);
-                }
-
-                setTimeout(() => location.reload(), 1500);
-
-            } catch (error) {
-                this.showToast('❌ Restore failed: ' + error.message);
-                console.error('Restore failed:', error);
-            }
-        };
-        reader.readAsText(file);
-        event.target.value = '';
-    }
+    // NOTE: Self-serve restore functionality removed (Dec 2025)
+    // Data export exists for GDPR compliance and user peace of mind.
+    // Cloud sync is the primary backup mechanism.
+    // If manual restore is needed, contact support.
 
     // Show toast notification
     showToast(message, duration = 3000) {

@@ -101,14 +101,10 @@
               <span class="menu-text">Dark Mode</span>
             </button>
             <div class="settings-divider"></div>
-            <!-- Data -->
+            <!-- Data Export (GDPR) -->
             <button class="settings-menu-item" id="backup-everything">
               <span class="menu-icon">📥</span>
-              <span class="menu-text">Backup Everything</span>
-            </button>
-            <button class="settings-menu-item" id="restore-trigger">
-              <span class="menu-icon">📤</span>
-              <span class="menu-text">Restore from Backup</span>
+              <span class="menu-text">Download My Data</span>
             </button>
             <div class="settings-divider"></div>
             <!-- Info -->
@@ -139,13 +135,6 @@
         <button id="sign-out" class="sign-out-button">Sign Out</button>
       </div>
     </div>
-
-    <!-- Hidden file input for restore -->
-    <input type="file"
-           id="restore-file"
-           accept=".json"
-           style="display:none"
-           onchange="window.ProtocolMemoryApp.restoreBackup(event)">
 
     <!-- SESSION HERO SECTION -->
     <section class="session-hero">
