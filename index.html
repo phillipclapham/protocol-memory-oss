@@ -107,6 +107,12 @@
               <span class="menu-text">Download My Data</span>
             </button>
             <div class="settings-divider"></div>
+            <!-- Subscription Management (Pro users only) -->
+            <button class="settings-menu-item" id="manage-subscription" style="display: none;">
+              <span class="menu-icon">💎</span>
+              <span class="menu-text">Manage Subscription</span>
+            </button>
+            <div class="settings-divider subscription-divider" style="display: none;"></div>
             <!-- Info -->
             <button class="settings-menu-item" id="settings-about">
               <span class="menu-icon">ℹ️</span>
@@ -1300,8 +1306,9 @@
     <!-- Load scripts (Vite entry point) -->
     <script type="module" src="/js/supabase.js"></script>
     <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/stripe.js"></script>
 
-    <!-- Session-First Layout Enhancements (beta only) -->
+    <!-- Session-First Layout Enhancements -->
     <script type="module">
       document.addEventListener('DOMContentLoaded', () => {
         // =======================================================================

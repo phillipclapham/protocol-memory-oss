@@ -332,6 +332,9 @@ class App {
         // Mark initialization as complete
         this.fullyInitialized = true;
 
+        // Session 23: Handle Stripe checkout callback (success/cancel)
+        this.handleCheckoutCallback();
+
         // Part 8: Dispatch ready event for hero state management
         // Includes flag for whether user has meaningful data (for empty vs ready state)
         const hasUserData = this.storage?.data?.base?.identity?.identity?.trim()?.length > 0;
@@ -391,6 +394,60 @@ class App {
         setTimeout(() => window.location.reload(), 100);
     }
 
+    // Session 23: Handle Stripe checkout callback from URL params
+    handleCheckoutCallback() {
+        const params = new URLSearchParams(window.location.search);
+        const checkoutStatus = params.get('checkout');
+
+        if (!checkoutStatus) return;
+
+        // Clean up URL params (remove checkout status)
+        const url = new URL(window.location);
+        url.searchParams.delete('checkout');
+        url.searchParams.delete('session_id');
+        window.history.replaceState({}, '', url.pathname + url.search);
+
+        if (checkoutStatus === 'success') {
+            console.log('🎉 Checkout success detected');
+            this.showToast('🎉 Welcome to Pro! Unlimited profiles unlocked.', 5000);
+
+            // Refresh profile usage info (tier should be updated via webhook)
+            if (this.profileManager?.getProfileUsage) {
+                this.profileManager.getProfileUsage().then(usage => {
+                    console.log('📊 Updated tier info:', usage);
+                });
+            }
+        } else if (checkoutStatus === 'canceled') {
+            console.log('⏸️ Checkout canceled');
+            this.showToast('Checkout canceled. No charges made.', 3000);
+        }
+    }
+
+    // Session 23: Update subscription-related UI elements
+    async updateSubscriptionUI() {
+        if (!window.stripeManager) {
+            console.log('⏸️ StripeManager not loaded yet');
+            return;
+        }
+
+        try {
+            const isPro = await window.stripeManager.isPro();
+            const manageSubBtn = document.getElementById('manage-subscription');
+            const subDivider = document.querySelector('.subscription-divider');
+
+            if (manageSubBtn) {
+                manageSubBtn.style.display = isPro ? 'flex' : 'none';
+            }
+            if (subDivider) {
+                subDivider.style.display = isPro ? 'block' : 'none';
+            }
+
+            console.log('💎 Subscription UI updated:', isPro ? 'Pro' : 'Free');
+        } catch (error) {
+            console.error('Failed to update subscription UI:', error);
+        }
+    }
+
     // Bind all event listeners
     bindEvents() {
         // Button events
@@ -410,6 +467,23 @@ class App {
             backupBtn.addEventListener('click', () => this.backupEverything());
         }
         // NOTE: Restore functionality removed - cloud sync is the backup
+
+        // Session 23: Manage Subscription button (Pro users only)
+        const manageSubBtn = document.getElementById('manage-subscription');
+        if (manageSubBtn) {
+            manageSubBtn.addEventListener('click', async () => {
+                try {
+                    this.showToast('Opening billing portal...');
+                    await window.stripeManager.openPortal();
+                } catch (error) {
+                    console.error('Portal error:', error);
+                    this.showToast('Failed to open billing portal. Please try again.', 'error');
+                }
+            });
+        }
+
+        // Session 23: Check Pro status and show/hide subscription management
+        this.updateSubscriptionUI()
 
         // API key copy button (SESSION 22I)
         const copyApiKeyBtn = document.getElementById('copy-api-key-btn');

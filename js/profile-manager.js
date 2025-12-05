@@ -140,11 +140,11 @@ class ProfileManager {
         }
 
         // Check if user can create more profiles
-        // TEMPORARILY DISABLED until Phase 4 Monetization implements profile_limits table
-        // const canCreate = await this.canCreateProfile();
-        // if (!canCreate) {
-        //     throw new Error('Profile limit reached for current tier');
-        // }
+        // Session 23: Tier enforcement ENABLED
+        const canCreate = await this.canCreateProfile();
+        if (!canCreate) {
+            throw new Error('Profile limit reached. Upgrade to Pro for unlimited profiles.');
+        }
 
         // Check if name already exists (case-insensitive)
         const existingProfiles = await this.getUserProfiles();
