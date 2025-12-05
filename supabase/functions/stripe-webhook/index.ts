@@ -26,21 +26,45 @@ serve(async (req: Request) => {
   }
 
   try {
-    const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY')!;
-    const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET')!;
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
-    const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY')!;
+    const stripeSecretKey = Deno.env.get('STRIPE_SECRET_KEY');
+    const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
+    const supabaseUrl = Deno.env.get('SUPABASE_URL');
+    const supabaseServiceKey = Deno.env.get('SERVICE_ROLE_KEY');
 
-    console.log('✅ Environment variables loaded');
+    // DIAGNOSTIC: Log what env vars we have
+    console.log('🔍 DIAGNOSTIC - Environment check:', {
+      hasStripeKey: !!stripeSecretKey,
+      stripeKeyPrefix: stripeSecretKey?.substring(0, 10),
+      hasWebhookSecret: !!webhookSecret,
+      webhookSecretPrefix: webhookSecret?.substring(0, 10),
+      hasSupabaseUrl: !!supabaseUrl,
+      hasServiceKey: !!supabaseServiceKey,
+    });
+
+    if (!webhookSecret) {
+      console.error('❌ STRIPE_WEBHOOK_SECRET is not set!');
+      return new Response(
+        JSON.stringify({ error: 'Webhook secret not configured' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
 
     // Initialize Stripe
-    const stripe = new Stripe(stripeSecretKey, {
+    const stripe = new Stripe(stripeSecretKey!, {
       apiVersion: '2023-10-16',
       httpClient: Stripe.createFetchHttpClient(),
     });
 
     // Get signature and raw body for verification
     const signature = req.headers.get('stripe-signature');
+
+    // DIAGNOSTIC: Log signature info
+    console.log('🔍 DIAGNOSTIC - Signature header:', {
+      hasSignature: !!signature,
+      signatureLength: signature?.length,
+      signaturePrefix: signature?.substring(0, 50),
+    });
+
     if (!signature) {
       console.error('❌ Missing stripe-signature header');
       return new Response(
@@ -52,14 +76,28 @@ serve(async (req: Request) => {
     // CRITICAL: Get raw body before parsing for signature verification
     const body = await req.text();
 
+    // DIAGNOSTIC: Log body info
+    console.log('🔍 DIAGNOSTIC - Body info:', {
+      bodyLength: body.length,
+      bodyStart: body.substring(0, 100),
+    });
+
     // Verify webhook signature
     let event: Stripe.Event;
     try {
       event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
     } catch (err) {
-      console.error('❌ Webhook signature verification failed:', err);
+      // DIAGNOSTIC: Log full error details
+      console.error('❌ Webhook signature verification failed:', {
+        errorMessage: err instanceof Error ? err.message : String(err),
+        errorType: err instanceof Error ? err.constructor.name : typeof err,
+        webhookSecretLength: webhookSecret.length,
+      });
       return new Response(
-        JSON.stringify({ error: 'Invalid signature' }),
+        JSON.stringify({
+          error: 'Invalid signature',
+          debug: err instanceof Error ? err.message : 'Unknown error'
+        }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
