@@ -82,10 +82,10 @@ serve(async (req: Request) => {
       bodyStart: body.substring(0, 100),
     });
 
-    // Verify webhook signature
+    // Verify webhook signature (MUST use async version in Deno/Edge Functions)
     let event: Stripe.Event;
     try {
-      event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+      event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
     } catch (err) {
       // DIAGNOSTIC: Log full error details
       console.error('❌ Webhook signature verification failed:', {

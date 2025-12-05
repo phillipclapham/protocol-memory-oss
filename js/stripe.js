@@ -120,9 +120,16 @@ class StripeManager {
    */
   async getSubscription() {
     try {
+      // Check if user is authenticated first
+      const { data: { session } } = await this.supabase.auth.getSession();
+      if (!session) {
+        return null; // Not logged in, no subscription
+      }
+
       const { data, error } = await this.supabase
         .from('subscriptions')
         .select('*')
+        .eq('user_id', session.user.id) // Explicit filter (belt + suspenders with RLS)
         .single();
 
       // PGRST116 = no rows found (normal for free users)
