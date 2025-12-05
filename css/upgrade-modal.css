@@ -1,7 +1,18 @@
 /* Upgrade Modal Styles
  * Session 24: Conversion flow for free → Pro upgrade
- * Follows sign-in-modal.css pattern with Pro purple accents
+ * Gold/Amber Pro theme - complements brand teal
  */
+
+/* ===========================================
+   GOLD COLOR PALETTE (Pro Theme)
+   amber-50:  #fffbeb (bg tint light)
+   amber-100: #fef3c7 (bg tint medium)
+   amber-400: #fbbf24 (accent)
+   amber-500: #f59e0b (primary)
+   amber-600: #d97706 (hover)
+   amber-700: #b45309 (active/pressed)
+   amber-900: #78350f (text on gold)
+   =========================================== */
 
 /* Overlay */
 .upgrade-overlay {
@@ -94,10 +105,10 @@
     text-align: center;
 }
 
-/* Benefits Box */
+/* Benefits Box - Gold themed */
 .upgrade-benefits {
-    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
-    border: var(--border-width) solid #e9d5ff;
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border: var(--border-width) solid #fcd34d;
     border-radius: var(--radius-lg);
     padding: 1rem 1.25rem;
     margin-bottom: 1.5rem;
@@ -125,7 +136,7 @@
     content: "✓";
     position: absolute;
     left: -1.25rem;
-    color: #7c3aed;
+    color: #d97706;
     font-weight: var(--font-bold);
 }
 
@@ -137,50 +148,87 @@
     margin-bottom: 1rem;
 }
 
+/* Base button styles */
 .upgrade-plan {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 1rem;
-    background: var(--bg-tertiary);
-    border: 2px solid var(--border-light);
     border-radius: var(--radius-lg);
     cursor: pointer;
-    transition: var(--transition-all-normal);
+    transition: all 0.15s ease;
     font-family: "Plus Jakarta Sans", sans-serif;
-}
-
-.upgrade-plan:hover {
-    border-color: #c4b5fd;
-    background: #faf5ff;
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
 }
 
 .upgrade-plan:disabled {
     opacity: 0.7;
     cursor: not-allowed;
-    transform: none;
+    transform: none !important;
 }
 
-.upgrade-plan.recommended {
-    border-color: #7c3aed;
-    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+/* Monthly Button - Ghost/Outlined Style */
+.upgrade-plan-monthly {
+    background: transparent;
+    border: 2px solid #f59e0b;
+    color: #b45309;
 }
 
-.upgrade-plan.recommended:hover {
-    border-color: #6d28d9;
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+.upgrade-plan-monthly:hover {
+    background: #fffbeb;
+    border-color: #d97706;
+    color: #92400e;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
 }
 
-/* Save badge */
+.upgrade-plan-monthly:active {
+    background: #fef3c7;
+    border-color: #b45309;
+    color: #78350f;
+    transform: translateY(0);
+    box-shadow: none;
+}
+
+.upgrade-plan-monthly .plan-name,
+.upgrade-plan-monthly .plan-price,
+.upgrade-plan-monthly .plan-period {
+    color: inherit;
+}
+
+/* Annual Button - Solid Gold (Recommended) */
+.upgrade-plan-annual {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border: 2px solid transparent;
+    color: #78350f;
+}
+
+.upgrade-plan-annual:hover {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+}
+
+.upgrade-plan-annual:active {
+    background: linear-gradient(135deg, #b45309 0%, #92400e 100%);
+    transform: translateY(0);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    color: #fef3c7;
+}
+
+.upgrade-plan-annual .plan-name,
+.upgrade-plan-annual .plan-price,
+.upgrade-plan-annual .plan-period {
+    color: inherit;
+}
+
+/* Save badge - Gold accent */
 .plan-badge {
     position: absolute;
     top: -10px;
     right: -8px;
-    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
-    color: white;
+    background: #78350f;
+    color: #fef3c7;
     font-size: 10px;
     font-weight: var(--font-bold);
     padding: 3px 8px;
@@ -190,25 +238,23 @@
 
 .plan-name {
     font-size: 13px;
-    color: var(--text-secondary);
     margin-bottom: 0.25rem;
+    opacity: 0.85;
 }
 
 .plan-price {
     font-size: 20px;
     font-weight: var(--font-bold);
-    color: var(--text-primary);
 }
 
 .plan-period {
     font-size: 13px;
     font-weight: var(--font-normal);
-    color: var(--text-tertiary);
+    opacity: 0.7;
 }
 
 .plan-loading {
     font-size: 14px;
-    color: var(--text-secondary);
 }
 
 /* Footer */
@@ -261,10 +307,10 @@
     color: rgba(255, 255, 255, 0.95);
 }
 
-/* Dark mode benefits */
+/* Dark mode benefits - warm gold glow */
 .dark .upgrade-benefits {
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
-    border-color: rgba(139, 92, 246, 0.3);
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.12) 0%, rgba(245, 158, 11, 0.08) 100%);
+    border-color: rgba(251, 191, 36, 0.3);
 }
 
 .dark .upgrade-benefit-item {
@@ -272,39 +318,49 @@
 }
 
 .dark .upgrade-benefit-item::before {
-    color: #c4b5fd;
+    color: #fbbf24;
 }
 
-/* Dark mode pricing cards */
-.dark .upgrade-plan {
-    background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(255, 255, 255, 0.1);
+/* Dark mode Monthly button */
+.dark .upgrade-plan-monthly {
+    background: transparent;
+    border-color: #fbbf24;
+    color: #fbbf24;
 }
 
-.dark .upgrade-plan:hover {
-    background: rgba(139, 92, 246, 0.1);
-    border-color: rgba(139, 92, 246, 0.4);
+.dark .upgrade-plan-monthly:hover {
+    background: rgba(251, 191, 36, 0.1);
+    border-color: #f59e0b;
+    color: #fcd34d;
 }
 
-.dark .upgrade-plan.recommended {
-    background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
-    border-color: rgba(139, 92, 246, 0.5);
+.dark .upgrade-plan-monthly:active {
+    background: rgba(251, 191, 36, 0.2);
+    border-color: #d97706;
+    color: #fef3c7;
 }
 
-.dark .upgrade-plan.recommended:hover {
-    border-color: #a78bfa;
+/* Dark mode Annual button */
+.dark .upgrade-plan-annual {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #78350f;
 }
 
-.dark .plan-name {
-    color: rgba(255, 255, 255, 0.7);
+.dark .upgrade-plan-annual:hover {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 4px 16px rgba(251, 191, 36, 0.3);
 }
 
-.dark .plan-price {
-    color: #f9fafb;
+.dark .upgrade-plan-annual:active {
+    background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+    color: #fef3c7;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
-.dark .plan-period {
-    color: rgba(255, 255, 255, 0.5);
+/* Dark mode badge */
+.dark .plan-badge {
+    background: #fbbf24;
+    color: #78350f;
 }
 
 .dark .upgrade-later {
@@ -360,7 +416,7 @@
         justify-content: space-between;
     }
 
-    .upgrade-plan.recommended {
+    .upgrade-plan-annual {
         order: -1; /* Annual first on mobile */
     }
 
