@@ -57,14 +57,22 @@ serve(async (req: Request) => {
     // Parse request body
     const { priceId } = await req.json();
 
-    // Validate price ID (only allow known prices - prevents abuse)
-    const validPrices = [
-      'price_1Sb3698JKwnHKo5TfXIJpUjE', // Monthly $9.99 (test mode)
-      'price_1Sb36T8JKwnHKo5T100m2X4O', // Annual $99 (test mode)
-    ];
+    // Get valid price IDs from environment (configured per environment: test vs live)
+    const priceMonthly = Deno.env.get('STRIPE_PRICE_MONTHLY');
+    const priceAnnual = Deno.env.get('STRIPE_PRICE_ANNUAL');
+
+    if (!priceMonthly || !priceAnnual) {
+      console.error('❌ Missing price ID environment variables');
+      return new Response(
+        JSON.stringify({ error: 'Server configuration error' }),
+        { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+
+    const validPrices = [priceMonthly, priceAnnual];
 
     if (!validPrices.includes(priceId)) {
-      console.error('❌ Invalid price ID:', priceId);
+      console.error('❌ Invalid price ID:', priceId, 'Valid:', validPrices);
       return new Response(
         JSON.stringify({ error: 'Invalid price ID' }),
         { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

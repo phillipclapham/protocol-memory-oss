@@ -247,6 +247,7 @@
 
 .plan-loading {
     font-size: 14px;
+    color: white;  /* Explicit - button disabled state needs white text on teal bg */
 }
 
 /* Footer */

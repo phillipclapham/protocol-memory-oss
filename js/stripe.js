@@ -25,7 +25,9 @@ class StripeManager {
     return client;
   }
 
-  // Price IDs - LIVE MODE (Session 24b)
+  // Price IDs - LIVE MODE
+  // IMPORTANT: These must match STRIPE_PRICE_MONTHLY and STRIPE_PRICE_ANNUAL
+  // env vars in Supabase Edge Functions (create-checkout-session validates against them)
   static PRICES = {
     MONTHLY: 'price_1Sb88a9v5dsfk74JqC2hqz37',  // $9.99/month
     ANNUAL: 'price_1Sb88z9v5dsfk74JF4zUihJn',   // $99/year
