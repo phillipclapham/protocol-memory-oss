@@ -28,10 +28,10 @@ class SignInModal {
         // Close button removed - modal can only be closed programmatically after auth succeeds
         // Mobile-first structure: Action above the fold, details below
         // Users on mobile see: Hook → Form → Button (everything needed to convert)
-        // Scroll for: Benefits, Warning, Pro callout (supporting content)
+        // Scroll for: Benefits, Pro callout (supporting content)
         this.modal.innerHTML = `
             <div class="sign-in-header">
-                <h3 class="sign-in-title">✨ Your AI Context Layer <span class="sign-in-beta-badge">BETA</span></h3>
+                <h3 class="sign-in-title">✨ Your AI Context Layer</h3>
             </div>
             <div class="sign-in-body">
                 <p class="sign-in-hook">Unlike ChatGPT's memory, this is <strong>your</strong> context—portable across any AI, controlled entirely by you.</p>
@@ -49,12 +49,12 @@ class SignInModal {
                         autocomplete="email"
                     />
 
-                    <button class="sign-in-submit-btn">Reserve Your Spot</button>
+                    <button class="sign-in-submit-btn">Get Started Free</button>
 
                     <div class="sign-in-checkbox-group">
                         <label class="sign-in-checkbox-label">
                             <input type="checkbox" class="sign-in-notify-checkbox" checked />
-                            <span>Notify me when Protocol Memory launches</span>
+                            <span>Send me tips & updates</span>
                         </label>
                     </div>
 
@@ -74,12 +74,6 @@ class SignInModal {
                             <li class="sign-in-benefit-item">Same conversation, any device, any browser</li>
                             <li class="sign-in-benefit-item">You control what's in your context</li>
                         </ul>
-                    </div>
-
-                    <div class="sign-in-warning">
-                        <p class="sign-in-warning-text">
-                            🚧 <strong>Beta:</strong> Features may change before launch.
-                        </p>
                     </div>
 
                     <div class="sign-in-pro-callout">
@@ -182,14 +176,14 @@ class SignInModal {
                 // Error from Supabase - reset button
                 this.showMessage(result.error || 'Failed to send magic link. Please try again.', 'error');
                 this.submitBtn.disabled = false;
-                this.submitBtn.textContent = 'Reserve Your Spot';
+                this.submitBtn.textContent = 'Get Started Free';
             }
         } catch (error) {
             console.error('Sign-in error:', error);
             this.showMessage('An error occurred. Please try again.', 'error');
             // Only reset button on error (success case keeps "Check Your Email")
             this.submitBtn.disabled = false;
-            this.submitBtn.textContent = 'Reserve Your Spot';
+            this.submitBtn.textContent = 'Get Started Free';
         }
     }
 
@@ -198,7 +192,7 @@ class SignInModal {
         this.emailInput.value = '';
         this.hideMessage();
         this.submitBtn.disabled = false;
-        this.submitBtn.textContent = 'Reserve Your Spot';
+        this.submitBtn.textContent = 'Get Started Free';
 
         // Show modal
         this.overlay.style.display = 'flex';

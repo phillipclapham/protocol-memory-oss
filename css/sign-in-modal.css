@@ -423,7 +423,7 @@
 
 .dark .sign-in-benefits-title,
 .dark .sign-in-benefits-title strong {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 .dark .sign-in-benefit-item {

@@ -373,6 +373,23 @@
   .purpose-card {
     padding: 16px;
   }
+
+  /* API Key display - stack vertically on mobile */
+  .api-key-display-modal {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .api-key-display-modal code {
+    width: 100%;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .api-key-display-modal button {
+    width: 100%;
+  }
 }
 
 /* Animation for smooth transitions */

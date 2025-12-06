@@ -128,7 +128,7 @@ class HelpModal {
                     <div class="help-feature">
                         <h4>Site Integration</h4>
                         <p>Power your website with live Protocol Memory data:</p>
-                        <pre style="background: var(--surface, #f5f5f5); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0;">&lt;script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js"&gt;&lt;/script&gt;
+                        <pre style="background: var(--surface, #f5f5f5); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; margin: 8px 0;">&lt;script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.1/protocol-integration.js"&gt;&lt;/script&gt;
 &lt;script&gt;new ProtocolIntegration('your-username').init();&lt;/script&gt;</pre>
                         <p style="font-size: 13px;"><a href="https://github.com/phillipclapham/protocol-memory-integration" target="_blank" rel="noopener noreferrer">Full documentation</a> with examples in 7 languages</p>
                     </div>
