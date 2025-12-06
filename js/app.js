@@ -410,6 +410,11 @@ class App {
         if (checkoutStatus === 'success') {
             console.log('🎉 Checkout success detected');
 
+            // Track subscription success
+            if (window.Analytics) {
+                window.Analytics.trackSubscriptionSuccess();
+            }
+
             // Session 24: Show welcome modal instead of toast
             setTimeout(() => {
                 window.welcomeProModal?.show();

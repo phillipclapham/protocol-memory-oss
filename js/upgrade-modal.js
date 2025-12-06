@@ -104,6 +104,11 @@ class UpgradeModal {
         const btn = this.modal.querySelector(plan === 'monthly' ? '#upgrade-monthly' : '#upgrade-annual');
         const originalContent = btn?.innerHTML;
 
+        // Track checkout started
+        if (window.Analytics) {
+            window.Analytics.trackCheckoutStarted();
+        }
+
         try {
             // Disable buttons and show loading
             this.modal.querySelectorAll('.upgrade-plan').forEach(b => b.disabled = true);
@@ -147,6 +152,11 @@ class UpgradeModal {
         });
 
         console.log('💎 Upgrade modal shown');
+
+        // Track upgrade modal shown
+        if (window.Analytics) {
+            window.Analytics.trackUpgradeShown();
+        }
     }
 
     close() {

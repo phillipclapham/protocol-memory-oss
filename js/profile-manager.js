@@ -195,6 +195,11 @@ class ProfileManager {
 
             console.log('✨ New identity manifested:', profile.name);
 
+            // Track profile creation
+            if (window.Analytics) {
+                window.Analytics.trackProfileCreated();
+            }
+
             // Create initial protocol_memory record for this profile
             const { error: memoryError } = await this.supabase
                 .from('protocol_memory')
@@ -423,6 +428,11 @@ class ProfileManager {
 
                 // Switch to the new profile
                 await this.switchProfile(defaultProfile.id);
+
+                // Track signup (first profile created = signup complete)
+                if (window.Analytics) {
+                    window.Analytics.trackSignup();
+                }
 
                 // If we had demo data, migrate it to the Personal profile
                 if (demoData && this.storageManager) {

@@ -65,6 +65,12 @@ class PublicProfileViewer {
             // Render profile
             this.renderProfile(data);
 
+            // Track public profile view
+            if (typeof window.plausible === 'function') {
+                window.plausible('public_profile_viewed');
+                console.log('[Analytics] Tracked: public_profile_viewed');
+            }
+
             // Update SEO meta tags
             this.updateMetaTags(data);
 
