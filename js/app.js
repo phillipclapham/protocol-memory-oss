@@ -1125,17 +1125,27 @@ protocolmemory.com`);
                 textarea.value = prompt;
             }
 
+            // Check if prompt is empty (user has no profile data)
+            const isEmptyProfile = !prompt || prompt.trim().length < 50;
+
             if (tokenInfo && this.promptEngine.lastGeneratedInfo) {
                 const info = this.promptEngine.lastGeneratedInfo;
                 tokenInfo.innerHTML = `<strong>Initial Prompt</strong> • ${info.tokenCount.toLocaleString()} tokens`;
                 tokenInfo.className = 'token-info initial';
             }
 
-            this.updateStatus('Prompt generated');
-
-            // Part 8: Set ready state after successful generation
-            if (window.setHeroState) {
-                window.setHeroState('ready');
+            // Show appropriate message based on profile state
+            if (isEmptyProfile) {
+                this.updateStatus('Nothing to regenerate—add info in Customize first');
+                if (window.setHeroState) {
+                    window.setHeroState('empty');
+                }
+            } else {
+                this.updateStatus('Prompt generated');
+                // Part 8: Set ready state after successful generation
+                if (window.setHeroState) {
+                    window.setHeroState('ready');
+                }
             }
         } catch (error) {
             console.error('🎭 Prompt generation spell misfired:', error);
@@ -1175,7 +1185,7 @@ protocolmemory.com`);
             // If still no prompt after generation, user needs to configure profile
             if (!promptText) {
                 if (copyBtn) copyBtn.textContent = originalText;
-                this.updateStatus('Configure your profile first');
+                this.updateStatus('Profile empty—open Customize to get started');
                 return;
             }
 

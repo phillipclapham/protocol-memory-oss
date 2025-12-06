@@ -665,7 +665,24 @@ body.dark-mode .delete-account-confirm-section input:focus {
 
 .email-edit-row input {
   width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 1rem;
   margin-bottom: 0.75rem;
+  transition: border-color 0.2s ease;
+}
+
+.email-edit-row input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--accent-color-faint);
+}
+
+.email-edit-row input::placeholder {
+  color: var(--text-tertiary);
 }
 
 .email-edit-actions {
