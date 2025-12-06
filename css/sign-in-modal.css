@@ -319,7 +319,7 @@
 }
 
 .dark .sign-in-title {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 .dark .sign-in-close {
@@ -328,7 +328,7 @@
 
 .dark .sign-in-close:hover {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 .dark .sign-in-hook {
@@ -346,7 +346,7 @@
 .dark .sign-in-email-input {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 .dark .sign-in-email-input:focus {
@@ -379,7 +379,7 @@
 }
 
 .dark .sign-in-benefit-item {
-    color: rgba(255, 255, 255, 0.8);
+    color: rgba(255, 255, 255, 0.9);
 }
 
 .dark .sign-in-benefit-item::before {
