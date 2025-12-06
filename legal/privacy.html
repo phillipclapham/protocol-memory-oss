@@ -10,7 +10,7 @@
 <body>
     <div class="container">
         <h1>Privacy Policy</h1>
-        <p class="last-updated">Last Updated: November 1, 2025</p>
+        <p class="last-updated">Last Updated: December 6, 2025</p>
 
         <div class="info-box">
             <strong>TL;DR:</strong> We collect your email and the content you create (profiles, seeds, contexts). We use it to provide the service and sync your data across devices. We don't sell your data or use it for advertising. You can delete your account and all data anytime.
@@ -36,7 +36,7 @@
                 <tr>
                     <td><strong>Email Address</strong></td>
                     <td>Your email address when you sign up</td>
-                    <td>Authentication, account recovery, service notifications, launch announcements (if opted in)</td>
+                    <td>Authentication, account recovery, service notifications, product updates (if opted in)</td>
                 </tr>
                 <tr>
                     <td><strong>Profile Data</strong></td>
@@ -94,7 +94,7 @@
         <p>We do NOT collect:</p>
         <ul>
             <li>Passwords (we use magic link authentication)</li>
-            <li>Credit card information (payments processed by third-party providers when Pro tier launches)</li>
+            <li>Credit card information (payments processed by Stripe)</li>
             <li>Precise geolocation data</li>
             <li>Biometric data</li>
             <li>Social media credentials or connections</li>
@@ -115,7 +115,7 @@
         <ul>
             <li><strong>Transactional emails:</strong> Magic links for login, account deletion confirmations, security alerts</li>
             <li><strong>Service notifications:</strong> Critical updates about the service, data migration notices, downtime alerts</li>
-            <li><strong>Launch announcements:</strong> Notification when Protocol Memory officially launches (ONLY if you opted in during signup)</li>
+            <li><strong>Product updates:</strong> Tips, feature announcements, and product news (ONLY if you opted in during signup)</li>
         </ul>
 
         <p><strong>We will NEVER:</strong></p>
@@ -148,7 +148,7 @@
 
         <ul>
             <li><strong>Supabase:</strong> Database hosting, authentication, and cloud storage. Supabase acts as a data processor and is bound by their <a href="https://supabase.com/privacy" target="_blank">Privacy Policy</a> and <a href="https://supabase.com/dpa" target="_blank">Data Processing Agreement</a>.</li>
-            <li><strong>Future payment processors:</strong> When Pro tier launches, we'll use a third-party payment processor (e.g., Stripe) that will handle payment information according to their privacy policy.</li>
+            <li><strong>Stripe:</strong> We use Stripe for payment processing. Stripe handles payment information according to their <a href="https://stripe.com/privacy" target="_blank">Privacy Policy</a>.</li>
         </ul>
 
         <p>These providers only have access to information necessary to perform their functions and are obligated to protect your data.</p>
@@ -195,11 +195,6 @@
             <li><strong>Monitoring:</strong> We monitor for unauthorized access and security threats</li>
         </ul>
 
-        <h3>5.3 Development Status Disclaimer</h3>
-        <div class="warning">
-            <strong>⚠️ Important:</strong> During the development phase, we may need to reset the database for testing purposes. This means your data could be lost without notice. We will notify users when data persistence is guaranteed (expected at official launch).
-        </div>
-
         <h2>6. Data Retention</h2>
 
         <h3>6.1 Active Accounts</h3>
@@ -223,7 +218,7 @@
         <p>You have the right to:</p>
         <ul>
             <li>Access all data associated with your account at any time through the app</li>
-            <li>Export your data in a portable format (feature coming at launch)</li>
+            <li>Export your data in a portable format from the Settings page</li>
             <li>Request a copy of your data by contacting us</li>
         </ul>
 
@@ -235,7 +230,7 @@
 
         <h3>7.4 Opt-Out of Communications</h3>
         <ul>
-            <li><strong>Launch notifications:</strong> You can opt out during signup or by contacting us</li>
+            <li><strong>Product updates:</strong> You can opt out during signup or by contacting us</li>
             <li><strong>Transactional emails:</strong> Cannot opt out (required for account security and service delivery)</li>
         </ul>
 
@@ -247,7 +242,7 @@
         <ul>
             <li><strong>Right to restriction:</strong> Request that we limit how we use your data</li>
             <li><strong>Right to object:</strong> Object to processing of your data in certain circumstances</li>
-            <li><strong>Right to withdraw consent:</strong> Withdraw consent for data processing (e.g., opt out of launch notifications)</li>
+            <li><strong>Right to withdraw consent:</strong> Withdraw consent for data processing (e.g., opt out of product updates)</li>
             <li><strong>Right to lodge a complaint:</strong> File a complaint with your local data protection authority</li>
         </ul>
 
@@ -270,16 +265,24 @@
             <li><strong>Session storage:</strong> To maintain your active session (essential)</li>
         </ul>
 
-        <h3>8.2 Third-Party Tracking</h3>
+        <h3>8.2 Analytics</h3>
+        <p>We use <a href="https://plausible.io" target="_blank">Plausible Analytics</a>, a privacy-focused analytics service that:</p>
+        <ul>
+            <li>Does NOT use cookies</li>
+            <li>Does NOT track individuals across sites</li>
+            <li>Does NOT collect personal data</li>
+            <li>Is GDPR, CCPA, and PECR compliant by design</li>
+        </ul>
+        <p>Plausible provides us with aggregate statistics (page views, button clicks) without identifying individual users. No opt-out is needed because no personal data is collected.</p>
+
+        <h3>8.3 What We Do NOT Use</h3>
         <p>We do NOT use:</p>
         <ul>
-            <li>Google Analytics or similar tracking</li>
-            <li>Advertising cookies</li>
-            <li>Social media pixels</li>
-            <li>Cross-site tracking</li>
+            <li>Google Analytics or similar invasive tracking</li>
+            <li>Advertising cookies or pixels</li>
+            <li>Social media tracking pixels</li>
+            <li>Cross-site tracking of any kind</li>
         </ul>
-
-        <p>If we add analytics in the future, we will update this policy and provide opt-out options.</p>
 
         <h2>9. Children's Privacy</h2>
         <p>Protocol Memory is not intended for children under 13 years of age. We do not knowingly collect personal information from children under 13.</p>

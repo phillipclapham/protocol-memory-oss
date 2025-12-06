@@ -2198,15 +2198,7 @@ protocolmemory.com`);
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
 
-            // Enhanced debugging: Verify forms are populated with new profile data
-            // Switching to profile
-            console.log('  - Storage data keys:', Object.keys(this.storage.data));
-            console.log('  - Data.base keys:', this.storage.data.base ? Object.keys(this.storage.data.base) : 'undefined');
-            console.log('  - Identity at data.identity:', this.storage.data.identity?.content?.substring(0, 50) + '...');
-            console.log('  - Identity at data.base.identity:', this.storage.data.base?.identity?.content?.substring(0, 50) + '...');
-
             // Force form population to ensure UI is updated
-            console.log('  - Force-populating forms...');
             this.storage.populateForms();
 
             // SESSION 22D.10: Refresh energy timestamp for new profile
@@ -2537,9 +2529,6 @@ protocolmemory.com`);
         const physicalIndicator = document.querySelector('.energy-trend[data-dim="physical"]');
         const mentalIndicator = document.querySelector('.energy-trend[data-dim="mental"]');
         const socialIndicator = document.querySelector('.energy-trend[data-dim="social"]');
-
-        console.log('🎯 Setting trend indicators:', { physical, mental, social });
-        console.log('🎯 Found elements:', { physicalIndicator, mentalIndicator, socialIndicator });
 
         if (physicalIndicator) physicalIndicator.setAttribute('data-trend', physical);
         if (mentalIndicator) mentalIndicator.setAttribute('data-trend', mental);

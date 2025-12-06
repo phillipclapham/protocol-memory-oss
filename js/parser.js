@@ -88,19 +88,14 @@ class ResponseParser {
 
         // Parse SEEDS_CREATE - creates individual seeds with metadata (Session 22K.2 Phase 4B.3b)
         const seedsMatch = this.extractMultilineField(content, 'SEEDS_CREATE');
-        console.log('🌱 [SEEDS DEBUG] extractMultilineField result:', seedsMatch);
-        console.log('🌱 [SEEDS DEBUG] seedsMatch truthy?', !!seedsMatch);
-        console.log('🌱 [SEEDS DEBUG] seedsMatch trimmed:', seedsMatch?.trim());
         if (seedsMatch && seedsMatch.trim() && seedsMatch.trim().toLowerCase() !== 'none') {
             const rawLines = seedsMatch.split('\n');
-            console.log('🌱 [SEEDS DEBUG] Raw lines after split:', rawLines);
             // FIX (Session 22K.2 Phase 4B.3f): Accept ANY non-empty line as a seed
             // Claude often outputs seeds without bullets - be maximally lenient
             // Remove bullet prefixes if present, but don't require them
             const lines = rawLines
                 .map(line => line.trim())
                 .filter(line => line.length > 0);  // Any non-empty line
-            console.log('🌱 [SEEDS DEBUG] Filtered lines (non-empty):', lines);
 
             if (lines.length > 0) {
                 if (!updates.base.workspace) updates.base.workspace = {};
@@ -714,11 +709,6 @@ class ResponseParser {
     // Apply updates to Protocol Memory data
     applyUpdates(updates, storage) {
         try {
-            console.log('🔍 [DIAGNOSTIC] Parser applyUpdates() - updates.relationship?', !!updates.relationship);
-            if (updates.relationship) {
-                console.log('🔍 [DIAGNOSTIC] Parser sending relationship data:', JSON.stringify(updates.relationship, null, 2));
-            }
-
             // Use the storage's deep merge method
             const mergedData = storage.deepMerge(storage.data, updates);
             storage.data = mergedData;
@@ -728,13 +718,8 @@ class ResponseParser {
             // then save() will overwrite this.data with stale legacyStorage.data and lose all updates!
             storage.legacyStorage.data = mergedData;
 
-            console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.data.relationship?', !!storage.data.relationship);
-            console.log('🔍 [DIAGNOSTIC] After deepMerge - storage.legacyStorage.data.relationship?', !!storage.legacyStorage?.data?.relationship);
-
             // Update forms with new data
             storage.populateForms();
-
-            console.log('🔍 [DIAGNOSTIC] After populateForms - storage.legacyStorage.data.relationship?', !!storage.legacyStorage?.data?.relationship);
 
             // Save to localStorage
             storage.save();

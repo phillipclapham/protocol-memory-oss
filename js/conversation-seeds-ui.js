@@ -163,10 +163,6 @@ class ConversationSeedsUI {
     }
 
     quickAddSeed() {
-        // DIAGNOSTIC: Track if markUserActivity is being called
-        console.log('🔍 [DIAGNOSTIC] quickAddSeed() called');
-        console.log('❌ [DIAGNOSTIC] markUserActivity() is NOT being called here either!');
-
         const input = this.elements.quickAddInput;
         if (!input || !input.value.trim()) return;
 
@@ -228,14 +224,6 @@ class ConversationSeedsUI {
     }
 
     saveSeed() {
-        // DIAGNOSTIC: Track if markUserActivity is being called
-        console.log('🔍 [DIAGNOSTIC] saveSeed() called');
-        console.log('🔍 [DIAGNOSTIC] Checking if markUserActivity exists:', !!window.ProtocolMemoryApp?.storage?.markUserActivity);
-
-        if (window.ProtocolMemoryApp?.storage?.markUserActivity) {
-            console.log('❌ [DIAGNOSTIC] markUserActivity() is NOT being called (this is the bug!)');
-        }
-
         const text = this.elements.seedText.value.trim();
         if (!text) {
             this.showNotification('Please enter seed text', 'error');

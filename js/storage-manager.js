@@ -360,8 +360,6 @@ class ProtocolStorageManager {
                             throw new Error('No profile_id specified for relationship save');
                         }
 
-                        console.log('🔍 [DIAGNOSTIC] saveRelationshipMemory received:', JSON.stringify(relationshipData, null, 2));
-
                         // Build payload
                         const payload = {
                             profile_id: targetProfileId,
@@ -375,7 +373,6 @@ class ProtocolStorageManager {
                         };
 
                         console.log('💭 Saving relationship memory:', targetProfileId);
-                        console.log('🔍 [DIAGNOSTIC] Payload being sent to DB:', JSON.stringify(payload, null, 2));
 
                         const { data, error } = await self.supabase
                             .from('relationship_memory')
@@ -538,28 +535,9 @@ class ProtocolStorageManager {
     async save() {
         const storageKey = this.getStorageKey();
 
-        console.log('🔍 [DIAGNOSTIC] save() START - this.data.relationship BEFORE overwrite:', !!this.data.relationship);
-        console.log('🔍 [DIAGNOSTIC] save() START - legacyStorage.data.relationship exists?', !!this.legacyStorage.data.relationship);
-        console.log('🔍 [DIAGNOSTIC] save() START - this.data === legacyStorage.data?', this.data === this.legacyStorage.data);
-        console.log('🔍 [DIAGNOSTIC] save() START - this.data.relationship CONTENT:', {
-            ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
-            recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)'
-        });
-        console.log('🔍 [DIAGNOSTIC] save() START - legacyStorage.data.relationship CONTENT:', {
-            ai_observations: this.legacyStorage.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
-            recent_work: this.legacyStorage.data.relationship?.recent_work?.substring(0, 100) || '(empty)'
-        });
-
         // Get user's local changes (from forms/cache)
         this.data = this.legacyStorage.data;
         const localVersion = this.data.metadata?.version || null;
-
-        console.log('🔍 [DIAGNOSTIC] save() AFTER overwrite - this.data.relationship exists?', !!this.data.relationship);
-        console.log('🔍 [DIAGNOSTIC] save() - relationship data:', this.data.relationship ? Object.keys(this.data.relationship) : 'NO DATA');
-        console.log('🔍 [DIAGNOSTIC] save() AFTER overwrite - this.data.relationship CONTENT:', {
-            ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
-            recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)'
-        });
 
         // Step 1: Save to cloud first (source of truth)
         if (this.session && this.currentProfileId) {
@@ -569,14 +547,6 @@ class ProtocolStorageManager {
                 // SESSION 22D Part 8: Load FRESH data from cloud before saving
                 const freshCloudData = await this.loadFromSupabase();
                 const cloudVersion = freshCloudData?.metadata?.version || null;
-
-                console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - this.data.relationship still exists?', !!this.data.relationship);
-                console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - freshCloudData has relationship?', !!freshCloudData?.relationship);
-                console.log('🔍 [DIAGNOSTIC] After loadFromSupabase() - this.data.relationship CONTENT:', {
-                    ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
-                    recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)',
-                    learned_principles: this.data.relationship?.learned_principles?.substring(0, 100) || '(empty)'
-                });
 
                 // SESSION 22D Part 8: CONFLICT DETECTION (Optimistic Locking)
                 // Check if our cached data is stale (another device saved while we were offline)
@@ -599,11 +569,6 @@ class ProtocolStorageManager {
                 }
 
                 // No conflict - safe to save our changes
-                console.log('🔍 [DIAGNOSTIC] RIGHT BEFORE saveToSupabase() call - this.data.relationship CONTENT:', {
-                    ai_observations: this.data.relationship?.ai_observations?.substring(0, 100) || '(empty)',
-                    recent_work: this.data.relationship?.recent_work?.substring(0, 100) || '(empty)',
-                    learned_principles: this.data.relationship?.learned_principles?.substring(0, 100) || '(empty)'
-                });
                 const cloudResult = await this.saveToSupabase(this.data, cloudVersion);
 
                 if (cloudResult.success) {
@@ -618,19 +583,7 @@ class ProtocolStorageManager {
                     }
 
                     // Step 2: Update cache after successful cloud save
-                    console.log('🔍 [DIAGNOSTIC] BEFORE legacyStorage.save() - this.data.relationship content:', {
-                        ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
-                        recent_work: this.data.relationship?.recent_work?.substring(0, 50),
-                        learned_principles: this.data.relationship?.learned_principles?.substring(0, 50)
-                    });
-
                     const localSuccess = this.legacyStorage.save(storageKey);
-
-                    console.log('🔍 [DIAGNOSTIC] AFTER legacyStorage.save() - this.data.relationship content:', {
-                        ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
-                        recent_work: this.data.relationship?.recent_work?.substring(0, 50),
-                        learned_principles: this.data.relationship?.learned_principles?.substring(0, 50)
-                    });
 
                     if (localSuccess) {
                         console.log(`💾 Cache updated for ${storageKey}`);
@@ -639,8 +592,6 @@ class ProtocolStorageManager {
                     }
 
                     // NEW (Session 22J.1): Save relationship memory (non-fatal if fails)
-                    console.log('🔍 [DIAGNOSTIC] RIGHT BEFORE saveRelationshipMemory - this.data.relationship:', JSON.stringify(this.data.relationship, null, 2));
-
                     if (this.data.relationship && Object.keys(this.data.relationship).length > 0) {
                         try {
                             const relationshipResult = await this.supabaseStorage.saveRelationshipMemory(
@@ -806,15 +757,6 @@ class ProtocolStorageManager {
 
     // SESSION 22D Part 3: Save to Supabase with version checking
     async saveToSupabase(data, currentVersion = null) {
-        console.log('🔍 [DIAGNOSTIC] saveToSupabase() ENTRY - data.relationship:', {
-            ai_observations: data.relationship?.ai_observations?.substring(0, 50),
-            recent_work: data.relationship?.recent_work?.substring(0, 50)
-        });
-        console.log('🔍 [DIAGNOSTIC] saveToSupabase() ENTRY - this.data.relationship:', {
-            ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
-            recent_work: this.data.relationship?.recent_work?.substring(0, 50)
-        });
-
         if (!this.session?.user?.id) {
             throw new Error('No authenticated user');
         }
@@ -837,20 +779,10 @@ class ProtocolStorageManager {
             this.currentProfileId
         );
 
-        console.log('🔍 [DIAGNOSTIC] saveToSupabase() AFTER saveProtocolMemory - this.data.relationship:', {
-            ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
-            recent_work: this.data.relationship?.recent_work?.substring(0, 50)
-        });
-
         if (!result.success) {
             console.error('☁️ Cloud save failed:', result.error);
             return { success: false, error: result.error, code: result.code };
         }
-
-        console.log('🔍 [DIAGNOSTIC] saveToSupabase() EXIT - this.data.relationship:', {
-            ai_observations: this.data.relationship?.ai_observations?.substring(0, 50),
-            recent_work: this.data.relationship?.recent_work?.substring(0, 50)
-        });
 
         return { success: true, data: result.data };
     }
@@ -1088,12 +1020,8 @@ class ProtocolStorageManager {
     }
 
     async checkForUpdates() {
-        // DIAGNOSTIC: Track background polling behavior
-        console.log('🔍 [DIAGNOSTIC] Background polling fired at', new Date().toLocaleTimeString());
-
         // Don't check if not authenticated
         if (!this.session || !this.currentProfileId) {
-            console.log('🔍 [DIAGNOSTIC] Polling skipped: not authenticated');
             return;
         }
 
@@ -1102,41 +1030,26 @@ class ProtocolStorageManager {
             const timeSinceActivity = Date.now() - this.lastUserActivity;
             const isIdle = timeSinceActivity > 2000; // 2 seconds idle threshold
 
-            console.log(`🔍 [DIAGNOSTIC] Time since activity: ${Math.round(timeSinceActivity/1000)}s (idle threshold: 2s)`);
-            console.log(`🔍 [DIAGNOSTIC] User is ${isIdle ? 'IDLE ⚠️' : 'ACTIVE ✓'}`);
-
             if (!isIdle) {
                 // User is actively typing - skip this check
-                console.log('🔍 [DIAGNOSTIC] Polling skipped: user active');
                 return;
             }
-
-            console.log('⚠️ [DIAGNOSTIC] User idle >2s, loading fresh cloud data...');
 
             // Load fresh version from cloud
             const freshData = await this.loadFromSupabase();
             if (!freshData) {
-                console.log('🔍 [DIAGNOSTIC] No cloud data found');
                 return; // No cloud data
             }
 
             const cloudVersion = freshData.metadata?.version || null;
             const localVersion = this.data.metadata?.version || null;
 
-            console.log(`🔍 [DIAGNOSTIC] Versions: local=${localVersion}, cloud=${cloudVersion}`);
-
             // Check if cloud has newer data
             if (cloudVersion !== null && localVersion !== null && cloudVersion > localVersion) {
-                const versionGap = cloudVersion - localVersion;
-                console.log(`⚠️ [DIAGNOSTIC] CONFLICT INCOMING! Cloud is ${versionGap} versions ahead`);
                 console.log(`🔄 Update detected from another device (v${localVersion} → v${cloudVersion})`);
-                console.log('📥 Reloading fresh data... (THIS WILL OVERWRITE LOCAL EDITS!)');
-                console.log('🔍 [DIAGNOSTIC] Before reload - this.data.relationship exists?', !!this.data.relationship);
 
                 // Reload fresh data from cloud
                 await this.load();
-
-                console.log('🔍 [DIAGNOSTIC] After reload - this.data.relationship exists?', !!this.data.relationship);
 
                 // Notify user
                 if (window.ProtocolMemoryApp) {
@@ -1145,11 +1058,6 @@ class ProtocolStorageManager {
 
                 // Repopulate forms with fresh data
                 this.populateForms();
-
-                console.log('✅ [DIAGNOSTIC] Data reloaded and forms repopulated');
-            } else {
-                console.log('✓ [DIAGNOSTIC] Versions match, no reload needed');
-                console.log('🔍 [DIAGNOSTIC] Even though no reload - this.data.relationship exists?', !!this.data.relationship);
             }
         } catch (error) {
             console.error('❌ Background polling failed:', error);
@@ -1159,22 +1067,16 @@ class ProtocolStorageManager {
 
     // Update last user activity timestamp
     markUserActivity() {
-        console.log('✅ [DIAGNOSTIC] markUserActivity() called at', new Date().toLocaleTimeString());
         this.lastUserActivity = Date.now();
     }
 
     // NEW (Session 22K.1): Populate relationship tab with AI-managed fields
     populateRelationshipTab() {
-        console.log('🔍 [DIAGNOSTIC] populateRelationshipTab() called');
-        console.log('🔍 [DIAGNOSTIC] this.data.relationship exists?', !!this.data.relationship);
-
         if (!this.data.relationship) {
-            console.warn('⚠️ No relationship data to populate');
             return;
         }
 
         const relationship = this.data.relationship;
-        console.log('🔍 [DIAGNOSTIC] Relationship data structure:', JSON.stringify(relationship, null, 2));
 
         // Populate AI Observations
         const aiObsContent = document.getElementById('ai_observations_content');
