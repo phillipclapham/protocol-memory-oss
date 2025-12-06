@@ -146,6 +146,11 @@ class UpgradeModal {
             this.overlay.classList.add('visible');
         });
 
+        // Session 25: Track upgrade modal shown
+        if (window.trackEvent) {
+            window.trackEvent('upgrade_shown');
+        }
+
         console.log('💎 Upgrade modal shown');
     }
 

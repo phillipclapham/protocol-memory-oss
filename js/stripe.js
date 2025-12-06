@@ -41,6 +41,12 @@ class StripeManager {
     try {
       console.log('💳 Starting checkout for price:', priceId);
 
+      // Session 25: Track checkout started
+      const plan = priceId === StripeManager.PRICES.ANNUAL ? 'annual' : 'monthly';
+      if (window.trackEvent) {
+        window.trackEvent('checkout_started', { plan: plan });
+      }
+
       const supabase = this.getSupabase();
       if (!supabase) {
         throw new Error('Supabase not ready. Please refresh and try again.');

@@ -97,6 +97,11 @@ class WelcomeProModal {
             this.overlay.classList.add('visible');
         });
 
+        // Session 25: Track successful subscription
+        if (window.trackEvent) {
+            window.trackEvent('subscription_success');
+        }
+
         console.log('🎉 Welcome Pro modal shown');
     }
 

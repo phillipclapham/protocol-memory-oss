@@ -65,6 +65,11 @@ class PublicProfileViewer {
             // Render profile
             this.renderProfile(data);
 
+            // Session 25: Track public profile view
+            if (typeof window.plausible === 'function') {
+                window.plausible('public_profile_viewed', { props: { username: this.username } });
+            }
+
             // Update SEO meta tags
             this.updateMetaTags(data);
 
