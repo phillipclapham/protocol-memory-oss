@@ -65,18 +65,6 @@ class PublicProfileViewer {
             // Render profile
             this.renderProfile(data);
 
-            // Session 25: Track public profile view
-            console.log('🔍 DEBUG: About to track public_profile_viewed', {
-                plausibleExists: typeof window.plausible === 'function',
-                username: this.username
-            });
-            if (typeof window.plausible === 'function') {
-                window.plausible('public_profile_viewed', { props: { username: this.username } });
-                console.log('📊 Plausible event sent: public_profile_viewed');
-            } else {
-                console.warn('⚠️ Plausible not available');
-            }
-
             // Update SEO meta tags
             this.updateMetaTags(data);
 

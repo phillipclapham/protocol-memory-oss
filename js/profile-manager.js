@@ -195,11 +195,6 @@ class ProfileManager {
 
             console.log('✨ New identity manifested:', profile.name);
 
-            // Session 25: Track profile creation
-            if (window.trackEvent) {
-                window.trackEvent('profile_created', { type: type });
-            }
-
             // Create initial protocol_memory record for this profile
             const { error: memoryError } = await this.supabase
                 .from('protocol_memory')
@@ -404,11 +399,6 @@ class ProfileManager {
             if (profiles.length === 0) {
                 // New user - convert demo profile to Personal
                 console.log('👋 Welcome! Converting your demo profile to Personal...');
-
-                // Session 25: Track new user signup
-                if (window.trackEvent) {
-                    window.trackEvent('signup');
-                }
 
                 // First, check if we have demo data to migrate
                 let demoData = null;

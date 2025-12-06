@@ -1192,11 +1192,6 @@ protocolmemory.com`);
             const message = await this.promptEngine.copyToClipboard(promptText);
             this.updateStatus(message);
 
-            // Session 25: Track prompt copied
-            if (window.trackEvent) {
-                window.trackEvent('prompt_copied');
-            }
-
             // Success feedback
             if (copyBtn) {
                 copyBtn.textContent = 'Copied!';
