@@ -310,137 +310,137 @@
 }
 
 /* Dark mode */
-.dark .sign-in-modal {
+body.dark-mode .sign-in-modal {
     background: var(--bg-secondary);
 }
 
-.dark .sign-in-header {
+body.dark-mode .sign-in-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .sign-in-title {
+body.dark-mode .sign-in-title {
     color: var(--text-primary);
 }
 
-.dark .sign-in-close {
+body.dark-mode .sign-in-close {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .sign-in-close:hover {
+body.dark-mode .sign-in-close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
 }
 
-.dark .sign-in-hook {
+body.dark-mode .sign-in-hook {
     color: rgba(255, 255, 255, 0.95);
 }
 
-.dark .sign-in-hook strong {
+body.dark-mode .sign-in-hook strong {
     color: var(--color-accent);
 }
 
-.dark .sign-in-description {
+body.dark-mode .sign-in-description {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .sign-in-email-input {
+body.dark-mode .sign-in-email-input {
     background: rgba(255, 255, 255, 0.05);
     border-color: rgba(255, 255, 255, 0.1);
     color: var(--text-primary);
 }
 
-.dark .sign-in-email-input:focus {
+body.dark-mode .sign-in-email-input:focus {
     border-color: #f59e0b;
     background: rgba(255, 255, 255, 0.08);
 }
 
-.dark .sign-in-email-input::placeholder {
+body.dark-mode .sign-in-email-input::placeholder {
     color: rgba(255, 255, 255, 0.4);
 }
 
-.dark .sign-in-submit-btn {
+body.dark-mode .sign-in-submit-btn {
     background: var(--color-accent);
     color: white;
 }
 
-.dark .sign-in-submit-btn:hover {
+body.dark-mode .sign-in-submit-btn:hover {
     background: var(--color-accent-hover);
 }
 
 /* Dark mode - Benefits */
-.dark .sign-in-benefits {
+body.dark-mode .sign-in-benefits {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(14, 165, 233, 0.1) 100%);
     border: var(--border-width) solid rgba(14, 165, 233, 0.3);
 }
 
-.dark .sign-in-benefits-title,
-.dark .sign-in-benefits-title strong {
+body.dark-mode .sign-in-benefits-title,
+body.dark-mode .sign-in-benefits-title strong {
     color: var(--text-primary);
 }
 
-.dark .sign-in-benefit-item {
+body.dark-mode .sign-in-benefit-item {
     color: rgba(255, 255, 255, 0.9);
 }
 
-.dark .sign-in-benefit-item::before {
+body.dark-mode .sign-in-benefit-item::before {
     color: #7dd3fc;
 }
 
 /* Dark mode - Checkbox & Legal */
-.dark .sign-in-checkbox-label {
+body.dark-mode .sign-in-checkbox-label {
     color: rgba(255, 255, 255, 0.7);
 }
 
-.dark .sign-in-legal p {
+body.dark-mode .sign-in-legal p {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .sign-in-legal a {
+body.dark-mode .sign-in-legal a {
     color: #f59e0b;
 }
 
-.dark .sign-in-legal a:hover {
+body.dark-mode .sign-in-legal a:hover {
     color: #fbbf24;
 }
 
 /* Dark mode - Pro Callout - Brand teal (Session 24) */
-.dark .sign-in-pro-callout {
+body.dark-mode .sign-in-pro-callout {
     background: var(--accent-color-faint);
     border: var(--border-width) solid rgba(0, 168, 171, 0.25);
 }
 
-.dark .sign-in-pro-text {
+body.dark-mode .sign-in-pro-text {
     color: rgba(255, 255, 255, 0.9);
 }
 
-.dark .sign-in-pro-text strong {
+body.dark-mode .sign-in-pro-text strong {
     color: var(--color-accent);
 }
 
-.dark .sign-in-pro-price {
+body.dark-mode .sign-in-pro-price {
     color: rgba(255, 255, 255, 0.7);
 }
 
-.dark .sign-in-message.success {
+body.dark-mode .sign-in-message.success {
     background: rgba(34, 197, 94, 0.15);
     color: #4ade80;
     border-color: rgba(34, 197, 94, 0.3);
 }
 
-.dark .sign-in-message.error {
+body.dark-mode .sign-in-message.error {
     background: rgba(239, 68, 68, 0.15);
     color: #f87171;
     border-color: rgba(239, 68, 68, 0.3);
 }
 
-.dark .sign-in-message.info {
+body.dark-mode .sign-in-message.info {
     background: rgba(59, 130, 246, 0.15);
     color: #60a5fa;
     border-color: rgba(59, 130, 246, 0.3);
 }
 
 /* Dark mode - Details section */
-.dark .sign-in-details {
+body.dark-mode .sign-in-details {
     border-top-color: rgba(255, 255, 255, 0.1);
 }
 
