@@ -1192,6 +1192,11 @@ protocolmemory.com`);
             const message = await this.promptEngine.copyToClipboard(promptText);
             this.updateStatus(message);
 
+            // Track successful copy
+            if (window.Analytics) {
+                window.Analytics.trackPromptCopied();
+            }
+
             // Success feedback
             if (copyBtn) {
                 copyBtn.textContent = 'Copied!';

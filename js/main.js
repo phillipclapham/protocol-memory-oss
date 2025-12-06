@@ -1,6 +1,9 @@
 // Protocol Memory - Main Entry Point
 // This file imports all modules in the correct order for Vite bundling
 
+// Analytics (loads early, attaches to window)
+import './analytics.js';
+
 // Theme must load first
 import './theme-manager.js';
 
