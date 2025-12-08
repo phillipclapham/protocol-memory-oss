@@ -1440,6 +1440,13 @@ protocolmemory.com`);
                 return;
             }
 
+            // SESSION 26g FIX: Force refresh from cloud BEFORE parsing
+            // This ensures we have the latest version, preventing sync conflicts
+            // Root cause: Local version can be stale due to background saves from other
+            // parts of the app (energy history, form blurs, etc.)
+            console.log('🔄 Refreshing from cloud before parsing...');
+            await this.storage.load();
+
             // CRITICAL FIX (Session 22K.2): Refresh data reference before parsing
             // Parser accesses window.ProtocolMemoryApp.storage.data via getExistingSeeds()
             // Storage operations can replace data object, breaking parser's reference to current seeds
