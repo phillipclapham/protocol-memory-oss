@@ -841,8 +841,8 @@ class ResponseParser {
         }
     }
     
-    // Apply updates to Protocol Memory data
-    applyUpdates(updates, storage) {
+    // Apply updates to Protocol Memory data (Session 26g: Now async with conflict handling)
+    async applyUpdates(updates, storage) {
         try {
             // Use the storage's deep merge method
             const mergedData = storage.deepMerge(storage.data, updates);
@@ -856,21 +856,29 @@ class ResponseParser {
             // Update forms with new data
             storage.populateForms();
 
-            // Save to localStorage
-            storage.save();
+            // Save to cloud/localStorage and AWAIT the result (Session 26g fix)
+            const saveResult = await storage.save();
 
-            return true;
+            if (!saveResult) {
+                // Conflict detected - save() already reloaded cloud data into storage.data
+                // We need to refresh the UI to show the actual (cloud) state
+                console.warn('⚠️ Parser: Sync conflict detected, refreshing UI with cloud data');
+                storage.populateForms();
+                return { success: false, conflict: true };
+            }
+
+            return { success: true, conflict: false };
         } catch (e) {
             console.error('🎭 Update spell misfired:', e);
             throw new Error('Failed to apply updates: ' + e.message);
         }
     }
     
-    // Parse and apply in one step
-    parseAndApply(response, storage) {
+    // Parse and apply in one step (Session 26g: Now async with conflict handling)
+    async parseAndApply(response, storage) {
         const updates = this.parse(response);
-        this.applyUpdates(updates, storage);
-        return updates;
+        const result = await this.applyUpdates(updates, storage);
+        return { updates, ...result };
     }
     
     // Validate that the parsed JSON has expected structure

@@ -1430,8 +1430,8 @@ protocolmemory.com`);
         }, duration);
     }
 
-    // Parse AI response
-    parseResponse() {
+    // Parse AI response (Session 26g: Now async with conflict handling)
+    async parseResponse() {
         try {
             const responseTextArea = document.getElementById('ai-response');
             const responseText = responseTextArea?.value;
@@ -1448,7 +1448,9 @@ protocolmemory.com`);
                 window.ProtocolMemoryApp.storage.data = this.storage.data;
             }
 
-            const updates = this.parser.parseAndApply(responseText, this.storage);
+            // Session 26g: Now await parseAndApply and handle conflicts
+            const result = await this.parser.parseAndApply(responseText, this.storage);
+            const { updates, success, conflict } = result;
 
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
@@ -1473,6 +1475,13 @@ protocolmemory.com`);
             // 1. Clear the textarea (ready for next paste)
             if (responseTextArea) {
                 responseTextArea.value = '';
+            }
+
+            // Session 26g: Handle sync conflict case
+            if (conflict) {
+                this.showToast('⚠️ Sync conflict - data refreshed from cloud. Try again.', 5000);
+                this.updateStatus('Sync conflict detected - data refreshed');
+                return;
             }
 
             // 2. Show success toast with details (Part 9: enhanced feedback)
