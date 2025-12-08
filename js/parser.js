@@ -75,6 +75,33 @@ class ResponseParser {
             updates.base.current_state.energy_updated_at = new Date().toISOString();
         }
 
+        // Parse CURRENT_STATE - update location/availability/focus (Session 26g)
+        const currentStateMatch = this.extractMultilineField(content, 'CURRENT_STATE');
+        if (currentStateMatch && currentStateMatch.trim() && currentStateMatch.trim().toLowerCase() !== 'none') {
+            if (!updates.base.current_state) updates.base.current_state = {};
+
+            const stateLines = currentStateMatch.split('\n');
+            stateLines.forEach(line => {
+                const locationMatch = line.match(/^Location:\s*(.+)/i);
+                if (locationMatch) {
+                    updates.base.current_state.location = locationMatch[1].trim();
+                    console.log(`✅ CURRENT_STATE: Location → "${locationMatch[1].trim()}"`);
+                }
+
+                const availMatch = line.match(/^Availability:\s*(.+)/i);
+                if (availMatch) {
+                    updates.base.current_state.availability = availMatch[1].trim();
+                    console.log(`✅ CURRENT_STATE: Availability → "${availMatch[1].trim()}"`);
+                }
+
+                const focusMatch = line.match(/^Focus:\s*(.+)/i);
+                if (focusMatch) {
+                    updates.base.current_state.focus = focusMatch[1].trim();
+                    console.log(`✅ CURRENT_STATE: Focus → "${focusMatch[1].trim()}"`);
+                }
+            });
+        }
+
         // Parse COMMANDS_USED - track which thinking mode commands were applied
         const commandsMatch = content.match(/COMMANDS_USED:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
         if (commandsMatch && commandsMatch[1].trim() && commandsMatch[1].trim().toLowerCase() !== 'none') {
@@ -151,6 +178,73 @@ class ResponseParser {
                 });
 
                 console.log(`✅ SEEDS_CREATE: ${createdCount} created, ${skippedCount} duplicates skipped`);
+            }
+        }
+
+        // Parse SEEDS_EDIT - modify existing seeds (Session 26g)
+        const seedsEditMatch = this.extractMultilineField(content, 'SEEDS_EDIT');
+        if (seedsEditMatch && seedsEditMatch.trim() && seedsEditMatch.trim().toLowerCase() !== 'none') {
+            const editLines = seedsEditMatch.split('\n')
+                .map(line => line.trim())
+                .filter(line => line.length > 0);
+
+            if (editLines.length > 0) {
+                // Get existing seeds to modify
+                if (!updates.base.workspace) updates.base.workspace = {};
+                if (!updates.base.workspace.conversation_seeds) {
+                    updates.base.workspace.conversation_seeds = this.getExistingSeeds();
+                }
+
+                let editedCount = 0;
+                let notFoundCount = 0;
+
+                editLines.forEach(line => {
+                    // Remove bullet prefix
+                    const cleanLine = line.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
+
+                    // Parse: "seed text": status_or_metadata
+                    const match = cleanLine.match(/^"([^"]+)":\s*(.+)$/);
+                    if (!match) {
+                        console.warn(`⚠️ SEEDS_EDIT: Invalid format (expected "seed text": changes): ${cleanLine}`);
+                        return;
+                    }
+
+                    const seedText = match[1];
+                    const changesStr = match[2].trim();
+
+                    // Find matching seed
+                    const existingSeed = this.findSeedByText(seedText, updates.base.workspace.conversation_seeds);
+                    if (!existingSeed) {
+                        console.warn(`⚠️ SEEDS_EDIT: No seed found matching: "${seedText}"`);
+                        notFoundCount++;
+                        return;
+                    }
+
+                    // Parse changes - could be bare status or (metadata)
+                    if (/^(active|completed|blocked)$/i.test(changesStr)) {
+                        // Simple status change
+                        existingSeed.status = changesStr.toLowerCase();
+                        if (changesStr.toLowerCase() === 'completed' && !existingSeed.completed_at) {
+                            existingSeed.completed_at = new Date().toISOString();
+                        }
+                    } else if (changesStr.startsWith('(')) {
+                        // Metadata tuple - reuse parseMetadata
+                        const { metadata } = this.parseMetadata('dummy ' + changesStr);
+                        if (metadata.status && metadata.status !== 'active') {
+                            existingSeed.status = metadata.status;
+                        }
+                        if (metadata.priority) existingSeed.priority = metadata.priority;
+                        if (metadata.energy !== undefined) existingSeed.energy = metadata.energy;
+                        if (existingSeed.status === 'completed' && !existingSeed.completed_at) {
+                            existingSeed.completed_at = new Date().toISOString();
+                        }
+                    }
+
+                    console.log(`✅ SEEDS_EDIT: Updated "${seedText.substring(0, 40)}..." → ${changesStr}`);
+                    editedCount++;
+                });
+
+                console.log(`✅ SEEDS_EDIT: ${editedCount} edited, ${notFoundCount} not found`);
             }
         }
 
@@ -319,7 +413,7 @@ class ResponseParser {
             'SESSION_SUMMARY', 'ENERGY_STATE', 'COMMANDS_USED',
             'BLOCKERS', 'OBSERVATIONS',
             'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
-            'CONTEXT_STATUS', 'SEEDS_CREATE'
+            'CONTEXT_STATUS', 'SEEDS_CREATE', 'SEEDS_EDIT', 'CURRENT_STATE'
         ].join('|');
 
         // Allow whitespace after newline (handles indented field names)
@@ -526,6 +620,43 @@ class ResponseParser {
 
         // Default to active
         return 'active';
+    }
+
+    // Find seed by exact or fuzzy text match (Session 26g)
+    // Used by SEEDS_EDIT to locate seeds to modify
+    findSeedByText(searchText, seeds) {
+        if (!searchText || !seeds || seeds.length === 0) return null;
+
+        const normalizedSearch = searchText.toLowerCase().trim();
+
+        // 1. Try exact match first (case-insensitive)
+        const exactMatch = seeds.find(s =>
+            s.text && s.text.toLowerCase().trim() === normalizedSearch
+        );
+        if (exactMatch) return exactMatch;
+
+        // 2. Try fuzzy match (contains or 90%+ word overlap)
+        const fuzzyMatch = seeds.find(s => {
+            if (!s.text) return false;
+            const seedText = s.text.toLowerCase().trim();
+
+            // Contains check (bidirectional) - handles partial matches
+            if (seedText.includes(normalizedSearch) || normalizedSearch.includes(seedText)) {
+                return true;
+            }
+
+            // Word overlap check (90%+ words match)
+            const searchWords = new Set(normalizedSearch.split(/\s+/).filter(w => w.length > 2));
+            const seedWords = new Set(seedText.split(/\s+/).filter(w => w.length > 2));
+
+            if (searchWords.size === 0 || seedWords.size === 0) return false;
+
+            const overlap = [...searchWords].filter(w => seedWords.has(w)).length;
+            const maxSize = Math.max(searchWords.size, seedWords.size);
+            return overlap / maxSize >= 0.9;
+        });
+
+        return fuzzyMatch || null;
     }
 
     // Fuzzy parser for unstructured responses
