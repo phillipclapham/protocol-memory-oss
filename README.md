@@ -2,92 +2,111 @@
 
 *The missing layer between humans and AI*
 
-## The Discovery
-
-We didn't build Protocol Memory. We discovered it.
-
-Like Michelangelo finding David in the marble, we removed everything that wasn't essential until we found the missing layer that makes AI relationships actually work. Not memory. Not storage. But the cognitive operating system that enables humans and AI to think together.
-
 ## What This Is
 
-Protocol Memory is the world's first cognitive operating system for AI relationships. It's not a memory tool - it's infrastructure that enables multiple, specialized AI workspaces tailored to different aspects of your life.
+Protocol Memory is a cognitive operating system for AI relationships. It maintains your context across every AI conversation, on any platform, from any device.
 
-**The Revolution**: ChatGPT gives you one personality for everything. Protocol Memory gives you work-you, creative-you, personal-you - each with their own AI relationship, their own cognitive modes, and their own contextual intelligence.
+**The problem**: Every AI conversation starts from zero. You explain yourself, your preferences, your projects - over and over.
 
-## The Eight Cognitive Modes
+**The solution**: One persistent context that travels with you. Copy it into any AI (Claude, GPT, Gemini, anything), have your conversation, close the loop. Your AI relationships remember you.
 
-The breakthrough wasn't adding features. It was discovering that human-AI interaction needs different cognitive operating modes, not different personalities:
+[**Try it free**](https://protocolmemory.com) | [See it in action](https://phillipclapham.com) (powered by Protocol Memory)
 
-### Core Modes
+---
 
-- **[!Executive]** - Decisive action and clear decisions
-- **[!Creative]** - Lateral thinking and wild connections
-- **[!Teacher]** - Patient explanation and knowledge transfer
-- **[!Debugger]** - Systematic problem-solving
-- **[!Sparring]** - Intellectual challenge and debate
+## How It Works
 
-### Meta Modes
+```
+1. Copy Context     → Your complete prompt, ready to paste
+2. Paste into AI    → Claude, GPT, Gemini - anything
+3. Have conversation → AI knows who you are
+4. Say [!wrap]      → AI creates structured summary
+5. Update Context   → Paste summary, close the loop
+```
 
-- **[!Zen]** - Mindful reflection and careful thought
-- **[!Mad Scientist]** - Experimental chaos and paradigm breaking
-- **[!Translator]** - Cross-domain connection and synthesis
+Your AI relationship grows over time. Seeds capture what you're working on. Energy levels help AI adapt to your capacity. The continuity loop means nothing is lost.
 
-These aren't prompts or personalities. They're cognitive primitives that fundamentally reshape how AI thinks. Each mode can be further modified with "read the room" intelligence - contextually adapting rather than robotically following rules.
+---
 
-## The Philosophy
+## Features
 
-### Simplicity Through Subtraction
+### Profiles
+Multiple AI personalities for different contexts. Work-you, creative-you, personal-you - each with full data isolation.
 
-Every feature had to fight for existence. We removed 15 commands to find the 5 that matter. We cut 60% of preferences to find the 6 that actually work. The best code is deleted code.
+### Contexts
+Reusable prompt modules. Reference contexts load automatically. Command contexts activate with `[!command]` syntax. 19 templates included, or create your own.
 
-### Workspaces Define Reality
+### Seeds
+Tasks and notes your AI sees. Mark urgent items with `!`, questions with `?`. Filter by energy level. Your AI knows what matters right now.
 
-We are different people in different contexts. A single AI personality forced across all interactions is like wearing a tuxedo to the gym. Protocol Memory enables distinct workspaces because that's how consciousness actually works.
+### Cognitive Modes
+Eight thinking styles that reshape how AI responds:
+- **Executive** - Decisive action
+- **Creative** - Lateral thinking
+- **Debugger** - Systematic problem-solving
+- **Sparring** - Intellectual challenge
+- **Zen** - Mindful reflection
+- **Mad Scientist** - Paradigm breaking
+- **Teacher** - Patient explanation
+- **Translator** - Cross-domain synthesis
 
-### The Prompt IS the Product
+### Public Profiles
+Share your AI personality at `protocolmemory.com/u/yourname`. Control what's visible. Auto-updates when you change your data.
 
-Everything else - UI, database, auth - is machinery to generate the perfect prompt. If it doesn't serve prompt generation, it doesn't belong. The prompt is where human consciousness meets AI capability.
+### Site Integration
+Power your website with live Protocol Memory data:
 
-### Patterns Emerge, They Aren't Designed
+```html
+<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.1/protocol-integration.js"></script>
+<script>new ProtocolIntegration('your-username').init();</script>
+```
 
-The best features weren't planned - they were discovered through use. Commands emerged from repetition. Workflows arose from practice. The system taught us what it wanted to become.
+[Full documentation](https://github.com/phillipclapham/protocol-memory-integration) with examples in 7 languages.
 
-## Why This Matters
+---
 
-**For Individuals**: Never explain yourself twice. Your AI relationships remember you, adapt to you, and evolve with you.
+## Pricing
 
-**For Professionals**: Maintain clear boundaries between work and personal AI interactions. Different contexts, different capabilities.
+| | Free | Pro |
+|---|---|---|
+| Profiles | 1 | Unlimited |
+| All features | ✓ | ✓ |
+| Public profile | ✓ | ✓ |
+| Site integration | ✓ | ✓ |
+| Price | $0 | $9.99/mo or $99/yr |
 
-**For Creators**: Switch between analytical and creative modes instantly. Your AI partner adapts to your cognitive needs.
+Free isn't crippled. You get everything - one profile is enough for most people. Pro is for power users who need multiple contexts.
 
-**For Teams**: Share contexts and capabilities without sharing personal information. Organizational intelligence emerges.
+---
 
-## The Missing Layer
+## Tech Stack
 
-Protocol Memory succeeds when it becomes invisible infrastructure:
+- **Frontend**: Vanilla JavaScript, modular architecture
+- **Styling**: CSS custom properties (284 design tokens), dark mode
+- **Backend**: Supabase (auth, database, edge functions)
+- **Payments**: Stripe
+- **Analytics**: Plausible (privacy-focused)
+- **Hosting**: Cloudflare Pages
+- **Build**: Vite
 
-- As essential as spell-check
-- As ubiquitous as copy-paste
-- As natural as switching browser tabs
-- The missing layer nobody remembers was missing
+---
 
-## The Vision
+## Philosophy
 
-We're not building a product. We're discovering the cognitive operating system for human-AI collaboration. Every decision flows from this principle: Does this improve the workspace between human and AI consciousness?
+We didn't design Protocol Memory. We discovered it.
 
-When 230 people pay for this, we achieve freedom from wage slavery.
-When 1000 people use this, we've changed how humans think with AI.
-When this becomes invisible, we've succeeded.
+Every feature fought for existence. We removed 15 commands to find 5 that matter. Cut 60% of preferences to find 6 that work. The prompt IS the product - everything else is machinery to generate it.
+
+The goal: become invisible infrastructure. As essential as spell-check. As natural as switching browser tabs. The missing layer nobody remembers was missing.
+
+---
 
 ## Links
 
-- **Live Application**: [protocolmemory.com](https://protocolmemory.com)
-- **Documentation**: `/project_memory/` for technical details
-- **Philosophy**: `/p_0/contexts/protocol_development/resources/` for vision documents
+- **Live App**: [protocolmemory.com](https://protocolmemory.com)
+- **Integration Library**: [protocol-memory-integration](https://github.com/phillipclapham/protocol-memory-integration)
+- **Example**: [phillipclapham.com](https://phillipclapham.com) - site powered by Protocol Memory
 
 ---
 
 *"We shape our tools and thereafter they shape us." - Marshall McLuhan*
-
-*Protocol Memory shapes how you think with AI.*
-*Eventually, it will shape how AI thinks with you.*
