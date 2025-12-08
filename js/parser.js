@@ -80,7 +80,9 @@ class ResponseParser {
         if (currentStateMatch && currentStateMatch.trim() && currentStateMatch.trim().toLowerCase() !== 'none') {
             if (!updates.base.current_state) updates.base.current_state = {};
 
-            const stateLines = currentStateMatch.split('\n');
+            // Strip leading whitespace from each line (handles indented [!wrap] blocks)
+            const normalizedState = this.stripAllLeadingWhitespace(currentStateMatch);
+            const stateLines = normalizedState.split('\n');
             stateLines.forEach(line => {
                 const locationMatch = line.match(/^Location:\s*(.+)/i);
                 if (locationMatch) {
@@ -184,7 +186,9 @@ class ResponseParser {
         // Parse SEEDS_EDIT - modify existing seeds (Session 26g)
         const seedsEditMatch = this.extractMultilineField(content, 'SEEDS_EDIT');
         if (seedsEditMatch && seedsEditMatch.trim() && seedsEditMatch.trim().toLowerCase() !== 'none') {
-            const editLines = seedsEditMatch.split('\n')
+            // Strip leading whitespace from each line (handles indented [!wrap] blocks)
+            const normalizedEdit = this.stripAllLeadingWhitespace(seedsEditMatch);
+            const editLines = normalizedEdit.split('\n')
                 .map(line => line.trim())
                 .filter(line => line.length > 0);
 
