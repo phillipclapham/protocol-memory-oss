@@ -146,12 +146,20 @@ class HelpModal {
                 </section>
             </div>
             <div class="help-footer">
+                <span class="help-support-link" onclick="window.helpModal.openSupport()">Need help? <span class="help-support-email"></span></span>
                 <button class="help-close-btn">Got It</button>
             </div>
         `;
 
         this.overlay.appendChild(this.modal);
         document.body.appendChild(this.overlay);
+
+        // Populate email via JS to avoid bot scraping (not in HTML source)
+        const emailSpan = this.modal.querySelector('.help-support-email');
+        if (emailSpan) {
+            const parts = ['hello', 'protocolmemory.com'];
+            emailSpan.textContent = parts[0] + '@' + parts[1];
+        }
     }
 
     setupEventListeners() {
@@ -195,6 +203,12 @@ class HelpModal {
         setTimeout(() => {
             this.overlay.style.display = 'none';
         }, 200);
+    }
+
+    openSupport() {
+        // Obfuscated email - assembled at runtime to avoid bot scraping
+        const parts = ['hello', 'protocolmemory.com'];
+        window.location.href = 'mailto:' + parts[0] + '@' + parts[1];
     }
 }
 

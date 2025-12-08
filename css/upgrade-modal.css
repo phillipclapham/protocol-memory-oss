@@ -283,95 +283,95 @@
    DARK MODE
    =========================================== */
 
-.dark .upgrade-modal {
+body.dark-mode .upgrade-modal {
     background: var(--bg-secondary);
 }
 
-.dark .upgrade-header {
+body.dark-mode .upgrade-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .upgrade-title {
+body.dark-mode .upgrade-title {
     color: #f9fafb;
 }
 
-.dark .upgrade-close {
+body.dark-mode .upgrade-close {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .upgrade-close:hover {
+body.dark-mode .upgrade-close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: #f9fafb;
 }
 
-.dark .upgrade-hook {
+body.dark-mode .upgrade-hook {
     color: rgba(255, 255, 255, 0.95);
 }
 
 /* Dark mode benefits */
-.dark .upgrade-benefits {
+body.dark-mode .upgrade-benefits {
     background: var(--accent-color-faint);
     border-color: rgba(0, 168, 171, 0.25);
 }
 
-.dark .upgrade-benefit-item {
+body.dark-mode .upgrade-benefit-item {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .upgrade-benefit-item::before {
+body.dark-mode .upgrade-benefit-item::before {
     color: var(--color-accent);
 }
 
 /* Dark mode Monthly button */
-.dark .upgrade-plan-monthly {
+body.dark-mode .upgrade-plan-monthly {
     border-color: var(--color-accent);
     color: var(--color-accent);
 }
 
-.dark .upgrade-plan-monthly:hover {
+body.dark-mode .upgrade-plan-monthly:hover {
     background: var(--accent-color-faint);
     border-color: var(--color-accent-hover);
     color: var(--color-accent-hover);
 }
 
-.dark .upgrade-plan-monthly:active {
+body.dark-mode .upgrade-plan-monthly:active {
     background: rgba(0, 168, 171, 0.25);
     border-color: var(--color-accent);
     color: var(--color-accent);
 }
 
 /* Dark mode Annual button */
-.dark .upgrade-plan-annual {
+body.dark-mode .upgrade-plan-annual {
     background: var(--color-accent);
     color: white;
 }
 
-.dark .upgrade-plan-annual:hover {
+body.dark-mode .upgrade-plan-annual:hover {
     background: var(--color-accent-hover);
     box-shadow: 0 4px 16px rgba(0, 168, 171, 0.3);
 }
 
-.dark .upgrade-plan-annual:active {
+body.dark-mode .upgrade-plan-annual:active {
     background: #008a8d;
     box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 /* Dark mode badge */
-.dark .plan-badge {
+body.dark-mode .plan-badge {
     background: #FF6B6B;
     box-shadow: 0 2px 6px rgba(255, 107, 107, 0.4);
 }
 
-.dark .upgrade-later {
+body.dark-mode .upgrade-later {
     color: rgba(255, 255, 255, 0.4);
 }
 
-.dark .upgrade-later:hover {
+body.dark-mode .upgrade-later:hover {
     background: var(--color-accent);
     color: white;
 }
 
-.dark .upgrade-later:active {
+body.dark-mode .upgrade-later:active {
     background: var(--color-accent-hover);
     color: white;
 }

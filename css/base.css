@@ -915,15 +915,15 @@ button.success:hover {
 }
 
 /* Dark mode footer */
-.dark .site-footer {
+body.dark-mode .site-footer {
   border-top-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .site-footer p {
+body.dark-mode .site-footer p {
   color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .site-footer a {
+body.dark-mode .site-footer a {
   color: var(--bg-secondary);
 }
 
@@ -958,15 +958,15 @@ button.success:hover {
   font-style: italic;
 }
 
-.dark .energy-history-summary {
+body.dark-mode .energy-history-summary {
   background: var(--bg-tertiary);
 }
 
-.dark .history-label {
+body.dark-mode .history-label {
   color: var(--text-tertiary);
 }
 
-.dark .history-trend {
+body.dark-mode .history-trend {
   color: var(--text-secondary);
 }
 

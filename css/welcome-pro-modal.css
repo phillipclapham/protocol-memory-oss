@@ -187,59 +187,59 @@
    DARK MODE
    =========================================== */
 
-.dark .welcome-pro-modal {
+body.dark-mode .welcome-pro-modal {
     background: var(--bg-secondary);
 }
 
-.dark .welcome-pro-header {
+body.dark-mode .welcome-pro-header {
     background: var(--accent-color-faint);
     border-bottom-color: rgba(0, 168, 171, 0.25);
 }
 
-.dark .welcome-pro-title {
+body.dark-mode .welcome-pro-title {
     color: var(--color-accent);
 }
 
-.dark .welcome-pro-subtitle {
+body.dark-mode .welcome-pro-subtitle {
     color: rgba(255, 255, 255, 0.7);
 }
 
-.dark .welcome-pro-benefits {
+body.dark-mode .welcome-pro-benefits {
     background: rgba(255, 255, 255, 0.05);
 }
 
-.dark .welcome-pro-item {
+body.dark-mode .welcome-pro-item {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .welcome-pro-item::before {
+body.dark-mode .welcome-pro-item::before {
     color: var(--color-accent);
 }
 
-.dark .welcome-pro-primary {
+body.dark-mode .welcome-pro-primary {
     background: var(--color-accent);
     color: white;
 }
 
-.dark .welcome-pro-primary:hover {
+body.dark-mode .welcome-pro-primary:hover {
     background: var(--color-accent-hover);
     box-shadow: 0 4px 16px rgba(0, 168, 171, 0.3);
 }
 
-.dark .welcome-pro-primary:active {
+body.dark-mode .welcome-pro-primary:active {
     background: #008a8d;
 }
 
-.dark .welcome-pro-secondary {
+body.dark-mode .welcome-pro-secondary {
     color: rgba(255, 255, 255, 0.4);
 }
 
-.dark .welcome-pro-secondary:hover {
+body.dark-mode .welcome-pro-secondary:hover {
     background: var(--color-accent);
     color: white;
 }
 
-.dark .welcome-pro-secondary:active {
+body.dark-mode .welcome-pro-secondary:active {
     background: var(--color-accent-hover);
     color: white;
 }

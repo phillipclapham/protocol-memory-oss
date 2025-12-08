@@ -127,50 +127,50 @@
 }
 
 /* Dark mode */
-.dark .confirmation-modal {
+body.dark-mode .confirmation-modal {
     background: var(--bg-secondary);
 }
 
-.dark .confirmation-header {
+body.dark-mode .confirmation-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .confirmation-title {
+body.dark-mode .confirmation-title {
     color: var(--bg-secondary);
 }
 
-.dark .confirmation-close {
+body.dark-mode .confirmation-close {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .confirmation-close:hover {
+body.dark-mode .confirmation-close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--bg-secondary);
 }
 
-.dark .confirmation-message {
+body.dark-mode .confirmation-message {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .confirmation-footer {
+body.dark-mode .confirmation-footer {
     border-top-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .confirmation-cancel-btn {
+body.dark-mode .confirmation-cancel-btn {
     background: rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .confirmation-cancel-btn:hover {
+body.dark-mode .confirmation-cancel-btn:hover {
     background: rgba(255, 255, 255, 0.15);
 }
 
-.dark .confirmation-confirm-btn {
+body.dark-mode .confirmation-confirm-btn {
     background: var(--bg-secondary);
     color: var(--text-primary);
 }
 
-.dark .confirmation-confirm-btn:hover {
+body.dark-mode .confirmation-confirm-btn:hover {
     background: var(--border-light);
 }
 

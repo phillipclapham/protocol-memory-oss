@@ -322,8 +322,25 @@
     gap: 0.75rem;
     padding: 1.5rem 2rem;
     border-top: var(--border-width) solid var(--border-light);
-    justify-content: flex-end;
+    justify-content: space-between;
+    align-items: center;
     flex-shrink: 0;
+}
+
+.help-support-link {
+    font-size: 14px;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    transition: color var(--transition-normal);
+}
+
+.help-support-link:hover {
+    color: var(--color-accent);
+}
+
+.help-support-email {
+    color: var(--text-secondary);
+    font-weight: var(--font-medium);
 }
 
 .help-close-btn {
@@ -346,103 +363,115 @@
 }
 
 /* Dark mode */
-.dark .help-modal {
+body.dark-mode .help-modal {
     background: var(--bg-secondary);
 }
 
-.dark .help-quickstart {
+body.dark-mode .help-quickstart {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(14, 165, 233, 0.1) 100%);
     border-color: rgba(14, 165, 233, 0.3);
 }
 
-.dark .help-quickstart h3 {
+body.dark-mode .help-quickstart h3 {
     color: #7dd3fc;
 }
 
-.dark .help-quickstart-note {
+body.dark-mode .help-quickstart-note {
     background: rgba(255, 255, 255, 0.05);
     color: #7dd3fc !important;
 }
 
-.dark .help-section-intro {
+body.dark-mode .help-section-intro {
     color: rgba(255, 255, 255, 0.5) !important;
 }
 
-.dark .help-compact-list li {
+body.dark-mode .help-compact-list li {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .help-compact-list strong {
+body.dark-mode .help-compact-list strong {
     color: rgba(255, 255, 255, 0.95);
 }
 
-.dark .help-header {
+body.dark-mode .help-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .help-title {
+body.dark-mode .help-title {
     color: var(--bg-secondary);
 }
 
-.dark .help-close {
+body.dark-mode .help-close {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .help-close:hover {
+body.dark-mode .help-close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--bg-secondary);
 }
 
-.dark .help-section h3,
-.dark .help-mode h4,
-.dark .help-feature h4 {
+body.dark-mode .help-section h3,
+body.dark-mode .help-mode h4,
+body.dark-mode .help-feature h4 {
     color: var(--bg-secondary);
 }
 
-.dark .help-section p,
-.dark .help-steps li,
-.dark .help-mode p,
-.dark .help-feature p,
-.dark .help-feature li,
-.dark .help-tips li {
+body.dark-mode .help-section p,
+body.dark-mode .help-steps li,
+body.dark-mode .help-mode p,
+body.dark-mode .help-feature p,
+body.dark-mode .help-feature li,
+body.dark-mode .help-tips li {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .help-steps strong,
-.dark .help-mode strong,
-.dark .help-feature strong,
-.dark .help-tips strong {
+body.dark-mode .help-steps strong,
+body.dark-mode .help-mode strong,
+body.dark-mode .help-feature strong,
+body.dark-mode .help-tips strong {
     color: var(--bg-secondary);
 }
 
-.dark .help-steps code,
-.dark .help-section code {
+body.dark-mode .help-steps code,
+body.dark-mode .help-section code {
     background: rgba(255, 255, 255, 0.1);
     color: var(--bg-secondary);
 }
 
-.dark .help-footer-note {
+body.dark-mode .help-footer-note {
     background: rgba(255, 255, 255, 0.05);
 }
 
-.dark .help-footer-note p {
+body.dark-mode .help-footer-note p {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .help-footer-note strong {
+body.dark-mode .help-footer-note strong {
     color: var(--bg-secondary);
 }
 
-.dark .help-footer {
+body.dark-mode .help-footer {
     border-top-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .help-close-btn {
+body.dark-mode .help-support-link {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+body.dark-mode .help-support-link:hover {
+    color: var(--color-accent);
+}
+
+body.dark-mode .help-support-email {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+body.dark-mode .help-close-btn {
     background: var(--bg-secondary);
     color: var(--text-primary);
 }
 
-.dark .help-close-btn:hover {
+body.dark-mode .help-close-btn:hover {
     background: var(--border-light);
 }
 
@@ -477,9 +506,17 @@
 
     .help-footer {
         padding: 1rem 1.5rem;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .help-support-link {
+        order: 2;
+        text-align: center;
     }
 
     .help-close-btn {
+        order: 1;
         width: 100%;
     }
 }

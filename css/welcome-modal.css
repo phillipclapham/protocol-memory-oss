@@ -289,100 +289,100 @@
 }
 
 /* Dark mode */
-.dark .welcome-modal {
+body.dark-mode .welcome-modal {
     background: var(--bg-secondary);
 }
 
-.dark .welcome-header {
+body.dark-mode .welcome-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .welcome-title {
+body.dark-mode .welcome-title {
     color: var(--bg-secondary);
 }
 
-.dark .welcome-close {
+body.dark-mode .welcome-close {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .welcome-close:hover {
+body.dark-mode .welcome-close:hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--bg-secondary);
 }
 
-.dark .welcome-intro,
-.dark .welcome-section-title,
-.dark .welcome-steps li,
-.dark .welcome-demo-notice,
-.dark .welcome-pro-tip,
-.dark .welcome-examples li {
+body.dark-mode .welcome-intro,
+body.dark-mode .welcome-section-title,
+body.dark-mode .welcome-steps li,
+body.dark-mode .welcome-demo-notice,
+body.dark-mode .welcome-pro-tip,
+body.dark-mode .welcome-examples li {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .welcome-section-title strong,
-.dark .welcome-steps strong,
-.dark .welcome-demo-notice strong,
-.dark .welcome-pro-tip strong,
-.dark .welcome-power-tip p {
+body.dark-mode .welcome-section-title strong,
+body.dark-mode .welcome-steps strong,
+body.dark-mode .welcome-demo-notice strong,
+body.dark-mode .welcome-pro-tip strong,
+body.dark-mode .welcome-power-tip p {
     color: var(--bg-secondary);
 }
 
-.dark .welcome-power-tip {
+body.dark-mode .welcome-power-tip {
     background: linear-gradient(135deg, rgba(14, 165, 233, 0.15) 0%, rgba(14, 165, 233, 0.1) 100%);
     border: var(--border-width) solid rgba(14, 165, 233, 0.3);
 }
 
-.dark .welcome-examples code {
+body.dark-mode .welcome-examples code {
     background: rgba(14, 165, 233, 0.2);
     color: #7dd3fc;
 }
 
-.dark .welcome-hint {
+body.dark-mode .welcome-hint {
     color: rgba(255, 255, 255, 0.5);
 }
 
-.dark .welcome-steps code {
+body.dark-mode .welcome-steps code {
     background: rgba(255, 255, 255, 0.1);
     color: var(--bg-secondary);
 }
 
-.dark .welcome-footer {
+body.dark-mode .welcome-footer {
     border-top-color: rgba(255, 255, 255, 0.1);
 }
 
-.dark .welcome-secondary-btn {
+body.dark-mode .welcome-secondary-btn {
     background: rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .welcome-secondary-btn:hover {
+body.dark-mode .welcome-secondary-btn:hover {
     background: rgba(255, 255, 255, 0.15);
 }
 
-.dark .welcome-primary-btn {
+body.dark-mode .welcome-primary-btn {
     background: var(--bg-secondary);
     color: var(--text-primary);
 }
 
-.dark .welcome-primary-btn:hover {
+body.dark-mode .welcome-primary-btn:hover {
     background: var(--border-light);
 }
 
-.dark .welcome-public-profiles {
+body.dark-mode .welcome-public-profiles {
     background: linear-gradient(135deg, rgba(34, 197, 94, 0.15) 0%, rgba(34, 197, 94, 0.1) 100%);
     border: var(--border-width) solid rgba(34, 197, 94, 0.3);
 }
 
-.dark .welcome-public-profiles p {
+body.dark-mode .welcome-public-profiles p {
     color: var(--bg-secondary);
 }
 
-.dark .welcome-cta {
+body.dark-mode .welcome-cta {
     border-top-color: rgba(255, 255, 255, 0.1);
     color: rgba(255, 255, 255, 0.8);
 }
 
-.dark .welcome-cta strong {
+body.dark-mode .welcome-cta strong {
     color: var(--bg-secondary);
 }
 
