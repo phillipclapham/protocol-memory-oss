@@ -694,8 +694,33 @@ All metadata optional. Defaults: status=active, priority=medium, type=action, en
 
 ---
 
+### SEEDS_EDIT (as needed)
+Modify existing seeds shown in Current Workspace above.
+
+Format:
+- "exact seed text": completed
+- "exact seed text": (status: blocked, priority: high)
+
+Use exact or close text match. Status: active, completed, blocked.
+At each [!wrap], review seeds - if session work completed or blocked any, include here.
+
+---
+
 ### ENERGY_STATE (required)
 Single dimension: l/m/h (lowercase)
+
+---
+
+### CURRENT_STATE (as needed)
+Update location, availability, or focus when conversation reveals current context.
+
+Format:
+CURRENT_STATE:
+Location: Coffee shop
+Availability: Quick check-in between meetings
+Focus: Email triage
+
+Only include fields that changed. These are point-in-time snapshots.
 
 ---
 
@@ -743,7 +768,13 @@ ai_observations_updated: |
 SEEDS_CREATE:
 - [New task (metadata)]
 
+SEEDS_EDIT:
+- "completed task text": completed
+
 ENERGY_STATE: [l/m/h]
+
+CURRENT_STATE:
+Focus: [if changed]
 
 PRINCIPLES: |
   [8-15 lines integrated narrative, or sparse if early]
@@ -788,7 +819,13 @@ ai_observations_updated: |
 SEEDS_CREATE:
 - Test continuity loop with fresh conversation (priority: high, type: action)
 
+SEEDS_EDIT:
+- "Design narrative format for observations": completed
+
 ENERGY_STATE: m
+
+CURRENT_STATE:
+Focus: Validating continuity system
 
 PRINCIPLES: |
   Real-world testing reveals what synthetic tests miss - actual data flows expose

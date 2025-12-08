@@ -1492,13 +1492,20 @@ protocolmemory.com`);
             }
 
             // 2. Show success toast with details (Part 9: enhanced feedback)
-            const seedsCreated = updates.base?.workspace?.conversation_seeds?.length || 0;
+            // Session 26g Phase B: Use stats from parser for accurate counts
+            const stats = updates.stats || {};
             const rel = updates.relationship || {};
 
             // Build specific list of what was updated
             const parts = [];
-            if (seedsCreated > 0) {
-                parts.push(`+${seedsCreated} seed${seedsCreated !== 1 ? 's' : ''} created`);
+            if (stats.seedsCreated > 0) {
+                parts.push(`+${stats.seedsCreated} seed${stats.seedsCreated !== 1 ? 's' : ''}`);
+            }
+            if (stats.seedsEdited > 0) {
+                parts.push(`${stats.seedsEdited} edited`);
+            }
+            if (stats.currentStateFields?.length > 0) {
+                parts.push('state updated');
             }
             if (rel.ai_observations) parts.push('Observations updated');
             if (rel.recent_work) parts.push('Recent work updated');

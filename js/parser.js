@@ -63,6 +63,13 @@ class ResponseParser {
             relationship: {}
         };
 
+        // Session 26g Phase B: Track stats for accurate toast messages
+        const stats = {
+            seedsCreated: 0,
+            seedsEdited: 0,
+            currentStateFields: []
+        };
+
         // Parse ENERGY_STATE - NEW format: ENERGY_STATE: m (single dimension: l/m/h)
         const energyMatch = content.match(/ENERGY_STATE:\s*([lmh])/i);
         if (energyMatch) {
@@ -87,18 +94,21 @@ class ResponseParser {
                 const locationMatch = line.match(/^Location:\s*(.+)/i);
                 if (locationMatch) {
                     updates.base.current_state.location = locationMatch[1].trim();
+                    stats.currentStateFields.push('location');
                     console.log(`✅ CURRENT_STATE: Location → "${locationMatch[1].trim()}"`);
                 }
 
                 const availMatch = line.match(/^Availability:\s*(.+)/i);
                 if (availMatch) {
                     updates.base.current_state.availability = availMatch[1].trim();
+                    stats.currentStateFields.push('availability');
                     console.log(`✅ CURRENT_STATE: Availability → "${availMatch[1].trim()}"`);
                 }
 
                 const focusMatch = line.match(/^Focus:\s*(.+)/i);
                 if (focusMatch) {
                     updates.base.current_state.focus = focusMatch[1].trim();
+                    stats.currentStateFields.push('focus');
                     console.log(`✅ CURRENT_STATE: Focus → "${focusMatch[1].trim()}"`);
                 }
             });
@@ -180,6 +190,7 @@ class ResponseParser {
                 });
 
                 console.log(`✅ SEEDS_CREATE: ${createdCount} created, ${skippedCount} duplicates skipped`);
+                stats.seedsCreated = createdCount;
             }
         }
 
@@ -249,6 +260,7 @@ class ResponseParser {
                 });
 
                 console.log(`✅ SEEDS_EDIT: ${editedCount} edited, ${notFoundCount} not found`);
+                stats.seedsEdited = editedCount;
             }
         }
 
@@ -335,7 +347,8 @@ class ResponseParser {
         // Displayed as: "2 hours ago (Nov 12, 2025 at 3:45 PM)"
         updates.relationship.last_session_timestamp = new Date().toISOString();
 
-        return updates;
+        // Session 26g Phase B: Return stats alongside updates for accurate toast messages
+        return { ...updates, stats };
     }
 
     // Normalize ai_observations formatting that may be degraded by copy/paste
