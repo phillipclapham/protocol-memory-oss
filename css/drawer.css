@@ -474,6 +474,45 @@
   background: var(--color-accent-hover);
 }
 
+/* Wrap detection indicator - Session 26h Phase B.6 */
+.update-drawer__indicator {
+  display: none; /* Hidden by default until content detected */
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  transition: all var(--transition-fast);
+}
+
+.update-drawer__indicator.visible {
+  display: flex;
+}
+
+/* Ready state - [!wrap] block detected */
+.update-drawer__indicator.ready {
+  background: rgba(16, 185, 129, 0.1); /* Emerald tint */
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  color: var(--color-success, #10b981);
+}
+
+.update-drawer__indicator.ready .indicator-icon::before {
+  content: '✓';
+}
+
+/* Warning state - no [!wrap] block */
+.update-drawer__indicator.warning {
+  background: rgba(245, 158, 11, 0.1); /* Amber tint */
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  color: var(--color-warning, #f59e0b);
+}
+
+.update-drawer__indicator.warning .indicator-icon::before {
+  content: '⚠';
+}
+
 /* ==========================================================================
    10. DARK MODE
    ========================================================================== */

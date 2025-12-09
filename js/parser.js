@@ -5,55 +5,27 @@ class ResponseParser {
         // No initialization needed
     }
 
-    // Parse AI response - now with two-tier system
+    // Parse AI response - structured [!wrap] blocks only
+    // Session 26h Phase B.6: Removed fuzzy parser and JSON fallback
+    // [!wrap] is the explicit contract for continuity updates
     parse(response) {
         if (!response || !response.trim()) {
             throw new Error('No response to parse');
         }
 
-        // Tier 1: Check for structured [!wrap] blocks first
+        // Check for structured [!wrap] block
         const wrapMatch = response.match(/\[!wrap\]([\s\S]*?)\[\/wrap\]/i);
         if (wrapMatch) {
-            console.log('🎯 Parser Tier 1: [!wrap] block detected');
-            const result = this.parseWrapBlock(wrapMatch[1]);
-            console.log('📊 Extracted:', {
-                relationship_fields: Object.keys(result.relationship || {}).length,
-                base_fields: Object.keys(result.base || {}).length
-            });
-            return result;
+            console.log('🎯 Parser: [!wrap] block detected');
+            return this.parseWrapBlock(wrapMatch[1]);
         }
 
-        // Tier 2: Try fuzzy parsing for any response
-        const fuzzyResult = this.parseFuzzy(response);
-        if (fuzzyResult && Object.keys(fuzzyResult).length > 0) {
-            console.log('🎲 Parser Tier 2: Fuzzy extraction');
-            console.log('📊 Extracted:', {
-                relationship_fields: Object.keys(fuzzyResult.relationship || {}).length,
-                base_fields: Object.keys(fuzzyResult.base || {}).length
-            });
-            return fuzzyResult;
-        }
-
-        // Fall back to original JSON parsing
-        const jsonMatch = response.match(/```json\s*([\s\S]*?)```/) ||
-                          response.match(/```\s*([\s\S]*?)```/) ||
-                          response.match(/(\{[\s\S]*\})/);
-
-        if (!jsonMatch) {
-            // Even if no JSON, try to extract what we can
-            return this.parseFuzzy(response);
-        }
-
-        const jsonStr = jsonMatch[1] || jsonMatch[0];
-
-        try {
-            const updates = JSON.parse(jsonStr);
-            return updates;
-        } catch (e) {
-            console.error('🤔 AI response speaks in tongues:', e);
-            // Try fuzzy parser as last resort
-            return this.parseFuzzy(response);
-        }
+        // No [!wrap] block found - return explicit empty result
+        // Caller (app.js parseResponse) handles this with informative toast
+        return {
+            empty: true,
+            reason: 'no_wrap_block'
+        };
     }
 
     // Parse structured [!wrap] blocks
@@ -70,13 +42,25 @@ class ResponseParser {
             currentStateFields: []
         };
 
-        // Parse ENERGY_STATE - NEW format: ENERGY_STATE: m (single dimension: l/m/h)
-        const energyMatch = content.match(/ENERGY_STATE:\s*([lmh])/i);
+        // Parse ENERGY_STATE - accepts both single letter (l/m/h) and full words (low/medium/high)
+        // Session 26h Phase B.6: Hardened to accept AI variations
+        const energyMatch = content.match(/ENERGY_STATE:\s*([lmh]|low|med(?:ium)?|high)/i);
         if (energyMatch) {
             if (!updates.base.current_state) updates.base.current_state = {};
 
-            // Update energy level (single dimension)
-            updates.base.current_state.energy = energyMatch[1].toLowerCase();
+            // Normalize to single letter (l/m/h)
+            const rawEnergy = energyMatch[1].toLowerCase();
+            let normalizedEnergy;
+            if (rawEnergy === 'l' || rawEnergy === 'low') {
+                normalizedEnergy = 'l';
+            } else if (rawEnergy === 'm' || rawEnergy === 'med' || rawEnergy === 'medium') {
+                normalizedEnergy = 'm';
+            } else if (rawEnergy === 'h' || rawEnergy === 'high') {
+                normalizedEnergy = 'h';
+            } else {
+                normalizedEnergy = rawEnergy; // Fallback (shouldn't happen given regex)
+            }
+            updates.base.current_state.energy = normalizedEnergy;
 
             // Set timestamp for energy update
             updates.base.current_state.energy_updated_at = new Date().toISOString();
@@ -721,174 +705,6 @@ class ResponseParser {
 
         return { name, command, content };
     }
-
-    // Fuzzy parser for unstructured responses
-    parseFuzzy(response) {
-        const updates = {
-            base: {}
-        };
-
-        // Energy patterns - super flexible
-        // Should catch: "p:l↓", "physical: low falling", "P=L⬇", etc
-        // NEW: Single-dimension energy format (l/m/h)
-        const energyPattern = /energy[:\s=]+([lmh]|low|medium|high)/i;
-        const energyMatch = response.match(energyPattern);
-        let foundEnergy = false;
-
-        if (energyMatch) {
-            if (!updates.base.current_state) updates.base.current_state = {};
-
-            // Parse level (handle both single letter and full word)
-            const levelText = energyMatch[1].toLowerCase();
-            const level = levelText.length === 1 ? levelText : levelText[0];
-            updates.base.current_state.energy = level;
-
-            // Set timestamp for energy update
-            updates.base.current_state.energy_updated_at = new Date().toISOString();
-            foundEnergy = true;
-        }
-
-        // Task/action patterns
-        const actionPatterns = [
-            /(?:next|action|todo|task)s?:?\s*[-•]\s*(.+)/gi,
-            /\[ \]\s+(.+)/g,  // Markdown checkboxes
-            /^\s*[-•]\s*(.+)/gm  // Bullet points at start of line
-        ];
-
-        const foundActions = [];
-        actionPatterns.forEach(pattern => {
-            const matches = response.matchAll(pattern);
-            for (const match of matches) {
-                const action = match[1].trim();
-                if (action && !foundActions.includes(action)) {
-                    foundActions.push(action);
-                }
-            }
-        });
-
-        if (foundActions.length > 0) {
-            if (!updates.base.workspace) updates.base.workspace = {};
-            if (!updates.base.workspace.conversation_seeds) {
-                updates.base.workspace.conversation_seeds = this.getExistingSeeds();
-            }
-
-            foundActions.forEach(action => {
-                updates.base.workspace.conversation_seeds.push({
-                    id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-                    text: action,
-                    type: 'action',
-                    status: 'active',
-                    priority: 'medium',
-                    energy: null,
-                    created_at: new Date().toISOString(),
-                    completed_at: null,
-                    tags: ['fuzzy-parse']
-                });
-            });
-        }
-
-        // Fuzzy relationship field extraction (for when [!wrap] not used)
-
-        // Pattern 1: AI Observations (informal)
-        const obsPatterns = [
-            /I (?:noticed|observed|see|note) (?:that )?you\s+(.{20,200})/gi,
-            /(?:observation|pattern|tendency):\s*(.{20,200})/gi,
-            /you (?:prefer|tend to|typically|usually|seem to|appear to)\s+(.{20,200})/gi,
-        ];
-
-        const observations = [];
-        for (const pattern of obsPatterns) {
-            const matches = [...response.matchAll(pattern)];
-            for (const match of matches) {
-                const obs = match[1].trim();
-                // Clean up: stop at sentence boundaries, filter noise
-                const cleanObs = obs.split(/[.!?]\s/)[0];
-                if (cleanObs.length > 20 && !observations.includes(cleanObs)) {
-                    observations.push(cleanObs);
-                }
-            }
-        }
-
-        if (observations.length > 0) {
-            const timestamp = new Date().toISOString().split('T')[0];
-            const existing = window.ProtocolMemoryApp?.storage?.data?.relationship?.ai_observations || '';
-            if (!updates.relationship) updates.relationship = {};
-            updates.relationship.ai_observations = existing
-                ? existing + '\n\n' + timestamp + ' (fuzzy):\n' + observations.join('\n')
-                : timestamp + ' (fuzzy):\n' + observations.join('\n');
-        }
-
-        // Pattern 2: Recent Work (session summaries)
-        const workPatterns = [
-            /(?:session|today|this conversation|we worked on)\s+(.{30,300})/gi,
-            /(?:recent work|what we did):\s*(.{30,300})/gi,
-            /(?:completed|finished|worked on|built|fixed|implemented)\s+(.{30,300})/gi,
-        ];
-
-        const workItems = [];
-        for (const pattern of workPatterns) {
-            const matches = [...response.matchAll(pattern)];
-            for (const match of matches) {
-                const work = match[1].trim();
-                const cleanWork = work.split(/[.!?]\s/)[0];
-                if (cleanWork.length > 30 && !workItems.includes(cleanWork)) {
-                    workItems.push(cleanWork);
-                }
-            }
-        }
-
-        if (workItems.length > 0) {
-            const timestamp = new Date().toISOString().split('T')[0];
-            if (!updates.relationship) updates.relationship = {};
-            updates.relationship.recent_work = timestamp + ' (fuzzy):\n' + workItems.join('\n');
-        }
-
-        // Pattern 3: Learned Principles (insights)
-        const principlePatterns = [
-            /(?:learned|key insight|takeaway|principle):\s*(.{20,200})/gi,
-            /(?:important|critical|worth noting|remember):\s*(.{20,200})/gi,
-        ];
-
-        const principles = [];
-        for (const pattern of principlePatterns) {
-            const matches = [...response.matchAll(pattern)];
-            for (const match of matches) {
-                const principle = match[1].trim();
-                const cleanPrinciple = principle.split(/[.!?]\s/)[0];
-                if (cleanPrinciple.length > 20 && !principles.includes(cleanPrinciple)) {
-                    principles.push(cleanPrinciple);
-                }
-            }
-        }
-
-        if (principles.length > 0) {
-            const timestamp = new Date().toISOString().split('T')[0];
-            const existing = window.ProtocolMemoryApp?.storage?.data?.relationship?.learned_principles || '';
-            if (!updates.relationship) updates.relationship = {};
-            updates.relationship.learned_principles = existing
-                ? existing + '\n\n' + timestamp + ' (fuzzy):\n' + principles.join('\n')
-                : timestamp + ' (fuzzy):\n' + principles.join('\n');
-        }
-
-        // Only return updates if we found something
-        const hasRelationship = observations.length > 0 || workItems.length > 0 || principles.length > 0;
-        if (foundEnergy || foundActions.length > 0 || hasRelationship) {
-            console.log('🎲 Fuzzy parser found:', {
-                energy: foundEnergy,
-                actions: foundActions.length,
-                observations: observations.length,
-                work: workItems.length,
-                principles: principles.length
-            });
-            return updates;
-        }
-
-        return {};
-    }
-
-    // NOTE: parseTrendSymbol() and parseTrendText() removed
-    // Energy trends removed in Session 22D.10 - replaced with timestamp tracking
-    // Parser now uses single-dimension energy (L/M/H) with energy_updated_at timestamp
 
     // Helper: Get existing seeds to append to
     getExistingSeeds() {

@@ -607,7 +607,50 @@ protocolmemory.com`);
         if (parseBtn) {
             parseBtn.addEventListener('click', this.parseResponse);
         }
-        
+
+        // Session 26h Phase B.6: Real-time [!wrap] detection indicator
+        const aiResponseTextarea = document.getElementById('ai-response');
+        const wrapIndicator = document.getElementById('wrap-detection-indicator');
+        if (aiResponseTextarea && wrapIndicator) {
+            let detectTimeout;
+            const updateWrapIndicator = () => {
+                const text = aiResponseTextarea.value;
+                const indicatorText = wrapIndicator.querySelector('.indicator-text');
+
+                if (!text || !text.trim()) {
+                    // Empty - hide indicator (magical appearance on content)
+                    wrapIndicator.classList.remove('visible', 'ready', 'warning');
+                    return;
+                }
+
+                // Check for [!wrap] block
+                const hasWrap = /\[!wrap\][\s\S]*?\[\/wrap\]/i.test(text);
+
+                wrapIndicator.classList.add('visible');
+                wrapIndicator.classList.remove('ready', 'warning');
+
+                if (hasWrap) {
+                    wrapIndicator.classList.add('ready');
+                    if (indicatorText) indicatorText.textContent = '[!wrap] block detected — ready to parse';
+                } else {
+                    wrapIndicator.classList.add('warning');
+                    if (indicatorText) indicatorText.textContent = 'No [!wrap] block detected';
+                }
+            };
+
+            // Debounced input listener (150ms - feels instant, batches rapid changes)
+            aiResponseTextarea.addEventListener('input', () => {
+                clearTimeout(detectTimeout);
+                detectTimeout = setTimeout(updateWrapIndicator, 150);
+            });
+
+            // Also check on paste (immediate feedback)
+            aiResponseTextarea.addEventListener('paste', () => {
+                // Small delay to let paste complete
+                setTimeout(updateWrapIndicator, 10);
+            });
+        }
+
         // Mode switching event listeners
         document.querySelectorAll('input[name="modes"]').forEach(radio => {
             radio.addEventListener('change', (e) => {
@@ -1459,6 +1502,14 @@ protocolmemory.com`);
             const result = await this.parser.parseAndApply(responseText, this.storage);
             const { updates, success, conflict } = result;
 
+            // Session 26h Phase B.6: Handle empty parse result (no [!wrap] block found)
+            if (updates?.empty) {
+                this.showToast('ℹ️ No [!wrap] block found — no changes applied', 4000);
+                this.updateStatus('No [!wrap] block found in response');
+                // Don't clear textarea - let user edit/retry
+                return;
+            }
+
             // Update prompt engine with new data
             this.promptEngine.data = this.storage.data;
 
@@ -1482,6 +1533,11 @@ protocolmemory.com`);
             // 1. Clear the textarea (ready for next paste)
             if (responseTextArea) {
                 responseTextArea.value = '';
+                // Session 26h Phase B.6: Reset indicator when clearing textarea
+                const wrapIndicator = document.getElementById('wrap-detection-indicator');
+                if (wrapIndicator) {
+                    wrapIndicator.classList.remove('visible', 'ready', 'warning');
+                }
             }
 
             // Session 26g: Handle sync conflict case
