@@ -84,6 +84,30 @@
   width: 18px;
   height: 18px;
   cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Visibility Toggle Checkboxes (Phase C redesign) */
+.visibility-toggle {
+  align-items: flex-start;
+  padding: 0.625rem 0.5rem;
+}
+
+.visibility-toggle .checkbox-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.visibility-toggle .checkbox-title {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.visibility-toggle .checkbox-hint {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  line-height: 1.3;
 }
 
 /* Validation Messages */

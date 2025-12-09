@@ -600,24 +600,36 @@
                 <div class="form-group">
                   <label class="field-label">What to share publicly:</label>
 
-                  <label class="checkbox-label">
-                    <input type="checkbox" class="public-section" data-section="identity" />
-                    <span>Identity (name, role, philosophy)</span>
+                  <label class="checkbox-label visibility-toggle">
+                    <input type="checkbox" class="public-visibility" data-visibility="show_current_state" />
+                    <div class="checkbox-content">
+                      <span class="checkbox-title">Show Current State</span>
+                      <small class="checkbox-hint">Energy, focus, location, availability</small>
+                    </div>
                   </label>
 
-                  <label class="checkbox-label">
-                    <input type="checkbox" class="public-section" data-section="current_state" />
-                    <span>Current State (focus, energy, location, availability)</span>
+                  <label class="checkbox-label visibility-toggle">
+                    <input type="checkbox" class="public-visibility" data-visibility="show_about" />
+                    <div class="checkbox-content">
+                      <span class="checkbox-title">Show About Me</span>
+                      <small class="checkbox-hint">Name, role, tagline, bio, philosophy</small>
+                    </div>
                   </label>
 
-                  <label class="checkbox-label">
-                    <input type="checkbox" class="public-section" data-section="about" />
-                    <span>About (tagline, current work)</span>
+                  <label class="checkbox-label visibility-toggle">
+                    <input type="checkbox" class="public-visibility" data-visibility="show_seeds" />
+                    <div class="checkbox-content">
+                      <span class="checkbox-title">Show Active Projects</span>
+                      <small class="checkbox-hint">Your conversation seeds</small>
+                    </div>
                   </label>
 
-                  <label class="checkbox-label">
-                    <input type="checkbox" class="public-section" data-section="recent_activity" />
-                    <span>Recent Activity (active projects)</span>
+                  <label class="checkbox-label visibility-toggle">
+                    <input type="checkbox" class="public-visibility" data-visibility="show_contexts" />
+                    <div class="checkbox-content">
+                      <span class="checkbox-title">Show Expertise Areas</span>
+                      <small class="checkbox-hint">Your context snippets</small>
+                    </div>
                   </label>
 
                   <small class="field-hint">Select which sections to include in your public profile</small>

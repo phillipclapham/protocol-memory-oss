@@ -167,15 +167,39 @@ serve(async (req) => {
       console.error('❌ No profile_id in profile data');
     }
 
-    // Return only safe public fields (including seeds and contexts)
+    // Phase C: Read visibility flags (default to true for backwards compatibility)
+    const publicFields = profile.public_fields || {};
+    const visibility = publicFields.visibility || {};
+
+    // Default all visibility flags to true if not explicitly set
+    // This ensures existing profiles continue working (backwards compat)
+    const showCurrentState = visibility.show_current_state !== false;
+    const showAbout = visibility.show_about !== false;
+    const showSeeds = visibility.show_seeds !== false;
+    const showContexts = visibility.show_contexts !== false;
+
+    // Build filtered fields object based on visibility flags
+    const filteredFields: Record<string, unknown> = {};
+
+    if (showCurrentState && publicFields.current_state) {
+      filteredFields.current_state = publicFields.current_state;
+    }
+
+    // show_about controls BOTH identity and about sections (merged UX, separate data)
+    if (showAbout) {
+      if (publicFields.identity) filteredFields.identity = publicFields.identity;
+      if (publicFields.about) filteredFields.about = publicFields.about;
+    }
+
+    // Return only visible public fields, seeds, and contexts
     const response = {
       username: profile.profile_name, // Use profile name, not username (PII)
       avatar_url: avatarUrl,          // Gravatar URL (privacy-preserving hash)
-      fields: profile.public_fields || {},
+      fields: filteredFields,
       custom_bio: profile.custom_bio || '',
       last_updated: profile.last_updated,
-      seeds: profile.seeds || [],       // User-selected conversation seeds
-      contexts: profile.contexts || []  // User-selected context items
+      seeds: showSeeds ? (profile.seeds || []) : [],
+      contexts: showContexts ? (profile.contexts || []) : []
     };
 
     return new Response(

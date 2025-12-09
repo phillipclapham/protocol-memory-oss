@@ -26,7 +26,7 @@ class PublicProfileUI {
         // Bind UI elements
         this.publicToggle = document.getElementById('profile-public-toggle');
         this.usernameInput = document.getElementById('public-username');
-        this.sectionCheckboxes = document.querySelectorAll('.public-section');
+        this.visibilityCheckboxes = document.querySelectorAll('.public-visibility');
         this.customBioInput = document.getElementById('custom-bio');
         this.saveBtn = document.getElementById('save-public-profile-btn');
         this.cancelBtn = document.getElementById('cancel-public-profile-btn');
@@ -53,8 +53,8 @@ class PublicProfileUI {
             this.debouncedUsernameValidation();
         });
 
-        // Section checkboxes
-        this.sectionCheckboxes?.forEach(checkbox => {
+        // Visibility checkboxes
+        this.visibilityCheckboxes?.forEach(checkbox => {
             checkbox.addEventListener('change', () => {
                 this.updatePublicFieldsPreview();
             });
@@ -109,11 +109,16 @@ class PublicProfileUI {
             this.customBioInput.value = profile.custom_bio || '';
         }
 
-        // Load section selections from public_fields
+        // Load visibility settings from public_fields
+        // Phase C redesign: visibility flags control what visitors see
         const publicFields = profile.public_fields || {};
-        this.sectionCheckboxes?.forEach(checkbox => {
-            const section = checkbox.dataset.section;
-            checkbox.checked = !!publicFields[section];
+        const visibility = publicFields.visibility || {};
+
+        this.visibilityCheckboxes?.forEach(checkbox => {
+            const key = checkbox.dataset.visibility;
+            // Backwards compatibility: if no visibility object exists, default to true
+            // This ensures existing users see all their content by default
+            checkbox.checked = visibility[key] !== undefined ? visibility[key] : true;
         });
 
         // Show/hide username config based on toggle
@@ -426,17 +431,17 @@ class PublicProfileUI {
                 }
             }
 
-            // Step 3: Build public_fields from selected sections
-            const selectedSections = {};
-            this.sectionCheckboxes?.forEach(checkbox => {
-                if (checkbox.checked) {
-                    selectedSections[checkbox.dataset.section] = true;
-                }
+            // Step 3: Build public_fields with visibility flags
+            // Phase C redesign: collect visibility flags (what visitors can see)
+            const visibility = {};
+            this.visibilityCheckboxes?.forEach(checkbox => {
+                const key = checkbox.dataset.visibility;
+                visibility[key] = checkbox.checked;
             });
 
             const publicFields = this.publicProfilesManager.buildPublicFields(
                 this.app.storage.data,
-                selectedSections
+                visibility
             );
 
             const fieldsResult = await this.publicProfilesManager.updatePublicFields(profileId, publicFields);

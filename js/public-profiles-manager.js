@@ -466,31 +466,39 @@ class PublicProfilesManager {
 
     /**
      * Build public fields object from profile data
-     * Maps internal profile data to public-facing structure
+     * Phase C redesign: ALWAYS builds all sections, stores visibility flags
+     * Visibility filtering happens in Edge Function (not here)
      *
      * @param {object} profileData - Full profile data from storage
-     * @param {object} selectedSections - Which sections to include {identity: true, current_state: true, ...}
-     * @returns {object} Public fields object
+     * @param {object} visibility - Visibility flags {show_current_state, show_about, show_seeds, show_contexts}
+     * @returns {object} Public fields object with visibility flags
      */
-    buildPublicFields(profileData, selectedSections = {}) {
-        const publicFields = {};
+    buildPublicFields(profileData, visibility = {}) {
+        // Phase C: Store visibility flags - controls what API returns to visitors
+        const publicFields = {
+            visibility: {
+                show_current_state: visibility.show_current_state ?? true,
+                show_about: visibility.show_about ?? true,
+                show_seeds: visibility.show_seeds ?? true,
+                show_contexts: visibility.show_contexts ?? true
+            }
+        };
 
         // CRITICAL: profileData has structure { base: { identity: {...}, current_state: {...} } }
         const base = profileData.base || {};
 
-        // Identity section
-        if (selectedSections.identity && base.identity) {
+        // ALWAYS build identity section (visibility controlled by show_about flag)
+        if (base.identity) {
             publicFields.identity = {
-                name: base.identity.displayName || '',  // Display name for public profiles
-                role: base.identity.currentRole || '',  // FIXED: Use currentRole not role
+                name: base.identity.displayName || '',
+                role: base.identity.currentRole || '',
                 philosophy: base.identity.philosophy || '',
                 additionalContext: base.identity.additionalContext || ''
             };
         }
 
-        // SESSION 22D.9: Current State section (single-dimension energy)
-        if (selectedSections.current_state && base.current_state) {
-            // Build simple energy display
+        // ALWAYS build current_state section (visibility controlled by show_current_state flag)
+        if (base.current_state) {
             const energyLevel = base.current_state.energy || 'm';
             const energyDisplay = {
                 'l': 'Low',
@@ -503,29 +511,24 @@ class PublicProfilesManager {
                 energy: {
                     level: energyLevel,
                     display: energyDisplay,
-                    updated_at: base.current_state.energy_updated_at || null  // SESSION 22D.10: Add timestamp
+                    updated_at: base.current_state.energy_updated_at || null
                 },
                 location: base.current_state.location || '',
                 availability: base.current_state.availability || ''
             };
         }
 
-        // About section (derived from identity fields)
-        if (selectedSections.about && base.identity) {
+        // ALWAYS build about section (visibility controlled by show_about flag)
+        if (base.identity) {
             publicFields.about = {
                 tagline: this.extractTagline(base.identity),
                 current_work: base.identity.currentFocus || '',
-                role: base.identity.currentRole || ''  // FIXED: Use currentRole not role
+                role: base.identity.currentRole || ''
             };
         }
 
-        // Recent Activity section
-        if (selectedSections.recent_activity) {
-            publicFields.recent_activity = {
-                last_updated: new Date().toISOString(),
-                active_projects: this.extractActiveProjects(profileData)
-            };
-        }
+        // NOTE: recent_activity section REMOVED (Phase C)
+        // Seeds visibility now controlled by show_seeds flag in Edge Function
 
         return publicFields;
     }
