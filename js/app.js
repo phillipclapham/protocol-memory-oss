@@ -2592,13 +2592,14 @@ protocolmemory.com`);
 
     // Check for existing contexts and auto-increment name/command if collision
     async deduplicateContext(baseName, baseCommand) {
-        const contextManager = window.ProtocolMemoryApp?.contextManager;
-        if (!contextManager) {
+        // Use storage manager's getUserContexts wrapper
+        const result = await this.storage.getUserContexts();
+        if (!result.success) {
+            // If we can't get contexts, just use the original name
             return { finalName: baseName, finalCommand: baseCommand || this.deriveCommand(baseName) };
         }
 
-        const result = await contextManager.getUserContexts();
-        const existingContexts = result.success ? result.data : [];
+        const existingContexts = result.data || [];
 
         const existingNames = new Set(existingContexts.map(c => c.name.toLowerCase()));
         const existingCommands = new Set(
@@ -2640,17 +2641,6 @@ protocolmemory.com`);
             return { success: false, warning: 'Sign in to save AI-created contexts' };
         }
 
-        const contextManager = window.ProtocolMemoryApp?.contextManager;
-        if (!contextManager) {
-            return { success: false, warning: 'Context manager not available' };
-        }
-
-        // Get current profile for linking
-        const currentProfile = this.profileManager?.currentProfile;
-        if (!currentProfile?.id) {
-            return { success: false, warning: 'No active profile' };
-        }
-
         // Deduplicate name/command
         const { finalName, finalCommand } = await this.deduplicateContext(
             contextData.name,
@@ -2661,8 +2651,11 @@ protocolmemory.com`);
         const type = contextData.command ? 'command' : 'reference';
         const commandData = type === 'command' ? { syntax: finalCommand } : {};
 
-        // Create context
-        const createResult = await contextManager.createContext(
+        // Use storage manager's createContext - it handles:
+        // 1. Creating the context in Supabase
+        // 2. Auto-linking to current profile with is_included: true
+        // 3. Refreshing local cache
+        const createResult = await this.storage.createContext(
             finalName,
             type,
             contextData.content,
@@ -2674,14 +2667,7 @@ protocolmemory.com`);
             return { success: false, warning: createResult.error };
         }
 
-        // Link to current profile with is_included: true (immediate availability)
-        await contextManager.linkContextToProfile(
-            currentProfile.id,
-            createResult.data.id,
-            true // is_included
-        );
-
-        console.log(`✅ Context "${finalName}" created and linked to profile "${currentProfile.name}"`);
+        console.log(`✅ Context "${finalName}" created via AI`);
 
         // Refresh context UI if available
         if (window.ProtocolMemoryApp?.contextUI) {
