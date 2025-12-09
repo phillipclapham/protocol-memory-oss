@@ -1785,13 +1785,13 @@
           let extension = '.txt';
           let platformSuffix = '';
           if (platform === 'claude') {
-            extension = '.md';
+            extension = '.xml';  // Claude uses XML format
             platformSuffix = '.claude';
           } else if (platform === 'gpt') {
-            extension = '.md';
+            extension = '.md';   // GPT uses Markdown format
             platformSuffix = '.gpt';
           } else if (platform === 'gemini') {
-            extension = '.txt';
+            extension = '.txt';  // Gemini uses plain text format
             platformSuffix = '.gemini';
           }
 
