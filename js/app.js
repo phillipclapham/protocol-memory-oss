@@ -2670,8 +2670,8 @@ protocolmemory.com`);
         console.log(`✅ Context "${finalName}" created via AI`);
 
         // Refresh context UI if available
-        if (window.ProtocolMemoryApp?.contextUI) {
-            window.ProtocolMemoryApp.contextUI.loadContexts();
+        if (window.contextUI) {
+            window.contextUI.loadContexts();
         }
 
         return {
