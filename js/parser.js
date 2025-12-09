@@ -264,6 +264,18 @@ class ResponseParser {
             }
         }
 
+        // Parse CONTEXT_CREATE - create context upon explicit user request (Session 26h Phase B.5)
+        // Parser extracts data; app.js handles async creation and profile linking
+        const contextCreateContent = this.extractMultilineField(content, 'CONTEXT_CREATE');
+        if (contextCreateContent && contextCreateContent.trim()) {
+            const contextData = this.parseContextCreate(contextCreateContent);
+            if (contextData) {
+                // Store in updates for app.js to handle (async Supabase call)
+                updates.contextToCreate = contextData;
+                console.log('📋 CONTEXT_CREATE detected:', contextData.name);
+            }
+        }
+
         // Parse OBSERVATIONS - append to AI's Perspective
         const observationsMatch = content.match(/OBSERVATIONS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
         if (observationsMatch && observationsMatch[1].trim() && observationsMatch[1].trim().toLowerCase() !== 'none') {
@@ -407,7 +419,8 @@ class ResponseParser {
         const knownFields = [
             'SESSION_SUMMARY', 'ENERGY_STATE', 'COMMANDS_USED', 'OBSERVATIONS',
             'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
-            'CONTEXT_STATUS', 'SEEDS_CREATE', 'SEEDS_EDIT', 'CURRENT_STATE'
+            'CONTEXT_STATUS', 'SEEDS_CREATE', 'SEEDS_EDIT', 'CURRENT_STATE',
+            'CONTEXT_CREATE'
         ].join('|');
 
         // Allow whitespace after newline (handles indented field names)
@@ -651,6 +664,62 @@ class ResponseParser {
         });
 
         return fuzzyMatch || null;
+    }
+
+    // Parse CONTEXT_CREATE YAML-like format (Session 26h Phase B.5)
+    // Format:
+    //   name: Context Name
+    //   command: command-syntax (optional)
+    //   content: |
+    //     Multi-line content...
+    parseContextCreate(rawContent) {
+        if (!rawContent || !rawContent.trim()) return null;
+
+        const lines = rawContent.split('\n');
+
+        let name = null;
+        let command = null;
+        let content = null;
+        let contentStartIndex = -1;
+
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i].trim();
+
+            if (line.toLowerCase().startsWith('name:')) {
+                name = line.substring(5).trim();
+            } else if (line.toLowerCase().startsWith('command:')) {
+                command = line.substring(8).trim();
+            } else if (line.toLowerCase().startsWith('content:')) {
+                // Content might be inline or multiline with |
+                const inlineContent = line.substring(8).trim();
+                if (inlineContent && inlineContent !== '|') {
+                    // Single-line inline content
+                    content = inlineContent;
+                } else {
+                    // Multiline content starts on next line
+                    contentStartIndex = i + 1;
+                }
+            }
+        }
+
+        // If multiline content, collect remaining lines
+        if (contentStartIndex > 0 && contentStartIndex < lines.length) {
+            const contentLines = lines.slice(contentStartIndex);
+            content = this.stripAllLeadingWhitespace(contentLines.join('\n'));
+        }
+
+        // Validation
+        if (!name) {
+            console.warn('⚠️ CONTEXT_CREATE missing required name field');
+            return null;
+        }
+
+        if (!content) {
+            console.warn('⚠️ CONTEXT_CREATE missing required content field');
+            return null;
+        }
+
+        return { name, command, content };
     }
 
     // Fuzzy parser for unstructured responses

@@ -1491,6 +1491,18 @@ protocolmemory.com`);
                 return;
             }
 
+            // Session 26h Phase B.5: Handle CONTEXT_CREATE
+            // Parser extracts context data; we handle async Supabase creation here
+            let contextCreated = null;
+            if (updates.contextToCreate) {
+                const contextResult = await this.handleContextCreate(updates.contextToCreate);
+                if (contextResult.success) {
+                    contextCreated = contextResult.name;
+                } else if (contextResult.warning) {
+                    console.warn('⚠️ Context creation skipped:', contextResult.warning);
+                }
+            }
+
             // 2. Show success toast with details (Part 9: enhanced feedback)
             // Session 26g Phase B: Use stats from parser for accurate counts
             const stats = updates.stats || {};
@@ -1503,6 +1515,9 @@ protocolmemory.com`);
             }
             if (stats.seedsEdited > 0) {
                 parts.push(`${stats.seedsEdited} edited`);
+            }
+            if (contextCreated) {
+                parts.push('+1 context');
             }
             if (stats.currentStateFields?.length > 0) {
                 parts.push('state updated');
@@ -2556,6 +2571,128 @@ protocolmemory.com`);
         if (physicalIndicator) physicalIndicator.setAttribute('data-trend', physical);
         if (mentalIndicator) mentalIndicator.setAttribute('data-trend', mental);
         if (socialIndicator) socialIndicator.setAttribute('data-trend', social);
+    }
+
+    // ============================================================================
+    // CONTEXT_CREATE Handling (Session 26h Phase B.5)
+    // Parser extracts context data; these methods handle creation + profile linking
+    // ============================================================================
+
+    // Derive kebab-case command syntax from context name
+    // "Code Review" → "code-review"
+    deriveCommand(name) {
+        return name
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9\s-]/g, '')  // Remove special chars except spaces/hyphens
+            .replace(/\s+/g, '-')           // Spaces to hyphens
+            .replace(/-+/g, '-')            // Collapse multiple hyphens
+            .replace(/^-|-$/g, '');         // Trim leading/trailing hyphens
+    }
+
+    // Check for existing contexts and auto-increment name/command if collision
+    async deduplicateContext(baseName, baseCommand) {
+        const contextManager = window.ProtocolMemoryApp?.contextManager;
+        if (!contextManager) {
+            return { finalName: baseName, finalCommand: baseCommand || this.deriveCommand(baseName) };
+        }
+
+        const result = await contextManager.getUserContexts();
+        const existingContexts = result.success ? result.data : [];
+
+        const existingNames = new Set(existingContexts.map(c => c.name.toLowerCase()));
+        const existingCommands = new Set(
+            existingContexts.filter(c => c.command_syntax).map(c => c.command_syntax.toLowerCase())
+        );
+
+        let finalName = baseName;
+        let finalCommand = baseCommand || this.deriveCommand(baseName);
+        let suffix = 1;
+
+        while (
+            existingNames.has(finalName.toLowerCase()) ||
+            existingCommands.has(finalCommand.toLowerCase())
+        ) {
+            suffix++;
+            finalName = `${baseName}-${suffix}`;
+            finalCommand = baseCommand
+                ? `${baseCommand}-${suffix}`
+                : this.deriveCommand(finalName);
+
+            if (suffix > 10) {
+                console.warn('⚠️ Context deduplication exceeded 10 attempts');
+                break;
+            }
+        }
+
+        if (suffix > 1) {
+            console.log(`📋 Context name deduplicated: "${baseName}" → "${finalName}"`);
+        }
+
+        return { finalName, finalCommand };
+    }
+
+    // Handle CONTEXT_CREATE from parser (async Supabase interaction)
+    async handleContextCreate(contextData) {
+        // Check authentication
+        if (!this.storage.session?.user?.id) {
+            console.warn('⚠️ CONTEXT_CREATE skipped - not authenticated');
+            return { success: false, warning: 'Sign in to save AI-created contexts' };
+        }
+
+        const contextManager = window.ProtocolMemoryApp?.contextManager;
+        if (!contextManager) {
+            return { success: false, warning: 'Context manager not available' };
+        }
+
+        // Get current profile for linking
+        const currentProfile = this.profileManager?.currentProfile;
+        if (!currentProfile?.id) {
+            return { success: false, warning: 'No active profile' };
+        }
+
+        // Deduplicate name/command
+        const { finalName, finalCommand } = await this.deduplicateContext(
+            contextData.name,
+            contextData.command
+        );
+
+        // Determine type: command if command field present, otherwise reference
+        const type = contextData.command ? 'command' : 'reference';
+        const commandData = type === 'command' ? { syntax: finalCommand } : {};
+
+        // Create context
+        const createResult = await contextManager.createContext(
+            finalName,
+            type,
+            contextData.content,
+            commandData
+        );
+
+        if (!createResult.success) {
+            console.warn('⚠️ Context creation failed:', createResult.error);
+            return { success: false, warning: createResult.error };
+        }
+
+        // Link to current profile with is_included: true (immediate availability)
+        await contextManager.linkContextToProfile(
+            currentProfile.id,
+            createResult.data.id,
+            true // is_included
+        );
+
+        console.log(`✅ Context "${finalName}" created and linked to profile "${currentProfile.name}"`);
+
+        // Refresh context UI if available
+        if (window.ProtocolMemoryApp?.contextUI) {
+            window.ProtocolMemoryApp.contextUI.loadContexts();
+        }
+
+        return {
+            success: true,
+            name: finalName,
+            deduplicated: finalName !== contextData.name
+        };
     }
 }
 

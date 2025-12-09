@@ -724,6 +724,26 @@ Only include fields that changed. These are point-in-time snapshots.
 
 ---
 
+### CONTEXT_CREATE (as needed)
+Create a new context upon explicit user request. Only use when user specifically asks to create a context.
+
+Format:
+CONTEXT_CREATE:
+name: Context Name
+command: command-syntax
+content: |
+  Multi-line content for the context...
+  Instructions, guidelines, etc.
+
+Fields:
+- \`name\`: Required. Display name for the context.
+- \`command\`: Optional. If provided, creates a command-type context with [!command] syntax. If omitted, creates a reference-type context.
+- \`content\`: Required. The context instructions/content.
+
+Important: Only create contexts when explicitly requested. Do not proactively suggest context creation.
+
+---
+
 ### PRINCIPLES (required)
 Integrated narrative of earned wisdom - what you've learned about working together.
 
