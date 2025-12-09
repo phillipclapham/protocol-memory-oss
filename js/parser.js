@@ -264,28 +264,6 @@ class ResponseParser {
             }
         }
 
-        // Parse BLOCKERS - creates blocked seeds
-        const blockersMatch = content.match(/BLOCKERS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
-        if (blockersMatch && blockersMatch[1].trim() && blockersMatch[1].trim().toLowerCase() !== 'none') {
-            const blockersText = blockersMatch[1].trim();
-            if (!updates.base.workspace) updates.base.workspace = {};
-            if (!updates.base.workspace.conversation_seeds) {
-                updates.base.workspace.conversation_seeds = this.getExistingSeeds();
-            }
-
-            updates.base.workspace.conversation_seeds.push({
-                id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-                text: blockersText,
-                type: 'action',
-                status: 'blocked',
-                priority: 'high',
-                energy: null,
-                created_at: new Date().toISOString(),
-                completed_at: null,
-                tags: ['wrap-blocker']
-            });
-        }
-
         // Parse OBSERVATIONS - append to AI's Perspective
         const observationsMatch = content.match(/OBSERVATIONS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
         if (observationsMatch && observationsMatch[1].trim() && observationsMatch[1].trim().toLowerCase() !== 'none') {
@@ -427,8 +405,7 @@ class ResponseParser {
     extractMultilineField(content, fieldName) {
         // Known field names that should terminate extraction
         const knownFields = [
-            'SESSION_SUMMARY', 'ENERGY_STATE', 'COMMANDS_USED',
-            'BLOCKERS', 'OBSERVATIONS',
+            'SESSION_SUMMARY', 'ENERGY_STATE', 'COMMANDS_USED', 'OBSERVATIONS',
             'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
             'CONTEXT_STATUS', 'SEEDS_CREATE', 'SEEDS_EDIT', 'CURRENT_STATE'
         ].join('|');
