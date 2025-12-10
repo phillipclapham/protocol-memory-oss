@@ -1287,7 +1287,7 @@ class ContextUI {
 
                         <h4 style="margin-bottom: 12px;">✨ With a free account you get:</h4>
                         <ul style="list-style: none; padding: 0; margin-bottom: 24px;">
-                            <li style="margin-bottom: 8px;">✅ All 19 professional templates</li>
+                            <li style="margin-bottom: 8px;">✅ All 10 starter templates</li>
                             <li style="margin-bottom: 8px;">✅ Create unlimited custom contexts</li>
                             <li style="margin-bottom: 8px;">✅ Sync across devices</li>
                             <li style="margin-bottom: 8px;">✅ Automatic backups</li>

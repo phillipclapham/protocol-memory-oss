@@ -34,7 +34,7 @@ Your AI relationship grows over time. Seeds capture what you're working on. Ener
 Multiple AI personalities for different contexts. Work-you, creative-you, personal-you - each with full data isolation.
 
 ### Contexts
-Reusable prompt modules. Reference contexts load automatically. Command contexts activate with `[!command]` syntax. 19 templates included, or create your own.
+Reusable prompt modules. Reference contexts load automatically. Command contexts activate with `[!command]` syntax. 10 templates included, or create your own.
 
 ### Seeds
 Tasks and notes your AI sees. Mark urgent items with `!`, questions with `?`. Filter by energy level. Your AI knows what matters right now.

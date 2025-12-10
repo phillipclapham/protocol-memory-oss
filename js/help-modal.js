@@ -121,7 +121,7 @@ class HelpModal {
                                 <li><strong>Reference:</strong> Always included in your prompt (project info, guidelines)</li>
                                 <li><strong>Command:</strong> Activate on-demand with <code>[!commandname]</code></li>
                             </ul>
-                            <p>19 built-in templates available, or create your own.</p>
+                            <p>10 built-in templates available, or create your own.</p>
                         </div>
                     </details>
 
