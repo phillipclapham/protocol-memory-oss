@@ -297,9 +297,7 @@ body.dark-mode .welcome-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-body.dark-mode .welcome-title {
-    color: var(--bg-secondary);
-}
+/* .welcome-title: No override needed - base uses var(--text-primary) which adapts */
 
 body.dark-mode .welcome-close {
     color: rgba(255, 255, 255, 0.5);
@@ -307,7 +305,7 @@ body.dark-mode .welcome-close {
 
 body.dark-mode .welcome-close:hover {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .welcome-intro,
@@ -324,7 +322,7 @@ body.dark-mode .welcome-steps strong,
 body.dark-mode .welcome-demo-notice strong,
 body.dark-mode .welcome-pro-tip strong,
 body.dark-mode .welcome-power-tip p {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .welcome-power-tip {
@@ -343,7 +341,7 @@ body.dark-mode .welcome-hint {
 
 body.dark-mode .welcome-steps code {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .welcome-footer {
@@ -374,7 +372,7 @@ body.dark-mode .welcome-public-profiles {
 }
 
 body.dark-mode .welcome-public-profiles p {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .welcome-cta {
@@ -383,7 +381,7 @@ body.dark-mode .welcome-cta {
 }
 
 body.dark-mode .welcome-cta strong {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 /* Mobile responsive */

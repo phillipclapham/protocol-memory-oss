@@ -193,7 +193,7 @@
 #context-editor-modal .btn-primary {
     padding: 10px 20px;
     background: var(--border-focus);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     border: none;
     border-radius: var(--radius-md);
     font-size: var(--text-base);
@@ -383,7 +383,7 @@
     align-items: center;
     padding: 2px 8px;
     background: linear-gradient(135deg, #667eea, #764ba2);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     font-size: 11px;
     font-weight: 600;
     border-radius: 4px;
@@ -394,7 +394,7 @@
 
 .unlock-template {
     background: linear-gradient(135deg, #667eea, #764ba2);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     border: none;
     padding: 6px var(--space-3);
     border-radius: 4px;
@@ -496,7 +496,7 @@
 #create-context-btn {
     padding: 10px 20px;
     background: var(--border-focus);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     border: none;
     border-radius: var(--radius-md);
     font-size: var(--text-base);
@@ -557,7 +557,7 @@
 
 .empty-state .btn-secondary:hover {
     background: var(--accent-color);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     border-color: var(--accent-color);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);

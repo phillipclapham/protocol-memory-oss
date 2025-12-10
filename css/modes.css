@@ -50,7 +50,7 @@
 #mode-operate:checked ~ .mode-container .mode-btn[for="mode-operate"],
 #mode-relate:checked ~ .mode-container .mode-btn[for="mode-relate"] {
   background: var(--border-focus);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   box-shadow:
     0 0 0 1px rgba(74, 158, 255, 0.3),
     0 4px 12px rgba(74, 158, 255, 0.15),
@@ -123,7 +123,7 @@
 #tab-current-state:checked ~ .mode-container .sub-tabs label[for="tab-current-state"],
 #tab-relationship:checked ~ .mode-container .sub-tabs label[for="tab-relationship"] {
   background: var(--border-focus);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   border-color: var(--border-focus);
   font-weight: var(--font-semibold);
   box-shadow:

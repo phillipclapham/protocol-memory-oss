@@ -170,7 +170,7 @@
 
 .save-edit-btn {
   background: var(--border-focus);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   border: var(--border-width) solid var(--border-focus);
 }
 

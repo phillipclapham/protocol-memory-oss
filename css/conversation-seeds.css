@@ -28,7 +28,7 @@
 .seeds-add-btn {
     padding: 10px 20px;
     background: var(--accent-color);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     border: none;
     border-radius: var(--radius-md);
     font-size: var(--text-base);
@@ -69,13 +69,13 @@
 .filter-pill:hover {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
 }
 
 .filter-pill.active {
     background: var(--color-accent);
     border-color: var(--color-accent);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
 }
 
 .filter-pill .count {
@@ -163,13 +163,13 @@
 .status-completed .seed-status {
     background: var(--success-color);
     border-color: var(--success-color);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
 }
 
 .status-blocked .seed-status {
     background: var(--warning-color);
     border-color: var(--warning-color);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
 }
 
 /* Seed Content */
@@ -328,7 +328,7 @@
 
 .seeds-list .empty-state .empty-cta:hover {
     background: var(--accent-color);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
     border-color: var(--accent-color);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);

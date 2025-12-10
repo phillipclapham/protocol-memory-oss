@@ -194,7 +194,7 @@ input[type="checkbox"] {
 
 .energy-btn.active {
   background: var(--border-focus);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   border-color: var(--border-focus);
   box-shadow:
     0 0 0 1px var(--accent-color-faint),
@@ -306,7 +306,7 @@ textarea:focus::placeholder {
 button {
   padding: 14px var(--space-6);
   background: var(--color-accent);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   border: var(--border-width) solid var(--color-accent);
   border-radius: var(--radius-sm);
   cursor: pointer;
@@ -585,7 +585,7 @@ button.success:hover {
 
 .task-item .remove-task {
   background: var(--color-error);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   border: none;
   width: 20px;
   height: 20px;
@@ -674,7 +674,7 @@ button.success:hover {
 
 .note-item .remove-note {
   background: var(--color-error);
-  color: var(--bg-secondary);
+  color: var(--text-on-accent);
   border: none;
   width: 20px;
   height: 20px;
@@ -923,9 +923,7 @@ body.dark-mode .site-footer p {
   color: rgba(255, 255, 255, 0.5);
 }
 
-body.dark-mode .site-footer a {
-  color: var(--bg-secondary);
-}
+/* .site-footer a: No override needed - base uses var(--text-primary) which adapts */
 
 /* Energy History Summary - Progressive Disclosure Natural Language */
 .energy-history-summary {

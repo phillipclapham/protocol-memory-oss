@@ -1,6 +1,30 @@
 /* Design System - CSS Variables Foundation */
 
 /* ============================================
+   DESIGN SYSTEM PRINCIPLES
+   ============================================
+
+   CSS variables are REACTIVE - they change when body.dark-mode is applied.
+
+   NAMING CONVENTION:
+   - --bg-*     : Background colors (light in light mode, dark in dark mode)
+   - --text-*   : Text colors (dark in light mode, light in dark mode)
+   - --color-*  : Accent/status colors (may adjust for visibility)
+   - --border-* : Border colors (adapt to theme)
+
+   IMPORTANT: Never use --bg-* for text color in dark mode overrides!
+   The variable that's white (#fff) in light mode becomes dark (#1a1d29) in dark mode.
+
+   FOR TEXT ON ACCENT BACKGROUNDS (buttons, badges):
+   Use `color: white` or `var(--text-on-accent)` - always white regardless of theme.
+
+   FOR DARK MODE TEXT:
+   Use `var(--text-primary)` - it automatically becomes light in dark mode.
+   Or use explicit `rgba(255, 255, 255, x)` for specific opacity.
+
+   ============================================ */
+
+/* ============================================
    ROOT VARIABLES (Light Mode Default)
    ============================================ */
 
@@ -42,6 +66,9 @@
   --text-secondary: #555;
   --text-tertiary: #9ca3af;
   --text-muted: #6b7280;
+
+  /* Semantic text colors - theme-independent */
+  --text-on-accent: white;  /* Always white - for text on accent-colored backgrounds */
 
   /* Border colors */
   --border-color: #d1d5db;
@@ -247,6 +274,9 @@ body.dark-mode {
   --text-secondary: #d1d5db;
   --text-tertiary: #9ca3af;
   --text-muted: #6b7280;
+
+  /* Semantic text colors - theme-independent (same in both modes) */
+  --text-on-accent: white;  /* Always white - for text on accent-colored backgrounds */
 
   /* Border colors */
   --border-color: #374151;

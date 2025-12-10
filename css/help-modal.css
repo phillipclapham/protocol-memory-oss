@@ -353,7 +353,7 @@
     border: none;
     font-family: "Plus Jakarta Sans", sans-serif;
     background: var(--color-accent);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
 }
 
 .help-close-btn:hover {
@@ -397,9 +397,7 @@ body.dark-mode .help-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-body.dark-mode .help-title {
-    color: var(--bg-secondary);
-}
+/* .help-title: No override needed - base uses var(--text-primary) which adapts */
 
 body.dark-mode .help-close {
     color: rgba(255, 255, 255, 0.5);
@@ -407,14 +405,10 @@ body.dark-mode .help-close {
 
 body.dark-mode .help-close:hover {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
-body.dark-mode .help-section h3,
-body.dark-mode .help-mode h4,
-body.dark-mode .help-feature h4 {
-    color: var(--bg-secondary);
-}
+/* Section headings: No override needed - base uses var(--text-primary) which adapts */
 
 body.dark-mode .help-section p,
 body.dark-mode .help-steps li,
@@ -429,13 +423,13 @@ body.dark-mode .help-steps strong,
 body.dark-mode .help-mode strong,
 body.dark-mode .help-feature strong,
 body.dark-mode .help-tips strong {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .help-steps code,
 body.dark-mode .help-section code {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .help-footer-note {
@@ -447,7 +441,7 @@ body.dark-mode .help-footer-note p {
 }
 
 body.dark-mode .help-footer-note strong {
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .help-footer {
@@ -466,14 +460,7 @@ body.dark-mode .help-support-email {
     color: rgba(255, 255, 255, 0.7);
 }
 
-body.dark-mode .help-close-btn {
-    background: var(--bg-secondary);
-    color: var(--text-primary);
-}
-
-body.dark-mode .help-close-btn:hover {
-    background: var(--border-light);
-}
+/* .help-close-btn: No override needed - stays teal with white text via base styles */
 
 /* Mobile responsive */
 @media (max-width: 640px) {

@@ -117,7 +117,7 @@
 
 .confirmation-confirm-btn {
     background: var(--color-accent);
-    color: var(--bg-secondary);
+    color: var(--text-on-accent);
 }
 
 .confirmation-confirm-btn:hover {
@@ -135,9 +135,7 @@ body.dark-mode .confirmation-header {
     border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 
-body.dark-mode .confirmation-title {
-    color: var(--bg-secondary);
-}
+/* .confirmation-title: No override needed - base uses var(--text-primary) which adapts */
 
 body.dark-mode .confirmation-close {
     color: rgba(255, 255, 255, 0.5);
@@ -145,7 +143,7 @@ body.dark-mode .confirmation-close {
 
 body.dark-mode .confirmation-close:hover {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--bg-secondary);
+    color: var(--text-primary);
 }
 
 body.dark-mode .confirmation-message {
@@ -165,14 +163,7 @@ body.dark-mode .confirmation-cancel-btn:hover {
     background: rgba(255, 255, 255, 0.15);
 }
 
-body.dark-mode .confirmation-confirm-btn {
-    background: var(--bg-secondary);
-    color: var(--text-primary);
-}
-
-body.dark-mode .confirmation-confirm-btn:hover {
-    background: var(--border-light);
-}
+/* .confirmation-confirm-btn: No override needed - stays teal with white text via base styles */
 
 /* Mobile responsive */
 @media (max-width: 640px) {
