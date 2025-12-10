@@ -194,7 +194,7 @@ serve(async (req) => {
     // Return only visible public fields, seeds, and contexts
     const response = {
       username: profile.profile_name, // Use profile name, not username (PII)
-      avatar_url: avatarUrl,          // Gravatar URL (privacy-preserving hash)
+      avatar_url: showAbout ? avatarUrl : '',  // Only show avatar when About is visible
       fields: filteredFields,
       custom_bio: profile.custom_bio || '',
       last_updated: profile.last_updated,

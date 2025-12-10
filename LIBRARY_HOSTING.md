@@ -1,7 +1,7 @@
 # Protocol Memory Library Hosting & Distribution
 
-**Status**: v1.0.0 Released ✅
-**Date**: October 17, 2025
+**Status**: v1.1.0 Released ✅
+**Date**: December 9, 2025
 **Distribution**: jsdelivr CDN via GitHub Releases
 **Public Repo**: [protocol-memory-integration](https://github.com/phillipclapham/protocol-memory-integration)
 
@@ -27,8 +27,8 @@ The protocol-integration.js library is distributed via **jsdelivr CDN** using Gi
 **Specific version** (production - no auto-updates):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-integration.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/protocol-memory.css">
+<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/protocol-integration.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/protocol-memory.css">
 ```
 
 ### Self-Hosted
@@ -117,8 +117,8 @@ gh release create v1.0.1 \
 
 ### Usage
 \`\`\`html
-<script src=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.1/protocol-integration.js\"></script>
-<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.1/protocol-memory.css\">
+<script src=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/protocol-integration.js\"></script>
+<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/protocol-memory.css\">
 
 <script>
   const integration = new ProtocolIntegration('your-username');
@@ -135,7 +135,7 @@ gh release create v1.0.1 \
 **5. Verify CDN availability** (wait ~5 minutes for jsdelivr to index):
 
 ```bash
-curl -I https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.1/protocol-integration.js
+curl -I https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/protocol-integration.js
 # Should return 200 OK
 ```
 
@@ -152,7 +152,7 @@ jsdelivr caches files for 7 days. For immediate updates:
 curl https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@latest/protocol-integration.js
 
 # Purge all files for a version
-curl https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.0.0/*
+curl https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/*
 ```
 
 ### URL Patterns
@@ -164,7 +164,7 @@ https://cdn.jsdelivr.net/gh/{user}/{repo}@{version}/{file}
 **Examples**:
 
 - `@latest` - Latest release
-- `@1.0.0` - Specific version
+- `@1.1.0` - Specific version
 - `@1.0` - Latest patch in 1.0.x
 - `@1` - Latest minor in 1.x.x
 
@@ -198,13 +198,19 @@ Bug fixes (backward compatible):
 - Performance improvements
 - Documentation updates
 
-### Current Version: 1.0.0
+### Current Version: 1.1.0
+
+**Version history**:
+
+- **1.1.0**: Section visibility control (hide empty sections)
+- **1.0.1**: Bug fixes
+- **1.0.0**: Initial release
 
 **Next versions**:
 
-- **1.0.1**: Bug fixes only
-- **1.1.0**: New features (e.g., dark mode toggle)
-- **2.0.0**: Breaking changes (e.g., renamed classes)
+- **1.1.x**: Patch fixes
+- **1.2.0**: New features
+- **2.0.0**: Breaking changes
 
 ---
 
@@ -324,6 +330,6 @@ The library is distributed from a separate public repo ([protocol-memory-integra
 
 ---
 
-**Last Updated**: October 17, 2025
-**Current Version**: 1.0.0
-**Status**: Ready for initial release
+**Last Updated**: December 9, 2025
+**Current Version**: 1.1.0
+**Status**: Production (v1.1.0 - Section visibility control)
