@@ -86,6 +86,82 @@
     flex: 1;
 }
 
+/* Hook and subhook - the emotional opening */
+.welcome-hook {
+    font-size: var(--text-xl);
+    font-weight: var(--font-bold);
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+    line-height: var(--line-tight);
+}
+
+.welcome-subhook {
+    font-size: var(--text-md);
+    color: var(--color-accent);
+    margin: 0 0 1.5rem 0;
+    font-weight: var(--font-medium);
+}
+
+/* The magic explanation box */
+.welcome-magic {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(99, 102, 241, 0.04) 100%);
+    border: var(--border-width) solid rgba(99, 102, 241, 0.2);
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.welcome-magic-text {
+    font-size: 15px;
+    line-height: var(--line-relaxed);
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.welcome-magic-text em {
+    color: var(--color-accent);
+    font-style: normal;
+    font-weight: var(--font-semibold);
+}
+
+/* Workflow section */
+.welcome-workflow {
+    margin-bottom: 1.5rem;
+}
+
+.welcome-workflow-title {
+    font-size: var(--text-base);
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+    margin: 0 0 1rem 0;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.welcome-step-detail {
+    display: block;
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    margin-top: 0.25rem;
+}
+
+/* Customize hint */
+.welcome-customize-hint {
+    padding-top: 1rem;
+    border-top: var(--border-width) solid var(--border-light);
+}
+
+.welcome-customize-hint p {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    margin: 0;
+}
+
+.welcome-customize-hint strong {
+    color: var(--text-primary);
+}
+
+/* Legacy styles kept for compatibility */
 .welcome-intro {
     font-size: var(--text-md);
     line-height: var(--line-relaxed);
@@ -280,12 +356,12 @@
 }
 
 .welcome-primary-btn {
-    background: var(--text-primary);
-    color: var(--bg-secondary);
+    background: var(--color-accent);
+    color: var(--text-on-accent);
 }
 
 .welcome-primary-btn:hover {
-    background: #374151;
+    background: var(--color-accent-hover);
 }
 
 /* Dark mode */
@@ -313,8 +389,26 @@ body.dark-mode .welcome-section-title,
 body.dark-mode .welcome-steps li,
 body.dark-mode .welcome-demo-notice,
 body.dark-mode .welcome-pro-tip,
-body.dark-mode .welcome-examples li {
+body.dark-mode .welcome-examples li,
+body.dark-mode .welcome-magic-text {
     color: rgba(255, 255, 255, 0.8);
+}
+
+body.dark-mode .welcome-magic {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(99, 102, 241, 0.08) 100%);
+    border-color: rgba(99, 102, 241, 0.3);
+}
+
+body.dark-mode .welcome-customize-hint {
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .welcome-customize-hint p {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+body.dark-mode .welcome-step-detail {
+    color: rgba(255, 255, 255, 0.5);
 }
 
 body.dark-mode .welcome-section-title strong,
@@ -358,12 +452,12 @@ body.dark-mode .welcome-secondary-btn:hover {
 }
 
 body.dark-mode .welcome-primary-btn {
-    background: var(--bg-secondary);
-    color: var(--text-primary);
+    background: var(--color-accent);
+    color: var(--text-on-accent);
 }
 
 body.dark-mode .welcome-primary-btn:hover {
-    background: var(--border-light);
+    background: var(--color-accent-hover);
 }
 
 body.dark-mode .welcome-public-profiles {

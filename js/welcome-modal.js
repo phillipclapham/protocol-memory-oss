@@ -23,42 +23,38 @@ class WelcomeModal {
         this.modal.className = 'welcome-modal';
         this.modal.innerHTML = `
             <div class="welcome-header">
-                <h2 class="welcome-title">Welcome to [!Protocol_Memory]</h2>
+                <h2 class="welcome-title">[!Protocol_Memory]</h2>
                 <button class="welcome-close" aria-label="Close">&times;</button>
             </div>
             <div class="welcome-body">
-                <p class="welcome-intro">Your AI context is ready. Here's how to use it:</p>
+                <p class="welcome-hook">Stop re-explaining yourself to AI.</p>
+                <p class="welcome-subhook">One context. Any AI. Real continuity.</p>
 
-                <ol class="welcome-steps">
-                    <li>
-                        <strong>Copy Your Context</strong><br>
-                        Hit <strong>"Copy Context"</strong> to grab your prompt. It auto-generates from your profile.
-                    </li>
-                    <li>
-                        <strong>Paste Into Any AI</strong><br>
-                        Claude, ChatGPT, Gemini—your choice. They all understand you now.
-                    </li>
-                    <li>
-                        <strong>Have Your Conversation</strong><br>
-                        Work, create, explore. The AI knows who you are from the first message.
-                    </li>
-                    <li>
-                        <strong>Close the Loop</strong><br>
-                        Tell your AI <code>[!wrap]</code>. Click <strong>"Update Context"</strong> here. Your profile grows.
-                    </li>
-                </ol>
-
-                <div class="welcome-power-tip">
-                    <p><strong>💡 Composability:</strong> Mix and match for exactly what you need</p>
-                    <ul class="welcome-examples">
-                        <li><strong>Seeds</strong> = Tasks and notes your AI sees</li>
-                        <li><strong>Contexts</strong> = Reusable instructions you can activate with <code>[!commands]</code></li>
-                        <li><strong>Thinking Styles</strong> = How your AI approaches problems</li>
-                    </ul>
-                    <p class="welcome-hint">→ Click <strong>"Customize"</strong> to configure everything</p>
+                <div class="welcome-magic">
+                    <p class="welcome-magic-text">Here's the magic: your AI conversations actually <em>update</em> your profile. Work on a project? It's tracked. Discover a principle? It's saved. Switch to any AI tomorrow and pick up exactly where you left off.</p>
                 </div>
 
-                <p class="welcome-pro-tip"><strong>Pro tip:</strong> Start with one profile. Add more when you realize work-you and creative-you need different AI relationships.</p>
+                <div class="welcome-workflow">
+                    <h3 class="welcome-workflow-title">The 30-Second Workflow</h3>
+                    <ol class="welcome-steps">
+                        <li>
+                            <strong>Copy & Paste</strong>
+                            <span class="welcome-step-detail">Hit "Copy Context" → paste into any AI. Done.</span>
+                        </li>
+                        <li>
+                            <strong>Have Your Conversation</strong>
+                            <span class="welcome-step-detail">Work, create, explore. AI knows your context from word one.</span>
+                        </li>
+                        <li>
+                            <strong>Close the Loop</strong>
+                            <span class="welcome-step-detail">Tell AI <code>[!wrap]</code> → click "Update Context" → profile grows.</span>
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="welcome-customize-hint">
+                    <p>Click <strong>Customize</strong> below to set up your identity, active projects, and thinking preferences.</p>
+                </div>
             </div>
             <div class="welcome-footer">
                 <button class="welcome-primary-btn">Let's Go</button>

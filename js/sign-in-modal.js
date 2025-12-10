@@ -34,7 +34,7 @@ class SignInModal {
                 <h3 class="sign-in-title">✨ Your AI Context Layer</h3>
             </div>
             <div class="sign-in-body">
-                <p class="sign-in-hook">Unlike ChatGPT's memory, this is <strong>your</strong> context—portable across any AI, controlled entirely by you.</p>
+                <p class="sign-in-hook">One context that works across <strong>every</strong> AI—Claude, ChatGPT, Gemini, anything. Portable, persistent, yours.</p>
 
                 <!-- ACTION FIRST: Form at top for mobile conversion -->
                 <div class="sign-in-form">
