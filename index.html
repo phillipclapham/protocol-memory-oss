@@ -1562,6 +1562,15 @@
             if (window.updatePulseIndicator) {
               updatePulseIndicator();
             }
+
+            // Emergency Bugfix (Dec 11, 2025): Auto-regenerate prompt when Customize drawer closes
+            // User expectation: After making changes in Customize, prompt should reflect those changes
+            // Without this, prompt shows stale content until user manually clicks Regenerate
+            // No visual flash here (unlike parse) - user just made the changes, they know what changed
+            if (hasUserData) {
+              console.log('🔄 Auto-regenerating prompt after Customize drawer closed...');
+              document.getElementById('generate-prompt')?.click();
+            }
           }
         }
 
