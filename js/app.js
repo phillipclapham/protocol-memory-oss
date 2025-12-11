@@ -1607,6 +1607,24 @@ protocolmemory.com`);
             if (window.updatePulseIndicator) {
                 window.updatePulseIndicator();
             }
+
+            // Emergency Bugfix (Dec 11, 2025): Auto-regenerate prompt after successful parse
+            // User expectation: After parsing [!wrap], the generated prompt should reflect new data
+            // Without this, users had to manually click Regenerate to see updated prompt
+            // Visual feedback: Hero state transitions generating → ready, subtitle updates
+            console.log('🔄 Auto-regenerating prompt after successful parse...');
+            this.generatePrompt();
+
+            // Additional visual feedback: Brief highlight on prompt textarea
+            const promptTextarea = document.getElementById('generated-prompt');
+            if (promptTextarea) {
+                promptTextarea.classList.add('just-updated');
+                setTimeout(() => {
+                    promptTextarea.classList.remove('just-updated');
+                }, 1500);
+            }
+
+            console.log('✅ Prompt regenerated with updated data');
         } catch (error) {
             console.error('🤔 AI response speaks in tongues:', error);
             this.showToast('❌ Parse failed: ' + error.message, 5000);

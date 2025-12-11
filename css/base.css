@@ -441,6 +441,23 @@ button.success:hover {
   box-shadow: var(--shadow-focus);
 }
 
+/* Emergency Bugfix (Dec 11, 2025): Visual feedback for auto-regenerate after parse */
+/* Brief highlight animation to indicate the prompt was just updated */
+#generated-prompt.just-updated {
+  animation: prompt-updated-flash 1.5s ease-out;
+}
+
+@keyframes prompt-updated-flash {
+  0% {
+    border-color: var(--color-success);
+    box-shadow: 0 0 0 3px rgba(var(--color-success-rgb, 46, 160, 67), 0.2);
+  }
+  100% {
+    border-color: var(--border-color);
+    box-shadow: none;
+  }
+}
+
 #status {
   /* Smart toast system - hidden by default */
   position: fixed;

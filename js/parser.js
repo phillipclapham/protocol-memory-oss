@@ -381,14 +381,20 @@ class ResponseParser {
         return text.split('\n').map(l => l.trimStart()).join('\n').trim();
     }
 
-    // Level 2: Strip indent + collapse single line breaks
+    // Level 2: Strip ALL leading whitespace + collapse single line breaks
     // Use for: PRINCIPLES/learned_principles (prose that got line-wrapped by AI)
     // Preserves paragraph breaks (double newlines) while removing artificial wrapping
+    // Emergency Bugfix (Dec 11, 2025): Changed from stripLeadingIndent to stripAllLeadingWhitespace
+    // Root cause: extractMultilineField().trim() removes first line's leading space, but paragraphs
+    // after \n\n keep their YAML indent. stripLeadingIndent calculates minIndent=0 (from trimmed
+    // first line), so nothing gets stripped. Result: second+ paragraphs have leading space.
+    // Fix: Strip ALL leading whitespace from EACH line, then collapse single newlines.
     normalizePrinciples(text) {
         if (!text) return text;
 
-        // First strip consistent leading indent
-        text = this.stripLeadingIndent(text);
+        // Strip leading whitespace from EACH line (not just consistent indent)
+        // This handles the case where first line was trimmed but subsequent paragraphs weren't
+        text = this.stripAllLeadingWhitespace(text);
 
         // Collapse single newlines to spaces (preserve \n\n paragraph breaks)
         // Regex: match \n that is NOT preceded by \n AND NOT followed by \n
