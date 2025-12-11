@@ -1197,6 +1197,22 @@ protocolmemory.com`);
                         }
                     }
 
+                    // Update drawer title to match new tab (mobile drill-down pattern)
+                    const tabNames = {
+                        'tab-identity': 'Identity',
+                        'tab-thinking-style': 'Thinking Style',
+                        'tab-settings': 'Settings',
+                        'tab-seeds': 'Seeds',
+                        'tab-commands': 'Commands',
+                        'tab-contexts': 'Contexts',
+                        'tab-current-state': 'Current State',
+                        'tab-relationship': 'Relationship'
+                    };
+                    const drawerTitle = document.getElementById('drawer-title');
+                    if (drawerTitle && tabNames[nextTabId]) {
+                        drawerTitle.textContent = tabNames[nextTabId];
+                    }
+
                     console.log(`📱 Swipe navigation: ${currentTabId} → ${nextTabId}`);
                 }
             }

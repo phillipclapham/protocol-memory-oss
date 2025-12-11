@@ -811,6 +811,13 @@ button.success:hover {
   border-top: 1px solid var(--border-color);
 }
 
+/* Emergency Bugfix (Dec 11, 2025): Remove blank space before first section */
+.commands-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 .commands-section h4 {
   margin-bottom: var(--space-4);
   font-size: 0.9rem;

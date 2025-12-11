@@ -15,6 +15,8 @@
   max-width: 1100px;
   margin: var(--space-6) auto;
   padding: 0 var(--space-4);
+  /* Emergency Bugfix (Dec 11, 2025): Prevent any child causing horizontal scroll */
+  overflow: hidden;
 }
 
 /* Integrated flow: hero flows into accordions instead of floating card */
@@ -70,6 +72,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  /* Emergency Bugfix (Dec 11, 2025): Prevent horizontal overflow on mobile */
+  max-width: 100%;
+  overflow: hidden;
 }
 
 /* Pulse indicator: relationship data summary (Part 9)
@@ -92,6 +97,12 @@
   background: var(--bg-tertiary);
   padding: var(--space-1) var(--space-3);
   border-radius: var(--radius-full);
+  /* Emergency Bugfix (Dec 11, 2025): Prevent horizontal overflow on mobile */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0; /* Allow shrinking below content size */
 }
 
 /* Hide token-info when empty to prevent layout space */
