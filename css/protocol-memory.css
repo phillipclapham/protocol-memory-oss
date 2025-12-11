@@ -1669,6 +1669,7 @@ body {
   color: var(--color-text-secondary);
   line-height: 1.6;
   margin-bottom: var(--space-4);
+  white-space: pre-wrap; /* Preserve line breaks in context content */
 }
 
 .pm-expertise-tags {
