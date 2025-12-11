@@ -784,14 +784,7 @@
 
         <div id="contexts-content" class="tab-content">
           <div class="contexts-container">
-            <!-- Emergency Bugfix (Dec 11, 2025): Removed h3 title for consistency with other tabs -->
-            <div class="contexts-header">
-              <div class="context-actions">
-                <button id="browse-templates-btn" class="btn-secondary">Browse Templates</button>
-                <button id="create-context-btn" class="btn-primary">+ New Context</button>
-              </div>
-            </div>
-
+            <!-- Search/filter first: Primary action is finding existing contexts (Dec 11, 2025) -->
             <div class="contexts-filters">
               <input type="text" id="context-search" placeholder="Search contexts...">
               <select id="context-type-filter">
@@ -799,6 +792,14 @@
                 <option value="reference">Reference</option>
                 <option value="command">Command</option>
               </select>
+            </div>
+
+            <!-- Action buttons below search: Secondary action is creating new -->
+            <div class="contexts-header">
+              <div class="context-actions">
+                <button id="browse-templates-btn" class="btn-secondary">Browse Templates</button>
+                <button id="create-context-btn" class="btn-primary">+ New Context</button>
+              </div>
             </div>
 
             <div id="contexts-list" class="contexts-list">
