@@ -71,6 +71,7 @@
 .session-hero__meta {
   display: flex;
   align-items: center;
+  justify-content: space-between; /* Pulse left, tokens right */
   gap: var(--space-3);
   /* Emergency Bugfix (Dec 11, 2025): Prevent horizontal overflow on mobile */
   max-width: 100%;
@@ -83,6 +84,7 @@
   font-size: var(--text-sm);
   color: var(--text-secondary);
   white-space: nowrap;
+  flex-shrink: 0; /* Don't shrink - anchor on left */
 }
 
 /* Hide pulse indicator when empty */
