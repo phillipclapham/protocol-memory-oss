@@ -57,7 +57,7 @@ Share your AI personality at `protocolmemory.com/u/yourname`. Control what's vis
 Power your website with live Protocol Memory data:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.1.0/protocol-integration.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/protocol-integration.js"></script>
 <script>new ProtocolIntegration('your-username').init();</script>
 ```
 
