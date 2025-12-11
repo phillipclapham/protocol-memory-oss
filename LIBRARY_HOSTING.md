@@ -1,6 +1,6 @@
 # Protocol Memory Library Hosting & Distribution
 
-**Status**: v1.2.0 Released ✅
+**Status**: v1.2.1 Released ✅
 **Date**: December 10, 2025
 **Distribution**: jsdelivr CDN via GitHub Releases
 **Public Repo**: [protocol-memory-integration](https://github.com/phillipclapham/protocol-memory-integration)
@@ -27,8 +27,8 @@ The protocol-integration.js library is distributed via **jsdelivr CDN** using Gi
 **Specific version** (production - no auto-updates):
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/protocol-integration.js"></script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/protocol-memory.css">
+<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/protocol-integration.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/protocol-memory.css">
 ```
 
 ### Self-Hosted
@@ -117,8 +117,8 @@ gh release create v1.0.1 \
 
 ### Usage
 \`\`\`html
-<script src=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/protocol-integration.js\"></script>
-<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/protocol-memory.css\">
+<script src=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/protocol-integration.js\"></script>
+<link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/protocol-memory.css\">
 
 <script>
   const integration = new ProtocolIntegration('your-username');
@@ -135,7 +135,7 @@ gh release create v1.0.1 \
 **5. Verify CDN availability** (wait ~5 minutes for jsdelivr to index):
 
 ```bash
-curl -I https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/protocol-integration.js
+curl -I https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/protocol-integration.js
 # Should return 200 OK
 ```
 
@@ -152,7 +152,7 @@ jsdelivr caches files for 7 days. For immediate updates:
 curl https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@latest/protocol-integration.js
 
 # Purge all files for a version
-curl https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.0/*
+curl https://purge.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/*
 ```
 
 ### URL Patterns
@@ -164,7 +164,7 @@ https://cdn.jsdelivr.net/gh/{user}/{repo}@{version}/{file}
 **Examples**:
 
 - `@latest` - Latest release
-- `@1.2.0` - Specific version
+- `@1.2.1` - Specific version
 - `@1.0` - Latest patch in 1.0.x
 - `@1` - Latest minor in 1.x.x
 
@@ -209,7 +209,7 @@ Bug fixes (backward compatible):
 **Next versions**:
 
 - **1.1.x**: Patch fixes
-- **1.2.0**: New features
+- **1.2.1**: New features
 - **2.0.0**: Breaking changes
 
 ---
@@ -331,5 +331,5 @@ The library is distributed from a separate public repo ([protocol-memory-integra
 ---
 
 **Last Updated**: December 10, 2025
-**Current Version**: 1.2.0
-**Status**: Production (v1.2.0 - Line break preservation in context preview)
+**Current Version**: 1.2.1
+**Status**: Production (v1.2.1 - Line break preservation in context preview)
