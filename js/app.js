@@ -1256,7 +1256,7 @@ protocolmemory.com`);
 
             if (tokenInfo && this.promptEngine.lastGeneratedInfo) {
                 const info = this.promptEngine.lastGeneratedInfo;
-                tokenInfo.innerHTML = `<strong>Initial Prompt</strong> • ${info.tokenCount.toLocaleString()} tokens`;
+                tokenInfo.textContent = `${info.tokenCount.toLocaleString()} tokens`;
                 tokenInfo.className = 'token-info initial';
             }
 
