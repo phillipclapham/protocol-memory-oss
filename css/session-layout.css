@@ -477,6 +477,11 @@
     align-items: flex-start;
   }
 
+  /* Override flex-start alignment so meta spans full width */
+  .session-hero__meta {
+    align-self: stretch;
+  }
+
   .session-hero__title {
     font-size: var(--text-xl);
   }
