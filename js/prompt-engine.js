@@ -726,6 +726,7 @@ Only include fields that changed. These are point-in-time snapshots.
 
 ### CONTEXT_CREATE (as needed)
 Create a new context upon explicit user request. Only use when user specifically asks to create a context.
+**Multiple CONTEXT_CREATE blocks can be included in a single [!wrap].**
 
 Format:
 CONTEXT_CREATE:

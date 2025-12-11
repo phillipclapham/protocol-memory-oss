@@ -1548,15 +1548,21 @@ protocolmemory.com`);
             }
 
             // Session 26h Phase B.5: Handle CONTEXT_CREATE
-            // Parser extracts context data; we handle async Supabase creation here
-            let contextCreated = null;
-            if (updates.contextToCreate) {
-                const contextResult = await this.handleContextCreate(updates.contextToCreate);
-                if (contextResult.success) {
-                    contextCreated = contextResult.name;
-                } else if (contextResult.warning) {
-                    console.warn('⚠️ Context creation skipped:', contextResult.warning);
+            // Emergency Fix (Dec 10, 2025): Now supports MULTIPLE CONTEXT_CREATE blocks
+            // Parser extracts context data array; we handle async Supabase creation here
+            let contextsCreated = 0;
+            let contextsFailed = 0;
+            if (updates.contextsToCreate && updates.contextsToCreate.length > 0) {
+                for (const contextData of updates.contextsToCreate) {
+                    const contextResult = await this.handleContextCreate(contextData);
+                    if (contextResult.success) {
+                        contextsCreated++;
+                    } else if (contextResult.warning) {
+                        console.warn('⚠️ Context creation skipped:', contextResult.warning);
+                        contextsFailed++;
+                    }
                 }
+                console.log(`📋 Contexts created: ${contextsCreated}, failed: ${contextsFailed}`);
             }
 
             // 2. Show success toast with details (Part 9: enhanced feedback)
@@ -1572,8 +1578,11 @@ protocolmemory.com`);
             if (stats.seedsEdited > 0) {
                 parts.push(`${stats.seedsEdited} edited`);
             }
-            if (contextCreated) {
-                parts.push('+1 context');
+            if (contextsCreated > 0) {
+                parts.push(`+${contextsCreated} context${contextsCreated !== 1 ? 's' : ''}`);
+            }
+            if (contextsFailed > 0) {
+                parts.push(`${contextsFailed} context${contextsFailed !== 1 ? 's' : ''} failed`);
             }
             if (stats.currentStateFields?.length > 0) {
                 parts.push('state updated');

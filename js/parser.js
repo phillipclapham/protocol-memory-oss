@@ -110,15 +110,14 @@ class ResponseParser {
         }
 
         // Parse SEEDS_CREATE - creates individual seeds with metadata (Session 22K.2 Phase 4B.3b)
+        // Emergency Fix (Dec 10, 2025): Use bullet-aware line joining to handle terminal-wrapped text
         const seedsMatch = this.extractMultilineField(content, 'SEEDS_CREATE');
         if (seedsMatch && seedsMatch.trim() && seedsMatch.trim().toLowerCase() !== 'none') {
-            const rawLines = seedsMatch.split('\n');
-            // FIX (Session 22K.2 Phase 4B.3f): Accept ANY non-empty line as a seed
-            // Claude often outputs seeds without bullets - be maximally lenient
-            // Remove bullet prefixes if present, but don't require them
-            const lines = rawLines
-                .map(line => line.trim())
-                .filter(line => line.length > 0);  // Any non-empty line
+            // NEW: Use bullet-aware joining to handle terminal line wrapping
+            // - Lines starting with bullet (- • 1.) are new seeds
+            // - Lines without bullet are continuations of previous seed
+            // - If no bullets at all, fall back to line-per-seed (backwards compatible)
+            const lines = this.joinBulletedLines(seedsMatch);
 
             if (lines.length > 0) {
                 if (!updates.base.workspace) updates.base.workspace = {};
@@ -248,16 +247,20 @@ class ResponseParser {
             }
         }
 
-        // Parse CONTEXT_CREATE - create context upon explicit user request (Session 26h Phase B.5)
+        // Parse CONTEXT_CREATE - create contexts upon explicit user request (Session 26h Phase B.5)
+        // Emergency Fix (Dec 10, 2025): Support MULTIPLE CONTEXT_CREATE blocks in one [!wrap]
         // Parser extracts data; app.js handles async creation and profile linking
-        const contextCreateContent = this.extractMultilineField(content, 'CONTEXT_CREATE');
-        if (contextCreateContent && contextCreateContent.trim()) {
-            const contextData = this.parseContextCreate(contextCreateContent);
-            if (contextData) {
-                // Store in updates for app.js to handle (async Supabase call)
-                updates.contextToCreate = contextData;
-                console.log('📋 CONTEXT_CREATE detected:', contextData.name);
+        const contextCreateContents = this.extractAllContextCreates(content);
+        if (contextCreateContents.length > 0) {
+            updates.contextsToCreate = [];
+            for (const contextContent of contextCreateContents) {
+                const contextData = this.parseContextCreate(contextContent);
+                if (contextData) {
+                    updates.contextsToCreate.push(contextData);
+                    console.log('📋 CONTEXT_CREATE detected:', contextData.name);
+                }
             }
+            console.log(`📋 Total CONTEXT_CREATE blocks found: ${updates.contextsToCreate.length}`);
         }
 
         // Parse OBSERVATIONS - append to AI's Perspective
@@ -397,6 +400,61 @@ class ResponseParser {
         return text.trim();
     }
 
+    // ============================================================================
+    // Bullet-Aware Line Joining (Emergency Bug Fix - Dec 10, 2025)
+    // Purpose: Handle terminal-wrapped lines that break mid-sentence
+    // ============================================================================
+
+    // Join lines that appear to be continuations of bulleted items
+    // - Lines starting with bullet (- or • or 1.) start new items
+    // - Lines without bullet are continuations of previous item
+    // - If no bullets at all, fall back to line-per-item (backwards compatible)
+    joinBulletedLines(text) {
+        if (!text) return [];
+
+        const rawLines = text.split('\n');
+        const lines = rawLines.map(line => line.trim()).filter(line => line.length > 0);
+
+        if (lines.length === 0) return [];
+
+        // Check if ANY line starts with a bullet
+        const bulletPattern = /^[-•]\s|^\d+\.\s/;
+        const hasBullets = lines.some(line => bulletPattern.test(line));
+
+        if (!hasBullets) {
+            // No bullets: each line is a separate item (backwards compatible)
+            return lines;
+        }
+
+        // Bullet mode: join non-bulleted lines to previous bullet
+        const results = [];
+        let currentItem = null;
+
+        for (const line of lines) {
+            if (bulletPattern.test(line)) {
+                // New bulleted item - finalize previous if exists
+                if (currentItem !== null) {
+                    results.push(currentItem);
+                }
+                // Start new item (keep the bullet, will be stripped later)
+                currentItem = line;
+            } else if (currentItem !== null) {
+                // Continuation of current item - join with space
+                currentItem += ' ' + line;
+            } else {
+                // Line before any bullet - treat as own item
+                results.push(line);
+            }
+        }
+
+        // Don't forget the last item
+        if (currentItem !== null) {
+            results.push(currentItem);
+        }
+
+        return results;
+    }
+
     // Helper: Extract multiline field (for recent_work_compressed, ai_observations_updated)
     extractMultilineField(content, fieldName) {
         // Known field names that should terminate extraction
@@ -445,6 +503,38 @@ class ResponseParser {
         // - Truncate if needed
         // Therefore: one method, not two
         return this.extractMultilineField(content, fieldName);
+    }
+
+    // Extract ALL occurrences of CONTEXT_CREATE (Emergency Bug Fix - Dec 10, 2025)
+    // Original bug: Only first CONTEXT_CREATE was parsed when multiple exist in one [!wrap]
+    // Solution: Use global regex to find ALL CONTEXT_CREATE blocks
+    extractAllContextCreates(content) {
+        const results = [];
+
+        // Known field names that terminate a CONTEXT_CREATE block
+        const knownFields = [
+            'SESSION_SUMMARY', 'ENERGY_STATE', 'COMMANDS_USED', 'OBSERVATIONS',
+            'recent_work_compressed', 'ai_observations_updated', 'PRINCIPLES',
+            'CONTEXT_STATUS', 'SEEDS_CREATE', 'SEEDS_EDIT', 'CURRENT_STATE',
+            'CONTEXT_CREATE'
+        ].join('|');
+
+        // Global regex to find ALL CONTEXT_CREATE blocks
+        // Each block ends at next known field, [/wrap], or end of string
+        const regex = new RegExp(
+            `CONTEXT_CREATE:\\s*\\|?[ \\t]*([\\s\\S]*?)(?=\\n[ \\t]*(?:${knownFields}):|\\[\\/wrap\\]|$)`,
+            'gi'
+        );
+
+        let match;
+        while ((match = regex.exec(content)) !== null) {
+            const extracted = match[1].trim();
+            if (extracted) {
+                results.push(extracted);
+            }
+        }
+
+        return results;
     }
 
     // ============================================================================
