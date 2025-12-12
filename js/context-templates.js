@@ -65,7 +65,7 @@ RISKS & MITIGATION:
     type: 'command',
     category: 'work-projects',
     categoryId: null,
-    icon: '✅',
+    icon: '🔍',
     command_syntax: 'audit',
     command_definition: 'Systematic evaluation protocol for any audit',
     content: `# Systematic Audit

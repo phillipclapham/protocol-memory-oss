@@ -434,6 +434,14 @@ class ProfileManager {
                     window.Analytics.trackSignup();
                 }
 
+                // Show cognitive toolkit prompt for new users after a brief delay
+                // (Let the UI settle before showing the modal)
+                setTimeout(() => {
+                    if (window.ProtocolMemoryApp?.showCognitiveToolkitPrompt) {
+                        window.ProtocolMemoryApp.showCognitiveToolkitPrompt(defaultProfile.id);
+                    }
+                }, 800);
+
                 // If we had demo data, migrate it to the Personal profile
                 if (demoData && this.storageManager) {
                     console.log('🔄 Migrating demo data to Personal profile...');

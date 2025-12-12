@@ -103,7 +103,7 @@ class ContextManager {
                 is_active: true,
                 tags: tags || [],
                 usage_count: 0,
-                category_id: categoryId // Add category_id
+                category_id: categoryId
             };
 
             // Add command-specific fields if type is command

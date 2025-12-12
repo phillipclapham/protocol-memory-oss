@@ -14,6 +14,9 @@ class ContextUI {
     }
 
     initialize() {
+        // Cognitive toolkit template keys - these get featured treatment
+        this.cognitiveToolkitKeys = ['creative', 'deeper', 'breakthrough', 'audit'];
+
         // Cache DOM elements
         this.elements = {
             list: document.getElementById('contexts-list'),
@@ -936,7 +939,7 @@ class ContextUI {
                     contextData.content,
                     type === 'command' ? commandData : null,
                     tags,
-                    categoryId // Pass category_id as parameter
+                    categoryId
                 );
             }
 
@@ -1014,7 +1017,302 @@ class ContextUI {
         return div.innerHTML;
     }
 
-    // Template Library Methods
+    // ============================================================================
+    // TEMPLATE STATE TRACKING
+    // ============================================================================
+
+    /**
+     * Check if a template has been installed as a context
+     * @param {string} templateKey - The template key to check
+     * @returns {Object} - { installed: boolean, modified: boolean, contextId: string|null }
+     */
+    getTemplateState(templateKey) {
+        // Get the template to check its name
+        const template = window.contextTemplates[templateKey];
+        if (!template) {
+            return { installed: false, modified: false, contextId: null };
+        }
+
+        // Find context with matching name (template_source is UUID FK, can't use string keys)
+        const existing = this.contexts.find(c => c.name === template.name);
+
+        if (!existing) {
+            return { installed: false, modified: false, contextId: null };
+        }
+
+        // Check if user modified the content
+        const isModified = existing.content !== template.content;
+
+        return {
+            installed: true,
+            modified: isModified,
+            contextId: existing.id
+        };
+    }
+
+    /**
+     * Quickly add a template as a context without opening the editor
+     * @param {string} templateKey - The template key to add
+     */
+    async quickAddTemplate(templateKey) {
+        try {
+            // Check authentication
+            if (!window.ProtocolMemoryApp?.profileManager?.isAuthenticated()) {
+                this.showSignupPrompt();
+                return;
+            }
+
+            // Get current profile
+            const profileId = this.currentProfileId;
+            if (!profileId) {
+                this.showError('Please select a profile first');
+                return;
+            }
+
+            // Check if already installed
+            const state = this.getTemplateState(templateKey);
+            if (state.installed && !state.modified) {
+                this.showNotification('Template already added to your contexts');
+                return;
+            }
+
+            // Get template
+            const template = window.contextTemplates[templateKey];
+            if (!template) {
+                this.showError('Template not found');
+                return;
+            }
+
+            // Build command data if needed
+            let commandData = null;
+            if (template.type === 'command') {
+                commandData = {
+                    syntax: template.command_syntax,
+                    definition: template.command_definition
+                };
+            }
+
+            // Create context from template (template_source left NULL - DB uses UUID FK)
+            const result = await window.ProtocolMemoryApp.storage.createContext(
+                template.name,
+                template.type,
+                template.content,
+                commandData,
+                template.tags || [],
+                template.categoryId || null
+            );
+
+            if (result.success) {
+                // storage.createContext() already links with is_included=true, no toggle needed
+
+                // Reload contexts to update state
+                await this.loadContexts();
+
+                // Re-render template library to show updated state
+                this.populateTemplates();
+
+                // Show success feedback
+                this.showNotification(`Added "${template.name}" to your contexts`);
+
+                // Track analytics
+                if (window.Analytics) {
+                    window.Analytics.track('template_added', { templateKey, method: 'quick_add' });
+                }
+            } else {
+                this.showError(result.error || 'Failed to add template');
+            }
+        } catch (error) {
+            console.error('Error adding template:', error);
+            this.showError('Failed to add template');
+        }
+    }
+
+    /**
+     * Show a success notification
+     * @param {string} message - The message to show
+     */
+    showNotification(message) {
+        if (window.ProtocolMemoryApp?.showToast) {
+            window.ProtocolMemoryApp.showToast(message);
+        } else {
+            // Fallback notification
+            const notification = document.createElement('div');
+            notification.className = 'context-notification';
+            notification.textContent = message;
+            notification.style.cssText = `
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--color-success, #10b981);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 8px;
+                z-index: 9999;
+                font-weight: 500;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+    }
+
+    // ============================================================================
+    // COGNITIVE TOOLKIT SECTION
+    // ============================================================================
+
+    /**
+     * Render the featured Cognitive Toolkit section at top of template modal
+     */
+    renderCognitiveToolkitSection() {
+        const modalBody = document.querySelector('#template-library-modal .modal-body');
+        if (!modalBody) return;
+
+        // Remove existing toolkit section if present
+        const existing = modalBody.querySelector('.cognitive-toolkit-section');
+        if (existing) existing.remove();
+
+        // Check authentication
+        const isAuthenticated = window.ProtocolMemoryApp?.profileManager?.isAuthenticated() || false;
+
+        // Get states for all toolkit commands
+        const toolkitStates = this.cognitiveToolkitKeys.map(key => ({
+            key,
+            template: window.contextTemplates[key],
+            state: this.getTemplateState(key)
+        }));
+
+        const allInstalled = toolkitStates.every(t => t.state.installed);
+        const someInstalled = toolkitStates.some(t => t.state.installed);
+        const installedCount = toolkitStates.filter(t => t.state.installed).length;
+
+        // Build section HTML
+        const section = document.createElement('div');
+        section.className = 'cognitive-toolkit-section';
+
+        section.innerHTML = `
+            <div class="toolkit-header">
+                <div class="toolkit-title">
+                    <span class="toolkit-icon">🧠</span>
+                    <h4>Cognitive Toolkit</h4>
+                    ${someInstalled ? `<span class="toolkit-progress">${installedCount}/4</span>` : ''}
+                </div>
+                ${isAuthenticated ? `
+                    <button class="toolkit-add-all ${allInstalled ? 'complete' : ''}"
+                            ${allInstalled ? 'disabled' : ''}>
+                        ${allInstalled ? '✓ Installed' : 'Add All'}
+                    </button>
+                ` : ''}
+            </div>
+            <p class="toolkit-description">
+                These 4 commands work together as an integrated thinking system.
+                They stack: <code>[!audit] [!creative]</code> runs both protocols.
+            </p>
+            <div class="toolkit-grid">
+                ${toolkitStates.map(({ key, template, state }) => `
+                    <div class="toolkit-card ${state.installed ? 'installed' : ''} ${!isAuthenticated ? 'locked' : ''}"
+                         data-template-key="${key}">
+                        ${!isAuthenticated ? '<span class="template-lock">🔒</span>' : ''}
+                        ${state.installed ? '<span class="card-check">✓</span>' : ''}
+                        <div class="toolkit-card-icon">${template.icon}</div>
+                        <div class="toolkit-card-name">${template.name.replace(' Thinking', '').replace(' Analysis', '').replace(' Innovation', '').replace('Systematic ', '')}</div>
+                        <div class="toolkit-card-syntax"><code>[!${template.command_syntax}]</code></div>
+                        ${isAuthenticated && !state.installed ? '<button class="toolkit-add-btn">Add</button>' : ''}
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        // Insert at top of modal body (before template-description)
+        const description = modalBody.querySelector('.template-description');
+        if (description) {
+            modalBody.insertBefore(section, description);
+        } else {
+            modalBody.insertBefore(section, modalBody.firstChild);
+        }
+
+        // Attach event handlers
+        if (isAuthenticated) {
+            // Add All button
+            const addAllBtn = section.querySelector('.toolkit-add-all');
+            if (addAllBtn && !allInstalled) {
+                addAllBtn.onclick = () => this.addCognitiveToolkit();
+            }
+
+            // Individual add buttons
+            section.querySelectorAll('.toolkit-add-btn').forEach(btn => {
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    const card = btn.closest('.toolkit-card');
+                    const templateKey = card.dataset.templateKey;
+                    this.quickAddTemplate(templateKey);
+                };
+            });
+
+            // Card clicks (for cards without add button = not installed yet)
+            section.querySelectorAll('.toolkit-card:not(.installed)').forEach(card => {
+                card.onclick = (e) => {
+                    if (!e.target.classList.contains('toolkit-add-btn')) {
+                        this.quickAddTemplate(card.dataset.templateKey);
+                    }
+                };
+            });
+        } else {
+            // Locked state - clicking shows signup prompt
+            section.querySelectorAll('.toolkit-card').forEach(card => {
+                card.onclick = () => this.showSignupPrompt();
+            });
+        }
+    }
+
+    /**
+     * Add all cognitive toolkit commands at once
+     */
+    async addCognitiveToolkit() {
+        const addAllBtn = document.querySelector('.toolkit-add-all');
+        if (addAllBtn) {
+            addAllBtn.disabled = true;
+            addAllBtn.textContent = 'Adding...';
+        }
+
+        try {
+            let addedCount = 0;
+
+            for (const key of this.cognitiveToolkitKeys) {
+                const state = this.getTemplateState(key);
+                if (!state.installed) {
+                    await this.quickAddTemplate(key);
+                    addedCount++;
+                }
+            }
+
+            if (addAllBtn) {
+                addAllBtn.textContent = '✓ Installed';
+                addAllBtn.classList.add('complete');
+            }
+
+            if (addedCount > 0) {
+                this.showNotification(`Added ${addedCount} cognitive commands to your toolkit`);
+            }
+
+            // Track analytics
+            if (window.Analytics) {
+                window.Analytics.track('cognitive_toolkit_added', { method: 'add_all', count: addedCount });
+            }
+        } catch (error) {
+            console.error('Error adding cognitive toolkit:', error);
+            if (addAllBtn) {
+                addAllBtn.disabled = false;
+                addAllBtn.textContent = 'Add All';
+            }
+            this.showError('Failed to add some toolkit commands');
+        }
+    }
+
+    // ============================================================================
+    // TEMPLATE LIBRARY METHODS
+    // ============================================================================
+
     showTemplateLibrary() {
         const modal = document.getElementById('template-library-modal');
         if (!modal) {
@@ -1055,31 +1353,42 @@ class ContextUI {
             return;
         }
 
+        // First, render the featured Cognitive Toolkit section
+        this.renderCognitiveToolkitSection();
+
+        // Then render category sections with state-aware cards
         const categories = ['work-projects', 'problem-solving', 'creative-thinking'];
 
         categories.forEach(category => {
             const container = document.getElementById(`${category}-templates`);
             if (!container) return;
 
-            // Get templates for this category
+            // Get templates for this category, EXCLUDING cognitive toolkit templates
             const templates = Object.entries(window.contextTemplates)
                 .filter(([key, template]) => template.category === category)
+                .filter(([key]) => !this.cognitiveToolkitKeys.includes(key)) // Exclude toolkit
                 .map(([key, template]) => ({ key, ...template }));
 
             // Clear existing content
             container.innerHTML = '';
 
-            // Create template cards
+            // Create state-aware template cards
             templates.forEach(template => {
-                const card = this.createTemplateCard(template);
+                const state = this.getTemplateState(template.key);
+                const card = this.createTemplateCard(template, state);
                 container.appendChild(card);
             });
         });
     }
 
-    createTemplateCard(template) {
+    createTemplateCard(template, state = null) {
+        // Get state if not provided
+        if (!state) {
+            state = this.getTemplateState(template.key);
+        }
+
         const card = document.createElement('div');
-        card.className = 'template-card';
+        card.className = `template-card ${state.installed ? 'installed' : ''}`;
         card.dataset.templateKey = template.key;
 
         // Check if user is authenticated
@@ -1091,19 +1400,37 @@ class ContextUI {
 
         card.innerHTML = `
             ${!isAuthenticated ? '<span class="template-lock">🔒</span>' : ''}
+            ${state.installed ? '<span class="template-installed">✓</span>' : ''}
             <div class="template-icon">${template.icon || '📝'}</div>
             <div class="template-name">${template.name}</div>
             <div class="template-type">${template.type === 'command' ? '⚡ Command' : '📚 Reference'}</div>
+            <div class="template-action">
+                ${state.installed
+                    ? '<span class="added-badge">Added</span>'
+                    : '<button class="add-template-btn">Add</button>'}
+            </div>
         `;
 
-        // Add click handler
-        card.onclick = () => {
-            if (!isAuthenticated) {
-                this.showSignupPrompt();
-            } else {
-                this.useTemplate(template.key);
+        // Add click handlers
+        if (!isAuthenticated) {
+            card.onclick = () => this.showSignupPrompt();
+        } else if (!state.installed) {
+            // Handle "Add" button click
+            const addBtn = card.querySelector('.add-template-btn');
+            if (addBtn) {
+                addBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    this.quickAddTemplate(template.key);
+                };
             }
-        };
+            // Also allow clicking the whole card to add
+            card.onclick = (e) => {
+                if (!e.target.classList.contains('add-template-btn')) {
+                    this.quickAddTemplate(template.key);
+                }
+            };
+        }
+        // No action for already-installed templates (they just show "Added" badge)
 
         return card;
     }

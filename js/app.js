@@ -1551,6 +1551,106 @@ protocolmemory.com`);
         }, duration);
     }
 
+    /**
+     * Show cognitive toolkit prompt after profile creation
+     * Offers user the 4 cognitive commands as an integrated thinking system
+     */
+    showCognitiveToolkitPrompt(profileId) {
+        // Check if user already has cognitive toolkit in this profile
+        // Match by template name since template_source is a UUID FK
+        const toolkitTemplateNames = [
+            'Creative Thinking',
+            'Deep Analysis',
+            'Breakthrough Innovation',
+            'Systematic Audit'
+        ];
+        const existingCount = toolkitTemplateNames.filter(name =>
+            window.contextUI?.contexts?.some(c => c.name === name)
+        ).length;
+
+        if (existingCount === 4) {
+            // Already has full toolkit
+            return;
+        }
+
+        // Create and show the modal
+        const modal = document.createElement('div');
+        modal.id = 'cognitive-toolkit-prompt';
+        modal.className = 'modal-overlay visible';
+
+        modal.innerHTML = `
+            <div class="modal-content toolkit-prompt-content">
+                <div class="toolkit-prompt-header">
+                    <span class="toolkit-prompt-icon">🧠</span>
+                    <h3>Add Cognitive Toolkit?</h3>
+                </div>
+                <div class="toolkit-prompt-body">
+                    <p>These 4 commands enhance how AI thinks with you:</p>
+                    <ul class="toolkit-list">
+                        <li><code>[!creative]</code> — Lateral thinking, pattern breaking</li>
+                        <li><code>[!deeper]</code> — Maximum-depth analysis</li>
+                        <li><code>[!breakthrough]</code> — Innovation synthesis</li>
+                        <li><code>[!audit]</code> — Systematic evaluation</li>
+                    </ul>
+                    <p class="toolkit-stack-hint">
+                        They work together: <code>[!audit] [!creative]</code> runs both.
+                    </p>
+                </div>
+                <div class="toolkit-prompt-actions">
+                    <button class="btn-primary toolkit-yes">Yes, add them</button>
+                    <button class="btn-secondary toolkit-browse">Browse templates</button>
+                    <button class="btn-tertiary toolkit-skip">Skip</button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        // Event handlers
+        modal.querySelector('.toolkit-yes').onclick = async () => {
+            const btn = modal.querySelector('.toolkit-yes');
+            btn.textContent = 'Adding...';
+            btn.disabled = true;
+
+            await window.contextUI?.addCognitiveToolkit();
+            modal.remove();
+
+            // Track analytics
+            if (window.Analytics) {
+                window.Analytics.track('toolkit_prompt_accepted');
+            }
+        };
+
+        modal.querySelector('.toolkit-browse').onclick = () => {
+            modal.remove();
+            window.contextUI?.showTemplateLibrary();
+
+            // Track analytics
+            if (window.Analytics) {
+                window.Analytics.track('toolkit_prompt_browse');
+            }
+        };
+
+        modal.querySelector('.toolkit-skip').onclick = () => {
+            modal.remove();
+
+            // Track analytics
+            if (window.Analytics) {
+                window.Analytics.track('toolkit_prompt_skipped');
+            }
+        };
+
+        // Close on background click
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                modal.remove();
+                if (window.Analytics) {
+                    window.Analytics.track('toolkit_prompt_dismissed');
+                }
+            }
+        };
+    }
+
     // Parse AI response (Session 26g: Now async with conflict handling)
     async parseResponse() {
         try {
@@ -3262,6 +3362,12 @@ class ProfileCreationModal {
 
             this.app.updateStatus(`Created profile: ${profile.name}`);
             this.close();
+
+            // Show cognitive toolkit prompt after a brief delay
+            // (Let the UI settle before showing another modal)
+            setTimeout(() => {
+                this.app.showCognitiveToolkitPrompt(profile.id);
+            }, 500);
 
         } catch (error) {
             console.error('Profile creation failed:', error);

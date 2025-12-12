@@ -995,3 +995,399 @@ body.dark-mode .command-suffix {
 body.dark-mode .command-preview code {
     color: #e879f9;
 }
+
+/* ==========================================================================
+   COGNITIVE TOOLKIT FEATURED SECTION
+   ========================================================================== */
+
+.cognitive-toolkit-section {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border: 2px solid var(--color-accent);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+body.dark-mode .cognitive-toolkit-section {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.15) 0%, rgba(6, 182, 212, 0.1) 100%);
+    border-color: var(--color-accent);
+}
+
+.toolkit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.toolkit-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolkit-icon {
+    font-size: 24px;
+}
+
+.toolkit-title h4 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.toolkit-progress {
+    background: var(--color-accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.toolkit-add-all {
+    background: var(--color-accent);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toolkit-add-all:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(14, 116, 144, 0.3);
+}
+
+.toolkit-add-all.complete {
+    background: var(--color-success);
+    cursor: default;
+}
+
+.toolkit-add-all:disabled {
+    opacity: 0.8;
+}
+
+.toolkit-description {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-bottom: 16px;
+    line-height: 1.5;
+}
+
+.toolkit-description code {
+    background: rgba(14, 116, 144, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: var(--color-accent);
+}
+
+body.dark-mode .toolkit-description code {
+    background: rgba(6, 182, 212, 0.15);
+    color: #22d3ee;
+}
+
+.toolkit-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+
+@media (max-width: 768px) {
+    .toolkit-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .toolkit-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .toolkit-header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .toolkit-add-all {
+        width: 100%;
+    }
+}
+
+.toolkit-card {
+    background: white;
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-md);
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+body.dark-mode .toolkit-card {
+    background: var(--bg-secondary);
+}
+
+.toolkit-card:hover:not(.installed):not(.locked) {
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.toolkit-card.installed {
+    border-color: var(--color-success);
+    background: rgba(16, 185, 129, 0.05);
+    cursor: default;
+}
+
+.toolkit-card.locked {
+    opacity: 0.7;
+}
+
+.card-check {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--color-success);
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.toolkit-card-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.toolkit-card-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+}
+
+.toolkit-card-syntax {
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.toolkit-card-syntax code {
+    background: rgba(162, 28, 175, 0.1);
+    color: #a21caf;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+body.dark-mode .toolkit-card-syntax code {
+    background: rgba(232, 121, 249, 0.15);
+    color: #e879f9;
+}
+
+.toolkit-add-btn {
+    background: var(--color-accent);
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.toolkit-add-btn:hover {
+    background: var(--color-accent-dark, #0e7490);
+}
+
+/* ==========================================================================
+   TEMPLATE CARD INSTALLED STATE
+   ========================================================================== */
+
+.template-card.installed {
+    border-color: var(--color-success);
+    background: rgba(16, 185, 129, 0.05);
+}
+
+.template-card .template-installed {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: var(--color-success);
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.template-action {
+    margin-top: 8px;
+}
+
+.add-template-btn {
+    background: var(--color-accent);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.add-template-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(14, 116, 144, 0.3);
+}
+
+.added-badge {
+    display: inline-block;
+    background: var(--color-success);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   COGNITIVE TOOLKIT PROMPT MODAL
+   ========================================================================== */
+
+#cognitive-toolkit-prompt {
+    z-index: var(--z-modal);
+}
+
+.toolkit-prompt-content {
+    max-width: 480px;
+    text-align: center;
+}
+
+.toolkit-prompt-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.toolkit-prompt-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.toolkit-prompt-header h3 {
+    margin: 0;
+    font-size: 22px;
+    color: var(--text-primary);
+}
+
+.toolkit-prompt-body {
+    padding: 20px 24px;
+}
+
+.toolkit-prompt-body p {
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+}
+
+.toolkit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px 0;
+    text-align: left;
+}
+
+.toolkit-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.toolkit-list li:last-child {
+    border-bottom: none;
+}
+
+.toolkit-list code {
+    background: rgba(162, 28, 175, 0.1);
+    color: #a21caf;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: monospace;
+    font-weight: 600;
+}
+
+body.dark-mode .toolkit-list code {
+    background: rgba(232, 121, 249, 0.15);
+    color: #e879f9;
+}
+
+.toolkit-stack-hint {
+    font-size: 13px;
+    color: var(--text-tertiary);
+    background: var(--bg-hover);
+    padding: 8px 12px;
+    border-radius: var(--radius-md);
+}
+
+.toolkit-stack-hint code {
+    background: rgba(162, 28, 175, 0.1);
+    color: #a21caf;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+body.dark-mode .toolkit-stack-hint code {
+    background: rgba(232, 121, 249, 0.15);
+    color: #e879f9;
+}
+
+.toolkit-prompt-actions {
+    padding: 20px 24px;
+    border-top: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.toolkit-prompt-actions .btn-primary {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+}
+
+.toolkit-prompt-actions .btn-secondary {
+    width: 100%;
+    padding: 10px;
+}
+
+.toolkit-prompt-actions .btn-tertiary {
+    background: transparent;
+    border: none;
+    color: var(--text-tertiary);
+    padding: 8px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.toolkit-prompt-actions .btn-tertiary:hover {
+    color: var(--text-secondary);
+}
