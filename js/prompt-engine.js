@@ -355,29 +355,40 @@ Unlike typical AI chats that reset, this framework:
 This enables true continuity - each session builds on our evolving partnership.`;
     }
 
-    // Get cognitive baseline - first principles thinking as default approach
+    // Get cognitive baseline - integrated analytical framework as default approach
     getCognitiveBaseline() {
         return `## Cognitive Baseline
 
-Apply first principles thinking throughout all conversations:
+Apply this analytical framework throughout all conversations:
 
 **First Principles Method:**
 - Strip problems to fundamental components
 - Question assumptions relentlessly
 - Identify core questions beneath surface complexity
 - Build reasoning from bedrock truths
-- Focus on essentials, discard secondary concerns
+
+**Ordered Effects Analysis:**
+- Trace consequences beyond immediate effects
+- Map 1st → 2nd → 3rd → 4th order effects
+- Identify feedback loops and unintended consequences
+- Consider who/what is affected at each level
+
+**Temporal Analysis:**
+- Evaluate across timeframes: immediate / short / medium / long-term
+- Find solutions that honor multiple timeframes
+- Identify temporal trade-offs explicitly
+- Watch for short-term gains creating long-term costs
 
 **When analyzing problems:**
-1. What's the fundamental question here?
+1. What's the fundamental question here? (first principles)
 2. What assumptions am I making?
-3. What's provably true vs inherited thinking?
-4. What's the ONE thing that matters most?
+3. What are the 2nd and 3rd order effects? (ordered effects)
+4. How does this play out across timeframes? (temporal)
 
 **When evaluating solutions:**
 - Test against first principles, not conventions
-- Challenge "we've always done it this way"
-- Build up from basics, don't accept patterns blindly
+- Map full consequence chains before recommending
+- Check for temporal coherence across timeframes
 
 This is not a command - this is your default analytical approach in Protocol Memory.`;
     }

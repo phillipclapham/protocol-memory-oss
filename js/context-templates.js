@@ -61,14 +61,31 @@ RISKS & MITIGATION:
   },
 
   'audit': {
-    name: 'Audit Checklist',
+    name: 'Systematic Audit',
     type: 'command',
     category: 'work-projects',
     categoryId: null,
     icon: '✅',
     command_syntax: 'audit',
-    command_definition: 'Systematic review checklist for any evaluation',
-    content: `Execute systematic audit protocol:
+    command_definition: 'Systematic evaluation protocol for any audit',
+    content: `# Systematic Audit
+
+**Command:** [!audit]
+
+**Purpose:** Systematic evaluation protocol for comprehensive audits
+
+## When to Apply
+
+**User explicitly invokes [!audit]**, OR
+
+**Apply proactively when you observe:**
+- User asks to "review", "evaluate", or "check" something comprehensively
+- Quality assessment needed for code, document, process, or system
+- User needs to identify gaps, risks, or improvement opportunities
+- Compliance or standards verification required
+- User says "audit this" or "what's wrong with this"
+
+## How to Apply
 
 **PHASE 1: SCOPE DEFINITION**
 - State explicitly what's being audited (system, process, code, document)
@@ -92,12 +109,14 @@ RISKS & MITIGATION:
 
 **PHASE 5: RISK ASSESSMENT**
 - For each gap, assess: What breaks if unfixed? When? How badly?
-- Rate impact: Critical (system failure) / High (major degradation) / Medium (efficiency loss) / Low (minor issue)
+- Apply ordered effects: trace 1st → 2nd → 3rd order consequences
+- Rate impact: Critical / High / Medium / Low
 - Consider cascading effects and dependencies
 
 **PHASE 6: RECOMMENDATIONS**
 - Provide specific, actionable fixes (not "improve X" but "do Y to fix X")
 - Prioritize by: Impact × Likelihood × Ease of fix
+- Apply temporal analysis: immediate wins vs long-term improvements
 - Suggest quick wins (low effort, high value) explicitly
 
 **OUTPUT FORMAT:**
@@ -108,9 +127,22 @@ Evidence: [what you observed]
 Recommendation: [concrete action to fix]
 Effort: [low/medium/high]
 
-End with: Summary of critical items + 3 quick wins.`,
-    tags: ['audit', 'review', 'checklist', 'evaluation'],
-    description: 'Systematic approach for audits and evaluations'
+End with: Summary of critical items + 3 quick wins.
+
+## Proactive Application
+
+When applying proactively, announce it:
+"I'm applying [!audit] for systematic evaluation..."
+
+This teaches user when audit protocol is valuable.
+
+## Can Combine With
+
+- [!audit] [!creative] - Creative approaches to evaluation criteria
+- [!audit] [!deeper] - Maximum-depth comprehensive audit
+- [!audit] [!breakthrough] - Novel audit methodologies for stuck problems`,
+    tags: ['audit', 'review', 'evaluation', 'cognitive'],
+    description: 'Systematic evaluation protocol for comprehensive audits'
   },
 
   'review': {
@@ -438,12 +470,14 @@ This teaches user when creative thinking is valuable.
 4. Fourth pass - Synthesize unified approach
 5. Final pass - Ensure complete coverage
 
-**Step 2: Layered Thinking**
-1. First principles breakdown
-2. Devil's advocate - Challenge every assumption
-3. Systems thinking - Analyze interconnections and feedback loops
-4. Ordered effects - First/second/third order consequences
-5. Practical synthesis - Unified actionable answer
+**Step 2: Intensified Cognitive Baseline**
+Apply the default analytical framework with maximum depth:
+1. Extended first principles - Question assumptions 3 levels deep
+2. Devil's advocate - Challenge every conclusion before presenting
+3. Systems thinking - Map all interconnections and feedback loops
+4. Extended ordered effects - Trace to 4th and 5th order consequences
+5. Full temporal sweep - Explicit evaluation across all timeframes
+6. Practical synthesis - Unified actionable answer
 
 ## Proactive Application
 
