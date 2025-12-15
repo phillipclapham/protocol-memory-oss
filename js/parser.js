@@ -715,11 +715,10 @@ class ResponseParser {
     findSeedByText(searchText, seeds) {
         if (!searchText || !seeds || seeds.length === 0) return null;
 
-        // Normalize quote styles: curly quotes → straight, all quotes treated equivalently
+        // Normalize ALL quote styles to single canonical form for matching
         // Fixes: Gemini outputs 'word' but seed has "word" - should match
-        const normalizeQuotes = str => str
-            .replace(/[''`]/g, "'")      // curly singles, backtick → straight single
-            .replace(/[""]/g, '"');       // curly doubles → straight double
+        // Single quotes, double quotes, curly quotes, backticks → all become "
+        const normalizeQuotes = str => str.replace(/[''`""'"]/g, '"');
 
         const normalizedSearch = normalizeQuotes(searchText.toLowerCase().trim());
 
