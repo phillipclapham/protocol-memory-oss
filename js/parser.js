@@ -31,8 +31,10 @@ class ResponseParser {
     // Parse structured [!wrap] blocks
     parseWrapBlock(content) {
         // Parser Hardening (Dec 15, 2025): Normalize before extraction
+        // Step 0: Convert tabs to spaces (YAML footgun prevention)
         // Step 1: Canonicalize field names (SESSION SUMMARY → SESSION_SUMMARY)
         // Step 2: Re-root indented fields (  PRINCIPLES: → PRINCIPLES:)
+        content = content.replace(/\t/g, '  ');
         content = this.normalizeFieldHeaders(content);
         content = this.rerootIndentedFields(content);
 

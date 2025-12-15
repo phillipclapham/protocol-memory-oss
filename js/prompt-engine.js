@@ -415,11 +415,13 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
     }
 
     // Build the complete full prompt
+    // NOTE: Does NOT include top-level header - each platform formatter adds its own
+    // (Parser Hardening Dec 15, 2025: Fixed duplicate "# Protocol Memory Context" headers)
     buildFullPrompt() {
         const data = this.data.base;
         const customInstructions = document.getElementById('custom-instructions')?.value || '';
 
-        let prompt = '# Protocol Memory Context\n\n';
+        let prompt = '';
 
         // Identity section - only include fields with values
         const identityFields = [];
