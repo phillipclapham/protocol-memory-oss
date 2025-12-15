@@ -1532,23 +1532,52 @@ protocolmemory.com`);
     // If manual restore is needed, contact support.
 
     // Show toast notification
-    showToast(message, duration = 3000) {
+    // Parser Hardening (Dec 15, 2025): Added type parameter for warning styling
+    // type: 'info' (default), 'warning' (click-to-dismiss, amber styling)
+    showToast(message, duration = 3000, type = 'info') {
         const existing = document.querySelector('.toast-notification');
         if (existing) existing.remove();
 
         const toast = document.createElement('div');
         toast.className = 'toast-notification';
-        toast.textContent = message;
+
+        // Add type-specific styling
+        if (type === 'warning') {
+            toast.classList.add('warning');
+
+            // Create close button for warnings (click-to-dismiss)
+            const closeBtn = document.createElement('button');
+            closeBtn.className = 'toast-close';
+            closeBtn.innerHTML = '×';
+            closeBtn.setAttribute('aria-label', 'Close');
+            closeBtn.onclick = () => {
+                toast.classList.remove('visible');
+                setTimeout(() => toast.remove(), 300);
+            };
+
+            // Create message container
+            const messageSpan = document.createElement('span');
+            messageSpan.textContent = message;
+
+            toast.appendChild(messageSpan);
+            toast.appendChild(closeBtn);
+        } else {
+            toast.textContent = message;
+        }
+
         document.body.appendChild(toast);
 
         // Trigger animation
         setTimeout(() => toast.classList.add('visible'), 10);
 
-        // Remove after duration
-        setTimeout(() => {
-            toast.classList.remove('visible');
-            setTimeout(() => toast.remove(), 300);
-        }, duration);
+        // Auto-dismiss for non-warning toasts only
+        // Warnings stay until user clicks close
+        if (type !== 'warning') {
+            setTimeout(() => {
+                toast.classList.remove('visible');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
     }
 
     /**
@@ -1741,6 +1770,35 @@ protocolmemory.com`);
                     }
                 }
                 console.log(`📋 Contexts created: ${contextsCreated}, failed: ${contextsFailed}`);
+            }
+
+            // Parser Hardening (Dec 15, 2025): Handle lint results
+            // Philosophy: "Graceful tolerance" - save what we got, but inform user of issues
+            const lint = updates.lint;
+            if (lint) {
+                // Log warnings (non-blocking)
+                if (lint.warnings?.length > 0) {
+                    console.log('📋 Parse warnings:', lint.warnings);
+                }
+
+                // If there are issues, show warning toast instead of success
+                if (!lint.valid && lint.issues?.length > 0) {
+                    const issueList = lint.issues.map(i => `• ${i}`).join('\n');
+                    this.showToast(
+                        `⚠️ Session recorded with issues:\n\n${issueList}\n\n💡 Ask your AI to regenerate [!wrap] with these corrections`,
+                        0,  // Duration ignored for warnings (click-to-dismiss)
+                        'warning'
+                    );
+                    this.updateStatus('Parsed with lint issues');
+
+                    // Still regenerate prompt and update UI (data was saved)
+                    if (window.updatePulseIndicator) {
+                        window.updatePulseIndicator();
+                    }
+                    console.log('🔄 Auto-regenerating prompt after parse (with lint issues)...');
+                    this.generatePrompt();
+                    return;  // Exit early - warning toast shown instead of success
+                }
             }
 
             // 2. Show success toast with details (Part 9: enhanced feedback)

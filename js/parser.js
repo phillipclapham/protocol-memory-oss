@@ -30,6 +30,12 @@ class ResponseParser {
 
     // Parse structured [!wrap] blocks
     parseWrapBlock(content) {
+        // Parser Hardening (Dec 15, 2025): Normalize before extraction
+        // Step 1: Canonicalize field names (SESSION SUMMARY → SESSION_SUMMARY)
+        // Step 2: Re-root indented fields (  PRINCIPLES: → PRINCIPLES:)
+        content = this.normalizeFieldHeaders(content);
+        content = this.rerootIndentedFields(content);
+
         const updates = {
             base: {},
             relationship: {}
@@ -325,7 +331,15 @@ class ResponseParser {
         updates.relationship.last_session_timestamp = new Date().toISOString();
 
         // Session 26g Phase B: Return stats alongside updates for accurate toast messages
-        return { ...updates, stats };
+        // Parser Hardening (Dec 15, 2025): Add semantic linting
+        const { issues, warnings } = this.lintWrapBlock(updates);
+        const lint = {
+            valid: issues.length === 0,
+            issues,
+            warnings
+        };
+
+        return { ...updates, stats, lint };
     }
 
     // Normalize ai_observations formatting that may be degraded by copy/paste
@@ -345,6 +359,116 @@ class ResponseParser {
         );
 
         return text;
+    }
+
+    // ============================================================================
+    // Field Header Normalization (Parser Hardening - Dec 15, 2025)
+    // Purpose: Canonicalize field names that LLMs output with variations
+    // ChatGPT insight: "You cannot rely on the AI to 'intuit' correct behavior"
+    // ============================================================================
+
+    // Normalize field header variations to canonical forms
+    // Handles: SESSION SUMMARY → SESSION_SUMMARY, session-summary → SESSION_SUMMARY, etc.
+    // Preserves leading whitespace (re-rooting handles that separately)
+    normalizeFieldHeaders(content) {
+        // Map of patterns → canonical field names
+        // Each pattern handles: spaces, hyphens, underscores, case variations
+        const normalizations = [
+            // Uppercase canonical forms
+            [/^(\s*)session[_\s-]?summary\s*:/gim, '$1SESSION_SUMMARY:'],
+            [/^(\s*)energy[_\s-]?state\s*:/gim, '$1ENERGY_STATE:'],
+            [/^(\s*)seeds[_\s-]?create\s*:/gim, '$1SEEDS_CREATE:'],
+            [/^(\s*)seeds[_\s-]?edit\s*:/gim, '$1SEEDS_EDIT:'],
+            [/^(\s*)current[_\s-]?state\s*:/gim, '$1CURRENT_STATE:'],
+            [/^(\s*)context[_\s-]?create\s*:/gim, '$1CONTEXT_CREATE:'],
+            [/^(\s*)context[_\s-]?status\s*:/gim, '$1CONTEXT_STATUS:'],
+            [/^(\s*)commands[_\s-]?used\s*:/gim, '$1COMMANDS_USED:'],
+            [/^(\s*)observations\s*:/gim, '$1OBSERVATIONS:'],
+            [/^(\s*)principles\s*:/gim, '$1PRINCIPLES:'],
+            // Lowercase canonical forms (these specific fields use lowercase)
+            [/^(\s*)recent[_\s-]?work[_\s-]?compressed\s*:/gim, '$1recent_work_compressed:'],
+            [/^(\s*)ai[_\s-]?observations[_\s-]?updated\s*:/gim, '$1ai_observations_updated:'],
+        ];
+
+        let normalized = content;
+        for (const [pattern, replacement] of normalizations) {
+            normalized = normalized.replace(pattern, replacement);
+        }
+        return normalized;
+    }
+
+    // Re-root indented field headers to top level (column 0)
+    // Handles: "  PRINCIPLES:" → "PRINCIPLES:" (strips leading whitespace)
+    // Use case: LLM accidentally indents a field inside a | block
+    rerootIndentedFields(content) {
+        const knownFields = [
+            'SESSION_SUMMARY', 'ENERGY_STATE', 'SEEDS_CREATE', 'SEEDS_EDIT',
+            'CURRENT_STATE', 'CONTEXT_CREATE', 'CONTEXT_STATUS', 'COMMANDS_USED',
+            'OBSERVATIONS', 'PRINCIPLES', 'recent_work_compressed', 'ai_observations_updated'
+        ];
+
+        const fieldPattern = knownFields.join('|');
+        // Strip leading whitespace from recognized field headers
+        return content.replace(
+            new RegExp(`^[ \\t]+(${fieldPattern}):`, 'gim'),
+            '$1:'
+        );
+    }
+
+    // ============================================================================
+    // Semantic Linting (Parser Hardening - Dec 15, 2025)
+    // Purpose: Validate parsed output and provide actionable feedback
+    // Philosophy: "Graceful tolerance, not stricter rejection" (ChatGPT)
+    // ============================================================================
+
+    // Lint the parsed updates object for semantic completeness
+    // Returns { issues: [], warnings: [] }
+    // - issues: blocking problems (user should fix before continuing)
+    // - warnings: non-blocking suggestions (logged but don't prevent save)
+    lintWrapBlock(updates) {
+        const issues = [];
+        const warnings = [];
+
+        // Check ai_observations_updated structure (two-section format)
+        const obs = updates.relationship?.ai_observations;
+        if (obs) {
+            // Check for ## Understanding section (handles both "## Understanding" and "Understanding")
+            if (!/(?:##\s*)?Understanding/i.test(obs)) {
+                issues.push('Missing "## Understanding" section in ai_observations_updated — AI needs integrated narrative of who you are');
+            }
+            // Check for ## Recent section
+            if (!/(?:##\s*)?Recent/i.test(obs)) {
+                issues.push('Missing "## Recent" section in ai_observations_updated — AI should track pending observations with dates');
+            }
+        }
+
+        // Check recent_work_compressed structure
+        const recentWork = updates.relationship?.recent_work;
+        if (recentWork && !/This Session:/i.test(recentWork)) {
+            warnings.push('recent_work_compressed should contain "This Session:" section');
+        }
+
+        // Check PRINCIPLES
+        const principles = updates.relationship?.learned_principles;
+        if (!principles || principles.trim().length === 0) {
+            issues.push('PRINCIPLES is empty — should contain 8-15 lines of earned wisdom');
+        } else {
+            const lineCount = principles.split('\n').filter(l => l.trim()).length;
+            if (lineCount < 3) {
+                warnings.push(`PRINCIPLES seems sparse (${lineCount} lines) — target is 8-15 lines`);
+            }
+        }
+
+        // Check ENERGY_STATE
+        if (!updates.base?.current_state?.energy) {
+            warnings.push('ENERGY_STATE not found — energy level will not be updated');
+        }
+
+        // Check SESSION_SUMMARY (from stats tracking, not direct field)
+        // Note: SESSION_SUMMARY isn't stored separately, it's informational
+        // We can't easily check for it here, skip for now
+
+        return { issues, warnings };
     }
 
     // ============================================================================

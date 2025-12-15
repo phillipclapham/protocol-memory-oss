@@ -819,6 +819,18 @@ PRINCIPLES: |
 
 ---
 
+## ⚠️ CRITICAL: Do Not Imitate Examples
+
+**Examples illustrate structure only.** Follow the field specifications EXACTLY.
+
+Common mistakes to avoid:
+- Nesting fields inside other fields (each field MUST be top-level, starting at column 0)
+- Omitting required sections (## Understanding and ## Recent in ai_observations_updated)
+- Returning only this session's insights in PRINCIPLES (causes memory loss - must MERGE with existing)
+- Using wrong field name format (SESSION SUMMARY instead of SESSION_SUMMARY)
+
+---
+
 ## Example
 
 [!wrap]
