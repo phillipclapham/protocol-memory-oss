@@ -1836,6 +1836,12 @@ protocolmemory.com`);
                 message += ' ' + parts.join(' • ');
             }
 
+            // Parser Hardening: Include warning hint in success toast if there are warnings
+            const warningCount = lint?.warnings?.length || 0;
+            if (warningCount > 0) {
+                message += ` ⚠️ ${warningCount} warning${warningCount > 1 ? 's' : ''} (see console)`;
+            }
+
             this.showToast(message, 4000);
             this.updateStatus('Response parsed and applied');
 
