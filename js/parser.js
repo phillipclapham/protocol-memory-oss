@@ -8,7 +8,8 @@ class ResponseParser {
     // Parse AI response - structured [!wrap] blocks only
     // Session 26h Phase B.6: Removed fuzzy parser and JSON fallback
     // [!wrap] is the explicit contract for continuity updates
-    parse(response) {
+    // Parser Hardening (Dec 15, 2025): Accept currentData for regression detection
+    parse(response, currentData = null) {
         if (!response || !response.trim()) {
             throw new Error('No response to parse');
         }
@@ -17,7 +18,7 @@ class ResponseParser {
         const wrapMatch = response.match(/\[!wrap\]([\s\S]*?)\[\/wrap\]/i);
         if (wrapMatch) {
             console.log('🎯 Parser: [!wrap] block detected');
-            return this.parseWrapBlock(wrapMatch[1]);
+            return this.parseWrapBlock(wrapMatch[1], currentData);
         }
 
         // No [!wrap] block found - return explicit empty result
@@ -29,7 +30,8 @@ class ResponseParser {
     }
 
     // Parse structured [!wrap] blocks
-    parseWrapBlock(content) {
+    // Parser Hardening (Dec 15, 2025): Accept currentData for regression detection
+    parseWrapBlock(content, currentData = null) {
         // Parser Hardening (Dec 15, 2025): Normalize before extraction
         // Step 0: Convert tabs to spaces (YAML footgun prevention)
         // Step 1: Canonicalize field names (SESSION SUMMARY → SESSION_SUMMARY)
@@ -333,8 +335,8 @@ class ResponseParser {
         updates.relationship.last_session_timestamp = new Date().toISOString();
 
         // Session 26g Phase B: Return stats alongside updates for accurate toast messages
-        // Parser Hardening (Dec 15, 2025): Add semantic linting
-        const { issues, warnings } = this.lintWrapBlock(updates);
+        // Parser Hardening (Dec 15, 2025): Add semantic linting with regression detection
+        const { issues, warnings } = this.lintWrapBlock(updates, currentData);
         const lint = {
             valid: issues.length === 0,
             issues,
@@ -426,10 +428,13 @@ class ResponseParser {
     // Lint the parsed updates object for semantic completeness
     // Returns { issues: [], warnings: [] }
     // - issues: blocking problems (user should fix before continuing)
-    // - warnings: non-blocking suggestions (logged but don't prevent save)
-    lintWrapBlock(updates) {
+    // - warnings: non-blocking suggestions (shown in toast)
+    // Parser Hardening (Dec 15, 2025): Accept currentData for regression detection
+    lintWrapBlock(updates, currentData = null) {
         const issues = [];
         const warnings = [];
+
+        // === STRUCTURAL CHECKS (always apply) ===
 
         // Check ai_observations_updated structure (two-section format)
         const obs = updates.relationship?.ai_observations;
@@ -450,15 +455,10 @@ class ResponseParser {
             warnings.push('recent_work_compressed should contain "This Session:" section');
         }
 
-        // Check PRINCIPLES
+        // Check PRINCIPLES - only issue if completely empty
         const principles = updates.relationship?.learned_principles;
         if (!principles || principles.trim().length === 0) {
-            issues.push('PRINCIPLES is empty — should contain 8-15 lines of earned wisdom');
-        } else {
-            const lineCount = principles.split('\n').filter(l => l.trim()).length;
-            if (lineCount < 3) {
-                warnings.push(`PRINCIPLES seems sparse (${lineCount} lines) — target is 8-15 lines`);
-            }
+            issues.push('PRINCIPLES is empty — should contain earned wisdom from past sessions');
         }
 
         // Check ENERGY_STATE
@@ -466,9 +466,47 @@ class ResponseParser {
             warnings.push('ENERGY_STATE not found — energy level will not be updated');
         }
 
-        // Check SESSION_SUMMARY (from stats tracking, not direct field)
-        // Note: SESSION_SUMMARY isn't stored separately, it's informational
-        // We can't easily check for it here, skip for now
+        // === REGRESSION DETECTION (only if we have current data to compare) ===
+        // Protects established users from AI truncating their accumulated content
+        // New users (no existing data) won't see these warnings - their profiles are growing
+
+        if (currentData) {
+            const currentRel = currentData.relationship || {};
+            const SHRINK_THRESHOLD = 0.5;  // Warn if new content is <50% of existing
+
+            // PRINCIPLES regression check
+            const existingPrinciples = currentRel.learned_principles;
+            if (existingPrinciples && principles) {
+                const existingLen = existingPrinciples.trim().length;
+                const incomingLen = principles.trim().length;
+                // Only warn if existing is substantial (>50 chars) and incoming is <50%
+                if (existingLen > 50 && incomingLen < existingLen * SHRINK_THRESHOLD) {
+                    warnings.push(`PRINCIPLES shrank significantly (${existingLen} → ${incomingLen} chars) — possible data loss`);
+                }
+            }
+
+            // ai_observations regression check
+            const existingObs = currentRel.ai_observations;
+            if (existingObs && obs) {
+                const existingLen = existingObs.trim().length;
+                const incomingLen = obs.trim().length;
+                // Only warn if existing is substantial (>100 chars) and incoming is <50%
+                if (existingLen > 100 && incomingLen < existingLen * SHRINK_THRESHOLD) {
+                    warnings.push(`Observations shrank significantly (${existingLen} → ${incomingLen} chars) — possible data loss`);
+                }
+            }
+
+            // recent_work regression check
+            const existingWork = currentRel.recent_work;
+            if (existingWork && recentWork) {
+                const existingLen = existingWork.trim().length;
+                const incomingLen = recentWork.trim().length;
+                // Only warn if existing is substantial (>100 chars) and incoming is <50%
+                if (existingLen > 100 && incomingLen < existingLen * SHRINK_THRESHOLD) {
+                    warnings.push(`Recent work shrank significantly (${existingLen} → ${incomingLen} chars) — possible data loss`);
+                }
+            }
+        }
 
         return { issues, warnings };
     }
@@ -981,8 +1019,9 @@ class ResponseParser {
     }
     
     // Parse and apply in one step (Session 26g: Now async with conflict handling)
+    // Parser Hardening (Dec 15, 2025): Pass current data for regression detection
     async parseAndApply(response, storage) {
-        const updates = this.parse(response);
+        const updates = this.parse(response, storage.data);
         const result = await this.applyUpdates(updates, storage);
         return { updates, ...result };
     }
