@@ -711,21 +711,28 @@ class ResponseParser {
 
     // Find seed by exact or fuzzy text match (Session 26g)
     // Used by SEEDS_EDIT to locate seeds to modify
+    // Dec 15, 2025: Added quote normalization to handle AI quote style variations
     findSeedByText(searchText, seeds) {
         if (!searchText || !seeds || seeds.length === 0) return null;
 
-        const normalizedSearch = searchText.toLowerCase().trim();
+        // Normalize quote styles: curly quotes → straight, all quotes treated equivalently
+        // Fixes: Gemini outputs 'word' but seed has "word" - should match
+        const normalizeQuotes = str => str
+            .replace(/[''`]/g, "'")      // curly singles, backtick → straight single
+            .replace(/[""]/g, '"');       // curly doubles → straight double
 
-        // 1. Try exact match first (case-insensitive)
+        const normalizedSearch = normalizeQuotes(searchText.toLowerCase().trim());
+
+        // 1. Try exact match first (case-insensitive, quote-normalized)
         const exactMatch = seeds.find(s =>
-            s.text && s.text.toLowerCase().trim() === normalizedSearch
+            s.text && normalizeQuotes(s.text.toLowerCase().trim()) === normalizedSearch
         );
         if (exactMatch) return exactMatch;
 
         // 2. Try fuzzy match (contains or 90%+ word overlap)
         const fuzzyMatch = seeds.find(s => {
             if (!s.text) return false;
-            const seedText = s.text.toLowerCase().trim();
+            const seedText = normalizeQuotes(s.text.toLowerCase().trim());
 
             // Contains check (bidirectional) - handles partial matches
             if (seedText.includes(normalizedSearch) || normalizedSearch.includes(seedText)) {
