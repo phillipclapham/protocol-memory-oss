@@ -473,8 +473,11 @@ class ResponseParser {
 
         // Allow whitespace after newline (handles indented field names)
         // Stop at known field names or [/wrap] or end of string
+        // CRITICAL: Use [ \\t]* (horizontal whitespace only), NOT \s* which eats newlines
+        // Bug fixed Dec 15: \s* consumed newlines needed for lookahead, causing
+        // empty SEEDS_CREATE to capture SEEDS_EDIT: as content
         const regex = new RegExp(
-            `${fieldName}:\\s*\\|?[ \\t]*([\\s\\S]*?)(?=\\n[ \\t]*(?:${knownFields}):|\\[/wrap\\]|$)`,
+            `${fieldName}:[ \\t]*\\|?[ \\t]*([\\s\\S]*?)(?=\\n[ \\t]*(?:${knownFields}):|\\[/wrap\\]|$)`,
             'i'
         );
         const match = content.match(regex);
