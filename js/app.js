@@ -1776,11 +1776,6 @@ protocolmemory.com`);
             // Philosophy: "Graceful tolerance" - save what we got, but inform user of issues
             const lint = updates.lint;
             if (lint) {
-                // Log warnings (non-blocking)
-                if (lint.warnings?.length > 0) {
-                    console.log('📋 Parse warnings:', lint.warnings);
-                }
-
                 // If there are issues, show warning toast instead of success
                 if (!lint.valid && lint.issues?.length > 0) {
                     const issueList = lint.issues.map(i => `• ${i}`).join('\n');
@@ -1836,13 +1831,13 @@ protocolmemory.com`);
                 message += ' ' + parts.join(' • ');
             }
 
-            // Parser Hardening: Include warning hint in success toast if there are warnings
-            const warningCount = lint?.warnings?.length || 0;
-            if (warningCount > 0) {
-                message += ` ⚠️ ${warningCount} warning${warningCount > 1 ? 's' : ''} (see console)`;
+            // Parser Hardening: Show warnings directly in toast (no console friction)
+            const warnings = lint?.warnings || [];
+            if (warnings.length > 0) {
+                message += '\n\n⚠️ ' + warnings.join('\n⚠️ ');
             }
 
-            this.showToast(message, 4000);
+            this.showToast(message, warnings.length > 0 ? 6000 : 4000);
             this.updateStatus('Response parsed and applied');
 
             // Part 9: Update pulse indicator after successful parse
