@@ -757,19 +757,24 @@ Important: Only create contexts when explicitly requested. Do not proactively su
 ---
 
 ### PRINCIPLES (required)
-Integrated narrative of earned wisdom - what you've learned about working together.
+Integrated narrative of earned wisdom - CUMULATIVE but COMPRESSED.
+
+MERGE ALGORITHM:
+1. Read existing PRINCIPLES from "Principles We've Learned" in context above (Source A)
+2. Identify new insights earned THIS session (Source B)
+3. MERGE Source A + Source B into single coherent narrative
+4. COMPRESS for density while preserving core truths
+
+GUARDRAILS:
+- DO NOT output only this session's insights (this causes memory loss)
+- DO NOT drop existing principles unless EXPLICITLY superseded by new understanding
+- When uncertain whether to keep an existing principle, KEEP IT
+- Failure mode to avoid: Returning only recent insights = "Recency Trap"
 
 Format:
-  [8-15 lines of integrated prose capturing the shape of what you've learned
-  together. Not a list of principles - a narrative that weaves earned wisdom
-  into coherent understanding. Each [!wrap] rewrites this fully, integrating
-  new insights INTO existing narrative rather than appending.]
-
-Guidelines:
-- Write as prose paragraph(s), not bullet points
-- Integrate new session insights with existing principles
-- Let truly superseded insights fall away naturally through rewrite
-- Think: "How would a close friend describe the patterns of our collaboration?"
+  [8-15 lines of integrated prose. Write as narrative, not bullet points.
+  Each [!wrap] should feel like relationship memory DEEPENING, not resetting.
+  Think: "How would a close friend describe the patterns of our collaboration?"]
 
 Bootstrap (first 1-2 sessions): May have sparse principles (2-4 lines). Earned wisdom builds over time.
 

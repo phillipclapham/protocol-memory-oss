@@ -137,8 +137,8 @@ class ResponseParser {
                 let skippedCount = 0;
 
                 lines.forEach(line => {
-                    // Remove bullet prefix
-                    const cleanLine = line.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
+                    // Remove bullet prefix (supports -, •, and * bullets)
+                    const cleanLine = line.replace(/^[-•*]\s*/, '').replace(/^\d+\.\s*/, '');
 
                     // Parse text + metadata (handles variations like "task (priority: high, type: action)")
                     const { text, metadata } = this.parseMetadata(cleanLine);
@@ -197,8 +197,8 @@ class ResponseParser {
                 let notFoundCount = 0;
 
                 editLines.forEach(line => {
-                    // Remove bullet prefix
-                    const cleanLine = line.replace(/^[-•]\s*/, '').replace(/^\d+\.\s*/, '');
+                    // Remove bullet prefix (supports -, •, and * bullets)
+                    const cleanLine = line.replace(/^[-•*]\s*/, '').replace(/^\d+\.\s*/, '');
 
                     // Parse: "seed text": status_or_metadata
                     const match = cleanLine.match(/^"([^"]+)":\s*(.+)$/);
@@ -423,8 +423,8 @@ class ResponseParser {
 
         if (lines.length === 0) return [];
 
-        // Check if ANY line starts with a bullet
-        const bulletPattern = /^[-•]\s|^\d+\.\s/;
+        // Check if ANY line starts with a bullet (supports -, •, and * bullets)
+        const bulletPattern = /^[-•*]\s|^\d+\.\s/;
         const hasBullets = lines.some(line => bulletPattern.test(line));
 
         if (!hasBullets) {
