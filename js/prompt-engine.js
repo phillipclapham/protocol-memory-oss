@@ -785,6 +785,8 @@ Bootstrap (first 1-2 sessions): May have sparse principles (2-4 lines). Earned w
 
 **The following format is a specification, not a suggestion — follow it exactly.**
 
+**Structural rule:** When outputting [!wrap], all field names must start at column 0 (no leading spaces).
+
 ## Complete Format
 
 [!wrap]
@@ -834,6 +836,9 @@ Common mistakes to avoid:
 - Returning only this session's insights in PRINCIPLES (causes memory loss - must MERGE with existing)
 - Using wrong field name format (SESSION SUMMARY instead of SESSION_SUMMARY)
 
+**Allowed top-level fields (use ONLY these):**
+SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, SEEDS_EDIT, ENERGY_STATE, CURRENT_STATE, PRINCIPLES, CONTEXT_CREATE
+
 ---
 
 ## Example (Structure Only)
@@ -866,6 +871,9 @@ SEEDS_EDIT:
 - "[completed task text]": completed
 
 ENERGY_STATE: [l/m/h]
+
+CURRENT_STATE:
+Focus: [if changed this session — optional field]
 
 PRINCIPLES: |
   [MERGED narrative: existing principles + new insights from this session]
