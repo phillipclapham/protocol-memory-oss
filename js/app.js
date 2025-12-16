@@ -532,6 +532,53 @@ class App {
             });
         }
 
+        // Phase 3: History preview event handlers
+        const historyBack = document.getElementById('history-back');
+        if (historyBack) {
+            historyBack.addEventListener('click', () => this.hideSnapshotPreview());
+        }
+
+        // Phase 3: Toggle buttons (Snapshot/Current)
+        const toggleBtns = document.querySelectorAll('.history-toggle__btn');
+        toggleBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const viewMode = btn.dataset.view;
+                this.handlePreviewToggle(viewMode);
+            });
+        });
+
+        // Phase 3: Restore button in preview
+        const previewRestoreBtn = document.getElementById('preview-restore-btn');
+        if (previewRestoreBtn) {
+            previewRestoreBtn.addEventListener('click', () => this.restoreFromPreview());
+        }
+
+        // Phase 4: Delete button in preview
+        const previewDeleteBtn = document.getElementById('preview-delete-btn');
+        if (previewDeleteBtn) {
+            previewDeleteBtn.addEventListener('click', () => this.deleteFromPreview());
+        }
+
+        // Phase 4: Snapshot delete modal buttons
+        const snapshotDeleteConfirm = document.getElementById('snapshot-delete-confirm');
+        const snapshotDeleteCancel = document.getElementById('snapshot-delete-cancel');
+        if (snapshotDeleteConfirm) {
+            snapshotDeleteConfirm.addEventListener('click', () => this.executeSnapshotDelete());
+        }
+        if (snapshotDeleteCancel) {
+            snapshotDeleteCancel.addEventListener('click', () => this.cancelSnapshotDelete());
+        }
+
+        // Phase 4: Close modal on backdrop click
+        const snapshotDeleteModal = document.getElementById('snapshot-delete-modal');
+        if (snapshotDeleteModal) {
+            snapshotDeleteModal.addEventListener('click', (e) => {
+                if (e.target === snapshotDeleteModal) {
+                    this.cancelSnapshotDelete();
+                }
+            });
+        }
+
         // NOTE: Restore functionality removed - cloud sync is the backup
 
         // Session 23: Manage Subscription button (Pro users only)
@@ -1721,6 +1768,13 @@ protocolmemory.com`);
             return;
         }
 
+        // Phase 3: Always start in list view (not preview)
+        drawer.classList.remove('history-preview-active');
+        this.selectedSnapshot = null;
+        this.previewFieldDiffs = null;
+        const title = document.getElementById('history-title');
+        if (title) title.textContent = 'Profile History';
+
         // Populate history list immediately with localStorage data
         this.populateHistoryList();
 
@@ -1740,6 +1794,15 @@ protocolmemory.com`);
         if (drawer) {
             drawer.classList.remove('open');
             document.body.classList.remove('drawer-open');
+
+            // Phase 3: Reset preview state when closing drawer
+            drawer.classList.remove('history-preview-active');
+            this.selectedSnapshot = null;
+            this.previewFieldDiffs = null;
+
+            // Reset title
+            const title = document.getElementById('history-title');
+            if (title) title.textContent = 'Profile History';
         }
     }
 
@@ -1815,6 +1878,7 @@ protocolmemory.com`);
         }
 
         // Build history list HTML
+        // Phase 3: Cards are now clickable (no separate restore button)
         const html = allHistory.map((snapshot, index) => {
             const relativeTime = this.formatRelativeTime(snapshot.timestamp);
             const absoluteTime = this.formatDate(snapshot.timestamp);
@@ -1830,6 +1894,7 @@ protocolmemory.com`);
             // Compute diff summary: how different is this snapshot from current state
             const diffSummary = this.computeSnapshotDiff(snapshot);
 
+            // Phase 3: No restore button - whole card is clickable, chevron added via CSS
             return `
                 <div class="history-item${cloudOnlyClass}" data-timestamp="${snapshot.timestamp}" data-cloud="${snapshot.inCloud || false}">
                     <div class="history-item__header">
@@ -1839,9 +1904,6 @@ protocolmemory.com`);
                     </div>
                     <div class="history-item__label">${snapshot.label}${sourceLabel}</div>
                     ${diffSummary ? `<div class="history-item__diff">${diffSummary}</div>` : ''}
-                    <button class="history-item__restore" data-timestamp="${snapshot.timestamp}">
-                        Restore
-                    </button>
                 </div>
             `;
         }).join('');
@@ -1856,21 +1918,35 @@ protocolmemory.com`);
 
         listContainer.innerHTML = html + loadMoreBtn;
 
-        // Bind restore buttons
-        listContainer.querySelectorAll('.history-item__restore').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const ts = e.target.dataset.timestamp;
-                const isCloudOnly = e.target.closest('.history-item').classList.contains('cloud-only');
+        // Phase 3: Bind click on entire history item card → opens preview
+        listContainer.querySelectorAll('.history-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                const ts = item.dataset.timestamp;
+                const isCloudOnly = item.classList.contains('cloud-only');
 
-                // For cloud-only snapshots, find in cloudSnapshots using normalized timestamp
+                // Find the snapshot data
+                let snapshot = null;
                 if (isCloudOnly) {
                     const normalizedTs = this.normalizeTimestamp(ts);
-                    const cloudSnapshot = this.cloudSnapshots.find(s =>
+                    snapshot = this.cloudSnapshots.find(s =>
                         this.normalizeTimestamp(s.timestamp) === normalizedTs
                     );
-                    this.confirmRestore(ts, cloudSnapshot);
                 } else {
-                    this.confirmRestore(ts);
+                    const localHistory = this.getProfileHistory();
+                    snapshot = localHistory.find(s => s.timestamp === ts);
+                    // If not in local, check cloud
+                    if (!snapshot && this.cloudSnapshots) {
+                        const normalizedTs = this.normalizeTimestamp(ts);
+                        snapshot = this.cloudSnapshots.find(s =>
+                            this.normalizeTimestamp(s.timestamp) === normalizedTs
+                        );
+                    }
+                }
+
+                if (snapshot) {
+                    this.showSnapshotPreview(snapshot);
+                } else {
+                    this.showToast('Snapshot not found', 3000);
                 }
             });
         });
@@ -1973,29 +2049,331 @@ protocolmemory.com`);
     }
 
     // Compute simple diff summary between snapshot and current state
+    // Phase 3: All fields use character count, no threshold (consistency > noise filtering)
     computeSnapshotDiff(snapshot) {
-        const current = this.storage.data.relationship;
-        const historic = snapshot.relationship;
+        const current = this.storage.data.relationship || {};
+        const historic = snapshot.relationship || {};
         const diffs = [];
 
-        // Compare principles line count
-        const currentPrinciples = (current.learned_principles || '').split('\n').filter(l => l.trim()).length;
-        const historicPrinciples = (historic.learned_principles || '').split('\n').filter(l => l.trim()).length;
-        const principlesDiff = currentPrinciples - historicPrinciples;
-        if (principlesDiff !== 0) {
-            diffs.push(`${principlesDiff > 0 ? '+' : ''}${principlesDiff} principles`);
-        }
+        // Helper: format field diff (show count if non-zero, just name if same length but different content)
+        const formatDiff = (curr, hist, label) => {
+            if (curr === hist) return null;
+            const diff = curr.length - hist.length;
+            return diff !== 0 ? `${diff > 0 ? '+' : ''}${diff} ${label}` : label;
+        };
 
-        // Compare observations length
-        const currentObs = (current.ai_observations || '').length;
-        const historicObs = (historic.ai_observations || '').length;
-        const obsDiff = currentObs - historicObs;
-        if (Math.abs(obsDiff) > 20) {
-            diffs.push(`${obsDiff > 0 ? '+' : ''}${obsDiff} chars observations`);
-        }
+        // Compare all fields in UI order
+        const obsDiff = formatDiff(
+            (current.ai_observations || '').trim(),
+            (historic.ai_observations || '').trim(),
+            'obs'
+        );
+        if (obsDiff) diffs.push(obsDiff);
+
+        const workDiff = formatDiff(
+            (current.recent_work || '').trim(),
+            (historic.recent_work || '').trim(),
+            'work'
+        );
+        if (workDiff) diffs.push(workDiff);
+
+        const princDiff = formatDiff(
+            (current.learned_principles || '').trim(),
+            (historic.learned_principles || '').trim(),
+            'princ'
+        );
+        if (princDiff) diffs.push(princDiff);
+
+        const notesDiff = formatDiff(
+            (current.collaboration_notes || '').trim(),
+            (historic.collaboration_notes || '').trim(),
+            'notes'
+        );
+        if (notesDiff) diffs.push(notesDiff);
 
         return diffs.length > 0 ? diffs.join(', ') : '';
     }
+
+    // =========================================================================
+    // Phase 3: Snapshot Preview (Time Travel UI)
+    // =========================================================================
+
+    // Compute detailed field-level diffs for preview badges
+    // All fields use character count for consistency
+    computeFieldDiffs(snapshot) {
+        const current = this.storage.data.relationship || {};
+        const historic = snapshot.relationship || {};
+        const diffs = {};
+
+        // AI Observations
+        const currObs = (current.ai_observations || '').trim();
+        const histObs = (historic.ai_observations || '').trim();
+        if (currObs === histObs) {
+            diffs.ai_observations = { type: 'identical', label: 'Identical' };
+        } else {
+            const lenDiff = currObs.length - histObs.length;
+            diffs.ai_observations = {
+                type: 'changed',
+                label: lenDiff !== 0 ? `Changed (${lenDiff > 0 ? '+' : ''}${lenDiff} chars)` : 'Changed'
+            };
+        }
+
+        // Learned Principles - use char count for consistency with other fields
+        const currPrinc = (current.learned_principles || '').trim();
+        const histPrinc = (historic.learned_principles || '').trim();
+        if (currPrinc === histPrinc) {
+            diffs.learned_principles = { type: 'identical', label: 'Identical' };
+        } else {
+            const princDiff = currPrinc.length - histPrinc.length;
+            diffs.learned_principles = {
+                type: 'changed',
+                label: princDiff !== 0 ? `Changed (${princDiff > 0 ? '+' : ''}${princDiff} chars)` : 'Changed'
+            };
+        }
+
+        // Recent Work - add char count for consistency
+        const currRecent = (current.recent_work || '').trim();
+        const histRecent = (historic.recent_work || '').trim();
+        if (currRecent === histRecent) {
+            diffs.recent_work = { type: 'identical', label: 'Identical' };
+        } else {
+            const recentDiff = currRecent.length - histRecent.length;
+            diffs.recent_work = {
+                type: 'changed',
+                label: recentDiff !== 0 ? `Changed (${recentDiff > 0 ? '+' : ''}${recentDiff} chars)` : 'Changed'
+            };
+        }
+
+        // Collaboration Notes - add char count for consistency
+        const currNotes = (current.collaboration_notes || '').trim();
+        const histNotes = (historic.collaboration_notes || '').trim();
+        if (currNotes === histNotes) {
+            diffs.collaboration_notes = { type: 'identical', label: 'Identical' };
+        } else {
+            const notesDiff = currNotes.length - histNotes.length;
+            diffs.collaboration_notes = {
+                type: 'changed',
+                label: notesDiff !== 0 ? `Changed (${notesDiff > 0 ? '+' : ''}${notesDiff} chars)` : 'Changed'
+            };
+        }
+
+        return diffs;
+    }
+
+    // Show snapshot preview (replaces list view)
+    showSnapshotPreview(snapshot) {
+        // Store the selected snapshot for later use
+        this.selectedSnapshot = snapshot;
+        this.previewViewMode = 'snapshot'; // Default to showing snapshot content
+
+        const drawer = document.getElementById('history-drawer');
+        const title = document.getElementById('history-title');
+
+        if (!drawer) return;
+
+        // Update title to show snapshot time
+        const relativeTime = this.formatRelativeTime(snapshot.timestamp);
+        title.textContent = `Snapshot: ${relativeTime}`;
+
+        // Compute field diffs
+        this.previewFieldDiffs = this.computeFieldDiffs(snapshot);
+
+        // Update badges
+        this.updatePreviewBadges();
+
+        // Populate preview content
+        this.populatePreviewContent('snapshot');
+
+        // Switch to preview state
+        drawer.classList.add('history-preview-active');
+
+        // Reset toggle to snapshot view
+        const toggleBtns = document.querySelectorAll('.history-toggle__btn');
+        toggleBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.view === 'snapshot');
+        });
+
+        console.log(`👁️ Showing preview for snapshot from ${snapshot.timestamp}`);
+    }
+
+    // Hide snapshot preview (return to list view)
+    hideSnapshotPreview() {
+        const drawer = document.getElementById('history-drawer');
+        const title = document.getElementById('history-title');
+
+        if (!drawer) return;
+
+        // Reset title
+        title.textContent = 'Profile History';
+
+        // Clear selected snapshot
+        this.selectedSnapshot = null;
+        this.previewFieldDiffs = null;
+
+        // Switch back to list state
+        drawer.classList.remove('history-preview-active');
+
+        console.log('👁️ Returned to history list');
+    }
+
+    // Update badge elements based on computed diffs
+    updatePreviewBadges() {
+        const diffs = this.previewFieldDiffs;
+        if (!diffs) return;
+
+        const badgeMap = {
+            'ai_observations': 'badge-observations',
+            'learned_principles': 'badge-principles',
+            'recent_work': 'badge-recent',
+            'collaboration_notes': 'badge-notes'
+        };
+
+        for (const [field, elementId] of Object.entries(badgeMap)) {
+            const badge = document.getElementById(elementId);
+            if (badge && diffs[field]) {
+                badge.textContent = diffs[field].label;
+                badge.className = `history-field__badge ${diffs[field].type}`;
+            }
+        }
+    }
+
+    // Populate preview content based on toggle state (snapshot vs current)
+    populatePreviewContent(viewMode) {
+        const snapshot = this.selectedSnapshot;
+        if (!snapshot) return;
+
+        const isSnapshot = viewMode === 'snapshot';
+        const source = isSnapshot ? snapshot.relationship : this.storage.data.relationship;
+
+        // Content mapping
+        const contentMap = {
+            'content-observations': source?.ai_observations || '',
+            'content-principles': source?.learned_principles || '',
+            'content-recent': source?.recent_work || '',
+            'content-notes': source?.collaboration_notes || ''
+        };
+
+        for (const [elementId, content] of Object.entries(contentMap)) {
+            const el = document.getElementById(elementId);
+            if (el) {
+                el.textContent = content;
+            }
+        }
+
+        this.previewViewMode = viewMode;
+    }
+
+    // Handle toggle button click
+    handlePreviewToggle(viewMode) {
+        // Update toggle button states
+        const toggleBtns = document.querySelectorAll('.history-toggle__btn');
+        toggleBtns.forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.view === viewMode);
+        });
+
+        // Repopulate content
+        this.populatePreviewContent(viewMode);
+    }
+
+    // Restore from preview (using selected snapshot)
+    restoreFromPreview() {
+        if (!this.selectedSnapshot) {
+            this.showToast('No snapshot selected', 3000);
+            return;
+        }
+
+        const timestamp = this.selectedSnapshot.timestamp;
+        const relativeTime = this.formatRelativeTime(timestamp);
+
+        // No additional confirm needed - preview IS the confirmation
+        // User has already seen the content
+        this.restoreSnapshot(timestamp, this.selectedSnapshot);
+    }
+
+    // Delete snapshot from preview (Phase 4) - Shows modal confirmation
+    deleteFromPreview() {
+        if (!this.selectedSnapshot) {
+            this.showToast('No snapshot selected', 3000);
+            return;
+        }
+
+        // Show the delete confirmation modal
+        const modal = document.getElementById('snapshot-delete-modal');
+        const timeSpan = document.getElementById('snapshot-delete-time');
+
+        if (modal && timeSpan) {
+            // Show relative time in the modal
+            timeSpan.textContent = this.formatRelativeTime(this.selectedSnapshot.timestamp);
+            modal.classList.add('visible');
+        }
+    }
+
+    // Actually execute the delete (called from modal confirm)
+    async executeSnapshotDelete() {
+        if (!this.selectedSnapshot) return;
+
+        const timestamp = this.selectedSnapshot.timestamp;
+        const normalizedTs = this.normalizeTimestamp(timestamp);
+        const cloudId = this.selectedSnapshot.cloudId;
+
+        // Close modal immediately for responsiveness
+        const modal = document.getElementById('snapshot-delete-modal');
+        if (modal) modal.classList.remove('visible');
+
+        // Disable delete button to prevent double-click
+        const deleteBtn = document.getElementById('preview-delete-btn');
+        if (deleteBtn) {
+            deleteBtn.disabled = true;
+            deleteBtn.textContent = '🗑️ Deleting...';
+        }
+
+        try {
+            // 1. Remove from cloud FIRST (await to prevent race condition)
+            if (cloudId && this.storage.supabaseStorage) {
+                const result = await this.storage.supabaseStorage.deleteSnapshotFromCloud(cloudId);
+                if (!result.success) {
+                    console.warn('Cloud delete failed:', result.error);
+                }
+            }
+
+            // 2. Remove from localStorage
+            const historyKey = this.getHistoryKey();
+            let history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            history = history.filter(s => this.normalizeTimestamp(s.timestamp) !== normalizedTs);
+            localStorage.setItem(historyKey, JSON.stringify(history));
+
+            // 3. Remove from in-memory cloud cache AND decrement total
+            this.cloudSnapshots = this.cloudSnapshots.filter(
+                s => this.normalizeTimestamp(s.timestamp) !== normalizedTs
+            );
+            if (this.cloudHistoryTotal > 0) {
+                this.cloudHistoryTotal--;
+            }
+
+            // 4. Return to list and show toast
+            this.hideSnapshotPreview();
+            this.populateHistoryList();
+            this.showToast('Snapshot deleted');
+
+        } catch (error) {
+            console.error('Delete failed:', error);
+            this.showToast('Failed to delete snapshot', 3000);
+        } finally {
+            // Re-enable button
+            if (deleteBtn) {
+                deleteBtn.disabled = false;
+                deleteBtn.textContent = '🗑️ Delete Snapshot';
+            }
+        }
+    }
+
+    // Cancel snapshot delete (close modal)
+    cancelSnapshotDelete() {
+        const modal = document.getElementById('snapshot-delete-modal');
+        if (modal) modal.classList.remove('visible');
+    }
+
+    // =========================================================================
 
     // Format date for display
     formatDate(isoTimestamp) {

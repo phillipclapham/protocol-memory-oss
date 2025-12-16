@@ -593,6 +593,43 @@ class ProtocolStorageManager {
                             code: error.code || 'UNKNOWN_ERROR'
                         };
                     }
+                },
+
+                // Phase 4 Rollback: Delete snapshot from cloud by ID
+                async deleteSnapshotFromCloud(snapshotId) {
+                    try {
+                        // Validate session
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        if (!snapshotId) {
+                            throw new Error('No snapshot ID provided');
+                        }
+
+                        console.log(`🗑️☁️ Deleting snapshot from cloud: ${snapshotId}`);
+
+                        const { error } = await self.supabase
+                            .from('profile_history')
+                            .delete()
+                            .eq('id', snapshotId)
+                            .eq('user_id', self.session.user.id); // RLS safety: only delete own snapshots
+
+                        if (error) {
+                            console.error('Snapshot delete error:', error);
+                            throw error;
+                        }
+
+                        console.log('✅ Snapshot deleted from cloud');
+                        return { success: true };
+                    } catch (error) {
+                        console.error('🗑️☁️ Snapshot delete failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
                 }
             };
         } else {

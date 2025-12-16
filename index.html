@@ -984,21 +984,98 @@
     </div><!-- /#update-drawer -->
 
     <!-- HISTORY DRAWER - Profile Time Travel (Rollback UI Dec 2025) -->
+    <!-- Phase 3: Added preview state with drill-down navigation -->
     <div class="drawer" id="history-drawer">
       <div class="drawer__backdrop" data-close-drawer></div>
       <div class="drawer__content">
         <header class="drawer__header">
+          <button class="drawer__back" id="history-back" title="Back to history list">←</button>
           <button class="drawer__close" data-close-drawer>&times;</button>
-          <h2 class="drawer__title">Profile History</h2>
+          <h2 class="drawer__title" id="history-title">Profile History</h2>
           <button class="drawer__done" data-close-drawer>Done</button>
         </header>
         <div class="drawer__body">
-          <div class="history-intro">
-            <p>Snapshots of your <strong>Relationship data</strong> are created automatically before each parse. This includes Learned Principles, AI Observations, and Recent Work.</p>
-            <p class="history-intro__note">Seeds and Contexts are managed separately and not included in snapshots.</p>
+          <!-- LIST VIEW: Shows all snapshots -->
+          <div class="history-list-view" id="history-list-view">
+            <div class="history-intro">
+              <p>Snapshots of your <strong>Relationship data</strong> are created automatically before each parse. This includes Learned Principles, AI Observations, and Recent Work.</p>
+              <p class="history-intro__note">Seeds and Contexts are managed separately and not included in snapshots.</p>
+            </div>
+            <div class="history-list" id="history-list">
+              <!-- History items populated by JS -->
+            </div>
           </div>
-          <div class="history-list" id="history-list">
-            <!-- History items populated by JS -->
+
+          <!-- PREVIEW VIEW: Shows selected snapshot content (hidden by default) -->
+          <div class="history-preview-view" id="history-preview-view">
+            <!-- Toggle: Snapshot vs Current -->
+            <div class="history-toggle" id="history-toggle">
+              <button class="history-toggle__btn active" data-view="snapshot">
+                <span class="history-toggle__icon">📸</span> Snapshot
+              </button>
+              <button class="history-toggle__btn" data-view="current">
+                <span class="history-toggle__icon">📍</span> Current
+              </button>
+            </div>
+
+            <!-- Field sections -->
+            <div class="history-fields" id="history-fields">
+              <!-- Order matches Relationship tab: Observations, Recent Work, Principles -->
+              <div class="history-field" data-field="ai_observations">
+                <div class="history-field__header">
+                  <span class="history-field__name">AI Observations</span>
+                  <span class="history-field__badge" id="badge-observations"></span>
+                </div>
+                <div class="history-field__content" id="content-observations">
+                  <!-- Content populated by JS -->
+                </div>
+              </div>
+
+              <div class="history-field" data-field="recent_work">
+                <div class="history-field__header">
+                  <span class="history-field__name">Recent Work</span>
+                  <span class="history-field__badge" id="badge-recent"></span>
+                </div>
+                <div class="history-field__content" id="content-recent">
+                  <!-- Content populated by JS -->
+                </div>
+              </div>
+
+              <div class="history-field" data-field="learned_principles">
+                <div class="history-field__header">
+                  <span class="history-field__name">Learned Principles</span>
+                  <span class="history-field__badge" id="badge-principles"></span>
+                </div>
+                <div class="history-field__content" id="content-principles">
+                  <!-- Content populated by JS -->
+                </div>
+              </div>
+
+              <div class="history-field" data-field="collaboration_notes">
+                <div class="history-field__header">
+                  <span class="history-field__name">Collaboration Notes</span>
+                  <span class="history-field__badge" id="badge-notes"></span>
+                </div>
+                <div class="history-field__content" id="content-notes">
+                  <!-- Content populated by JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Restore button -->
+            <div class="history-restore">
+              <button class="history-restore__btn" id="preview-restore-btn">
+                🔄 Restore This Snapshot
+              </button>
+              <p class="history-restore__note">Your current state will be saved before restoring (so you can undo).</p>
+            </div>
+
+            <!-- Delete button (Phase 4: destructive action, less prominent) -->
+            <div class="history-delete">
+              <button class="history-delete__btn" id="preview-delete-btn">
+                🗑️ Delete Snapshot
+              </button>
+            </div>
           </div>
         </div><!-- /.drawer__body -->
       </div><!-- /.drawer__content -->
@@ -1063,6 +1140,23 @@
         </div>
         <div class="modal-footer">
           <button class="btn-primary" id="management-modal-done">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snapshot Delete Confirmation Modal (Phase 4 Rollback UI) -->
+    <div id="snapshot-delete-modal" class="modal-overlay">
+      <div class="modal-content modal-compact">
+        <div class="modal-header">
+          <h3>Delete Snapshot?</h3>
+        </div>
+        <div class="modal-body">
+          <p class="delete-message">Delete snapshot from <strong id="snapshot-delete-time"></strong>?</p>
+          <p class="delete-warning">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" id="snapshot-delete-cancel">Cancel</button>
+          <button class="btn-danger" id="snapshot-delete-confirm">Delete</button>
         </div>
       </div>
     </div>
