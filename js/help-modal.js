@@ -61,7 +61,7 @@ class HelpModal {
                     </div>
 
                     <div class="help-loop-result">
-                        <p><strong>What happens:</strong> AI creates new tasks, records what you worked on, updates its observations about you. Next conversation picks up exactly where you left off—on any AI, any device.</p>
+                        <p><strong>What happens:</strong> AI creates and updates tasks, records what you worked on, and deepens its observations about you. It can even create new contexts when you ask. Next conversation picks up exactly where you left off—on any AI, any device.</p>
                     </div>
                 </section>
 
@@ -82,7 +82,7 @@ class HelpModal {
                             <div class="help-mode-header">⚡ OPERATE</div>
                             <ul>
                                 <li><strong>Seeds</strong> — Tasks and notes AI sees</li>
-                                <li><strong>Commands</strong> — Available <code>[!commands]</code></li>
+                                <li><strong>Commands</strong> — Cognitive toolkit: [!creative], [!deeper], [!breakthrough], [!audit]</li>
                                 <li><strong>Contexts</strong> — Reusable prompt modules</li>
                             </ul>
                         </div>
@@ -101,6 +101,34 @@ class HelpModal {
                     <h3>Deep Dives</h3>
 
                     <details class="help-details">
+                        <summary><strong>Cognitive Baseline</strong> — Your Built-in Analytical Framework</summary>
+                        <div class="help-details-content">
+                            <p>Every Protocol Memory conversation includes powerful analytical thinking:</p>
+                            <ul>
+                                <li><strong>First Principles</strong> — Strip problems to fundamentals, question assumptions</li>
+                                <li><strong>Ordered Effects</strong> — Trace consequences 1st → 2nd → 3rd → 4th order</li>
+                                <li><strong>Temporal Analysis</strong> — Evaluate across immediate/short/medium/long-term</li>
+                            </ul>
+                            <p>This happens automatically. No commands needed—it's the foundation.</p>
+                        </div>
+                    </details>
+
+                    <details class="help-details">
+                        <summary><strong>Cognitive Toolkit</strong> — Intensify Your Thinking</summary>
+                        <div class="help-details-content">
+                            <p>Four integrated commands that extend your baseline:</p>
+                            <ul>
+                                <li><code>[!creative]</code> — Lateral thinking, pattern breaking, wild "what if" scenarios</li>
+                                <li><code>[!deeper]</code> — Multi-pass analysis, maximum depth examination</li>
+                                <li><code>[!breakthrough]</code> — Innovation synthesis when incremental won't cut it</li>
+                                <li><code>[!audit]</code> — Systematic evaluation with evidence and recommendations</li>
+                            </ul>
+                            <p><strong>Stack them:</strong> <code>[!audit] [!creative]</code> runs both protocols together.</p>
+                            <p>Add these from the Contexts tab → Template Library → Cognitive Toolkit section.</p>
+                        </div>
+                    </details>
+
+                    <details class="help-details">
                         <summary><strong>Seeds</strong> — Your Active Work</summary>
                         <div class="help-details-content">
                             <p>Seeds are tasks, questions, and thoughts that appear in your AI context. They're how AI knows what you're working on.</p>
@@ -109,7 +137,7 @@ class HelpModal {
                                 <li><code>?</code> prefix = Question or exploration</li>
                                 <li><code>#h</code> <code>#m</code> <code>#l</code> = Energy required (high/medium/low)</li>
                             </ul>
-                            <p><strong>AI can update seeds:</strong> When you <code>[!wrap]</code>, AI can create new seeds and mark completed ones done.</p>
+                            <p><strong>AI manages your seeds:</strong> When you <code>[!wrap]</code>, AI can create new seeds, mark completed ones done, and update priority/status/energy of existing seeds.</p>
                         </div>
                     </details>
 
@@ -121,7 +149,7 @@ class HelpModal {
                                 <li><strong>Reference:</strong> Always included in your prompt (project info, guidelines)</li>
                                 <li><strong>Command:</strong> Activate on-demand with <code>[!commandname]</code></li>
                             </ul>
-                            <p>10 built-in templates available, or create your own.</p>
+                            <p>10 built-in templates available. Create your own—or ask AI to create contexts for you (it will only do so when you explicitly request).</p>
                         </div>
                     </details>
 
@@ -143,9 +171,9 @@ class HelpModal {
                         <div class="help-details-content">
                             <p>Set your energy level (Low/Medium/High) in Current State. AI will:</p>
                             <ul>
-                                <li>Filter seeds to show appropriate tasks for your energy</li>
-                                <li>Adjust response style and depth</li>
-                                <li>Suggest energy-appropriate next steps</li>
+                                <li>See all your seeds with energy annotations</li>
+                                <li>Prioritize tasks appropriate to your current capacity</li>
+                                <li>Adjust response style and depth accordingly</li>
                             </ul>
                             <p>Update this before conversations for best results.</p>
                         </div>
