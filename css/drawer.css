@@ -148,6 +148,23 @@
   margin: 0;
 }
 
+.drawer__subtitle {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  margin-top: var(--space-1);
+  font-weight: var(--font-normal);
+}
+
+.drawer__subtitle .profile-color-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: var(--space-1);
+  vertical-align: middle;
+}
+
 .drawer__close {
   background: none;
   border: none;

@@ -1775,6 +1775,14 @@ protocolmemory.com`);
         const title = document.getElementById('history-title');
         if (title) title.textContent = 'Profile History';
 
+        // Update profile indicator to show which profile's history we're viewing
+        const profileIndicator = document.getElementById('history-profile-indicator');
+        if (profileIndicator && this.profileManager?.currentProfile) {
+            const profile = this.profileManager.currentProfile;
+            const colorDot = `<span class="profile-color-dot" style="background-color: ${profile.avatar_color || '#10b981'}"></span>`;
+            profileIndicator.innerHTML = `Viewing: ${colorDot} ${profile.name}`;
+        }
+
         // Populate history list immediately with localStorage data
         this.populateHistoryList();
 
@@ -3486,6 +3494,14 @@ protocolmemory.com`);
                 await this.publicProfileUI.loadPublicSettings();
             }
 
+            // Clear history cache for new profile (prevents showing old profile's history)
+            this.cloudSnapshots = [];
+            this.cloudHistoryTotal = 0;
+            this.cloudHistoryLoaded = false;
+
+            // Close history drawer if open (clean break on profile switch)
+            this.closeHistoryDrawer();
+
             // Success feedback
             if (profileButton) {
                 profileButton.classList.remove('switching');
@@ -4069,8 +4085,48 @@ class ProfileCreationModal {
         this.selectedColor = null;
         this.selectedIcon = null;
         this.step = 'template';
+        this.duplicateSourceProfile = null; // Clear duplication mode
         this.goToTemplateSelection();
         this.profileNameInput.value = '';
+    }
+
+    // Open modal in duplication mode (skip template selection)
+    openForDuplication(sourceProfile) {
+        if (!this.modal) {
+            console.error('Modal element not found');
+            return;
+        }
+
+        // Store source profile for data copying later
+        this.duplicateSourceProfile = sourceProfile;
+
+        // Pre-fill with source profile data
+        this.selectedColor = sourceProfile.avatar_color || '#10b981';
+        this.selectedIcon = sourceProfile.avatar_icon || 'home';
+
+        // Set profile name with "(Copy)" suffix
+        const baseName = sourceProfile.name || 'Profile';
+        this.profileNameInput.value = `${baseName} (Copy)`;
+
+        // Go directly to customization step (skip template selection)
+        this.step = 'customize';
+        this.goToCustomization();
+
+        // Update header to indicate duplication mode
+        const header = this.modal.querySelector('.modal-header h3');
+        if (header) {
+            header.textContent = 'Duplicate Profile';
+        }
+
+        // Show the modal
+        this.modal.classList.add('visible');
+        document.body.style.overflow = 'hidden';
+
+        // Focus the name input
+        setTimeout(() => {
+            this.profileNameInput.focus();
+            this.profileNameInput.select();
+        }, 100);
     }
 
     loadTemplates() {
@@ -4197,31 +4253,49 @@ class ProfileCreationModal {
     }
 
     async goToCustomization() {
-        if (!this.selectedTemplate) return;
+        const isDuplication = !!this.duplicateSourceProfile;
 
-        const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
+        // In normal mode, require template selection
+        if (!isDuplication && !this.selectedTemplate) return;
 
-        // Generate unique name if template name already exists
-        const uniqueName = await this.generateUniqueName(template.name);
+        // Set values - in duplication mode, values are already set by openForDuplication()
+        if (!isDuplication) {
+            const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
 
-        // Set default values from template (user can change these)
-        this.profileNameInput.value = uniqueName;
-        this.selectColor(template.avatarColor);
-        this.selectIcon(template.avatarIcon || template.icon);
+            // Generate unique name if template name already exists
+            const uniqueName = await this.generateUniqueName(template.name);
+
+            // Set default values from template (user can change these)
+            this.profileNameInput.value = uniqueName;
+            this.selectColor(template.avatarColor);
+            this.selectIcon(template.avatarIcon || template.icon);
+        } else {
+            // Duplication mode: select the pre-filled color and icon in the UI
+            this.selectColor(this.selectedColor);
+            this.selectIcon(this.selectedIcon);
+        }
 
         // Show customization section
         document.querySelector('.template-selection').style.display = 'none';
         this.customizationSection.style.display = 'block';
 
         // Update footer buttons
-        this.modalBack.style.display = 'inline-block';
+        // In duplication mode, hide Back button (no template to go back to)
+        this.modalBack.style.display = isDuplication ? 'none' : 'inline-block';
         this.modalCreate.style.display = 'inline-block';
 
-        // Focus on name input for easy editing
-        setTimeout(() => {
-            this.profileNameInput.focus();
-            this.profileNameInput.select();
-        }, 100);
+        // Update create button text for duplication mode
+        if (this.modalCreate) {
+            this.modalCreate.textContent = isDuplication ? 'Duplicate Profile' : 'Create Profile';
+        }
+
+        // Focus on name input for easy editing (handled in openForDuplication for duplication mode)
+        if (!isDuplication) {
+            setTimeout(() => {
+                this.profileNameInput.focus();
+                this.profileNameInput.select();
+            }, 100);
+        }
 
         this.step = 'customize';
     }
@@ -4234,6 +4308,17 @@ class ProfileCreationModal {
         // Update footer buttons
         this.modalBack.style.display = 'none';
         this.modalCreate.style.display = 'none';
+
+        // Reset header text
+        const header = this.modal?.querySelector('.modal-header h3');
+        if (header) {
+            header.textContent = 'Create New Profile';
+        }
+
+        // Reset create button text
+        if (this.modalCreate) {
+            this.modalCreate.textContent = 'Create Profile';
+        }
 
         this.step = 'template';
     }
@@ -4287,7 +4372,12 @@ class ProfileCreationModal {
     }
 
     async createProfile() {
-        if (!this.selectedTemplate || !this.profileNameInput.value.trim()) {
+        // Validate: need either template (normal mode) or duplicateSourceProfile (duplication mode)
+        const isDuplication = !!this.duplicateSourceProfile;
+        if (!isDuplication && !this.selectedTemplate) {
+            return;
+        }
+        if (!this.profileNameInput.value.trim()) {
             return;
         }
 
@@ -4296,27 +4386,37 @@ class ProfileCreationModal {
             this.modalCreate.classList.add('loading');
             this.modalCreate.disabled = true;
 
-            // Get template for defaults only
-            const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
-            if (!template) {
-                throw new Error('Failed to get template configuration');
-            }
-
-            // Get the actual user input values
+            // Get values - different source depending on mode
             const customName = this.profileNameInput.value.trim();
-            const customIcon = this.selectedIcon || template.avatarIcon || template.icon;
-            const customColor = this.selectedColor || template.avatarColor;
+            let customIcon, customColor, profileType;
+
+            if (isDuplication) {
+                // Duplication mode: use source profile values
+                customIcon = this.selectedIcon || this.duplicateSourceProfile.avatar_icon || 'home';
+                customColor = this.selectedColor || this.duplicateSourceProfile.avatar_color || '#10b981';
+                profileType = this.duplicateSourceProfile.type || 'custom';
+            } else {
+                // Normal mode: use template values
+                const template = window.ProfileTemplates.getProfileTemplate(this.selectedTemplate);
+                if (!template) {
+                    throw new Error('Failed to get template configuration');
+                }
+                customIcon = this.selectedIcon || template.avatarIcon || template.icon;
+                customColor = this.selectedColor || template.avatarColor;
+                profileType = template.type;
+            }
 
             console.log('Creating profile with:', {
                 name: customName,
                 icon: customIcon,
                 color: customColor,
-                type: template.type
+                type: profileType,
+                isDuplication
             });
 
             const profile = await this.app.profileManager.createProfile(
                 customName,
-                template.type,
+                profileType,
                 {
                     avatarColor: customColor,
                     avatarIcon: customIcon,
@@ -4324,20 +4424,30 @@ class ProfileCreationModal {
                 }
             );
 
+            // If duplicating, copy all data from source profile
+            if (isDuplication) {
+                await this.copyProfileData(this.duplicateSourceProfile.id, profile.id);
+            }
+
             // Switch to new profile
             await this.app.switchToProfile(profile.id);
 
-            // Note: Profiles are created empty - content must come from the user
-            // This is by design: generic template text isn't useful to the AI
+            if (isDuplication) {
+                this.app.updateStatus(`Duplicated profile: ${profile.name}`);
+                this.close();
+                // Don't show cognitive toolkit prompt for duplicated profiles (they already have data)
+            } else {
+                // Note: Profiles are created empty - content must come from the user
+                // This is by design: generic template text isn't useful to the AI
+                this.app.updateStatus(`Created profile: ${profile.name}`);
+                this.close();
 
-            this.app.updateStatus(`Created profile: ${profile.name}`);
-            this.close();
-
-            // Show cognitive toolkit prompt after a brief delay
-            // (Let the UI settle before showing another modal)
-            setTimeout(() => {
-                this.app.showCognitiveToolkitPrompt(profile.id);
-            }, 500);
+                // Show cognitive toolkit prompt after a brief delay
+                // (Let the UI settle before showing another modal)
+                setTimeout(() => {
+                    this.app.showCognitiveToolkitPrompt(profile.id);
+                }, 500);
+            }
 
         } catch (error) {
             console.error('Profile creation failed:', error);
@@ -4345,6 +4455,154 @@ class ProfileCreationModal {
         } finally {
             this.modalCreate.classList.remove('loading');
             this.modalCreate.disabled = false;
+        }
+    }
+
+    // Copy all data from source profile to destination profile
+    async copyProfileData(sourceProfileId, destProfileId) {
+        const supabase = window.supabase;
+        if (!supabase) {
+            console.warn('Supabase not available for data copy');
+            return;
+        }
+
+        const userId = this.app.profileManager.session?.user?.id;
+        if (!userId) {
+            console.warn('No user ID for data copy');
+            return;
+        }
+
+        console.log(`📋 Copying profile data from ${sourceProfileId} to ${destProfileId}`);
+
+        try {
+            // 1. Copy protocol_memory data
+            const { data: sourceMemory, error: memoryError } = await supabase
+                .from('protocol_memory')
+                .select('base_data, metadata')
+                .eq('profile_id', sourceProfileId)
+                .eq('user_id', userId)
+                .maybeSingle();
+
+            if (memoryError) {
+                console.error('Failed to fetch source protocol_memory:', memoryError);
+            } else if (sourceMemory) {
+                const { error: updateMemoryError } = await supabase
+                    .from('protocol_memory')
+                    .update({
+                        base_data: sourceMemory.base_data,
+                        metadata: {
+                            ...sourceMemory.metadata,
+                            duplicatedFrom: sourceProfileId,
+                            duplicatedAt: new Date().toISOString()
+                        }
+                    })
+                    .eq('profile_id', destProfileId)
+                    .eq('user_id', userId);
+
+                if (updateMemoryError) {
+                    console.error('Failed to copy protocol_memory:', updateMemoryError);
+                } else {
+                    console.log('✅ Copied protocol_memory');
+                }
+            }
+
+            // 2. Copy relationship_memory data
+            const { data: sourceRelationship, error: relError } = await supabase
+                .from('relationship_memory')
+                .select('ai_observations, recent_work, learned_principles, collaboration_notes')
+                .eq('profile_id', sourceProfileId)
+                .maybeSingle();
+
+            if (relError && relError.code !== 'PGRST116') {
+                console.error('Failed to fetch source relationship_memory:', relError);
+            } else if (sourceRelationship) {
+                // Insert new relationship_memory for dest profile
+                const { error: insertRelError } = await supabase
+                    .from('relationship_memory')
+                    .upsert({
+                        profile_id: destProfileId,
+                        ai_observations: sourceRelationship.ai_observations || '',
+                        recent_work: sourceRelationship.recent_work || '',
+                        learned_principles: sourceRelationship.learned_principles || '',
+                        collaboration_notes: sourceRelationship.collaboration_notes || '',
+                        version: 1
+                    }, { onConflict: 'profile_id' });
+
+                if (insertRelError) {
+                    console.error('Failed to copy relationship_memory:', insertRelError);
+                } else {
+                    console.log('✅ Copied relationship_memory');
+                }
+            }
+
+            // 3. Copy context_items
+            const { data: sourceContexts, error: contextsError } = await supabase
+                .from('context_items')
+                .select('command_name, content, category, description, is_default')
+                .eq('profile_id', sourceProfileId)
+                .eq('user_id', userId);
+
+            if (contextsError) {
+                console.error('Failed to fetch source contexts:', contextsError);
+            } else if (sourceContexts && sourceContexts.length > 0) {
+                const newContexts = sourceContexts.map(ctx => ({
+                    user_id: userId,
+                    profile_id: destProfileId,
+                    command_name: ctx.command_name,
+                    content: ctx.content,
+                    category: ctx.category,
+                    description: ctx.description,
+                    is_default: ctx.is_default
+                }));
+
+                const { error: insertContextsError } = await supabase
+                    .from('context_items')
+                    .insert(newContexts);
+
+                if (insertContextsError) {
+                    console.error('Failed to copy contexts:', insertContextsError);
+                } else {
+                    console.log(`✅ Copied ${newContexts.length} contexts`);
+                }
+            }
+
+            // 4. Copy conversation_seeds
+            const { data: sourceSeeds, error: seedsError } = await supabase
+                .from('conversation_seeds')
+                .select('content, type, energy_level, is_completed, is_priority, completed_at')
+                .eq('profile_id', sourceProfileId)
+                .eq('user_id', userId);
+
+            if (seedsError) {
+                console.error('Failed to fetch source seeds:', seedsError);
+            } else if (sourceSeeds && sourceSeeds.length > 0) {
+                const newSeeds = sourceSeeds.map(seed => ({
+                    user_id: userId,
+                    profile_id: destProfileId,
+                    content: seed.content,
+                    type: seed.type,
+                    energy_level: seed.energy_level,
+                    is_completed: seed.is_completed,
+                    is_priority: seed.is_priority,
+                    completed_at: seed.completed_at
+                }));
+
+                const { error: insertSeedsError } = await supabase
+                    .from('conversation_seeds')
+                    .insert(newSeeds);
+
+                if (insertSeedsError) {
+                    console.error('Failed to copy seeds:', insertSeedsError);
+                } else {
+                    console.log(`✅ Copied ${newSeeds.length} seeds`);
+                }
+            }
+
+            console.log('📋 Profile data copy complete');
+
+        } catch (error) {
+            console.error('Profile data copy failed:', error);
+            // Don't throw - profile was created, just data copy failed
         }
     }
 }
@@ -4507,6 +4765,14 @@ class ProfileManagementModal {
 
         this.profiles = await this.app.profileManager.getUserProfiles();
         this.currentProfileId = this.app.profileManager.currentProfile?.id;
+
+        // Check Pro status for duplicate button
+        try {
+            this.isPro = window.stripeManager ? await window.stripeManager.isPro() : false;
+        } catch (error) {
+            console.warn('Failed to check Pro status:', error);
+            this.isPro = false;
+        }
     }
 
     renderProfileList() {
@@ -4559,6 +4825,18 @@ class ProfileManagementModal {
             editBtn.textContent = 'Edit';
             editBtn.addEventListener('click', () => this.editProfile(profile));
 
+            // Duplicate button - enabled for Pro users, disabled with lock for free users
+            const duplicateBtn = document.createElement('button');
+            duplicateBtn.className = 'profile-action-btn duplicate';
+            if (this.isPro) {
+                duplicateBtn.textContent = '📋 Duplicate';
+                duplicateBtn.title = 'Duplicate this profile';
+                duplicateBtn.addEventListener('click', () => this.duplicateProfile(profile));
+            } else {
+                duplicateBtn.textContent = '📋 Duplicate 🔒';
+                duplicateBtn.title = 'Upgrade to Pro to duplicate profiles';
+                duplicateBtn.disabled = true;
+            }
 
             const deleteBtn = document.createElement('button');
             deleteBtn.className = 'profile-action-btn delete';
@@ -4567,6 +4845,7 @@ class ProfileManagementModal {
             deleteBtn.addEventListener('click', () => this.deleteProfile(profile));
 
             actions.appendChild(editBtn);
+            actions.appendChild(duplicateBtn);
             actions.appendChild(deleteBtn);
 
             item.appendChild(info);
@@ -4609,6 +4888,36 @@ class ProfileManagementModal {
     closeEditModal() {
         this.editModalOverlay?.classList.remove('visible');
         this.editingProfile = null;
+    }
+
+    // Duplicate a profile (called from Manage Profiles list)
+    async duplicateProfile(profile) {
+        if (!profile) {
+            console.warn('No profile to duplicate');
+            return;
+        }
+
+        // Check if user can create more profiles
+        const canCreate = await this.app.profileManager.canCreateProfile();
+        if (!canCreate) {
+            // Show upgrade modal
+            if (window.showUpgradeModal) {
+                window.showUpgradeModal('profile_limit');
+            } else {
+                alert('You have reached your profile limit. Upgrade to Pro for unlimited profiles.');
+            }
+            return;
+        }
+
+        // Close the management modal
+        this.close();
+
+        // Open the profile creation modal in duplication mode
+        if (this.app.profileModal) {
+            this.app.profileModal.openForDuplication(profile);
+        } else {
+            console.error('Profile creation modal not available');
+        }
     }
 
     selectEditColor(color) {
