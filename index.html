@@ -111,6 +111,12 @@
               <span class="menu-text">Download My Data</span>
             </button>
             <div class="settings-divider"></div>
+            <!-- Profile History (Rollback UI Dec 2025) -->
+            <button class="settings-menu-item" id="settings-profile-history">
+              <span class="menu-icon">🕐</span>
+              <span class="menu-text">Profile History</span>
+            </button>
+            <div class="settings-divider"></div>
             <!-- Session 24: Upgrade to Pro (Free users only) -->
             <button class="settings-menu-item settings-upgrade-item" id="settings-upgrade" style="display: none;">
               <span class="menu-icon">💎</span>
@@ -928,7 +934,16 @@
 
           <!-- Section 5: Last Session Stats -->
           <div class="session-stats">
-            <h3>Last Session</h3>
+            <div class="session-stats__header">
+              <h3>Last Session</h3>
+              <button class="history-btn" id="history-btn" title="View profile history">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <span>History</span>
+              </button>
+            </div>
             <div class="last-session-timestamp" id="last_session_timestamp">
               <span class="timestamp-relative">--</span>
               <span class="timestamp-absolute">--</span>
@@ -967,6 +982,27 @@
         </div><!-- /.drawer__body -->
       </div><!-- /.drawer__content -->
     </div><!-- /#update-drawer -->
+
+    <!-- HISTORY DRAWER - Profile Time Travel (Rollback UI Dec 2025) -->
+    <div class="drawer" id="history-drawer">
+      <div class="drawer__backdrop" data-close-drawer></div>
+      <div class="drawer__content">
+        <header class="drawer__header">
+          <button class="drawer__close" data-close-drawer>&times;</button>
+          <h2 class="drawer__title">Profile History</h2>
+          <button class="drawer__done" data-close-drawer>Done</button>
+        </header>
+        <div class="drawer__body">
+          <div class="history-intro">
+            <p>Snapshots of your <strong>Relationship data</strong> are created automatically before each parse. This includes Learned Principles, AI Observations, and Recent Work.</p>
+            <p class="history-intro__note">Seeds and Contexts are managed separately and not included in snapshots.</p>
+          </div>
+          <div class="history-list" id="history-list">
+            <!-- History items populated by JS -->
+          </div>
+        </div><!-- /.drawer__body -->
+      </div><!-- /.drawer__content -->
+    </div><!-- /#history-drawer -->
 
     <div id="status"></div>
 

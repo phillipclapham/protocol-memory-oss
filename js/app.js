@@ -505,6 +505,33 @@ class App {
         if (backupBtn) {
             backupBtn.addEventListener('click', () => this.backupEverything());
         }
+
+        // Profile History button (Rollback UI - Settings menu entry point)
+        const profileHistoryBtn = document.getElementById('settings-profile-history');
+        if (profileHistoryBtn) {
+            profileHistoryBtn.addEventListener('click', () => {
+                // Close settings menu first
+                const settingsMenu = document.getElementById('settings-menu');
+                if (settingsMenu) settingsMenu.style.display = 'none';
+                this.openHistoryDrawer();
+            });
+        }
+
+        // Profile History button (Rollback UI - Relationship tab entry point)
+        const historyBtn = document.getElementById('history-btn');
+        if (historyBtn) {
+            historyBtn.addEventListener('click', () => this.openHistoryDrawer());
+        }
+
+        // History drawer close handlers
+        const historyDrawer = document.getElementById('history-drawer');
+        if (historyDrawer) {
+            // Close button and backdrop
+            historyDrawer.querySelectorAll('[data-close-drawer]').forEach(el => {
+                el.addEventListener('click', () => this.closeHistoryDrawer());
+            });
+        }
+
         // NOTE: Restore functionality removed - cloud sync is the backup
 
         // Session 23: Manage Subscription button (Pro users only)
@@ -1531,6 +1558,262 @@ protocolmemory.com`);
     // Cloud sync is the primary backup mechanism.
     // If manual restore is needed, contact support.
 
+    // ============================================================================
+    // Profile History / Time Travel (Rollback UI - Dec 2025)
+    // Snapshots relationship state before each [!wrap] parse for rollback capability
+    // ============================================================================
+
+    // Get localStorage key for profile history (per-profile isolation)
+    getHistoryKey() {
+        const profileId = this.storage.currentProfileId;
+        return profileId ? `pm_history_${profileId}` : null;
+    }
+
+    // Extract a human-readable session label from recent_work
+    extractSessionLabel() {
+        const recentWork = this.storage.data.relationship?.recent_work || '';
+        // Try to extract "This Session:" content (first 50 chars)
+        const match = recentWork.match(/This Session:\s*(.{0,50})/i);
+        if (match && match[1]) {
+            // Trim and add ellipsis if truncated
+            let label = match[1].trim();
+            if (label.length === 50) label += '...';
+            return label;
+        }
+        return 'Session update';
+    }
+
+    // Snapshot relationship state before parse (for rollback)
+    snapshotBeforeParse(source = 'parse') {
+        const historyKey = this.getHistoryKey();
+        if (!historyKey) {
+            console.log('⏸️ History snapshot skipped: no profile ID');
+            return;
+        }
+
+        const relationship = this.storage.data.relationship;
+        if (!relationship) {
+            console.log('⏸️ History snapshot skipped: no relationship data');
+            return;
+        }
+
+        // Create snapshot
+        const snapshot = {
+            timestamp: new Date().toISOString(),
+            label: this.extractSessionLabel(),
+            source: source, // 'parse' or 'restore' (for restore-before-restore snapshots)
+            relationship: JSON.parse(JSON.stringify(relationship)) // Deep copy
+        };
+
+        // Load existing history
+        let history = [];
+        try {
+            history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+        } catch (e) {
+            console.warn('Failed to parse history, starting fresh:', e);
+            history = [];
+        }
+
+        // Add new snapshot at front
+        history.unshift(snapshot);
+
+        // Keep only last 10 snapshots
+        history = history.slice(0, 10);
+
+        // Save
+        localStorage.setItem(historyKey, JSON.stringify(history));
+        console.log(`📸 History snapshot saved: "${snapshot.label}" (${history.length} total)`);
+    }
+
+    // Get history for current profile
+    getProfileHistory() {
+        const historyKey = this.getHistoryKey();
+        if (!historyKey) return [];
+
+        try {
+            return JSON.parse(localStorage.getItem(historyKey) || '[]');
+        } catch (e) {
+            console.warn('Failed to load history:', e);
+            return [];
+        }
+    }
+
+    // Restore from a historical snapshot
+    async restoreSnapshot(timestamp) {
+        const history = this.getProfileHistory();
+        const snapshot = history.find(s => s.timestamp === timestamp);
+
+        if (!snapshot) {
+            this.showToast('Snapshot not found', 3000);
+            return false;
+        }
+
+        // Save current state BEFORE restoring (so restore is undoable)
+        this.snapshotBeforeParse('restore');
+
+        // Apply the historical relationship data
+        this.storage.data.relationship = JSON.parse(JSON.stringify(snapshot.relationship));
+
+        // Save to cloud
+        await this.storage.save();
+
+        // Update UI
+        this.promptEngine.data = this.storage.data;
+        this.storage.populateForms();
+        this.generatePrompt();
+
+        // Update relationship tab display
+        if (this.storage.updateRelationshipDisplay) {
+            this.storage.updateRelationshipDisplay();
+        }
+
+        const relativeTime = this.formatRelativeTime(timestamp);
+        this.showToast(`Restored to ${relativeTime}. Previous state saved.`, 4000);
+
+        // Close history drawer
+        this.closeHistoryDrawer();
+
+        console.log(`⏪ Restored to snapshot from ${timestamp}`);
+        return true;
+    }
+
+    // Open history drawer
+    openHistoryDrawer() {
+        const drawer = document.getElementById('history-drawer');
+        if (!drawer) {
+            console.warn('History drawer not found');
+            return;
+        }
+
+        // Populate history list
+        this.populateHistoryList();
+
+        // Show drawer
+        drawer.classList.add('open');
+        document.body.classList.add('drawer-open');
+    }
+
+    // Close history drawer
+    closeHistoryDrawer() {
+        const drawer = document.getElementById('history-drawer');
+        if (drawer) {
+            drawer.classList.remove('open');
+            document.body.classList.remove('drawer-open');
+        }
+    }
+
+    // Populate history list in drawer
+    populateHistoryList() {
+        const listContainer = document.getElementById('history-list');
+        if (!listContainer) return;
+
+        const history = this.getProfileHistory();
+
+        if (history.length === 0) {
+            listContainer.innerHTML = `
+                <div class="history-empty">
+                    <p>No history yet</p>
+                    <small>Snapshots are created automatically before each [!wrap] parse</small>
+                </div>
+            `;
+            return;
+        }
+
+        // Build history list HTML
+        const html = history.map((snapshot, index) => {
+            const relativeTime = this.formatRelativeTime(snapshot.timestamp);
+            const absoluteTime = this.formatDate(snapshot.timestamp);
+            const sourceLabel = snapshot.source === 'restore' ? ' (before restore)' : '';
+
+            // Compute diff summary: how different is this snapshot from current state
+            const diffSummary = this.computeSnapshotDiff(snapshot);
+
+            return `
+                <div class="history-item" data-timestamp="${snapshot.timestamp}">
+                    <div class="history-item__header">
+                        <span class="history-item__time">${relativeTime}</span>
+                        <span class="history-item__absolute">${absoluteTime}</span>
+                    </div>
+                    <div class="history-item__label">${snapshot.label}${sourceLabel}</div>
+                    ${diffSummary ? `<div class="history-item__diff">${diffSummary}</div>` : ''}
+                    <button class="history-item__restore" data-timestamp="${snapshot.timestamp}">
+                        Restore
+                    </button>
+                </div>
+            `;
+        }).join('');
+
+        listContainer.innerHTML = html;
+
+        // Bind restore buttons
+        listContainer.querySelectorAll('.history-item__restore').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const ts = e.target.dataset.timestamp;
+                this.confirmRestore(ts);
+            });
+        });
+    }
+
+    // Compute simple diff summary between snapshot and current state
+    computeSnapshotDiff(snapshot) {
+        const current = this.storage.data.relationship;
+        const historic = snapshot.relationship;
+        const diffs = [];
+
+        // Compare principles line count
+        const currentPrinciples = (current.learned_principles || '').split('\n').filter(l => l.trim()).length;
+        const historicPrinciples = (historic.learned_principles || '').split('\n').filter(l => l.trim()).length;
+        const principlesDiff = currentPrinciples - historicPrinciples;
+        if (principlesDiff !== 0) {
+            diffs.push(`${principlesDiff > 0 ? '+' : ''}${principlesDiff} principles`);
+        }
+
+        // Compare observations length
+        const currentObs = (current.ai_observations || '').length;
+        const historicObs = (historic.ai_observations || '').length;
+        const obsDiff = currentObs - historicObs;
+        if (Math.abs(obsDiff) > 20) {
+            diffs.push(`${obsDiff > 0 ? '+' : ''}${obsDiff} chars observations`);
+        }
+
+        return diffs.length > 0 ? diffs.join(', ') : '';
+    }
+
+    // Format date for display
+    formatDate(isoTimestamp) {
+        const date = new Date(isoTimestamp);
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            hour: 'numeric',
+            minute: '2-digit'
+        });
+    }
+
+    // Show restore confirmation
+    confirmRestore(timestamp) {
+        const history = this.getProfileHistory();
+        const snapshot = history.find(s => s.timestamp === timestamp);
+        if (!snapshot) return;
+
+        const relativeTime = this.formatRelativeTime(timestamp);
+
+        // Use existing confirmation modal pattern if available, otherwise simple confirm
+        if (window.confirm(
+            `Restore to ${relativeTime}?\n\n` +
+            `This will replace your current:\n` +
+            `• Learned Principles\n` +
+            `• AI Observations\n` +
+            `• Recent Work\n\n` +
+            `Seeds and Contexts are NOT affected.\n\n` +
+            `Your current state will be saved before restoring (so you can undo).`
+        )) {
+            this.restoreSnapshot(timestamp);
+        }
+    }
+
+    // ============================================================================
+
     // Show toast notification
     // Parser Hardening (Dec 15, 2025): Added type parameter for warning styling
     // type: 'info' (default), 'warning' (click-to-dismiss, amber styling)
@@ -1704,6 +1987,10 @@ protocolmemory.com`);
             if (window.ProtocolMemoryApp?.storage) {
                 window.ProtocolMemoryApp.storage.data = this.storage.data;
             }
+
+            // Rollback UI (Dec 2025): Snapshot current state before parse
+            // This enables time-travel / rollback if parse produces unwanted changes
+            this.snapshotBeforeParse('parse');
 
             // Session 26g: Now await parseAndApply and handle conflicts
             const result = await this.parser.parseAndApply(responseText, this.storage);
