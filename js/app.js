@@ -1584,6 +1584,7 @@ protocolmemory.com`);
     }
 
     // Snapshot relationship state before parse (for rollback)
+    // Phase 2: Dual-write to localStorage (instant) + Supabase (persistent, async)
     snapshotBeforeParse(source = 'parse') {
         const historyKey = this.getHistoryKey();
         if (!historyKey) {
@@ -1605,7 +1606,7 @@ protocolmemory.com`);
             relationship: JSON.parse(JSON.stringify(relationship)) // Deep copy
         };
 
-        // Load existing history
+        // === STEP 1: Save to localStorage (instant, blocking) ===
         let history = [];
         try {
             history = JSON.parse(localStorage.getItem(historyKey) || '[]');
@@ -1617,12 +1618,29 @@ protocolmemory.com`);
         // Add new snapshot at front
         history.unshift(snapshot);
 
-        // Keep only last 10 snapshots
+        // Keep only last 10 snapshots in localStorage
         history = history.slice(0, 10);
 
-        // Save
+        // Save to localStorage
         localStorage.setItem(historyKey, JSON.stringify(history));
-        console.log(`📸 History snapshot saved: "${snapshot.label}" (${history.length} total)`);
+        console.log(`📸 History snapshot saved locally: "${snapshot.label}" (${history.length} in localStorage)`);
+
+        // === STEP 2: Save to Supabase cloud (async, non-blocking) ===
+        // This runs in background - failures don't block the UI
+        if (this.storage.supabaseStorage?.saveSnapshotToCloud) {
+            this.storage.supabaseStorage.saveSnapshotToCloud(
+                this.storage.currentProfileId,
+                snapshot
+            ).then(result => {
+                if (result.success) {
+                    console.log('☁️ Snapshot synced to cloud');
+                } else {
+                    console.warn('⚠️ Cloud sync failed (non-fatal):', result.error);
+                }
+            }).catch(err => {
+                console.warn('⚠️ Cloud sync error (non-fatal):', err.message);
+            });
+        }
     }
 
     // Get history for current profile
@@ -1639,9 +1657,27 @@ protocolmemory.com`);
     }
 
     // Restore from a historical snapshot
-    async restoreSnapshot(timestamp) {
-        const history = this.getProfileHistory();
-        const snapshot = history.find(s => s.timestamp === timestamp);
+    // Phase 2: Can restore from localStorage or cloud
+    async restoreSnapshot(timestamp, cloudSnapshot = null) {
+        let snapshot = null;
+
+        // Try localStorage first
+        const localHistory = this.getProfileHistory();
+        snapshot = localHistory.find(s => s.timestamp === timestamp);
+
+        // If not in localStorage, use provided cloud snapshot or fetch from cloud
+        if (!snapshot && cloudSnapshot) {
+            snapshot = cloudSnapshot;
+        } else if (!snapshot && this.storage.supabaseStorage?.getSnapshotFromCloud) {
+            // Fetch from cloud
+            const result = await this.storage.supabaseStorage.getSnapshotFromCloud(
+                this.storage.currentProfileId,
+                timestamp
+            );
+            if (result.success && result.data) {
+                snapshot = result.data;
+            }
+        }
 
         if (!snapshot) {
             this.showToast('Snapshot not found', 3000);
@@ -1685,12 +1721,17 @@ protocolmemory.com`);
             return;
         }
 
-        // Populate history list
+        // Populate history list immediately with localStorage data
         this.populateHistoryList();
 
         // Show drawer
         drawer.classList.add('open');
         document.body.classList.add('drawer-open');
+
+        // Phase 2: Auto-load cloud history in background (silent, non-blocking)
+        // This will re-render the list when cloud data arrives, adding cloud indicators
+        // and showing any cloud-only snapshots that aren't in localStorage
+        this.loadCloudHistory(true); // silent = true (no toast for auto-load)
     }
 
     // Close history drawer
@@ -1702,14 +1743,68 @@ protocolmemory.com`);
         }
     }
 
+    // Normalize timestamp for comparison (handles PostgreSQL vs JS format differences)
+    // PostgreSQL: "2024-12-15T10:00:00.123+00:00"
+    // JavaScript: "2024-12-15T10:00:00.123Z"
+    normalizeTimestamp(ts) {
+        return new Date(ts).getTime(); // Convert to milliseconds for reliable comparison
+    }
+
     // Populate history list in drawer
+    // Phase 2: Shows localStorage + cloud indicators + auto-merges cloud data
     populateHistoryList() {
         const listContainer = document.getElementById('history-list');
         if (!listContainer) return;
 
-        const history = this.getProfileHistory();
+        const localHistory = this.getProfileHistory();
 
-        if (history.length === 0) {
+        // Track cloud snapshots (stored on instance)
+        this.cloudSnapshots = this.cloudSnapshots || [];
+        this.cloudHistoryTotal = this.cloudHistoryTotal || 0;
+        this.cloudHistoryLoaded = this.cloudHistoryLoaded || false;
+
+        // Create normalized timestamp set for localStorage items
+        const localTimestampsNormalized = new Set(
+            localHistory.map(s => this.normalizeTimestamp(s.timestamp))
+        );
+
+        // Create set of cloud timestamps for checking if localStorage items are synced
+        const cloudTimestampsNormalized = new Set(
+            this.cloudSnapshots.map(s => this.normalizeTimestamp(s.timestamp))
+        );
+
+        // Filter cloud snapshots to only those NOT in localStorage (cloud-only)
+        const cloudOnly = this.cloudSnapshots.filter(s =>
+            !localTimestampsNormalized.has(this.normalizeTimestamp(s.timestamp))
+        );
+
+        // Mark localStorage items that are also in cloud
+        const localHistoryWithCloudStatus = localHistory.map(s => ({
+            ...s,
+            inCloud: cloudTimestampsNormalized.has(this.normalizeTimestamp(s.timestamp))
+        }));
+
+        // Combine: localStorage first (with cloud status), then cloud-only items
+        const allHistory = [...localHistoryWithCloudStatus, ...cloudOnly];
+
+        // Show loading state if cloud sync in progress
+        if (this.cloudSyncInProgress) {
+            const loadingIndicator = '<div class="cloud-sync-indicator">☁️ Syncing with cloud...</div>';
+            if (allHistory.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="history-empty">
+                        <p>Checking history...</p>
+                    </div>
+                    ${loadingIndicator}
+                `;
+                return;
+            }
+            // If we have local history, show it with loading indicator at top
+            // (will re-render when cloud load completes)
+        }
+
+        // Empty state
+        if (allHistory.length === 0) {
             listContainer.innerHTML = `
                 <div class="history-empty">
                     <p>No history yet</p>
@@ -1720,18 +1815,26 @@ protocolmemory.com`);
         }
 
         // Build history list HTML
-        const html = history.map((snapshot, index) => {
+        const html = allHistory.map((snapshot, index) => {
             const relativeTime = this.formatRelativeTime(snapshot.timestamp);
             const absoluteTime = this.formatDate(snapshot.timestamp);
             const sourceLabel = snapshot.source === 'restore' ? ' (before restore)' : '';
+
+            // Cloud indicator: show if item is synced to cloud
+            const cloudIndicator = snapshot.inCloud ? '<span class="cloud-indicator" title="Synced to cloud">☁️</span>' : '';
+
+            // Cloud-only class: item exists only in cloud, not localStorage
+            const isCloudOnly = snapshot.inCloud && !localTimestampsNormalized.has(this.normalizeTimestamp(snapshot.timestamp));
+            const cloudOnlyClass = isCloudOnly ? ' cloud-only' : '';
 
             // Compute diff summary: how different is this snapshot from current state
             const diffSummary = this.computeSnapshotDiff(snapshot);
 
             return `
-                <div class="history-item" data-timestamp="${snapshot.timestamp}">
+                <div class="history-item${cloudOnlyClass}" data-timestamp="${snapshot.timestamp}" data-cloud="${snapshot.inCloud || false}">
                     <div class="history-item__header">
                         <span class="history-item__time">${relativeTime}</span>
+                        ${cloudIndicator}
                         <span class="history-item__absolute">${absoluteTime}</span>
                     </div>
                     <div class="history-item__label">${snapshot.label}${sourceLabel}</div>
@@ -1743,15 +1846,130 @@ protocolmemory.com`);
             `;
         }).join('');
 
-        listContainer.innerHTML = html;
+        // Only show "Load More" if cloud has more than we're displaying
+        const hasMoreInCloud = this.cloudHistoryTotal > allHistory.length;
+        const loadMoreBtn = hasMoreInCloud ? `
+            <button class="load-cloud-history-btn" onclick="window.ProtocolMemoryApp.loadMoreCloudHistory()">
+                ☁️ Load More (${this.cloudHistoryTotal - allHistory.length} older snapshots)
+            </button>
+        ` : '';
+
+        listContainer.innerHTML = html + loadMoreBtn;
 
         // Bind restore buttons
         listContainer.querySelectorAll('.history-item__restore').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const ts = e.target.dataset.timestamp;
-                this.confirmRestore(ts);
+                const isCloudOnly = e.target.closest('.history-item').classList.contains('cloud-only');
+
+                // For cloud-only snapshots, find in cloudSnapshots using normalized timestamp
+                if (isCloudOnly) {
+                    const normalizedTs = this.normalizeTimestamp(ts);
+                    const cloudSnapshot = this.cloudSnapshots.find(s =>
+                        this.normalizeTimestamp(s.timestamp) === normalizedTs
+                    );
+                    this.confirmRestore(ts, cloudSnapshot);
+                } else {
+                    this.confirmRestore(ts);
+                }
             });
         });
+    }
+
+    // Phase 2: Load history from cloud (auto-loads when drawer opens)
+    // silent: true = don't show toast (for auto-load), false = show toast (for manual)
+    async loadCloudHistory(silent = false) {
+        if (!this.storage.supabaseStorage?.getCloudHistory) {
+            if (!silent) this.showToast('Cloud sync not available', 3000);
+            return;
+        }
+
+        // Skip if already loaded this session (use cache)
+        if (this.cloudHistoryLoaded) {
+            return;
+        }
+
+        this.cloudSyncInProgress = true;
+
+        try {
+            const result = await this.storage.supabaseStorage.getCloudHistory(
+                this.storage.currentProfileId,
+                50, // Load up to 50 at a time
+                0   // Start from beginning
+            );
+
+            if (result.success) {
+                this.cloudSnapshots = result.data || [];
+                this.cloudHistoryTotal = result.totalCount || 0;
+                this.cloudHistoryLoaded = true;
+                this.cloudSyncInProgress = false;
+
+                // Re-render the list with merged data
+                this.populateHistoryList();
+
+                // Only show toast if manual load and found something new
+                if (!silent && result.data.length > 0) {
+                    console.log(`☁️ Synced ${result.data.length} snapshots from cloud`);
+                }
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            console.error('Failed to load cloud history:', error);
+            this.cloudSyncInProgress = false;
+
+            if (!silent) {
+                this.showToast('Failed to sync cloud history', 3000);
+            }
+        }
+    }
+
+    // Phase 2: Load more cloud history (pagination for >50 snapshots)
+    async loadMoreCloudHistory() {
+        if (!this.storage.supabaseStorage?.getCloudHistory) {
+            this.showToast('Cloud sync not available', 3000);
+            return;
+        }
+
+        const btn = document.querySelector('.load-cloud-history-btn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = '☁️ Loading...';
+        }
+
+        try {
+            // Calculate offset based on what we already have
+            const currentOffset = this.cloudSnapshots.length;
+
+            const result = await this.storage.supabaseStorage.getCloudHistory(
+                this.storage.currentProfileId,
+                50, // Load 50 more
+                currentOffset
+            );
+
+            if (result.success) {
+                // Append new snapshots to existing
+                this.cloudSnapshots = [...this.cloudSnapshots, ...(result.data || [])];
+                this.cloudHistoryTotal = result.totalCount || 0;
+
+                // Re-render the list
+                this.populateHistoryList();
+
+                if (result.data.length > 0) {
+                    this.showToast(`Loaded ${result.data.length} more snapshots`, 3000);
+                }
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            console.error('Failed to load more cloud history:', error);
+            this.showToast('Failed to load more history', 3000);
+
+            if (btn) {
+                btn.disabled = false;
+                btn.textContent = '☁️ Retry';
+            }
+        }
     }
 
     // Compute simple diff summary between snapshot and current state
@@ -1791,10 +2009,27 @@ protocolmemory.com`);
     }
 
     // Show restore confirmation
-    confirmRestore(timestamp) {
+    // Phase 2: cloudSnapshot param for cloud-only restores
+    confirmRestore(timestamp, cloudSnapshot = null) {
+        // Try to find snapshot for display info
+        let snapshot = null;
+        const normalizedTs = this.normalizeTimestamp(timestamp);
+
+        // Check localStorage first (with normalized comparison)
         const history = this.getProfileHistory();
-        const snapshot = history.find(s => s.timestamp === timestamp);
-        if (!snapshot) return;
+        snapshot = history.find(s => this.normalizeTimestamp(s.timestamp) === normalizedTs);
+
+        // If not found, check cloud snapshots
+        if (!snapshot && cloudSnapshot) {
+            snapshot = cloudSnapshot;
+        } else if (!snapshot && this.cloudSnapshots) {
+            snapshot = this.cloudSnapshots.find(s => this.normalizeTimestamp(s.timestamp) === normalizedTs);
+        }
+
+        if (!snapshot) {
+            this.showToast('Snapshot not found', 3000);
+            return;
+        }
 
         const relativeTime = this.formatRelativeTime(timestamp);
 
@@ -1808,7 +2043,7 @@ protocolmemory.com`);
             `Seeds and Contexts are NOT affected.\n\n` +
             `Your current state will be saved before restoring (so you can undo).`
         )) {
-            this.restoreSnapshot(timestamp);
+            this.restoreSnapshot(timestamp, cloudSnapshot);
         }
     }
 

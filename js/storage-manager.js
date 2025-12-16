@@ -442,6 +442,157 @@ class ProtocolStorageManager {
                             code: error.code || 'UNKNOWN_ERROR'
                         };
                     }
+                },
+
+                // Phase 2 Rollback: Save snapshot to cloud (profile_history table)
+                async saveSnapshotToCloud(profileId, snapshotData) {
+                    try {
+                        // Validate session
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        // Use current profile if none specified
+                        const targetProfileId = profileId || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for snapshot save');
+                        }
+
+                        // Build payload
+                        const payload = {
+                            profile_id: targetProfileId,
+                            snapshot: snapshotData.relationship, // JSONB - just the relationship object
+                            session_label: snapshotData.label || '',
+                            source: snapshotData.source || 'parse',
+                            client_timestamp: snapshotData.timestamp // Client-generated timestamp for deduplication
+                            // created_at defaults to NOW() in database
+                        };
+
+                        console.log('📸☁️ Saving snapshot to cloud:', targetProfileId);
+
+                        const { data, error } = await self.supabase
+                            .from('profile_history')
+                            .insert(payload)
+                            .select();
+
+                        if (error) {
+                            console.error('Snapshot cloud save error:', error);
+                            throw error;
+                        }
+
+                        console.log('✅ Snapshot saved to cloud');
+                        return { success: true, data };
+                    } catch (error) {
+                        console.error('📸☁️ Snapshot cloud save failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
+                },
+
+                // Phase 2 Rollback: Get cloud history for profile (paginated)
+                async getCloudHistory(profileId, limit = 50, offset = 0) {
+                    try {
+                        // Validate session
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        // Use current profile if none specified
+                        const targetProfileId = profileId || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for history load');
+                        }
+
+                        console.log(`📜☁️ Loading cloud history: ${targetProfileId} (limit=${limit}, offset=${offset})`);
+
+                        const { data, error, count } = await self.supabase
+                            .from('profile_history')
+                            .select('*', { count: 'exact' })
+                            .eq('profile_id', targetProfileId)
+                            .order('client_timestamp', { ascending: false })
+                            .range(offset, offset + limit - 1);
+
+                        if (error) {
+                            console.error('Cloud history load error:', error);
+                            throw error;
+                        }
+
+                        // Transform to match localStorage snapshot format
+                        const snapshots = (data || []).map(row => ({
+                            timestamp: row.client_timestamp, // Use client timestamp (matches localStorage)
+                            label: row.session_label || '',
+                            source: row.source || 'parse',
+                            relationship: row.snapshot, // JSONB stored as snapshot
+                            cloudId: row.id, // Keep cloud ID for reference
+                            inCloud: true // Flag for UI to show cloud indicator
+                        }));
+
+                        console.log(`✅ Loaded ${snapshots.length} snapshots from cloud (${count} total)`);
+                        return { success: true, data: snapshots, totalCount: count };
+                    } catch (error) {
+                        console.error('📜☁️ Cloud history load failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
+                },
+
+                // Phase 2 Rollback: Get specific snapshot from cloud by timestamp
+                async getSnapshotFromCloud(profileId, timestamp) {
+                    try {
+                        // Validate session
+                        if (!self.session?.user?.id) {
+                            throw new Error('No authenticated user session');
+                        }
+
+                        const targetProfileId = profileId || self.currentProfileId;
+                        if (!targetProfileId) {
+                            throw new Error('No profile_id specified for snapshot load');
+                        }
+
+                        console.log(`📸☁️ Loading snapshot from cloud: ${timestamp}`);
+
+                        const { data, error } = await self.supabase
+                            .from('profile_history')
+                            .select('*')
+                            .eq('profile_id', targetProfileId)
+                            .eq('client_timestamp', timestamp)
+                            .maybeSingle();
+
+                        if (error) {
+                            console.error('Snapshot load error:', error);
+                            throw error;
+                        }
+
+                        if (!data) {
+                            return { success: false, error: 'Snapshot not found' };
+                        }
+
+                        // Transform to match localStorage snapshot format
+                        const snapshot = {
+                            timestamp: data.client_timestamp,
+                            label: data.session_label || '',
+                            source: data.source || 'parse',
+                            relationship: data.snapshot,
+                            cloudId: data.id,
+                            inCloud: true
+                        };
+
+                        console.log('✅ Snapshot loaded from cloud');
+                        return { success: true, data: snapshot };
+                    } catch (error) {
+                        console.error('📸☁️ Snapshot load failed:', error);
+                        return {
+                            success: false,
+                            error: error.message,
+                            code: error.code || 'UNKNOWN_ERROR'
+                        };
+                    }
                 }
             };
         } else {

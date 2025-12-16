@@ -371,3 +371,76 @@
     gap: var(--space-1);
   }
 }
+
+/* ============================================================================
+   Phase 2: Cloud Sync Indicators & Load More Button
+   ============================================================================ */
+
+/* Cloud indicator emoji next to timestamp */
+.cloud-indicator {
+  font-size: var(--text-xs);
+  opacity: 0.7;
+  margin-left: var(--space-1);
+  cursor: help;
+}
+
+/* Cloud-only history items (not in localStorage) */
+.history-item.cloud-only {
+  border-left: 3px solid var(--accent-color);
+  background: linear-gradient(90deg,
+    var(--accent-color-faint) 0%,
+    var(--bg-secondary) 15%
+  );
+}
+
+.history-item.cloud-only::before {
+  content: '';
+  display: none; /* Reserved for potential badge */
+}
+
+/* Load from cloud button */
+.load-cloud-history-btn {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-4);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  border: var(--border-width) dashed var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  text-align: center;
+  transition: var(--transition-all-fast);
+}
+
+.load-cloud-history-btn:hover:not(:disabled) {
+  background: var(--bg-secondary);
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.load-cloud-history-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Empty state with cloud button */
+.history-empty + .load-cloud-history-btn {
+  margin-top: var(--space-2);
+}
+
+/* Cloud sync in progress indicator */
+.cloud-sync-indicator {
+  text-align: center;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-tertiary);
+  font-size: var(--text-sm);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
