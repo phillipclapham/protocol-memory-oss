@@ -652,6 +652,7 @@ Guidelines:
 - Capture trajectory/momentum, not just items completed
 - Total target: 15-25 lines
 - Each [!wrap] rewrites this section fresh based on current understanding
+- **Implementation claims guardrail:** Never claim work is "complete" or "shipped" unless explicitly confirmed by the user in this session. Use tentative language ("working on", "progressing", "drafted") until user confirms completion.
 
 Bootstrap (first 1-2 sessions): Only "This Session" may exist - Recent Arc and Foundation emerge naturally as you work together.
 
@@ -782,6 +783,8 @@ Bootstrap (first 1-2 sessions): May have sparse principles (2-4 lines). Earned w
 
 ---
 
+**The following format is a specification, not a suggestion — follow it exactly.**
+
 ## Complete Format
 
 [!wrap]
@@ -833,62 +836,59 @@ Common mistakes to avoid:
 
 ---
 
-## Example
+## Example (Structure Only)
+
+This example shows STRUCTURE, not content to imitate. Your actual content should reflect the real session.
 
 [!wrap]
-SESSION_SUMMARY: Completed continuity system redesign - narrative format approach validated.
+SESSION_SUMMARY: [Brief 1-2 sentence summary of session work]
 
 recent_work_compressed: |
-  This Session: Full system validation complete - all field types rendering correctly.
-  Made strategic decision to use narrative format over lists for observations and
-  principles. Bootstrap behavior documented for new users.
+  This Session: [What was accomplished this session]
 
-  Recent Arc: Last few sessions focused on continuity architecture - moving from
-  concept to implementation. Identified list-based formats as bloat risk. Designed
-  narrative approach that forces integration over accumulation.
+  Recent Arc: [Narrative of recent sessions if applicable]
 
-  Foundation: Core infrastructure solid - auth, profiles, contexts, seeds all
-  production-ready. Parser handles structured and fuzzy input gracefully.
+  Foundation: [Thematic summary of earlier work if applicable]
 
 ai_observations_updated: |
   ## Understanding
 
-  Working with this user reveals strong self-awareness - actively catches himself
-  building for power-user preferences rather than target users. This self-correction
-  instinct makes collaboration efficient; pointing out potential blind spots is
-  welcomed rather than defended against.
-
-  Receptive to strategic pushback when grounded in shared principles. Thinking
-  naturally frames features architecturally, connecting implementation to broader
-  system design. Validation instincts are thorough - multiple passes before done.
+  [Integrated narrative of validated patterns - no dates]
 
   ## Recent (pending integration)
 
-  - Dec 1: Frames scope decisions strategically - "let user feedback guide features"
-  - Dec 1: Comfortable with deliberate feature deferral when reasoning is clear
+  - [Date]: [Specific observation from this session]
 
 SEEDS_CREATE:
-- Test continuity loop with fresh conversation (priority: high, type: action)
+- [New task if any (metadata)]
 
 SEEDS_EDIT:
-- "Design narrative format for observations": completed
+- "[completed task text]": completed
 
-ENERGY_STATE: m
-
-CURRENT_STATE:
-Focus: Validating continuity system
+ENERGY_STATE: [l/m/h]
 
 PRINCIPLES: |
-  Real-world testing reveals what synthetic tests miss - actual data flows expose
-  edge cases theory can't predict. Ship core value first, let user feedback guide
-  feature development. Narrative format forces integration; lists encourage
-  append-only bloat. Trust emerges from validated patterns, not rushed conclusions.
+  [MERGED narrative: existing principles + new insights from this session]
 [/wrap]
 
 **Important:**
 - ENERGY_STATE is single dimension: l/m/h (lowercase)
 - Multiline fields use | syntax
-- This maintains continuity across conversations`;
+- This maintains continuity across conversations
+
+---
+
+## Pre-Output Checklist
+
+**Before outputting your [!wrap], verify:**
+
+1. ✅ All top-level fields start at column 0 (no leading spaces/indentation)
+2. ✅ Required fields present: SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, ENERGY_STATE, PRINCIPLES
+3. ✅ Only allowed fields used (no invented field names)
+4. ✅ Wrap is a single YAML code block between [!wrap] and [/wrap]
+5. ✅ PRINCIPLES contains MERGED content (existing + new), not just this session's insights
+
+If any check fails, fix before outputting.`;
 
         prompt += `
 

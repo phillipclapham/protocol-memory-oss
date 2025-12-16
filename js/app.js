@@ -1841,11 +1841,22 @@ protocolmemory.com`);
             !localTimestampsNormalized.has(this.normalizeTimestamp(s.timestamp))
         );
 
-        // Mark localStorage items that are also in cloud
-        const localHistoryWithCloudStatus = localHistory.map(s => ({
-            ...s,
-            inCloud: cloudTimestampsNormalized.has(this.normalizeTimestamp(s.timestamp))
-        }));
+        // Mark localStorage items that are also in cloud AND copy cloudId for deletion
+        // Build a map of normalized timestamp → cloudId for quick lookup
+        const cloudIdMap = new Map();
+        this.cloudSnapshots.forEach(cs => {
+            cloudIdMap.set(this.normalizeTimestamp(cs.timestamp), cs.cloudId);
+        });
+
+        const localHistoryWithCloudStatus = localHistory.map(s => {
+            const normalizedTs = this.normalizeTimestamp(s.timestamp);
+            const cloudId = cloudIdMap.get(normalizedTs);
+            return {
+                ...s,
+                inCloud: cloudTimestampsNormalized.has(normalizedTs),
+                cloudId: cloudId || s.cloudId // Copy cloudId from cloud snapshot if available
+            };
+        });
 
         // Combine: localStorage first (with cloud status), then cloud-only items
         const allHistory = [...localHistoryWithCloudStatus, ...cloudOnly];
