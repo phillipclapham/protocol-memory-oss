@@ -612,8 +612,8 @@ class ProtocolStorageManager {
                         const { error } = await self.supabase
                             .from('profile_history')
                             .delete()
-                            .eq('id', snapshotId)
-                            .eq('user_id', self.session.user.id); // RLS safety: only delete own snapshots
+                            .eq('id', snapshotId);
+                        // RLS policy handles security - users can only delete own snapshots
 
                         if (error) {
                             console.error('Snapshot delete error:', error);
