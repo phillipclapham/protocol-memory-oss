@@ -2,6 +2,8 @@
 
 *The missing layer between humans and AI*
 
+**Status**: Soft Launch (December 2025) | **Full Launch**: January 2026 with AI Chat
+
 ## What This Is
 
 Protocol Memory is a cognitive operating system for AI relationships. It maintains your context across every AI conversation, on any platform, from any device.
@@ -34,10 +36,27 @@ Your AI relationship grows over time. Seeds capture what you're working on. Ener
 Multiple AI personalities for different contexts. Work-you, creative-you, personal-you - each with full data isolation.
 
 ### Contexts
-Reusable prompt modules. Reference contexts load automatically. Command contexts activate with `[!command]` syntax. 10 templates included, or create your own.
+Reusable prompt modules. Reference contexts load automatically. Command contexts activate with `[!command]` syntax. 10 templates included, or create your own. AI can create new contexts when you ask.
 
 ### Seeds
-Tasks and notes your AI sees. Mark urgent items with `!`, questions with `?`. Filter by energy level. Your AI knows what matters right now.
+Tasks and notes your AI sees. Mark urgent items with `!`, questions with `?`. Energy levels help AI prioritize. AI can create, complete, and update seeds during conversations.
+
+### Cognitive Baseline
+Every conversation includes built-in analytical thinking:
+- **First Principles** - Strip problems to fundamentals, question assumptions
+- **Ordered Effects** - Trace consequences 1st → 2nd → 3rd → 4th order
+- **Temporal Analysis** - Evaluate across immediate/short/medium/long-term
+
+This happens automatically. No commands needed - it's the foundation.
+
+### Cognitive Toolkit
+Four commands that intensify your baseline:
+- `[!creative]` - Lateral thinking, pattern breaking, wild "what if" scenarios
+- `[!deeper]` - Multi-pass analysis, maximum depth examination
+- `[!breakthrough]` - Innovation synthesis when incremental won't cut it
+- `[!audit]` - Systematic evaluation with evidence and recommendations
+
+Stack them: `[!audit] [!creative]` runs both protocols together.
 
 ### Cognitive Modes
 Eight thinking styles that reshape how AI responds:
@@ -49,6 +68,9 @@ Eight thinking styles that reshape how AI responds:
 - **Mad Scientist** - Paradigm breaking
 - **Teacher** - Patient explanation
 - **Translator** - Cross-domain synthesis
+
+### Profile History
+Time travel through your AI relationship. Before every `[!wrap]` parse, Protocol Memory snapshots your profile. Browse history, see what changed, restore any version. Your earned wisdom is never lost.
 
 ### Public Profiles
 Share your AI personality at `protocolmemory.com/u/yourname`. Control what's visible. Auto-updates when you change your data.
@@ -62,6 +84,14 @@ Power your website with live Protocol Memory data:
 ```
 
 [Full documentation](https://github.com/phillipclapham/protocol-memory-integration) with examples in 7 languages.
+
+---
+
+## Coming Soon: AI Chat
+
+Direct chat with Claude, GPT, and Gemini - built into Protocol Memory. Your context automatically injected. Your cognitive toolkit works natively. Conversation history persists. BYOK (bring your own API key) at launch.
+
+**Launching January 2026.**
 
 ---
 
