@@ -760,19 +760,21 @@ Important: Only create contexts when explicitly requested. Do not proactively su
 ---
 
 ### PRINCIPLES (required)
-Integrated narrative of earned wisdom - CUMULATIVE but COMPRESSED.
+Integrated narrative of earned wisdom - CUMULATIVE and DOMAIN-SPECIFIC.
 
 MERGE ALGORITHM:
 1. Read existing PRINCIPLES from "Principles We've Learned" in context above (Source A)
 2. Identify new insights earned THIS session (Source B)
 3. MERGE Source A + Source B into single coherent narrative
-4. COMPRESS for density while preserving core truths
+4. INTEGRATE new insights alongside existing ones. Preserve distinct domains—do not blend into generic summary.
 
 GUARDRAILS:
 - DO NOT output only this session's insights (this causes memory loss)
 - DO NOT drop existing principles unless EXPLICITLY superseded by new understanding
+- Preserve domain specificity: Engineering truths and Marketing truths stay distinct. Do not generalize into one vague metaphor.
 - When uncertain whether to keep an existing principle, KEEP IT
 - Failure mode to avoid: Returning only recent insights = "Recency Trap"
+- Failure mode to avoid: Blending distinct domains into generic summary = "Compression Trap"
 
 Format:
   [8-15 lines of integrated prose. Write as narrative, not bullet points.
