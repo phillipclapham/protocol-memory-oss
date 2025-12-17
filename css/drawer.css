@@ -84,6 +84,22 @@
   .drawer__body .mode-nav {
     display: flex !important;
   }
+
+  /* ==========================================================================
+     MOBILE AUTOZOOM PREVENTION
+     Mobile browsers auto-zoom when input font-size < 16px.
+     This prevents the zoom which can corrupt touch handling.
+     ========================================================================== */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="url"],
+  input[type="number"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* ==========================================================================

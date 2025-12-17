@@ -1700,9 +1700,14 @@
             // User expectation: After making changes in Customize, prompt should reflect those changes
             // Without this, prompt shows stale content until user manually clicks Regenerate
             // No visual flash here (unlike parse) - user just made the changes, they know what changed
+            //
+            // Dec 17, 2025: Deferred via requestAnimationFrame to prevent touch handler corruption
+            // on mobile Chrome when closing drawer while viewport is zoomed
             if (hasUserData) {
-              console.log('🔄 Auto-regenerating prompt after Customize drawer closed...');
-              document.getElementById('generate-prompt')?.click();
+              requestAnimationFrame(() => {
+                console.log('🔄 Auto-regenerating prompt after Customize drawer closed...');
+                document.getElementById('generate-prompt')?.click();
+              });
             }
           }
         }

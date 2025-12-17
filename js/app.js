@@ -1232,64 +1232,13 @@ protocolmemory.com`);
             const deltaX = touchStartX - touchEndX;
             const deltaY = Math.abs(touchStartY - touchEndY);
 
-            // Simple threshold: >50px horizontal, <30px vertical = swipe
-            if (Math.abs(deltaX) > 50 && deltaY < 30) {
-                // Find current tab
-                const currentTabInput = document.querySelector('input[name="tabs"]:checked');
-                const currentTabId = currentTabInput?.id;
-                const currentIndex = allTabs.indexOf(currentTabId);
-
-                if (currentIndex === -1) {
-                    touchStartX = null;
-                    touchStartY = null;
-                    return;
-                }
-
-                let nextIndex;
-                if (deltaX > 0) {
-                    // Left swipe: next tab (wrap around)
-                    nextIndex = (currentIndex + 1) % allTabs.length;
-                } else {
-                    // Right swipe: previous tab (wrap around)
-                    nextIndex = (currentIndex - 1 + allTabs.length) % allTabs.length;
-                }
-
-                const nextTabId = allTabs[nextIndex];
-                const nextTabInput = document.getElementById(nextTabId);
-
-                if (nextTabInput) {
-                    // Check the new tab
-                    nextTabInput.checked = true;
-
-                    // Update mode indicator if crossing mode boundary
-                    const newMode = tabToMode[nextTabId];
-                    if (newMode && newMode !== this.currentMode) {
-                        this.currentMode = newMode;
-                        const modeRadio = document.getElementById(`mode-${newMode}`);
-                        if (modeRadio) {
-                            modeRadio.checked = true;
-                        }
-                    }
-
-                    // Update drawer title to match new tab (mobile drill-down pattern)
-                    const tabNames = {
-                        'tab-identity': 'Identity',
-                        'tab-thinking-style': 'Thinking Style',
-                        'tab-settings': 'Settings',
-                        'tab-seeds': 'Seeds',
-                        'tab-commands': 'Commands',
-                        'tab-contexts': 'Contexts',
-                        'tab-current-state': 'Current State',
-                        'tab-relationship': 'Relationship'
-                    };
-                    const drawerTitle = document.getElementById('drawer-title');
-                    if (drawerTitle && tabNames[nextTabId]) {
-                        drawerTitle.textContent = tabNames[nextTabId];
-                    }
-
-                    console.log(`📱 Swipe navigation: ${currentTabId} → ${nextTabId}`);
-                }
-            }
+            // DISABLED Dec 17, 2025: Swipe navigation between tabs
+            // User feedback: Accidental swipes while scrolling caused unwanted tab switches
+            // Keeping swipe-to-close (header drag) but removing horizontal tab navigation
+            // Users prefer tap-based navigation which is more intentional
+            //
+            // Original threshold was: >50px horizontal, <30px vertical = swipe
+            // if (Math.abs(deltaX) > 50 && deltaY < 30) { ... }
 
             // Reset touch tracking
             touchStartX = null;
@@ -4829,11 +4778,11 @@ class ProfileManagementModal {
             const duplicateBtn = document.createElement('button');
             duplicateBtn.className = 'profile-action-btn duplicate';
             if (this.isPro) {
-                duplicateBtn.textContent = '📋 Duplicate';
+                duplicateBtn.textContent = 'Duplicate';
                 duplicateBtn.title = 'Duplicate this profile';
                 duplicateBtn.addEventListener('click', () => this.duplicateProfile(profile));
             } else {
-                duplicateBtn.textContent = '📋 Duplicate 🔒';
+                duplicateBtn.textContent = 'Duplicate 🔒';
                 duplicateBtn.title = 'Upgrade to Pro to duplicate profiles';
                 duplicateBtn.disabled = true;
             }
