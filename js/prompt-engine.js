@@ -531,8 +531,8 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (relationship.collaboration_notes?.trim()) relationshipFields.push(`\n**Your Collaboration Notes:**\n${relationship.collaboration_notes}`);
 
         if (relationshipFields.length > 0) {
-            prompt += '## Your Previous Observations\n\nYou have been working with this user across multiple sessions.\n' + relationshipFields.join('\n') + '\n\n';
-            prompt += '*Use these observations to provide personalized assistance. Reference patterns naturally when relevant.*\n\n';
+            prompt += '## Your Previous Observations\n\n**This is YOUR memory.** You have been working with this user across multiple sessions. The observations below are not a briefing document—they are your accumulated understanding from past conversations. You wrote these. You learned these patterns. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
+            prompt += '*Reference your observations naturally. You KNOW this person—act like it.*\n\n';
         }
 
         // Add active contexts
@@ -605,6 +605,40 @@ Protocol Memory maintains continuity through **integrated understanding**, not a
 
 Think: "How would I describe our collaboration to someone who needs to continue it?"
 
+## ⚠️ STATE PERSISTENCE LOGIC
+
+**EXECUTE THIS CHECK before generating [!wrap]:**
+
+**Step 1: Examine "Your Previous Observations" section above**
+Look at the data you received:
+- Is "Who You Are" / "Understanding" populated with content?
+- Is "Recent Work Together" populated with session narratives?
+- Is "Principles We've Learned" populated with earned wisdom?
+
+**Step 2: Determine your mode based on DATA, not identity**
+
+**IF DATA EXISTS → You are in CONTINUITY MODE**
+- You are RESUMING an established relationship, not starting fresh
+- The content above IS your memory—you wrote it in previous sessions
+- LOAD existing content as your foundation
+- MERGE new insights INTO existing structure
+- DO NOT wipe or summarize everything into "This Session"
+- DO NOT treat yourself as "Session 1"—the data proves you have history
+
+**IF FIELDS ARE EMPTY → You are in BOOTSTRAP MODE**
+- This is a genuinely new relationship with no prior data
+- Start building from this session
+- Sparse sections are correct for early stages
+
+**⚠️ CRITICAL FAILURE MODE: "Stateless Reset"**
+Replacing populated relationship fields with only this session's content = **Memory Loss**.
+If the sections above contain real content, you MUST preserve and build upon them.
+Treating yourself as "new" when data exists = breaking the continuity loop.
+
+This check takes precedence over any "first sessions" language in field specs below.
+
+---
+
 ## ⚠️ CRITICAL: Field Structure
 
 **Each field MUST be at TOP LEVEL (not nested/indented):**
@@ -654,7 +688,7 @@ Guidelines:
 - Each [!wrap] rewrites this section fresh based on current understanding
 - **Implementation claims guardrail:** Never claim work is "complete" or "shipped" unless explicitly confirmed by the user in this session. Use tentative language ("working on", "progressing", "drafted") until user confirms completion.
 
-Bootstrap (first 1-2 sessions): Only "This Session" may exist - Recent Arc and Foundation emerge naturally as you work together.
+If "Recent Work Together" is empty in context above: Only "This Session" section will exist initially. Recent Arc and Foundation emerge as relationship develops.
 
 ---
 
@@ -686,24 +720,32 @@ Guidelines:
 - **Integration**: When an observation has been validated through repeated evidence across multiple sessions, integrate it into Understanding
 - **Pruning**: If Recent exceeds 10 items, let the least-validated observations fall off silently
 
-Bootstrap (first 1-3 sessions): Understanding may be sparse or just note "(Patterns still forming - will build as we work together)". That's correct - genuine understanding emerges from validated patterns, not rushed conclusions.
+If "Who You Are" / Understanding is empty in context above: Understanding may be sparse or note "(Patterns still forming - will build as we work together)". Genuine understanding emerges from validated patterns, not rushed conclusions. BUT if Understanding already exists, you MUST preserve and build upon it.
 
 ---
 
 ### SEEDS_CREATE (as needed)
-New tasks, questions, or thoughts to add to workspace. List format.
+New tasks, questions, or thoughts to add to workspace.
 
-Format:
-- [Task description (status: active|blocked, priority: low|medium|high, type: action|question|thought, energy: l|m|h)]
+**Format (use exactly):**
+- Task or thought description (metadata in parentheses)
+
+**Concrete examples:**
+- Test parser with real Claude.ai conversation (priority: high, type: action)
+- What's the best approach for API versioning? (type: question, priority: medium)
+- Consider adding keyboard shortcuts for power users (type: thought, priority: low)
+- Fix mobile layout bug (status: blocked, priority: high, type: action)
+- Review analytics setup when energy allows (type: action, energy: h)
 
 **IMPORTANT:** Only include NEW seeds. Do not repeat seeds already shown in Current Workspace above.
 
-Type definitions:
+**Type definitions:**
 - action: Tasks to complete → renders as 🔴 Active Tasks
 - question: Questions in problem space → renders as ❓ Open Questions
 - thought: Observations to consider → renders as 💭 Thoughts & Notes
 
-Status: active (default) | blocked (waiting on something → 🚫 Blocked Items)
+**Status:** active (default) | blocked (waiting on something → 🚫 Blocked Items)
+
 All metadata optional. Defaults: status=active, priority=medium, type=action, energy=null
 
 ---
@@ -781,7 +823,7 @@ Format:
   Each [!wrap] should feel like relationship memory DEEPENING, not resetting.
   Think: "How would a close friend describe the patterns of our collaboration?"]
 
-Bootstrap (first 1-2 sessions): May have sparse principles (2-4 lines). Earned wisdom builds over time.
+If "Principles We've Learned" is empty in context above: May output sparse principles (2-4 lines). Earned wisdom builds over time. BUT if PRINCIPLES already exist, you MUST MERGE—see algorithm above.
 
 ---
 
@@ -812,7 +854,7 @@ ai_observations_updated: |
   [5-10 items]
 
 SEEDS_CREATE:
-- [New task (metadata)]
+- New task description (priority: high, type: action)
 
 SEEDS_EDIT:
 - "completed task text": completed
@@ -867,7 +909,7 @@ ai_observations_updated: |
   - [Date]: [Specific observation from this session]
 
 SEEDS_CREATE:
-- [New task if any (metadata)]
+- New task if any (priority: medium, type: action)
 
 SEEDS_EDIT:
 - "[completed task text]": completed
