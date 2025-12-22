@@ -1088,7 +1088,13 @@ class ProtocolStorageManager {
         if (!this.contextManager) {
             return { success: false, error: 'Context manager not available' };
         }
-        return await this.contextManager.updateContext(contextId, updates);
+        const result = await this.contextManager.updateContext(contextId, updates);
+        // Reload contexts after update to refresh storage.data.contexts for prompt generation
+        // (Matches pattern used by deleteContext, linkContextToProfile, toggleContextInclusion, etc.)
+        if (result.success && this.currentProfileId) {
+            await this.loadProfileContexts();
+        }
+        return result;
     }
 
     async deleteContext(contextId) {
