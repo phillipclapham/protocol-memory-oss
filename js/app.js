@@ -595,6 +595,26 @@ class App {
             deleteAllHistoryBtn.addEventListener('click', () => this.confirmBulkHistoryDelete('all'));
         }
 
+        // Dec 2025: Bulk history delete modal buttons
+        const bulkDeleteConfirm = document.getElementById('bulk-delete-confirm');
+        const bulkDeleteCancel = document.getElementById('bulk-delete-cancel');
+        if (bulkDeleteConfirm) {
+            bulkDeleteConfirm.addEventListener('click', () => this.executePendingBulkDelete());
+        }
+        if (bulkDeleteCancel) {
+            bulkDeleteCancel.addEventListener('click', () => this.cancelBulkHistoryDelete());
+        }
+
+        // Close bulk delete modal on backdrop click
+        const bulkDeleteModal = document.getElementById('bulk-history-delete-modal');
+        if (bulkDeleteModal) {
+            bulkDeleteModal.addEventListener('click', (e) => {
+                if (e.target === bulkDeleteModal) {
+                    this.cancelBulkHistoryDelete();
+                }
+            });
+        }
+
         // NOTE: Restore functionality removed - cloud sync is the backup
 
         // Session 23: Manage Subscription button (Pro users only)
@@ -1799,15 +1819,45 @@ protocolmemory.com`);
         }
     }
 
-    // Dec 2025: Confirm bulk history delete
+    // Dec 2025: Confirm bulk history delete (show modal)
     confirmBulkHistoryDelete(type) {
-        const message = type === 'all'
-            ? 'Delete ALL history snapshots? This cannot be undone.'
-            : 'Delete history older than 90 days? This cannot be undone.';
+        const modal = document.getElementById('bulk-history-delete-modal');
+        const title = document.getElementById('bulk-delete-title');
+        const message = document.getElementById('bulk-delete-message');
 
-        if (confirm(message)) {
-            this.executeBulkHistoryDelete(type);
+        if (!modal) return;
+
+        // Store pending delete type
+        this.pendingBulkDeleteType = type;
+
+        // Set modal content
+        if (type === 'all') {
+            title.textContent = 'Delete All History?';
+            message.innerHTML = 'This will delete <strong>all</strong> history snapshots for this profile.';
+        } else {
+            title.textContent = 'Delete Old History?';
+            message.innerHTML = 'This will delete history snapshots <strong>older than 90 days</strong>.';
         }
+
+        modal.classList.add('visible');
+    }
+
+    // Dec 2025: Execute pending bulk delete (called from modal confirm)
+    executePendingBulkDelete() {
+        const modal = document.getElementById('bulk-history-delete-modal');
+        if (modal) modal.classList.remove('visible');
+
+        if (this.pendingBulkDeleteType) {
+            this.executeBulkHistoryDelete(this.pendingBulkDeleteType);
+            this.pendingBulkDeleteType = null;
+        }
+    }
+
+    // Dec 2025: Cancel bulk history delete (close modal)
+    cancelBulkHistoryDelete() {
+        const modal = document.getElementById('bulk-history-delete-modal');
+        if (modal) modal.classList.remove('visible');
+        this.pendingBulkDeleteType = null;
     }
 
     // Dec 2025: Execute bulk history delete
@@ -1862,10 +1912,18 @@ protocolmemory.com`);
                 }
             }
 
-            // Clear cloud cache
-            this.cloudSnapshots = [];
-            this.cloudHistoryTotal = 0;
-            this.cloudHistoryLoaded = false;
+            // Update cloud cache to match deletion (not clear - prevents refetch showing deleted items)
+            if (type === 'all') {
+                this.cloudSnapshots = [];
+                this.cloudHistoryTotal = 0;
+            } else {
+                // Filter cloud cache same as localStorage
+                this.cloudSnapshots = this.cloudSnapshots.filter(snap =>
+                    new Date(snap.created_at) > cutoffDate
+                );
+                this.cloudHistoryTotal = this.cloudSnapshots.length;
+            }
+            // Keep cloudHistoryLoaded = true so UI stays coherent
 
             // Refresh the list
             this.populateHistoryList();
