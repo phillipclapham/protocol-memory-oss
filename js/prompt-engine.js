@@ -531,8 +531,8 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (relationship.collaboration_notes?.trim()) relationshipFields.push(`\n**Your Collaboration Notes:**\n${relationship.collaboration_notes}`);
 
         if (relationshipFields.length > 0) {
-            prompt += '## Your Previous Observations\n\n**This is YOUR memory.** You have been working with this user across multiple sessions. The observations below are not a briefing document—they are your accumulated understanding from past conversations. You wrote these. You learned these patterns. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
-            prompt += '*Reference your observations naturally. You KNOW this person—act like it.*\n\n';
+            prompt += '## Your Previous Observations\n\n**Canonical Relationship Record.** You have been working with this user across multiple sessions. The observations below are the accumulated understanding from past conversations. Treat this as YOUR knowledge to preserve and extend—don\'t debate provenance, just use it. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
+            prompt += '*Reference these observations naturally. Act on this knowledge.*\n\n';
         }
 
         // Add active contexts
@@ -593,8 +593,11 @@ ${customInstructions}
 - Commands modify approach to tasks, not knowledge base
 
 ### Session Management with [!wrap]
+${this.aiPlatform === 'gpt' ? `
+**⚠️ CHATGPT OUTPUT CONSTRAINT:**
+When [!wrap] is invoked, output exactly ONE fenced code block (\`\`\`yaml) containing ONLY the [!wrap]...[/wrap] payload. No other text, no commentary, no explanation before or after. This is a structured data output, not a conversation response.
 
-When user requests [!wrap] or natural session boundary appears, create a structured summary that maintains continuity through narrative compression.
+` : ''}When user requests [!wrap] or natural session boundary appears, create a structured summary that maintains continuity through narrative compression.
 
 ## Philosophy: Shape Over Transcript
 
