@@ -30,6 +30,8 @@
     <link rel="stylesheet" href="css/session-layout.css?v=20251203c" />
     <!-- Drawer Component (Special Session Part 7+) -->
     <link rel="stylesheet" href="css/drawer.css?v=20251203c" />
+    <!-- Chat System (Phase 6B) -->
+    <link rel="stylesheet" href="css/chat.css?v=20251222" />
   </head>
   <body>
     <!-- Auth Bar - Always visible -->
@@ -165,40 +167,72 @@
     </div>
 
     <!-- SESSION HERO SECTION -->
-    <section class="session-hero">
+    <section class="session-hero" data-hero-mode="generate">
       <div class="session-hero__card">
-        <div class="session-hero__header">
-          <div class="session-hero__titles">
-            <h1 class="session-hero__title">Your AI Knows You</h1>
-            <p class="session-hero__subtitle">Loading your context...</p>
+        <!-- Hero Mode Toggle (Phase 6B) -->
+        <div class="hero-mode-toggle">
+          <button class="hero-mode-toggle__btn active" data-mode="generate">
+            <span class="hero-mode-toggle__icon">📋</span>
+            <span class="hero-mode-toggle__label">Generate</span>
+          </button>
+          <button class="hero-mode-toggle__btn" data-mode="chat">
+            <span class="hero-mode-toggle__icon">💬</span>
+            <span class="hero-mode-toggle__label">Chat</span>
+          </button>
+        </div>
+
+        <!-- Generate Mode Content -->
+        <div class="hero-content hero-content--generate">
+          <div class="session-hero__header">
+            <div class="session-hero__titles">
+              <h1 class="session-hero__title">Your AI Knows You</h1>
+              <p class="session-hero__subtitle">Loading your context...</p>
+            </div>
+            <div class="session-hero__meta">
+              <!-- Pulse indicator: relationship data summary (Part 9) -->
+              <span id="pulse-indicator" class="pulse-indicator"></span>
+              <div id="token-info" class="token-info"></div>
+            </div>
           </div>
-          <div class="session-hero__meta">
-            <!-- Pulse indicator: relationship data summary (Part 9) -->
-            <span id="pulse-indicator" class="pulse-indicator"></span>
-            <div id="token-info" class="token-info"></div>
+          <div class="session-hero__actions">
+            <!-- Primary action: Copy (auto-generates if needed) -->
+            <button id="copy-prompt" class="session-hero__copy-btn">Copy Context</button>
+            <!-- Secondary actions: Generate + Download -->
+            <div class="session-hero__secondary-actions">
+              <button id="generate-prompt" class="session-hero__generate-btn">Regenerate</button>
+              <button id="download-prompt" class="session-hero__download-btn">Download</button>
+            </div>
+          </div>
+          <details class="session-hero__preview">
+            <summary class="session-hero__preview-toggle">
+              <span class="preview-toggle__text">Preview Prompt</span>
+              <span class="preview-toggle__icon">▼</span>
+            </summary>
+            <textarea
+              id="generated-prompt"
+              class="session-hero__preview-content"
+              readonly
+              placeholder="Your AI context will appear here after generation..."
+            ></textarea>
+          </details>
+        </div>
+
+        <!-- Chat Mode Content (Phase 6B - Placeholder) -->
+        <div class="hero-content hero-content--chat">
+          <div class="chat-placeholder">
+            <div class="chat-placeholder__icon">💬</div>
+            <h2 class="chat-placeholder__title">Chat Coming Soon</h2>
+            <p class="chat-placeholder__desc">
+              Direct AI chat with Claude, GPT-4, and Gemini.<br>
+              Your context automatically included.
+            </p>
+            <div class="chat-placeholder__providers">
+              <span class="provider-badge provider-badge--disabled">Claude</span>
+              <span class="provider-badge provider-badge--disabled">GPT-4</span>
+              <span class="provider-badge provider-badge--disabled">Gemini</span>
+            </div>
           </div>
         </div>
-        <div class="session-hero__actions">
-          <!-- Primary action: Copy (auto-generates if needed) -->
-          <button id="copy-prompt" class="session-hero__copy-btn">Copy Context</button>
-          <!-- Secondary actions: Generate + Download -->
-          <div class="session-hero__secondary-actions">
-            <button id="generate-prompt" class="session-hero__generate-btn">Regenerate</button>
-            <button id="download-prompt" class="session-hero__download-btn">Download</button>
-          </div>
-        </div>
-        <details class="session-hero__preview">
-          <summary class="session-hero__preview-toggle">
-            <span class="preview-toggle__text">Preview Prompt</span>
-            <span class="preview-toggle__icon">▼</span>
-          </summary>
-          <textarea
-            id="generated-prompt"
-            class="session-hero__preview-content"
-            readonly
-            placeholder="Your AI context will appear here after generation..."
-          ></textarea>
-        </details>
       </div>
     </section>
 
@@ -1613,6 +1647,72 @@
         // Expose for use by other code (app.js copyPrompt, etc.)
         window.setHeroState = setHeroState;
         window.getHeroState = () => currentHeroState;
+
+        // =======================================================================
+        // HERO MODE MANAGEMENT (Phase 6B)
+        // Switches between Generate and Chat modes
+        // =======================================================================
+
+        let currentHeroMode = 'generate';
+
+        function setHeroMode(mode) {
+          if (mode !== 'generate' && mode !== 'chat') {
+            console.warn('Unknown hero mode:', mode);
+            return;
+          }
+
+          if (mode === currentHeroMode) {
+            return; // No change
+          }
+
+          currentHeroMode = mode;
+
+          // Update data attribute for CSS targeting
+          if (heroSection) {
+            heroSection.dataset.heroMode = mode;
+          }
+
+          // Update toggle button states
+          const toggleBtns = document.querySelectorAll('.hero-mode-toggle__btn');
+          toggleBtns.forEach(btn => {
+            if (btn.dataset.mode === mode) {
+              btn.classList.add('active');
+            } else {
+              btn.classList.remove('active');
+            }
+          });
+
+          // Notify ChatManager if it exists
+          if (window.chatManager) {
+            window.chatManager.setMode(mode);
+          }
+
+          // Dispatch event for any other listeners
+          document.dispatchEvent(new CustomEvent('pm:heromode', {
+            detail: { mode, previousMode: currentHeroMode }
+          }));
+
+          console.log('Hero mode →', mode);
+        }
+
+        function getHeroMode() {
+          return currentHeroMode;
+        }
+
+        // Expose for global access
+        window.setHeroMode = setHeroMode;
+        window.getHeroMode = getHeroMode;
+
+        // Set up toggle button click handlers
+        const heroModeToggle = document.querySelector('.hero-mode-toggle');
+        if (heroModeToggle) {
+          heroModeToggle.addEventListener('click', (e) => {
+            const btn = e.target.closest('.hero-mode-toggle__btn');
+            if (btn && btn.dataset.mode) {
+              setHeroMode(btn.dataset.mode);
+            }
+          });
+        }
 
         // =======================================================================
         // PULSE INDICATOR (Part 9)

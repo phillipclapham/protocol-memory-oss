@@ -1,0 +1,209 @@
+/**
+ * Chat System Styles - Phase 6B-A
+ *
+ * Hero mode toggle + Chat placeholder
+ * Following .history-toggle pattern from relationship.css
+ * All variables from design-system.css
+ */
+
+/* =========================================================================
+   HERO MODE TOGGLE
+   Segmented control for Generate vs Chat modes
+   ========================================================================= */
+
+.hero-mode-toggle {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--space-5);
+  max-width: 280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-mode-toggle__btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-base);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.hero-mode-toggle__btn:hover:not(.active) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.hero-mode-toggle__btn.active {
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  font-weight: var(--font-semibold);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero-mode-toggle__icon {
+  font-size: var(--text-base);
+  line-height: 1;
+}
+
+.hero-mode-toggle__label {
+  line-height: 1;
+}
+
+/* =========================================================================
+   HERO CONTENT VISIBILITY
+   Toggle between Generate and Chat content based on data-hero-mode
+   ========================================================================= */
+
+/* Generate mode (default) */
+.session-hero[data-hero-mode="generate"] .hero-content--generate {
+  display: block;
+}
+
+.session-hero[data-hero-mode="generate"] .hero-content--chat {
+  display: none;
+}
+
+/* Chat mode */
+.session-hero[data-hero-mode="chat"] .hero-content--generate {
+  display: none;
+}
+
+.session-hero[data-hero-mode="chat"] .hero-content--chat {
+  display: block;
+}
+
+/* Initial state (before JS sets mode) - show generate */
+.session-hero:not([data-hero-mode]) .hero-content--generate {
+  display: block;
+}
+
+.session-hero:not([data-hero-mode]) .hero-content--chat {
+  display: none;
+}
+
+/* =========================================================================
+   CHAT PLACEHOLDER
+   "Coming Soon" message shown in Phase A
+   ========================================================================= */
+
+.chat-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: var(--space-8) var(--space-6);
+  min-height: 200px;
+}
+
+.chat-placeholder__icon {
+  font-size: 3rem;
+  margin-bottom: var(--space-4);
+  opacity: 0.8;
+}
+
+.chat-placeholder__title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0 0 var(--space-3) 0;
+}
+
+.chat-placeholder__desc {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+  margin: 0 0 var(--space-5) 0;
+  line-height: var(--leading-relaxed);
+}
+
+/* =========================================================================
+   PROVIDER BADGES
+   Show which providers will be available
+   ========================================================================= */
+
+.chat-placeholder__providers {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.provider-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+}
+
+.provider-badge--disabled {
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+  border: var(--border-width) dashed var(--border-color);
+}
+
+/* =========================================================================
+   MOBILE RESPONSIVE
+   ========================================================================= */
+
+@media (max-width: 768px) {
+  .hero-mode-toggle {
+    max-width: 100%;
+    margin-bottom: var(--space-4);
+  }
+
+  .hero-mode-toggle__btn {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+  }
+
+  .hero-mode-toggle__icon {
+    font-size: var(--text-sm);
+  }
+
+  .chat-placeholder {
+    padding: var(--space-6) var(--space-4);
+    min-height: 160px;
+  }
+
+  .chat-placeholder__icon {
+    font-size: 2.5rem;
+  }
+
+  .chat-placeholder__title {
+    font-size: var(--text-lg);
+  }
+
+  .chat-placeholder__desc {
+    font-size: var(--text-sm);
+  }
+
+  .provider-badge {
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--text-xs);
+  }
+}
+
+/* =========================================================================
+   DARK MODE
+   Inherits from design-system.css variables, but explicit overrides if needed
+   ========================================================================= */
+
+/* Dark mode handled automatically via CSS variables */
+/* No explicit overrides needed - design-system.css handles theme switching */

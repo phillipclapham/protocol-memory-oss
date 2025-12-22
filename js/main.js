@@ -36,6 +36,10 @@ import './context-ui.js';
 // Authentication (loaded last, conditionally)
 import './auth.js';
 
+// Phase 6B: Chat system
+import './providers/provider-base.js';
+import './chat/chat-manager.js';
+
 // App initialization (must be last)
 import './app.js';
 

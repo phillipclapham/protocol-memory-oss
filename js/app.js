@@ -51,6 +51,7 @@ class App {
         this.profileSwitchingInitialized = false; // Track if profile event listeners are attached
         this.fullyInitialized = false; // SESSION 22D Part 8: Track if init completed (for magic link auth)
         this.isLoggingOut = false; // SESSION 22D Part 8: Prevent recursive logout calls
+        this.chatManager = null; // Phase 6B: AI Chat system
 
         // Mode management
         this.modes = {
@@ -203,6 +204,13 @@ class App {
 
         // NEW (Session 22K.1): Set up relationship field edit handlers
         this.storage.setupRelationshipEditHandlers();
+
+        // Phase 6B: Initialize ChatManager
+        if (window.ChatManager) {
+            this.chatManager = new window.ChatManager();
+            window.chatManager = this.chatManager;
+            console.log('💬 ChatManager initialized');
+        }
 
         // Initialize mobile navigation active state
         this.initializeMobileNav();
