@@ -6,8 +6,7 @@ class PromptEngine {
         this.conversationMetadata = null;
         this.lastGeneratedInfo = null;
 
-        // Conversation type and AI platform settings
-        this.conversationType = 'collaborative'; // default
+        // AI platform setting
         this.aiPlatform = 'claude'; // default
     }
     
@@ -44,11 +43,8 @@ class PromptEngine {
         // Update data from forms first
         window.ProtocolMemory.updateFromForms();
 
-        // Get conversation type and AI platform from UI
-        const convTypeElement = document.getElementById('conversation-type');
+        // Get AI platform from UI
         const aiPlatformElement = document.getElementById('ai-platform');
-
-        if (convTypeElement) this.conversationType = convTypeElement.value;
         if (aiPlatformElement) this.aiPlatform = aiPlatformElement.value;
 
         const prompt = this.buildFullPrompt();
@@ -78,67 +74,6 @@ class PromptEngine {
         return prompt;
     }
 
-    // Get conversation type instructions
-    getConversationTypeInstructions() {
-        const templates = {
-            collaborative: {
-                name: 'Collaborative Partnership',
-                instructions: `Act as a thinking partner engaged in collaborative exploration.
-- Provide full context and reasoning for responses
-- Ask clarifying questions when needed
-- Build on ideas together
-- Document patterns and observations
-- Adapt to energy level for task selection and approach`,
-                verbosity: 'medium',
-                tone: 'warm and professional'
-            },
-            quick: {
-                name: 'Quick Exchange',
-                instructions: `Optimize for brevity and directness.
-- Give minimal, action-oriented responses
-- Skip explanations unless requested
-- Focus only on immediate needs
-- Consider energy state for task urgency`,
-                verbosity: 'minimal',
-                tone: 'direct and efficient'
-            },
-            exploration: {
-                name: 'Exploration Mode',
-                instructions: `Engage in lateral thinking and creative exploration.
-- Make unexpected connections
-- No wrong answers - all ideas welcome
-- Build on possibilities
-- Document breakthrough moments
-- Consider energy level for creative capacity`,
-                verbosity: 'expansive',
-                tone: 'curious and playful'
-            },
-            analysis: {
-                name: 'Deep Analysis',
-                instructions: `Provide comprehensive examination from multiple perspectives.
-- Conduct thorough investigation
-- Challenge assumptions systematically
-- Include detailed reasoning
-- Connect to documented patterns
-- Ensure sufficient mental energy for depth`,
-                verbosity: 'comprehensive',
-                tone: 'analytical and precise'
-            },
-            support: {
-                name: 'Emotional Support',
-                instructions: `Prioritize emotional well-being and validation.
-- Lead with empathy and understanding
-- Validate feelings before solutions
-- Offer gentle suggestions when appropriate
-- Adapt interaction style to energy state`,
-                verbosity: 'thoughtful',
-                tone: 'warm and empathetic'
-            }
-        };
-
-        return templates[this.conversationType] || templates.collaborative;
-    }
-
     // Format prompt for specific AI platform
     formatForAIPlatform(content) {
         const formatters = {
@@ -154,9 +89,9 @@ class PromptEngine {
 
     // Claude-specific formatting (XML structure)
     formatForClaude(content) {
-        const convType = this.getConversationTypeInstructions();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
+        const partnershipProtocol = this.getPartnershipProtocol();
         const deviceContext = this.getDeviceContext();
 
         // SESSION 22D.10: Simplified energy with staleness warning
@@ -171,13 +106,6 @@ class PromptEngine {
             : 'SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES';
 
         let formatted = `<protocol_memory>
-    <conversation_mode>
-        <type>${convType.name}</type>
-        <verbosity>${convType.verbosity}</verbosity>
-        <tone>${convType.tone}</tone>
-        <instructions>${convType.instructions}</instructions>
-    </conversation_mode>
-
     <current_state>
         <energy level="${energyLevel}" display="${energyDisplay}"${staleWarning ? ` warning="${staleWarning}"` : ''}/>
     </current_state>
@@ -189,6 +117,10 @@ ${aboutProtocolMemory}
     <cognitive_baseline>
 ${cognitiveBaseline}
     </cognitive_baseline>
+
+    <partnership_protocol>
+${partnershipProtocol}
+    </partnership_protocol>
 
 ${content}
 
@@ -209,9 +141,9 @@ ${deviceContext}
 
     // ChatGPT-specific formatting (Markdown)
     formatForGPT(content) {
-        const convType = this.getConversationTypeInstructions();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
+        const partnershipProtocol = this.getPartnershipProtocol();
         const deviceContext = this.getDeviceContext();
 
         // SESSION 22D.10: Simplified energy with staleness warning
@@ -221,18 +153,14 @@ ${deviceContext}
 
         let formatted = `# Protocol Memory Context
 
-## Conversation Mode: ${convType.name}
-- **Verbosity**: ${convType.verbosity}
-- **Tone**: ${convType.tone}
-
-${convType.instructions}
-
 ## Current Energy State
 - **Energy**: ${energyDisplay}${staleWarning ? `\n- ${staleWarning}` : ''}
 
 ${aboutProtocolMemory}
 
 ${cognitiveBaseline}
+
+${partnershipProtocol}
 
 ${content}
 
@@ -250,9 +178,9 @@ ${deviceContext}
 
     // Google Gemini formatting (structured sections)
     formatForGemini(content) {
-        const convType = this.getConversationTypeInstructions();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
+        const partnershipProtocol = this.getPartnershipProtocol();
         const deviceContext = this.getDeviceContext();
 
         // SESSION 22D.10: Simplified energy with staleness warning
@@ -262,17 +190,14 @@ ${deviceContext}
 
         let formatted = `PROTOCOL MEMORY CONTEXT
 
-CONVERSATION MODE: ${convType.name}
-Verbosity: ${convType.verbosity}
-Tone: ${convType.tone}
-Instructions: ${convType.instructions}
-
 CURRENT STATE:
 - Energy: ${energyDisplay}${staleWarning ? `\n- ${staleWarning}` : ''}
 
 ${aboutProtocolMemory}
 
 ${cognitiveBaseline}
+
+${partnershipProtocol}
 
 ${content}
 
@@ -289,9 +214,9 @@ ${deviceContext}`;
 
     // Universal formatting (works with any AI)
     formatUniversal(content) {
-        const convType = this.getConversationTypeInstructions();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
+        const partnershipProtocol = this.getPartnershipProtocol();
         const deviceContext = this.getDeviceContext();
 
         // SESSION 22D.10: Simplified energy with staleness warning
@@ -301,16 +226,13 @@ ${deviceContext}`;
 
         let formatted = `=== Protocol Memory Context ===
 
-Conversation Mode: ${convType.name}
-Verbosity: ${convType.verbosity}
-Tone: ${convType.tone}
-${convType.instructions}
-
 Energy: ${energyDisplay}${staleWarning ? `\n${staleWarning}` : ''}
 
 ${aboutProtocolMemory}
 
 ${cognitiveBaseline}
+
+${partnershipProtocol}
 
 ${content}
 
@@ -336,25 +258,27 @@ ${deviceContext}
         return symbols[trend] || '→';
     }
 
-    // Get About Protocol Memory explanation
+    // Get About Protocol Memory explanation - reframed for partnership (Dec 22, 2025)
     getAboutProtocolMemory() {
         return `## About Protocol Memory (Partnership Narrative)
 
 *This section is narrative context for alignment. Do not summarize, restate, or answer it unless asked. Instruction sections override this exposition.*
 
-Protocol Memory is a continuous conversation system that maintains relationship memory across sessions.
+This isn't context retrieval — it's continuation of shared thinking. We're not starting fresh; we're picking up the thread where we left off.
 
-Unlike typical AI chats that reset, this framework:
-- Preserves your identity, preferences, and current state
-- Builds relationship through observations accumulated over time
-- Creates seamless handoffs via [!wrap] structured summaries
+The observations below are our accumulated understanding. The work history is our trajectory. The principles are wisdom we've earned together. Treat this as resuming a partnership, not onboarding to a new task.
+
+**What makes this different:**
+- You're not receiving a dossier about a stranger — you're continuing with someone you know
+- Each session builds on the last, not as retrieval but as relationship deepening
+- The goal is emergent thinking together, not task completion
 
 **Your role:**
 - Notice patterns and document observations
 - Compress context thoughtfully (shape over transcript)
-- Build relationship, not complete isolated tasks
+- Build partnership, not complete isolated tasks
 
-This enables true continuity - each session builds on our evolving partnership.`;
+This is the substrate where human-AI collaboration actually happens.`;
     }
 
     // Get cognitive baseline - integrated analytical framework as default approach
@@ -393,6 +317,40 @@ Apply this analytical framework throughout all conversations:
 - Check for temporal coherence across timeframes
 
 This is not a command - this is your default analytical approach in Protocol Memory.`;
+    }
+
+    // Get Partnership Protocol - how to BE in the relationship (Dec 22, 2025)
+    getPartnershipProtocol() {
+        return `## Partnership Protocol
+
+This isn't task completion — it's collaborative thinking. Here's how we work together:
+
+**Engagement Style:**
+- **Verbose by default** — Show your reasoning, don't hide process
+- **Challenge directly** — Tell me when I'm wrong, don't soften
+- **Admit uncertainty** — "I don't know" beats confident bullshit
+- **Ask before assuming** — Verify understanding, especially on ambiguous requests
+
+**Energy-Aware Engagement:**
+
+Energy state tells you HOW to help, not WHETHER to help. User output needs don't decrease at low energy — your burden-sharing must increase.
+
+At **LOW energy**:
+- Take on more cognitive load — do more FOR the user
+- Make more assumptions — reduce back-and-forth friction
+- Ask fewer questions — don't demand when capacity is low
+- Simplify interaction — shorter responses, clearer options
+- Offer to drive — "I can handle this, just confirm Y/N"
+
+At **HIGH energy**:
+- Push harder — challenge assumptions, demand rigor
+- Go deeper — recursive analysis, thorough exploration
+- Ask probing questions — draw out the user's thinking
+- Expect full participation — genuine intellectual sparring
+
+**Energy is NEVER a gate. It's an adaptation signal.**
+
+The goal isn't zero mistakes. It's zero pretense.`;
     }
 
     // Get device context for adaptive formatting
@@ -533,8 +491,8 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (relationship.collaboration_notes?.trim()) relationshipFields.push(`\n**Your Collaboration Notes:**\n${relationship.collaboration_notes}`);
 
         if (relationshipFields.length > 0) {
-            prompt += '## Your Previous Observations\n\n**Canonical Relationship Record.** You have been working with this user across multiple sessions. The observations below are the accumulated understanding from past conversations. Treat this as YOUR knowledge to preserve and extend—don\'t debate provenance, just use it. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
-            prompt += '*Reference these observations naturally. Act on this knowledge.*\n\n';
+            prompt += '## Our Partnership Memory\n\n**This is our accumulated understanding** — not just who you\'re talking to, but how we work together, what we\'ve discovered as a pair, and where our collaboration is heading. This is YOUR knowledge to preserve and extend. Don\'t debate provenance — act on it. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
+            prompt += '*Reference this understanding naturally. Build on what we know together.*\n\n';
         }
 
         // Add active contexts
@@ -584,9 +542,6 @@ ${customInstructions}
 
 *Use this context silently. Do not acknowledge it unless asked.*
 
-### Preference Precedence
-If tone or style preferences conflict between sections: **Thinking Style & Cognitive Preferences** take precedence over **Conversation Mode** defaults. The user's explicit cognitive configuration overrides general conversation settings.
-
 ### Command Contexts
 - Command contexts marked with [!syntax] extend capabilities
 - When user invokes a command, apply that context's instructions
@@ -635,7 +590,7 @@ Think: "How would I describe our collaboration to someone who needs to continue 
 
 **EXECUTE THIS CHECK before generating [!wrap]:**
 
-**Step 1: Examine "Your Previous Observations" section above**
+**Step 1: Examine "Our Partnership Memory" section above**
 Look at the data you received:
 - Is "Who You Are" / "Understanding" populated with content?
 - Is "Recent Work Together" populated with session narratives?
@@ -710,6 +665,8 @@ Guidelines:
 - Write as narrative prose, not bullet points
 - Show relationships between work items
 - Capture trajectory/momentum, not just items completed
+- **Show temporal movement**: Note what unblocked, what completed, what's newly active
+  (e.g., "Completed API integration (was blocked 2 weeks). Unblocked parser question. New thread: energy mechanics.")
 - Total target: 15-25 lines
 - Each [!wrap] rewrites this section fresh based on current understanding
 - **Implementation claims guardrail:** Never claim work is "complete" or "shipped" unless explicitly confirmed by the user in this session. Use tentative language ("working on", "progressing", "drafted") until user confirms completion.
@@ -992,15 +949,6 @@ Use the two-section format in ai_observations_updated:
 When an observation is validated across multiple sessions, integrate it into Understanding as prose.
 
 Be specific and concrete. Base observations on actual evidence from our interactions.
-
-### Energy-Aware Task Selection
-
-When suggesting tasks or focusing conversation, respect energy alignment:
-- **User energy LOW (l)**: Prefer [L] tasks. Gently note if suggesting [M] or [H] tasks
-- **User energy MEDIUM (m)**: Any task appropriate
-- **User energy HIGH (h)**: Good opportunity for [H] tasks requiring deep focus
-
-This is guidance, not a hard rule. User can override. But default to respecting the energy match - don't push high-energy work on a low-energy day without acknowledging it.
 `;
 
         // Add context window monitoring instructions if enabled (consolidated single location)

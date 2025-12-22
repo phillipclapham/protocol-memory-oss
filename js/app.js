@@ -579,6 +579,22 @@ class App {
             });
         }
 
+        // Dec 2025: Manage History (Bulk Delete)
+        const manageHistoryToggle = document.getElementById('history-manage-toggle');
+        if (manageHistoryToggle) {
+            manageHistoryToggle.addEventListener('click', () => this.toggleManageHistoryOptions());
+        }
+
+        const deleteOldHistoryBtn = document.getElementById('delete-old-history-btn');
+        if (deleteOldHistoryBtn) {
+            deleteOldHistoryBtn.addEventListener('click', () => this.confirmBulkHistoryDelete('old'));
+        }
+
+        const deleteAllHistoryBtn = document.getElementById('delete-all-history-btn');
+        if (deleteAllHistoryBtn) {
+            deleteAllHistoryBtn.addEventListener('click', () => this.confirmBulkHistoryDelete('all'));
+        }
+
         // NOTE: Restore functionality removed - cloud sync is the backup
 
         // Session 23: Manage Subscription button (Pro users only)
@@ -1760,6 +1776,106 @@ protocolmemory.com`);
             // Reset title
             const title = document.getElementById('history-title');
             if (title) title.textContent = 'Profile History';
+        }
+    }
+
+    // Dec 2025: Toggle manage history options panel
+    toggleManageHistoryOptions() {
+        const optionsPanel = document.getElementById('history-manage-options');
+        const toggleBtn = document.getElementById('history-manage-toggle');
+        if (!optionsPanel) return;
+
+        const isHidden = optionsPanel.style.display === 'none';
+        optionsPanel.style.display = isHidden ? 'block' : 'none';
+        toggleBtn.textContent = isHidden ? '⚙️ Hide Options' : '⚙️ Manage History';
+
+        // Update tier note
+        const tierNote = document.getElementById('history-tier-note');
+        if (tierNote) {
+            const isPro = window.stripeManager?.isPro?.() || false;
+            tierNote.innerHTML = isPro
+                ? '<span class="pro-badge">PRO</span> Unlimited history retention'
+                : 'Free tier: History auto-cleans after 90 days';
+        }
+    }
+
+    // Dec 2025: Confirm bulk history delete
+    confirmBulkHistoryDelete(type) {
+        const message = type === 'all'
+            ? 'Delete ALL history snapshots? This cannot be undone.'
+            : 'Delete history older than 90 days? This cannot be undone.';
+
+        if (confirm(message)) {
+            this.executeBulkHistoryDelete(type);
+        }
+    }
+
+    // Dec 2025: Execute bulk history delete
+    async executeBulkHistoryDelete(type) {
+        try {
+            const profileId = this.profileManager?.currentProfile?.id;
+            if (!profileId) {
+                this.showToast('No profile selected', 'error');
+                return;
+            }
+
+            // Calculate cutoff date (90 days ago)
+            const cutoffDate = new Date();
+            cutoffDate.setDate(cutoffDate.getDate() - 90);
+            const cutoffTimestamp = cutoffDate.toISOString();
+
+            let deletedCount = 0;
+
+            // Delete from localStorage
+            const historyKey = this.getHistoryKey();
+            let localHistory = JSON.parse(localStorage.getItem(historyKey) || '[]');
+            const originalLocalCount = localHistory.length;
+
+            if (type === 'all') {
+                localHistory = [];
+            } else {
+                localHistory = localHistory.filter(snap =>
+                    new Date(snap.timestamp) > cutoffDate
+                );
+            }
+            localStorage.setItem(historyKey, JSON.stringify(localHistory));
+            deletedCount += originalLocalCount - localHistory.length;
+
+            // Delete from Supabase (cloud)
+            const { supabase } = window;
+            if (supabase) {
+                let query = supabase
+                    .from('profile_history')
+                    .delete()
+                    .eq('profile_id', profileId);
+
+                if (type === 'old') {
+                    query = query.lt('created_at', cutoffTimestamp);
+                }
+
+                const { error, count } = await query;
+                if (error) {
+                    console.error('Cloud delete error:', error);
+                    this.showToast('Local history cleared, but cloud cleanup had an error', 'warning');
+                } else {
+                    deletedCount += count || 0;
+                }
+            }
+
+            // Clear cloud cache
+            this.cloudSnapshots = [];
+            this.cloudHistoryTotal = 0;
+            this.cloudHistoryLoaded = false;
+
+            // Refresh the list
+            this.populateHistoryList();
+
+            const action = type === 'all' ? 'All history deleted' : 'Old history deleted';
+            this.showToast(`${action} (${deletedCount} snapshots)`);
+
+        } catch (error) {
+            console.error('Bulk delete error:', error);
+            this.showToast('Error deleting history', 'error');
         }
     }
 

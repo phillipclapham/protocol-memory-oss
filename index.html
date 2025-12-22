@@ -513,19 +513,6 @@
             </div>
           </div>
 
-          <!-- Conversation Intelligence Settings -->
-          <div class="form-group">
-            <label class="field-label">Conversation Type</label>
-            <select id="conversation-type" data-section="settings" data-field="conversation_type" class="form-control">
-              <option value="collaborative" selected>Collaborative Partnership</option>
-              <option value="quick">Quick Exchange</option>
-              <option value="exploration">Exploration Mode</option>
-              <option value="analysis">Deep Analysis</option>
-              <option value="support">Emotional Support</option>
-            </select>
-            <small class="field-hint">How the AI should engage in this conversation</small>
-          </div>
-
           <div class="form-group">
             <label class="field-label">AI Platform</label>
             <select id="ai-platform" data-section="settings" data-field="ai_platform" class="form-control">
@@ -1004,6 +991,28 @@
             </div>
             <div class="history-list" id="history-list">
               <!-- History items populated by JS -->
+            </div>
+
+            <!-- Manage History (Bulk Delete Options - Dec 2025) -->
+            <div class="history-manage" id="history-manage">
+              <div class="history-manage__header">
+                <button class="history-manage__toggle" id="history-manage-toggle">
+                  ⚙️ Manage History
+                </button>
+              </div>
+              <div class="history-manage__options" id="history-manage-options" style="display: none;">
+                <p class="history-manage__note">
+                  <span class="history-tier-note" id="history-tier-note"></span>
+                </p>
+                <div class="history-manage__buttons">
+                  <button class="history-manage__btn history-manage__btn--caution" id="delete-old-history-btn">
+                    🗓️ Delete older than 90 days
+                  </button>
+                  <button class="history-manage__btn history-manage__btn--danger" id="delete-all-history-btn">
+                    🗑️ Delete all history
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
