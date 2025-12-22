@@ -31,10 +31,10 @@ class SignInModal {
         // Scroll for: Benefits, Pro callout (supporting content)
         this.modal.innerHTML = `
             <div class="sign-in-header">
-                <h3 class="sign-in-title">✨ Your AI Context Layer</h3>
+                <h3 class="sign-in-title">✨ AI That Remembers You</h3>
             </div>
             <div class="sign-in-body">
-                <p class="sign-in-hook">One context that works across <strong>every</strong> AI—Claude, ChatGPT, Gemini, anything. Portable, persistent, yours.</p>
+                <p class="sign-in-hook">One memory that works across <strong>every</strong> AI—Claude, ChatGPT, Gemini, anything. Portable, persistent, yours.</p>
 
                 <!-- ACTION FIRST: Form at top for mobile conversion -->
                 <div class="sign-in-form">
@@ -78,7 +78,7 @@ class SignInModal {
 
                     <div class="sign-in-pro-callout">
                         <p class="sign-in-pro-text">
-                            <strong>💎 Pro:</strong> Unlimited profiles
+                            <strong>💎 Pro:</strong> Unlimited profiles + unlimited history
                             <span class="sign-in-pro-price">→ $9.99/mo</span>
                         </p>
                     </div>

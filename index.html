@@ -169,7 +169,7 @@
       <div class="session-hero__card">
         <div class="session-hero__header">
           <div class="session-hero__titles">
-            <h1 class="session-hero__title">Your AI Context</h1>
+            <h1 class="session-hero__title">Your AI Knows You</h1>
             <p class="session-hero__subtitle">Loading your context...</p>
           </div>
           <div class="session-hero__meta">
@@ -208,7 +208,7 @@
         <span class="action-card__icon">⚙️</span>
         <div class="action-card__content">
           <h3 class="action-card__title">Customize</h3>
-          <p class="action-card__desc">Configure your AI context settings</p>
+          <p class="action-card__desc">Teach AI who you are</p>
         </div>
         <span class="action-card__arrow">→</span>
       </button>
@@ -216,7 +216,7 @@
         <span class="action-card__icon">📝</span>
         <div class="action-card__content">
           <h3 class="action-card__title">Update Context</h3>
-          <p class="action-card__desc">Parse your session wrap response</p>
+          <p class="action-card__desc">Update from your last conversation</p>
         </div>
         <span class="action-card__arrow">→</span>
       </button>
@@ -1539,11 +1539,11 @@
 
         const HERO_STATES = {
           empty: {
-            subtitle: 'Open Customize below to build your context',
+            subtitle: 'Start by telling AI who you are',
             copyBtnText: 'Copy Context'
           },
           ready: {
-            subtitle: 'Ready to copy. Works with any AI.',
+            subtitle: 'Your context is ready',  // Fallback, enhanced dynamically with seed count
             copyBtnText: 'Copy Context'
           },
           generating: {
@@ -1551,7 +1551,7 @@
             copyBtnText: 'Generating...'
           },
           copied: {
-            subtitle: 'Copied to clipboard!',
+            subtitle: 'Copied!',
             copyBtnText: 'Copied!'
           }
         };
@@ -1581,9 +1581,23 @@
             heroSection.dataset.state = state;
           }
 
-          // Update subtitle
+          // Update subtitle - with dynamic enhancement for 'ready' state
           if (heroSubtitle) {
-            heroSubtitle.textContent = config.subtitle;
+            if (state === 'ready') {
+              // Show accumulated value: seed count when available
+              const app = window.ProtocolMemoryApp;
+              const seeds = app?.storage?.data?.base?.workspace?.conversation_seeds || [];
+              const activeSeeds = seeds.filter(s => s.status === 'active' || s.status === 'blocked');
+              const seedCount = activeSeeds.length;
+
+              if (seedCount > 0) {
+                heroSubtitle.textContent = `${seedCount} active project${seedCount !== 1 ? 's' : ''}, ready to continue`;
+              } else {
+                heroSubtitle.textContent = config.subtitle;
+              }
+            } else {
+              heroSubtitle.textContent = config.subtitle;
+            }
           }
 
           // Auto-transition: copied → ready after 2 seconds
