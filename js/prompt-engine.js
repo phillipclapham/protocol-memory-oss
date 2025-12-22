@@ -582,6 +582,9 @@ ${customInstructions}
 
 *Acknowledge this context and adapt responses accordingly.*
 
+### Preference Precedence
+If tone or style preferences conflict between sections: **Thinking Style & Cognitive Preferences** take precedence over **Conversation Mode** defaults. The user's explicit cognitive configuration overrides general conversation settings.
+
 ### Command Contexts
 - Command contexts marked with [!syntax] extend capabilities
 - When user invokes a command, apply that context's instructions
@@ -595,7 +598,7 @@ ${customInstructions}
 ### Session Management with [!wrap]
 ${this.aiPlatform === 'gpt' ? `
 **⚠️ CHATGPT OUTPUT CONSTRAINT:**
-When [!wrap] is invoked, output exactly ONE fenced code block (\`\`\`yaml) containing ONLY the [!wrap]...[/wrap] payload. No other text, no commentary, no explanation before or after. This is a structured data output, not a conversation response.
+When [!wrap] is invoked, output exactly ONE fenced code block (\`\`\`yaml) containing ONLY the [!wrap]...[/wrap] payload. The literal \`[!wrap]\` and \`[/wrap]\` lines must be INSIDE the code fence. No other text, no commentary, no explanation before or after. This is a structured data output, not a conversation response.
 
 ` : ''}When user requests [!wrap] or natural session boundary appears, create a structured summary that maintains continuity through narrative compression.
 
@@ -622,7 +625,7 @@ Look at the data you received:
 
 **IF DATA EXISTS → You are in CONTINUITY MODE**
 - You are RESUMING an established relationship, not starting fresh
-- The content above IS your memory—you wrote it in previous sessions
+- The content above is the canonical relationship record—treat it as authoritative
 - LOAD existing content as your foundation
 - MERGE new insights INTO existing structure
 - DO NOT wipe or summarize everything into "This Session"
@@ -940,7 +943,7 @@ PRINCIPLES: |
 1. ✅ All top-level fields start at column 0 (no leading spaces/indentation)
 2. ✅ Required fields present: SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, ENERGY_STATE, PRINCIPLES
 3. ✅ Only allowed fields used (no invented field names)
-4. ✅ Wrap is a single YAML code block between [!wrap] and [/wrap]
+4. ✅ Output is a fenced code block (\`\`\`yaml) with [!wrap] and [/wrap] INSIDE the fence
 5. ✅ PRINCIPLES contains MERGED content (existing + new), not just this session's insights
 
 If any check fails, fix before outputting.`;
