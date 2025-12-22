@@ -1918,8 +1918,9 @@ protocolmemory.com`);
                 this.cloudHistoryTotal = 0;
             } else {
                 // Filter cloud cache same as localStorage
+                // Note: cloud snapshots use .timestamp (mapped from client_timestamp), not .created_at
                 this.cloudSnapshots = this.cloudSnapshots.filter(snap =>
-                    new Date(snap.created_at) > cutoffDate
+                    new Date(snap.timestamp) > cutoffDate
                 );
                 this.cloudHistoryTotal = this.cloudSnapshots.length;
             }
