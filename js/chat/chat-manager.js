@@ -155,7 +155,7 @@ export class ChatManager {
     // Phase B: Check which providers have keys configured
     return [
       { id: 'claude', name: 'Claude', hasKey: false },
-      { id: 'openai', name: 'GPT-4', hasKey: false },
+      { id: 'openai', name: 'ChatGPT', hasKey: false },
       { id: 'gemini', name: 'Gemini', hasKey: false }
     ];
   }

@@ -26,7 +26,7 @@ export class ProviderBase {
 
   /**
    * Display name for UI
-   * @returns {string} e.g., 'Claude', 'GPT-4', 'Gemini'
+   * @returns {string} e.g., 'Claude', 'ChatGPT', 'Gemini'
    */
   getName() {
     throw new Error('getName() must be implemented by subclass');
