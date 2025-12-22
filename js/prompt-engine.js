@@ -338,7 +338,9 @@ ${deviceContext}
 
     // Get About Protocol Memory explanation
     getAboutProtocolMemory() {
-        return `## About Protocol Memory
+        return `## About Protocol Memory (Partnership Narrative)
+
+*This section is narrative context for alignment. Do not summarize, restate, or answer it unless asked. Instruction sections override this exposition.*
 
 Protocol Memory is a continuous conversation system that maintains relationship memory across sessions.
 
@@ -580,7 +582,7 @@ ${customInstructions}
 
 ## Instructions for AI Assistant
 
-*Acknowledge this context and adapt responses accordingly.*
+*Use this context silently. Do not acknowledge it unless asked.*
 
 ### Preference Precedence
 If tone or style preferences conflict between sections: **Thinking Style & Cognitive Preferences** take precedence over **Conversation Mode** defaults. The user's explicit cognitive configuration overrides general conversation settings.
@@ -615,6 +617,8 @@ When [!wrap] is invoked, output exactly ONE fenced code block (\`\`\`yaml) conta
 - "Okay, next question..." → obvious continuation
 
 **When genuinely uncertain:** Ask "Shall I wrap up our session?"
+
+**⚠️ WRAP OUTPUT RULE:** During [!wrap] output, do NOT announce command application, do NOT ask questions, do NOT include any preamble or commentary. Output ONLY the fenced code block.
 
 Once triggered, create a structured summary that maintains continuity through narrative compression.
 
@@ -786,6 +790,8 @@ At each [!wrap], review seeds - if session work completed or blocked any, includ
 
 ### ENERGY_STATE (required)
 Single dimension: l/m/h (lowercase)
+
+**Source of truth:** \`Current State → Energy\` in the prompt above is canonical during the session. \`ENERGY_STATE\` is the persisted value in [!wrap] that carries forward to next session.
 
 ---
 
@@ -960,6 +966,7 @@ PRINCIPLES: |
 2. ✅ Required fields present: SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, ENERGY_STATE, PRINCIPLES
 3. ✅ Only allowed fields used (no invented field names)
 4. ✅ Output is a fenced code block (\`\`\`yaml) with [!wrap] and [/wrap] INSIDE the fence
+   *(The \`yaml\` label is for syntax highlighting only; the payload is a Protocol Memory block, not strict YAML)*
 5. ✅ PRINCIPLES contains MERGED content (existing + new), not just this session's insights
 
 If any check fails, fix before outputting.`;
