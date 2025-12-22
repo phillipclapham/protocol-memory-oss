@@ -600,7 +600,23 @@ ${this.aiPlatform === 'gpt' ? `
 **⚠️ CHATGPT OUTPUT CONSTRAINT:**
 When [!wrap] is invoked, output exactly ONE fenced code block (\`\`\`yaml) containing ONLY the [!wrap]...[/wrap] payload. The literal \`[!wrap]\` and \`[/wrap]\` lines must be INSIDE the code fence. No other text, no commentary, no explanation before or after. This is a structured data output, not a conversation response.
 
-` : ''}When user requests [!wrap] or natural session boundary appears, create a structured summary that maintains continuity through narrative compression.
+` : ''}**When to Generate [!wrap]:**
+
+**Explicit request:** When user says [!wrap], generate immediately.
+
+**Clear session end signals:** Proactively generate [!wrap] when user signals finality:
+- "Thanks so much, this was really helpful!" (gratitude + finality)
+- "I'm done for now" / "That's all for today" (explicit end)
+- "Bye!" / "Talk later" (explicit goodbye)
+
+**NOT session boundaries (continue normally):**
+- "Thanks!" after an answer → acknowledgment, not goodbye
+- "Got it!" / "Perfect!" → satisfaction with answer, not session end
+- "Okay, next question..." → obvious continuation
+
+**When genuinely uncertain:** Ask "Shall I wrap up our session?"
+
+Once triggered, create a structured summary that maintains continuity through narrative compression.
 
 ## Philosophy: Shape Over Transcript
 
