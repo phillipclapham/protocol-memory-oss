@@ -74,6 +74,45 @@ class PromptEngine {
         return prompt;
     }
 
+    /**
+     * Get system prompt for AI Chat (Phase 6B)
+     *
+     * Unlike generateInitial(), this method:
+     * - Does NOT save metadata to localStorage
+     * - Does NOT call window.ProtocolMemory.save()
+     * - IS safe to call for every chat message (though caching means you shouldn't need to)
+     *
+     * @param {string} platform - 'claude', 'gpt', 'gemini', or 'universal'
+     * @returns {string} - Formatted system prompt for the specified platform
+     */
+    getSystemPromptForChat(platform = 'claude') {
+        // Refresh data reference (storage manager may have replaced object)
+        if (window.ProtocolMemoryApp?.storage) {
+            this.data = window.ProtocolMemoryApp.storage.data;
+        }
+
+        // Update data from forms to get latest values
+        // This is a read operation - doesn't persist until save() is called
+        if (window.ProtocolMemory?.updateFromForms) {
+            window.ProtocolMemory.updateFromForms();
+        }
+
+        // Build the content sections
+        const content = this.buildFullPrompt();
+
+        // Format for the specified platform
+        switch (platform) {
+            case 'claude':
+                return this.formatForClaude(content);
+            case 'gpt':
+                return this.formatForGPT(content);
+            case 'gemini':
+                return this.formatForGemini(content);
+            default:
+                return this.formatUniversal(content);
+        }
+    }
+
     // Format prompt for specific AI platform
     formatForAIPlatform(content) {
         const formatters = {
