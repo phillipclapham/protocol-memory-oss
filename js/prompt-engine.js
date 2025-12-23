@@ -288,7 +288,10 @@ This PM block contains the CURRENT canonical state. All sections below reflect t
 **Entry Point:**
 1. Read and internalize this PM block
 2. Respond to whatever the user writes AFTER this block
-3. If no user text follows: Output a brief ready state ("Protocol loaded. Ready.")
+3. If no user text follows:
+   - If Focus is set in Current State: "Protocol loaded. Focus: [Focus value]. Ready."
+   - If Focus is empty: "Protocol loaded. Ready."
+   - Nothing else. Do not summarize or recite other profile content.
 
 "Where we left off" is defined by THIS block, not by platform memory.`;
 
