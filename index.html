@@ -217,19 +217,84 @@
           </details>
         </div>
 
-        <!-- Chat Mode Content (Phase 6B - Placeholder) -->
+        <!-- Chat Mode Content (Phase 6B-B2) -->
         <div class="hero-content hero-content--chat">
-          <div class="chat-placeholder">
-            <div class="chat-placeholder__icon">💬</div>
-            <h2 class="chat-placeholder__title">Chat Coming Soon</h2>
-            <p class="chat-placeholder__desc">
-              Direct AI chat with Claude, ChatGPT, and Gemini.<br>
-              Your context automatically included.
-            </p>
-            <div class="chat-placeholder__providers">
-              <span class="provider-badge provider-badge--disabled">Claude</span>
-              <span class="provider-badge provider-badge--disabled">ChatGPT</span>
-              <span class="provider-badge provider-badge--disabled">Gemini</span>
+          <div class="chat-container" id="chat-container">
+            <!-- Chat Header: Model selector + New chat -->
+            <div class="chat-header">
+              <div class="chat-header__provider">
+                <select class="chat-model-selector" id="chat-model-selector">
+                  <optgroup label="Claude">
+                    <option value="claude-sonnet-4-5-20250929" selected>Sonnet 4.5</option>
+                    <option value="claude-opus-4-5-20251101">Opus 4.5</option>
+                    <option value="claude-haiku-4-5-20251001">Haiku 4.5</option>
+                  </optgroup>
+                  <optgroup label="Coming Soon" disabled>
+                    <option value="gpt-4o" disabled>GPT-4o</option>
+                    <option value="gemini-pro" disabled>Gemini Pro</option>
+                  </optgroup>
+                </select>
+              </div>
+              <button class="chat-new-btn" id="chat-new-btn" title="New conversation">
+                <span class="chat-new-btn__icon">+</span>
+                <span class="chat-new-btn__label">New</span>
+              </button>
+            </div>
+
+            <!-- Messages Area -->
+            <div class="chat-messages" id="chat-messages">
+              <!-- Empty state (shown when no messages) -->
+              <div class="chat-empty-state" id="chat-empty-state">
+                <div class="chat-empty-state__icon">💬</div>
+                <h3 class="chat-empty-state__title">Start a conversation</h3>
+                <p class="chat-empty-state__desc">
+                  Your Protocol Memory context is automatically included.<br>
+                  The AI already knows you.
+                </p>
+              </div>
+              <!-- Messages will be injected here by chat-ui.js -->
+            </div>
+
+            <!-- API Key Input (shown when no key configured) -->
+            <div class="chat-api-key-input" id="chat-api-key-input" style="display: none;">
+              <div class="chat-api-key-input__content">
+                <label class="chat-api-key-input__label" for="chat-api-key-field">
+                  Enter your Claude API key to start chatting
+                </label>
+                <div class="chat-api-key-input__row">
+                  <input
+                    type="password"
+                    class="chat-api-key-input__field"
+                    id="chat-api-key-field"
+                    placeholder="sk-ant-..."
+                    autocomplete="off"
+                  >
+                  <button class="chat-api-key-input__btn" id="chat-api-key-save">
+                    Save Key
+                  </button>
+                </div>
+                <p class="chat-api-key-input__hint">
+                  Get your key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>
+                </p>
+              </div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="chat-input-area" id="chat-input-area">
+              <div class="chat-input-wrapper">
+                <textarea
+                  class="chat-input"
+                  id="chat-input"
+                  placeholder="Send a message..."
+                  rows="1"
+                ></textarea>
+                <button class="chat-send-btn" id="chat-send-btn" disabled title="Send message">
+                  <span class="chat-send-btn__icon">↑</span>
+                </button>
+              </div>
+              <p class="chat-input-hint">
+                Press Enter to send, Shift+Enter for new line
+              </p>
             </div>
           </div>
         </div>

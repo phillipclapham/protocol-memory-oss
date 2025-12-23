@@ -39,6 +39,7 @@ import './auth.js';
 // Phase 6B: Chat system
 import './providers/provider-base.js';
 import './chat/chat-manager.js';
+import './chat/chat-ui.js';
 
 // App initialization (must be last)
 import './app.js';
