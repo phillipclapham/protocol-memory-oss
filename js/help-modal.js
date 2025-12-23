@@ -215,6 +215,7 @@ class HelpModal {
                         <li>Update <strong>Current State</strong> before conversations — AI adapts to your energy</li>
                         <li>Keep <strong>Seeds</strong> fresh — completed items auto-archive after 7 days</li>
                         <li>Create <strong>command contexts</strong> for workflows you repeat often</li>
+                        <li><strong>Refine your wraps</strong> — Ask AI to re-wrap with more detail if context is missing or over-compressed. Try: "Include more from earlier sessions" or "Don't compress [topic]"</li>
                     </ul>
                 </section>
             </div>

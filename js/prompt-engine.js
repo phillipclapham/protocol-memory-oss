@@ -631,6 +631,16 @@ Protocol Memory maintains continuity through **integrated understanding**, not a
 
 Think: "How would I describe our collaboration to someone who needs to continue it?"
 
+## Wrap Iteration
+
+Wraps are refinable, not final. If the user requests a re-wrap or asks for adjustments:
+- "Re-wrap with more detail in Recent Work"
+- "Include the principles from earlier sessions"
+- "Don't compress [specific topic] — keep that detail"
+- "You're being too recency-biased — include older context"
+
+Regenerate [!wrap] incorporating their feedback. This is normal — wrap quality improves through human-AI collaboration, not perfect first attempts.
+
 ## ⚠️ STATE PERSISTENCE LOGIC
 
 **EXECUTE THIS CHECK before generating [!wrap]:**
