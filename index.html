@@ -1577,7 +1577,7 @@
             copyBtnText: 'Copy Context'
           },
           ready: {
-            subtitle: 'Your context is ready',  // Fallback, enhanced dynamically with seed count
+            subtitle: 'Copy and paste into any AI',
             copyBtnText: 'Copy Context'
           },
           generating: {
@@ -1615,23 +1615,9 @@
             heroSection.dataset.state = state;
           }
 
-          // Update subtitle - with dynamic enhancement for 'ready' state
+          // Update subtitle
           if (heroSubtitle) {
-            if (state === 'ready') {
-              // Show accumulated value: seed count when available
-              const app = window.ProtocolMemoryApp;
-              const seeds = app?.storage?.data?.base?.workspace?.conversation_seeds || [];
-              const activeSeeds = seeds.filter(s => s.status === 'active' || s.status === 'blocked');
-              const seedCount = activeSeeds.length;
-
-              if (seedCount > 0) {
-                heroSubtitle.textContent = `${seedCount} active project${seedCount !== 1 ? 's' : ''}, ready to continue`;
-              } else {
-                heroSubtitle.textContent = config.subtitle;
-              }
-            } else {
-              heroSubtitle.textContent = config.subtitle;
-            }
+            heroSubtitle.textContent = config.subtitle;
           }
 
           // Auto-transition: copied → ready after 2 seconds
