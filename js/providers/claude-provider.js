@@ -183,13 +183,26 @@ export class ClaudeProvider extends ProviderBase {
         signal,
       });
 
-      // Handle non-OK responses
+      // Handle non-OK responses with user-friendly messages
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
         console.error('💬 [Claude] API error:', response.status, errorData);
+
+        // User-friendly error messages
+        let userMessage = errorData.error || `API error: ${response.status}`;
+        if (response.status === 401) {
+          userMessage = 'Invalid API key. Please check your key in Settings.';
+        } else if (response.status === 429) {
+          userMessage = 'Rate limit reached. Please wait a moment and try again.';
+        } else if (response.status === 500) {
+          userMessage = 'Server error. Claude may be experiencing issues.';
+        } else if (response.status === 503) {
+          userMessage = 'Service unavailable. Claude may be overloaded.';
+        }
+
         return {
           success: false,
-          error: errorData.error || `API error: ${response.status}`,
+          error: userMessage,
           status: response.status
         };
       }
@@ -218,9 +231,20 @@ export class ClaudeProvider extends ProviderBase {
       }
 
       console.error('💬 [Claude] Request error:', e);
+
+      // User-friendly network error messages
+      let errorMessage = 'Network error. Please check your connection.';
+      if (!navigator.onLine) {
+        errorMessage = 'You appear to be offline. Please check your internet connection.';
+      } else if (e.message?.includes('Failed to fetch')) {
+        errorMessage = 'Unable to connect to Claude. Please try again.';
+      } else if (e.message) {
+        errorMessage = e.message;
+      }
+
       return {
         success: false,
-        error: e.message || 'Network error. Please check your connection.'
+        error: errorMessage
       };
     }
   }

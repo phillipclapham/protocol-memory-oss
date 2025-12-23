@@ -220,7 +220,7 @@
         <!-- Chat Mode Content (Phase 6B-B2) -->
         <div class="hero-content hero-content--chat">
           <div class="chat-container" id="chat-container">
-            <!-- Chat Header: Model selector + New chat -->
+            <!-- Chat Header: Model selector + History + New chat -->
             <div class="chat-header">
               <div class="chat-header__provider">
                 <select class="chat-model-selector" id="chat-model-selector">
@@ -234,6 +234,17 @@
                     <option value="gemini-pro" disabled>Gemini Pro</option>
                   </optgroup>
                 </select>
+              </div>
+              <!-- History Dropdown (Phase 6B-B3) -->
+              <div class="chat-history-dropdown" id="chat-history-dropdown">
+                <button class="chat-history-btn" id="chat-history-btn" title="Conversation history">
+                  <span class="chat-history-btn__icon-left">🕐</span>
+                  <span class="chat-history-btn__title">History</span>
+                  <span class="chat-history-btn__icon">▼</span>
+                </button>
+                <div class="chat-history-menu" id="chat-history-menu">
+                  <!-- Populated by chat-ui.js -->
+                </div>
               </div>
               <button class="chat-new-btn" id="chat-new-btn" title="New conversation">
                 <span class="chat-new-btn__icon">+</span>
@@ -1370,6 +1381,48 @@
             </div>
           </div>
 
+          <!-- Chat API Keys Section (Phase 6B-B3) -->
+          <div class="account-settings-section">
+            <h4>Chat API Keys</h4>
+            <p class="account-settings-hint" style="margin-bottom: 0.75rem;">For direct AI chat in Protocol Memory. Keys are stored locally in your browser.</p>
+
+            <!-- Claude API Key -->
+            <div class="api-key-row" id="account-claude-key-row">
+              <div class="api-key-row__header">
+                <span class="api-key-row__label">Claude (Anthropic)</span>
+                <span class="api-key-row__status" id="account-claude-key-status">Not set</span>
+              </div>
+              <div class="api-key-row__input">
+                <input
+                  type="password"
+                  id="account-claude-key-input"
+                  class="form-control"
+                  placeholder="sk-ant-..."
+                  autocomplete="off"
+                >
+                <button class="btn-secondary btn-small" id="account-claude-key-toggle" title="Show/Hide">👁️</button>
+                <button class="btn-primary btn-small" id="account-claude-key-save">Save</button>
+              </div>
+              <p class="account-settings-hint">Get your key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></p>
+            </div>
+
+            <!-- GPT API Key (Coming Soon) -->
+            <div class="api-key-row api-key-row--disabled">
+              <div class="api-key-row__header">
+                <span class="api-key-row__label">ChatGPT (OpenAI)</span>
+                <span class="api-key-row__status">Coming soon</span>
+              </div>
+            </div>
+
+            <!-- Gemini API Key (Coming Soon) -->
+            <div class="api-key-row api-key-row--disabled">
+              <div class="api-key-row__header">
+                <span class="api-key-row__label">Gemini (Google)</span>
+                <span class="api-key-row__status">Coming soon</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Danger Zone -->
           <div class="account-settings-section danger-section">
             <h4>Danger Zone</h4>
@@ -1615,6 +1668,19 @@
     </div>
 
     <!-- Bottom nav removed - navigation now lives inside customize drawer -->
+
+    <!-- Chat History Modal (Phase 6B-B3) -->
+    <div class="chat-history-modal" id="chat-history-modal">
+      <div class="chat-history-modal__content">
+        <div class="chat-history-modal__header">
+          <h3 class="chat-history-modal__title">Conversation History</h3>
+          <button class="chat-history-modal__close" id="chat-history-modal-close">&times;</button>
+        </div>
+        <div class="chat-history-modal__list" id="chat-history-modal-list">
+          <!-- Populated by chat-ui.js -->
+        </div>
+      </div>
+    </div>
 
     <!-- Footer -->
     <footer class="site-footer">
@@ -2173,6 +2239,87 @@
             if (helpButtonUser) helpButtonUser.click();
           });
         }
+
+        // =======================================================================
+        // CHAT API KEY SETTINGS - Account Modal (Phase 6B-B3)
+        // =======================================================================
+
+        const CLAUDE_KEY_STORAGE = 'pm-api-key-claude';
+        const claudeKeyInput = document.getElementById('account-claude-key-input');
+        const claudeKeyStatus = document.getElementById('account-claude-key-status');
+        const claudeKeySave = document.getElementById('account-claude-key-save');
+        const claudeKeyToggle = document.getElementById('account-claude-key-toggle');
+
+        // Check if Claude key exists and update status
+        function updateClaudeKeyStatus() {
+          if (!claudeKeyInput || !claudeKeyStatus) return;
+          const key = localStorage.getItem(CLAUDE_KEY_STORAGE);
+          if (key) {
+            claudeKeyStatus.textContent = 'Configured';
+            claudeKeyStatus.classList.add('api-key-row__status--active');
+            // Show masked key in input
+            claudeKeyInput.placeholder = 'sk-ant-***' + key.slice(-4);
+          } else {
+            claudeKeyStatus.textContent = 'Not set';
+            claudeKeyStatus.classList.remove('api-key-row__status--active');
+            claudeKeyInput.placeholder = 'sk-ant-...';
+          }
+        }
+
+        // Save button handler
+        if (claudeKeySave) {
+          claudeKeySave.addEventListener('click', async () => {
+            const key = claudeKeyInput.value.trim();
+
+            if (!key) {
+              // Clear key
+              localStorage.removeItem(CLAUDE_KEY_STORAGE);
+              updateClaudeKeyStatus();
+              claudeKeyInput.value = '';
+              // Update chat UI
+              if (window.chatUI) window.chatUI.checkApiKey();
+              return;
+            }
+
+            // Basic validation
+            if (!key.startsWith('sk-ant-')) {
+              alert('Invalid key format. Claude keys start with sk-ant-');
+              return;
+            }
+
+            // Save key
+            localStorage.setItem(CLAUDE_KEY_STORAGE, key);
+            updateClaudeKeyStatus();
+            claudeKeyInput.value = '';
+
+            // Update chat UI if available
+            if (window.chatManager?.currentProvider) {
+              window.chatManager.currentProvider.saveApiKey(key);
+            }
+            if (window.chatUI) window.chatUI.checkApiKey();
+
+            console.log('💬 Claude API key saved from Account Settings');
+          });
+        }
+
+        // Toggle visibility handler
+        if (claudeKeyToggle) {
+          claudeKeyToggle.addEventListener('click', () => {
+            const key = localStorage.getItem(CLAUDE_KEY_STORAGE);
+            if (claudeKeyInput.type === 'password') {
+              claudeKeyInput.type = 'text';
+              claudeKeyInput.value = key || '';
+              claudeKeyToggle.textContent = '🙈';
+            } else {
+              claudeKeyInput.type = 'password';
+              claudeKeyInput.value = '';
+              claudeKeyToggle.textContent = '👁️';
+            }
+          });
+        }
+
+        // Initial status check
+        updateClaudeKeyStatus();
 
         // =======================================================================
         // SETTINGS DROPDOWN SIGN OUT BUTTON

@@ -828,3 +828,385 @@
 
 /* Dark mode handled automatically via CSS variables */
 /* No explicit overrides needed - design-system.css handles theme switching */
+
+/* =========================================================================
+   CHAT HISTORY DROPDOWN (Phase 6B-B3)
+   Dropdown for recent conversations in chat header
+   ========================================================================= */
+
+.chat-history-dropdown {
+  position: relative;
+}
+
+.chat-history-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  max-width: 180px;
+}
+
+.chat-history-btn__icon-left {
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.chat-history-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+  border-color: var(--accent-color);
+}
+
+.chat-history-btn__title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.chat-history-btn__icon {
+  font-size: var(--text-xs);
+  transition: transform var(--transition-fast);
+}
+
+.chat-history-dropdown.open .chat-history-btn__icon {
+  transform: rotate(180deg);
+}
+
+/* Dropdown menu */
+.chat-history-menu {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  min-width: 220px;
+  max-width: 280px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--bg-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  z-index: 100;
+  display: none;
+}
+
+.chat-history-dropdown.open .chat-history-menu {
+  display: block;
+  animation: dropdownFadeIn 0.15s ease-out;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Menu items */
+.chat-history-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.chat-history-item:hover {
+  background: var(--bg-hover);
+}
+
+.chat-history-item--active {
+  background: var(--accent-color-subtle, rgba(20, 184, 166, 0.1));
+  color: var(--accent-color);
+}
+
+.chat-history-item__title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-history-item__date {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+/* New conversation item */
+.chat-history-item--new {
+  border-bottom: var(--border-width) solid var(--border-color);
+  font-weight: var(--font-medium);
+  color: var(--accent-color);
+}
+
+.chat-history-item--new:hover {
+  background: var(--accent-color-subtle, rgba(20, 184, 166, 0.1));
+}
+
+/* View all link */
+.chat-history-item--viewall {
+  border-top: var(--border-width) solid var(--border-color);
+  justify-content: center;
+  color: var(--text-secondary);
+  font-weight: var(--font-medium);
+}
+
+.chat-history-item--viewall:hover {
+  color: var(--accent-color);
+}
+
+/* Empty state in dropdown */
+.chat-history-empty {
+  padding: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* =========================================================================
+   CHAT HISTORY MODAL (Phase 6B-B3)
+   Full conversation list modal
+   ========================================================================= */
+
+.chat-history-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  padding: var(--space-4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
+}
+
+.chat-history-modal.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.chat-history-modal__content {
+  background: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 500px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform var(--transition-base);
+}
+
+.chat-history-modal.open .chat-history-modal__content {
+  transform: scale(1);
+}
+
+.chat-history-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-color);
+}
+
+.chat-history-modal__title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.chat-history-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-base);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--text-lg);
+  transition: all var(--transition-fast);
+}
+
+.chat-history-modal__close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chat-history-modal__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) 0;
+}
+
+.chat-history-modal__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.chat-history-modal__item:hover {
+  background: var(--bg-hover);
+}
+
+.chat-history-modal__item--active {
+  background: var(--accent-color-subtle, rgba(20, 184, 166, 0.1));
+}
+
+.chat-history-modal__item-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-history-modal__item-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.chat-history-modal__item-date {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.chat-history-modal__item-delete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-base);
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: all var(--transition-fast);
+}
+
+.chat-history-modal__item:hover .chat-history-modal__item-delete {
+  opacity: 1;
+}
+
+.chat-history-modal__item-delete:hover {
+  background: rgba(220, 38, 38, 0.1);
+  color: var(--color-error, #dc2626);
+}
+
+/* Empty state in modal */
+.chat-history-modal__empty {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.chat-history-modal__empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: var(--space-3);
+  opacity: 0.5;
+}
+
+.chat-history-modal__empty-text {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* =========================================================================
+   MOBILE RESPONSIVE - HISTORY
+   ========================================================================= */
+
+@media (max-width: 768px) {
+  .chat-history-btn {
+    max-width: 50px;
+    padding: var(--space-2);
+  }
+
+  .chat-history-btn__title,
+  .chat-history-btn__icon {
+    display: none;
+  }
+
+  .chat-history-menu {
+    left: auto;
+    right: 0;
+    min-width: 200px;
+  }
+
+  .chat-history-modal__content {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: var(--radius-lg);
+  }
+
+  .chat-history-modal__header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .chat-history-modal__item {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* =========================================================================
+   MOBILE KEYBOARD HANDLING
+   Ensure chat input stays visible when keyboard opens
+   ========================================================================= */
+
+@supports (height: 100dvh) {
+  /* Use dynamic viewport height for Safari on iOS */
+  .chat-container {
+    max-height: 60dvh;
+  }
+
+  @media (max-width: 768px) {
+    .chat-container {
+      max-height: 50dvh;
+    }
+  }
+}
+
+/* Keep input in view when focused */
+.chat-input:focus {
+  /* Ensure scrollIntoView works */
+  scroll-margin-bottom: var(--space-4);
+}

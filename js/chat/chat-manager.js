@@ -288,6 +288,11 @@ export class ChatManager {
           usage: result.usage
         });
 
+        // Auto-save conversation to database (non-blocking)
+        this.saveConversation().catch(e => {
+          console.warn('💬 Auto-save failed (non-critical):', e);
+        });
+
         return {
           success: true,
           response: result.content,
@@ -394,6 +399,287 @@ export class ChatManager {
   }
 
   // =========================================================================
+  // Database Persistence (Phase 6B-B3)
+  // =========================================================================
+
+  /**
+   * Get Supabase client
+   * @returns {Object|null}
+   */
+  getSupabase() {
+    return window.supabase || null;
+  }
+
+  /**
+   * Get current profile ID from app state
+   * @returns {string|null}
+   */
+  getCurrentProfileId() {
+    return window.ProtocolMemoryApp?.currentProfileId || null;
+  }
+
+  /**
+   * Generate conversation title from first user message
+   * @param {string} content - First message content
+   * @returns {string} - Title (first 50 chars)
+   */
+  generateTitle(content) {
+    if (!content) return 'New conversation';
+    const cleaned = content.replace(/\s+/g, ' ').trim();
+    if (cleaned.length <= 50) return cleaned;
+    return cleaned.substring(0, 47) + '...';
+  }
+
+  /**
+   * Save current conversation to database
+   * Creates new conversation if none exists, updates if exists
+   * @returns {Promise<{success: boolean, conversationId?: string, error?: string}>}
+   */
+  async saveConversation() {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      console.warn('💬 Supabase not available, skipping save');
+      return { success: false, error: 'Database not available' };
+    }
+
+    const profileId = this.getCurrentProfileId();
+    if (!profileId) {
+      console.warn('💬 No profile ID, skipping save');
+      return { success: false, error: 'No profile selected' };
+    }
+
+    // Need at least one message to save
+    if (this.messages.length === 0) {
+      return { success: false, error: 'No messages to save' };
+    }
+
+    try {
+      // Check if this is a new conversation (temp ID) or existing (UUID)
+      const isNewConversation = !this.conversationId || this.conversationId.startsWith('conv_');
+
+      let conversationId = this.conversationId;
+
+      if (isNewConversation) {
+        // Create new conversation
+        const firstUserMsg = this.messages.find(m => m.role === 'user');
+        const title = this.generateTitle(firstUserMsg?.content);
+
+        const { data: convData, error: convError } = await supabase
+          .from('conversations')
+          .insert({
+            profile_id: profileId,
+            provider: this.currentProvider?.getId() || 'claude',
+            model: this.currentModel || 'claude-sonnet-4-5-20250929',
+            title
+          })
+          .select()
+          .single();
+
+        if (convError) {
+          console.error('💬 Failed to create conversation:', convError);
+          return { success: false, error: convError.message };
+        }
+
+        conversationId = convData.id;
+        this.conversationId = conversationId;
+        console.log('💬 Created conversation:', conversationId);
+      } else {
+        // Update existing conversation's updated_at
+        const { error: updateError } = await supabase
+          .from('conversations')
+          .update({ updated_at: new Date().toISOString() })
+          .eq('id', conversationId);
+
+        if (updateError) {
+          console.warn('💬 Failed to update conversation timestamp:', updateError);
+        }
+      }
+
+      // Delete existing messages and re-insert all
+      // (Simpler than tracking which messages are new)
+      if (!isNewConversation) {
+        await supabase
+          .from('messages')
+          .delete()
+          .eq('conversation_id', conversationId);
+      }
+
+      // Insert all messages
+      const messagesToInsert = this.messages.map((msg, idx) => ({
+        conversation_id: conversationId,
+        role: msg.role,
+        content: msg.content,
+        tokens_in: msg.tokensIn || 0,
+        tokens_out: msg.tokensOut || 0
+      }));
+
+      const { error: msgError } = await supabase
+        .from('messages')
+        .insert(messagesToInsert);
+
+      if (msgError) {
+        console.error('💬 Failed to save messages:', msgError);
+        return { success: false, error: msgError.message };
+      }
+
+      console.log('💬 Conversation saved:', { conversationId, messageCount: this.messages.length });
+      return { success: true, conversationId };
+
+    } catch (e) {
+      console.error('💬 saveConversation error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Load a conversation and its messages from database
+   * @param {string} conversationId - UUID of conversation
+   * @returns {Promise<{success: boolean, conversation?: Object, error?: string}>}
+   */
+  async loadConversation(conversationId) {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      return { success: false, error: 'Database not available' };
+    }
+
+    try {
+      // Load conversation
+      const { data: conv, error: convError } = await supabase
+        .from('conversations')
+        .select('*')
+        .eq('id', conversationId)
+        .single();
+
+      if (convError) {
+        console.error('💬 Failed to load conversation:', convError);
+        return { success: false, error: convError.message };
+      }
+
+      // Load messages
+      const { data: msgs, error: msgError } = await supabase
+        .from('messages')
+        .select('*')
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: true });
+
+      if (msgError) {
+        console.error('💬 Failed to load messages:', msgError);
+        return { success: false, error: msgError.message };
+      }
+
+      // Update local state
+      this.conversationId = conv.id;
+      this.messages = msgs.map(m => ({
+        role: m.role,
+        content: m.content,
+        tokensIn: m.tokens_in,
+        tokensOut: m.tokens_out
+      }));
+      this.cachedSystemPrompt = null; // Clear cache to refresh context
+
+      // Set provider/model if available
+      if (conv.provider && this.providers.has(conv.provider)) {
+        this.currentProvider = this.providers.get(conv.provider);
+      }
+      if (conv.model) {
+        this.currentModel = conv.model;
+      }
+
+      console.log('💬 Loaded conversation:', { id: conv.id, title: conv.title, messageCount: msgs.length });
+      return {
+        success: true,
+        conversation: {
+          id: conv.id,
+          title: conv.title,
+          provider: conv.provider,
+          model: conv.model,
+          createdAt: conv.created_at,
+          updatedAt: conv.updated_at,
+          messages: this.messages
+        }
+      };
+
+    } catch (e) {
+      console.error('💬 loadConversation error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * List recent conversations for current profile
+   * @param {number} limit - Max conversations to return (default 10)
+   * @returns {Promise<{success: boolean, conversations?: Array, error?: string}>}
+   */
+  async listConversations(limit = 10) {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      return { success: false, error: 'Database not available' };
+    }
+
+    const profileId = this.getCurrentProfileId();
+    if (!profileId) {
+      return { success: false, error: 'No profile selected' };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('conversations')
+        .select('id, title, provider, model, created_at, updated_at')
+        .eq('profile_id', profileId)
+        .order('updated_at', { ascending: false })
+        .limit(limit);
+
+      if (error) {
+        console.error('💬 Failed to list conversations:', error);
+        return { success: false, error: error.message };
+      }
+
+      console.log('💬 Listed conversations:', data?.length || 0);
+      return { success: true, conversations: data || [] };
+
+    } catch (e) {
+      console.error('💬 listConversations error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Delete a conversation (messages cascade-delete)
+   * @param {string} conversationId - UUID of conversation
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async deleteConversation(conversationId) {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      return { success: false, error: 'Database not available' };
+    }
+
+    try {
+      const { error } = await supabase
+        .from('conversations')
+        .delete()
+        .eq('id', conversationId);
+
+      if (error) {
+        console.error('💬 Failed to delete conversation:', error);
+        return { success: false, error: error.message };
+      }
+
+      // Clear local state if deleting current conversation
+      if (this.conversationId === conversationId) {
+        this.clearConversation();
+      }
+
+      console.log('💬 Deleted conversation:', conversationId);
+      return { success: true };
+
+    } catch (e) {
+      console.error('💬 deleteConversation error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  // =========================================================================
   // Utility Methods
   // =========================================================================
 
@@ -403,6 +689,22 @@ export class ChatManager {
    */
   getMessages() {
     return [...this.messages];
+  }
+
+  /**
+   * Get current conversation ID
+   * @returns {string|null}
+   */
+  getConversationId() {
+    return this.conversationId;
+  }
+
+  /**
+   * Check if current conversation is persisted
+   * @returns {boolean}
+   */
+  isPersistedConversation() {
+    return this.conversationId && !this.conversationId.startsWith('conv_');
   }
 
   /**
@@ -432,4 +734,4 @@ export class ChatManager {
 // Global access for compatibility
 window.ChatManager = ChatManager;
 
-console.log('💬 ChatManager module loaded (Phase 6B-B1)');
+console.log('💬 ChatManager module loaded (Phase 6B-B3 - with persistence)');

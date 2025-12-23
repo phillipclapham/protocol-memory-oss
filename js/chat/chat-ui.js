@@ -41,6 +41,8 @@ export class ChatUI {
     // State
     this.streamingMessageEl = null;
     this.streamingContent = '';
+    this.conversationsList = [];  // Cached conversations list
+    this.historyDropdownOpen = false;
 
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
@@ -50,8 +52,13 @@ export class ChatUI {
     this.handleNewClick = this.handleNewClick.bind(this);
     this.handleApiKeySave = this.handleApiKeySave.bind(this);
     this.handleApiKeyKeydown = this.handleApiKeyKeydown.bind(this);
+    // History handlers (Phase 6B-B3)
+    this.handleHistoryBtnClick = this.handleHistoryBtnClick.bind(this);
+    this.handleHistoryItemClick = this.handleHistoryItemClick.bind(this);
+    this.handleHistoryModalClose = this.handleHistoryModalClose.bind(this);
+    this.handleDocumentClick = this.handleDocumentClick.bind(this);
 
-    console.log('💬 ChatUI created (Phase 6B-B2)');
+    console.log('💬 ChatUI created (Phase 6B-B3)');
   }
 
   // =========================================================================
@@ -76,6 +83,15 @@ export class ChatUI {
     this.apiKeyField = document.getElementById('chat-api-key-field');
     this.apiKeySaveBtn = document.getElementById('chat-api-key-save');
 
+    // History elements (Phase 6B-B3)
+    this.historyDropdown = document.getElementById('chat-history-dropdown');
+    this.historyBtn = document.getElementById('chat-history-btn');
+    this.historyBtnTitle = this.historyBtn?.querySelector('.chat-history-btn__title');
+    this.historyMenu = document.getElementById('chat-history-menu');
+    this.historyModal = document.getElementById('chat-history-modal');
+    this.historyModalList = document.getElementById('chat-history-modal-list');
+    this.historyModalClose = document.getElementById('chat-history-modal-close');
+
     if (!this.container) {
       console.warn('💬 ChatUI: Container not found, chat may not be visible');
       return;
@@ -89,6 +105,9 @@ export class ChatUI {
 
     // Update send button state
     this.updateSendButtonState();
+
+    // Load conversation history
+    this.loadConversationHistory();
 
     console.log('💬 ChatUI initialized');
   }
@@ -127,6 +146,27 @@ export class ChatUI {
     if (this.apiKeyField) {
       this.apiKeyField.addEventListener('keydown', this.handleApiKeyKeydown);
     }
+
+    // History dropdown (Phase 6B-B3)
+    if (this.historyBtn) {
+      this.historyBtn.addEventListener('click', this.handleHistoryBtnClick);
+      console.log('💬 History button click handler attached');
+    } else {
+      console.warn('💬 History button not found in DOM');
+    }
+    if (this.historyModalClose) {
+      this.historyModalClose.addEventListener('click', this.handleHistoryModalClose);
+    }
+    if (this.historyModal) {
+      // Close modal on backdrop click
+      this.historyModal.addEventListener('click', (e) => {
+        if (e.target === this.historyModal) {
+          this.closeHistoryModal();
+        }
+      });
+    }
+    // Document click to close dropdown
+    document.addEventListener('click', this.handleDocumentClick);
   }
 
   // =========================================================================
@@ -288,6 +328,9 @@ export class ChatUI {
       if (result.usage) {
         console.log('💬 Token usage:', result.usage);
       }
+
+      // Refresh history list (conversation may have been created/updated)
+      this.loadConversationHistory();
     } else {
       // Handle error
       if (!result.aborted) {
@@ -599,6 +642,9 @@ export class ChatUI {
       this.emptyState.style.display = 'flex';
     }
 
+    // Reset history button title
+    this.updateHistoryButtonTitle('New chat');
+
     // Focus input
     this.input?.focus();
 
@@ -638,6 +684,326 @@ export class ChatUI {
     if (messages.length > 0 && this.emptyState) {
       this.emptyState.style.display = 'none';
     }
+  }
+
+  // =========================================================================
+  // Conversation History (Phase 6B-B3)
+  // =========================================================================
+
+  /**
+   * Load conversation history from database
+   */
+  async loadConversationHistory() {
+    const result = await this.chatManager.listConversations(20);
+
+    if (result.success) {
+      this.conversationsList = result.conversations || [];
+      this.renderHistoryDropdown();
+      console.log('💬 Loaded', this.conversationsList.length, 'conversations');
+    } else {
+      console.warn('💬 Failed to load conversation history:', result.error);
+    }
+  }
+
+  /**
+   * Render the history dropdown menu
+   */
+  renderHistoryDropdown() {
+    if (!this.historyMenu) return;
+
+    const currentConvId = this.chatManager.getConversationId();
+    const conversations = this.conversationsList.slice(0, 5); // Show last 5 in dropdown
+
+    let html = '';
+
+    // "New conversation" option at top
+    html += `
+      <button class="chat-history-item chat-history-item--new" data-action="new">
+        <span class="chat-history-item__title">+ New conversation</span>
+      </button>
+    `;
+
+    if (conversations.length === 0) {
+      html += '<div class="chat-history-empty">No conversations yet</div>';
+    } else {
+      // Recent conversations
+      conversations.forEach(conv => {
+        const isActive = conv.id === currentConvId;
+        const dateStr = this.formatRelativeDate(conv.updated_at);
+        html += `
+          <button class="chat-history-item ${isActive ? 'chat-history-item--active' : ''}"
+                  data-action="load"
+                  data-id="${conv.id}">
+            <span class="chat-history-item__title">${this.escapeHtml(conv.title || 'Untitled')}</span>
+            <span class="chat-history-item__date">${dateStr}</span>
+          </button>
+        `;
+      });
+
+      // "View all" option if there are more
+      if (this.conversationsList.length > 5) {
+        html += `
+          <button class="chat-history-item chat-history-item--viewall" data-action="viewall">
+            View all (${this.conversationsList.length})
+          </button>
+        `;
+      }
+    }
+
+    this.historyMenu.innerHTML = html;
+
+    // Add click handlers to menu items
+    this.historyMenu.querySelectorAll('.chat-history-item').forEach(item => {
+      item.addEventListener('click', this.handleHistoryItemClick);
+    });
+  }
+
+  /**
+   * Handle history dropdown button click
+   * @param {Event} e
+   */
+  handleHistoryBtnClick(e) {
+    console.log('💬 History button clicked');
+    e.stopPropagation();
+    this.toggleHistoryDropdown();
+  }
+
+  /**
+   * Handle document click (close dropdown)
+   * @param {Event} e
+   */
+  handleDocumentClick(e) {
+    if (this.historyDropdownOpen && !this.historyDropdown?.contains(e.target)) {
+      this.closeHistoryDropdown();
+    }
+  }
+
+  /**
+   * Toggle history dropdown open/closed
+   */
+  toggleHistoryDropdown() {
+    if (this.historyDropdownOpen) {
+      this.closeHistoryDropdown();
+    } else {
+      this.openHistoryDropdown();
+    }
+  }
+
+  /**
+   * Open history dropdown
+   */
+  openHistoryDropdown() {
+    console.log('💬 Opening history dropdown', this.historyDropdown);
+    this.historyDropdown?.classList.add('open');
+    this.historyDropdownOpen = true;
+    // Refresh the list when opening
+    this.loadConversationHistory();
+  }
+
+  /**
+   * Close history dropdown
+   */
+  closeHistoryDropdown() {
+    this.historyDropdown?.classList.remove('open');
+    this.historyDropdownOpen = false;
+  }
+
+  /**
+   * Handle history item click
+   * @param {Event} e
+   */
+  async handleHistoryItemClick(e) {
+    const item = e.currentTarget;
+    const action = item.dataset.action;
+    const id = item.dataset.id;
+
+    this.closeHistoryDropdown();
+
+    switch (action) {
+      case 'new':
+        this.startNewConversation();
+        this.updateHistoryButtonTitle('New chat');
+        break;
+
+      case 'load':
+        await this.loadConversation(id);
+        break;
+
+      case 'viewall':
+        this.openHistoryModal();
+        break;
+    }
+  }
+
+  /**
+   * Load a conversation and display it
+   * @param {string} conversationId
+   */
+  async loadConversation(conversationId) {
+    const result = await this.chatManager.loadConversation(conversationId);
+
+    if (result.success) {
+      // Render messages
+      this.renderMessages();
+      // Update button title
+      this.updateHistoryButtonTitle(result.conversation.title || 'Untitled');
+      // Update model selector if different
+      if (result.conversation.model && this.modelSelector) {
+        this.modelSelector.value = result.conversation.model;
+      }
+      console.log('💬 Loaded conversation:', result.conversation.title);
+    } else {
+      console.error('💬 Failed to load conversation:', result.error);
+      this.showError('Failed to load conversation');
+    }
+  }
+
+  /**
+   * Update the history button title
+   * Currently we keep "History" static - could show conversation title in future
+   * @param {string} title
+   */
+  updateHistoryButtonTitle(title) {
+    // Keep label as "History" for clearer UX
+    // Conversation title shown in dropdown instead
+    // if (this.historyBtnTitle) {
+    //   this.historyBtnTitle.textContent = title;
+    // }
+  }
+
+  /**
+   * Open history modal with full list
+   */
+  openHistoryModal() {
+    this.renderHistoryModal();
+    this.historyModal?.classList.add('open');
+    document.body.style.overflow = 'hidden'; // Prevent background scroll
+  }
+
+  /**
+   * Close history modal
+   */
+  closeHistoryModal() {
+    this.historyModal?.classList.remove('open');
+    document.body.style.overflow = ''; // Restore scroll
+  }
+
+  /**
+   * Handle history modal close button
+   */
+  handleHistoryModalClose() {
+    this.closeHistoryModal();
+  }
+
+  /**
+   * Render the full history modal
+   */
+  renderHistoryModal() {
+    if (!this.historyModalList) return;
+
+    const currentConvId = this.chatManager.getConversationId();
+    const conversations = this.conversationsList;
+
+    let html = '';
+
+    if (conversations.length === 0) {
+      html = `
+        <div class="chat-history-modal__empty">
+          <div class="chat-history-modal__empty-icon">💬</div>
+          <p class="chat-history-modal__empty-text">No conversations yet.<br>Start chatting to see your history here.</p>
+        </div>
+      `;
+    } else {
+      conversations.forEach(conv => {
+        const isActive = conv.id === currentConvId;
+        const dateStr = this.formatDate(conv.updated_at);
+        html += `
+          <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''}"
+               data-id="${conv.id}">
+            <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}</span>
+            <div class="chat-history-modal__item-meta">
+              <span class="chat-history-modal__item-date">${dateStr}</span>
+              <button class="chat-history-modal__item-delete" data-id="${conv.id}" title="Delete">🗑️</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    this.historyModalList.innerHTML = html;
+
+    // Add click handlers
+    this.historyModalList.querySelectorAll('.chat-history-modal__item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        // Don't trigger if clicking delete button
+        if (e.target.closest('.chat-history-modal__item-delete')) return;
+        const id = item.dataset.id;
+        this.closeHistoryModal();
+        this.loadConversation(id);
+      });
+    });
+
+    // Add delete handlers
+    this.historyModalList.querySelectorAll('.chat-history-modal__item-delete').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const id = btn.dataset.id;
+        if (confirm('Delete this conversation?')) {
+          await this.deleteConversation(id);
+        }
+      });
+    });
+  }
+
+  /**
+   * Delete a conversation
+   * @param {string} conversationId
+   */
+  async deleteConversation(conversationId) {
+    const result = await this.chatManager.deleteConversation(conversationId);
+
+    if (result.success) {
+      // Remove from local list
+      this.conversationsList = this.conversationsList.filter(c => c.id !== conversationId);
+      // Re-render modal
+      this.renderHistoryModal();
+      // Update dropdown
+      this.renderHistoryDropdown();
+      console.log('💬 Deleted conversation:', conversationId);
+    } else {
+      console.error('💬 Failed to delete conversation:', result.error);
+    }
+  }
+
+  /**
+   * Format relative date (e.g., "2h ago", "Yesterday")
+   * @param {string} dateStr
+   * @returns {string}
+   */
+  formatRelativeDate(dateStr) {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMins / 60);
+    const diffDays = Math.floor(diffHours / 24);
+
+    if (diffMins < 1) return 'Just now';
+    if (diffMins < 60) return `${diffMins}m ago`;
+    if (diffHours < 24) return `${diffHours}h ago`;
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return date.toLocaleDateString();
+  }
+
+  /**
+   * Format date (e.g., "Dec 23, 2025")
+   * @param {string} dateStr
+   * @returns {string}
+   */
+  formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
 
   // =========================================================================
@@ -720,6 +1086,14 @@ export class ChatUI {
     if (this.apiKeyField) {
       this.apiKeyField.removeEventListener('keydown', this.handleApiKeyKeydown);
     }
+    // History cleanup (Phase 6B-B3)
+    if (this.historyBtn) {
+      this.historyBtn.removeEventListener('click', this.handleHistoryBtnClick);
+    }
+    if (this.historyModalClose) {
+      this.historyModalClose.removeEventListener('click', this.handleHistoryModalClose);
+    }
+    document.removeEventListener('click', this.handleDocumentClick);
 
     console.log('💬 ChatUI destroyed');
   }
@@ -728,4 +1102,4 @@ export class ChatUI {
 // Global access for compatibility
 window.ChatUI = ChatUI;
 
-console.log('💬 ChatUI module loaded (Phase 6B-B2)');
+console.log('💬 ChatUI module loaded (Phase 6B-B3 - with history)');

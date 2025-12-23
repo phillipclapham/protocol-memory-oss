@@ -950,3 +950,87 @@ body.drawer-open {
     box-shadow: none;
   }
 }
+
+
+/* =========================================================================
+   API KEY ROWS (Phase 6B-B3)
+   For chat provider API key management in Settings tab
+   ========================================================================= */
+
+.chat-api-keys-section {
+  border-top: var(--border-width) solid var(--border-color);
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.api-key-row {
+  padding: var(--space-3);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-base);
+  margin-bottom: var(--space-3);
+}
+
+.api-key-row--disabled {
+  opacity: 0.6;
+}
+
+.api-key-row__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-2);
+}
+
+.api-key-row__label {
+  font-weight: var(--font-medium);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.api-key-row__status {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  padding: 2px 8px;
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-full);
+}
+
+.api-key-row__status--active {
+  color: var(--color-success, #22c55e);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.api-key-row__input {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.api-key-row__input .form-control {
+  flex: 1;
+  font-size: var(--text-sm);
+  padding: var(--space-2);
+}
+
+.api-key-row__hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.api-key-row__hint a {
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+.api-key-row__hint a:hover {
+  text-decoration: underline;
+}
+
+/* Small button variant */
+.btn-small {
+  padding: var(--space-2) var(--space-3) !important;
+  font-size: var(--text-xs) !important;
+  min-height: auto !important;
+}
+
