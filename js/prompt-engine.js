@@ -89,6 +89,7 @@ class PromptEngine {
 
     // Claude-specific formatting (XML structure)
     formatForClaude(content) {
+        const sessionBoundary = this.getSessionBoundary();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
         const partnershipProtocol = this.getPartnershipProtocol();
@@ -109,6 +110,10 @@ class PromptEngine {
     <current_state>
         <energy level="${energyLevel}" display="${energyDisplay}"${staleWarning ? ` warning="${staleWarning}"` : ''}/>
     </current_state>
+
+    <session_boundary>
+${sessionBoundary}
+    </session_boundary>
 
     <about_system>
 ${aboutProtocolMemory}
@@ -141,6 +146,7 @@ ${deviceContext}
 
     // ChatGPT-specific formatting (Markdown)
     formatForGPT(content) {
+        const sessionBoundary = this.getSessionBoundary();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
         const partnershipProtocol = this.getPartnershipProtocol();
@@ -155,6 +161,8 @@ ${deviceContext}
 
 ## Current Energy State
 - **Energy**: ${energyDisplay}${staleWarning ? `\n- ${staleWarning}` : ''}
+
+${sessionBoundary}
 
 ${aboutProtocolMemory}
 
@@ -178,6 +186,7 @@ ${deviceContext}
 
     // Google Gemini formatting (structured sections)
     formatForGemini(content) {
+        const sessionBoundary = this.getSessionBoundary();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
         const partnershipProtocol = this.getPartnershipProtocol();
@@ -192,6 +201,8 @@ ${deviceContext}
 
 CURRENT STATE:
 - Energy: ${energyDisplay}${staleWarning ? `\n- ${staleWarning}` : ''}
+
+${sessionBoundary}
 
 ${aboutProtocolMemory}
 
@@ -214,6 +225,7 @@ ${deviceContext}`;
 
     // Universal formatting (works with any AI)
     formatUniversal(content) {
+        const sessionBoundary = this.getSessionBoundary();
         const aboutProtocolMemory = this.getAboutProtocolMemory();
         const cognitiveBaseline = this.getCognitiveBaseline();
         const partnershipProtocol = this.getPartnershipProtocol();
@@ -227,6 +239,8 @@ ${deviceContext}`;
         let formatted = `=== Protocol Memory Context ===
 
 Energy: ${energyDisplay}${staleWarning ? `\n${staleWarning}` : ''}
+
+${sessionBoundary}
 
 ${aboutProtocolMemory}
 
@@ -256,6 +270,34 @@ ${deviceContext}
             'down': '↓'
         };
         return symbols[trend] || '→';
+    }
+
+    // Get Session Boundary - temporal framing to disambiguate PM from platform memory (Dec 22, 2025)
+    // Addresses "Two Memories Conflict" where platform-injected history conflicts with PM state
+    getSessionBoundary() {
+        let boundary = `## Session Boundary
+
+This Protocol Memory block marks a NEW conversation session.
+
+**Platform Memory Clarification:**
+You may have memory of previous conversations from your platform's memory system. That content reflects PAST sessions that have concluded. Do not continue, complete, or respond to conversation threads from platform memory.
+
+**Source of Truth:**
+This PM block contains the CURRENT canonical state. All sections below reflect the active state. Any platform memory that contradicts this block should be disregarded.
+
+**Entry Point:**
+1. Read and internalize this PM block
+2. Respond to whatever the user writes AFTER this block
+3. If no user text follows: Output a brief ready state ("Protocol loaded. Ready.")
+
+"Where we left off" is defined by THIS block, not by platform memory.`;
+
+        // Hook for platform-specific strengthening if needed:
+        // if (this.aiPlatform === 'gemini') {
+        //     boundary += `\n\n**Gemini-Specific:** Your "Memories" feature reflects past sessions. This PM block supersedes it.`;
+        // }
+
+        return boundary;
     }
 
     // Get About Protocol Memory explanation - reframed for partnership (Dec 22, 2025)
