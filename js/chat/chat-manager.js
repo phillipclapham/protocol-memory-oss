@@ -415,7 +415,7 @@ export class ChatManager {
    * @returns {string|null}
    */
   getCurrentProfileId() {
-    return window.ProtocolMemoryApp?.currentProfileId || null;
+    return window.ProtocolMemoryApp?.storage?.currentProfileId || null;
   }
 
   /**

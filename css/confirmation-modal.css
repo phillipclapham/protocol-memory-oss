@@ -12,11 +12,13 @@
     justify-content: center;
     z-index: 10001;
     opacity: 0;
+    pointer-events: none; /* Don't capture clicks when hidden */
     transition: opacity var(--transition-medium) var(--ease-out);
 }
 
 .confirmation-overlay.visible {
     opacity: 1;
+    pointer-events: auto; /* Capture clicks when visible */
 }
 
 .confirmation-modal {
@@ -124,6 +126,16 @@
     background: var(--color-accent-hover);
     transform: translateY(-1px);
     box-shadow: 0 4px 12px var(--accent-color-faint);
+}
+
+/* Danger variant for delete actions */
+.confirmation-confirm-btn--danger {
+    background: var(--color-error);
+}
+
+.confirmation-confirm-btn--danger:hover {
+    background: #dc2626;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
 
 /* Dark mode */

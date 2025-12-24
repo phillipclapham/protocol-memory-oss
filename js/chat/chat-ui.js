@@ -92,6 +92,13 @@ export class ChatUI {
     this.historyModalList = document.getElementById('chat-history-modal-list');
     this.historyModalClose = document.getElementById('chat-history-modal-close');
 
+    // Delete confirmation modal elements
+    this.deleteConfirmModal = document.getElementById('chat-delete-confirmation');
+    this.deleteConfirmBtn = document.getElementById('chat-delete-confirm');
+    this.deleteCancelBtn = document.getElementById('chat-delete-cancel');
+    this.deleteCancelX = document.getElementById('chat-delete-cancel-x');
+    this.pendingDeleteId = null; // Track which conversation is pending delete
+
     if (!this.container) {
       console.warn('💬 ChatUI: Container not found, chat may not be visible');
       return;
@@ -167,6 +174,25 @@ export class ChatUI {
     }
     // Document click to close dropdown
     document.addEventListener('click', this.handleDocumentClick);
+
+    // Delete confirmation modal
+    if (this.deleteConfirmBtn) {
+      this.deleteConfirmBtn.addEventListener('click', () => this.confirmDelete());
+    }
+    if (this.deleteCancelBtn) {
+      this.deleteCancelBtn.addEventListener('click', () => this.hideDeleteConfirmation());
+    }
+    if (this.deleteCancelX) {
+      this.deleteCancelX.addEventListener('click', () => this.hideDeleteConfirmation());
+    }
+    if (this.deleteConfirmModal) {
+      // Close on backdrop click
+      this.deleteConfirmModal.addEventListener('click', (e) => {
+        if (e.target === this.deleteConfirmModal) {
+          this.hideDeleteConfirmation();
+        }
+      });
+    }
   }
 
   // =========================================================================
@@ -740,11 +766,11 @@ export class ChatUI {
         `;
       });
 
-      // "View all" option if there are more
-      if (this.conversationsList.length > 5) {
+      // "View all" option - always show when there are conversations (enables delete access)
+      if (this.conversationsList.length > 0) {
         html += `
           <button class="chat-history-item chat-history-item--viewall" data-action="viewall">
-            View all (${this.conversationsList.length})
+            View all${this.conversationsList.length > 5 ? ` (${this.conversationsList.length})` : ''}
           </button>
         `;
       }
@@ -945,14 +971,43 @@ export class ChatUI {
 
     // Add delete handlers
     this.historyModalList.querySelectorAll('.chat-history-modal__item-delete').forEach(btn => {
-      btn.addEventListener('click', async (e) => {
+      btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const id = btn.dataset.id;
-        if (confirm('Delete this conversation?')) {
-          await this.deleteConversation(id);
-        }
+        this.showDeleteConfirmation(id);
       });
     });
+  }
+
+  /**
+   * Show delete confirmation modal
+   * @param {string} conversationId
+   */
+  showDeleteConfirmation(conversationId) {
+    this.pendingDeleteId = conversationId;
+    if (this.deleteConfirmModal) {
+      this.deleteConfirmModal.classList.add('visible');
+    }
+  }
+
+  /**
+   * Hide delete confirmation modal
+   */
+  hideDeleteConfirmation() {
+    this.pendingDeleteId = null;
+    if (this.deleteConfirmModal) {
+      this.deleteConfirmModal.classList.remove('visible');
+    }
+  }
+
+  /**
+   * Confirm and execute the pending delete
+   */
+  async confirmDelete() {
+    if (this.pendingDeleteId) {
+      await this.deleteConversation(this.pendingDeleteId);
+    }
+    this.hideDeleteConfirmation();
   }
 
   /**
