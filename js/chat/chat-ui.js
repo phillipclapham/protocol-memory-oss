@@ -44,6 +44,14 @@ export class ChatUI {
     this.conversationsList = [];  // Cached conversations list
     this.historyDropdownOpen = false;
 
+    // Profile mismatch state (Phase 6B-B4)
+    this.profileBadge = null;
+    this.profileBadgeText = null;
+    this.mismatchBanner = null;
+    this.mismatchBannerText = null;
+    this.mismatchCta = null;
+    this.mismatchDismiss = null;
+
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
@@ -58,7 +66,12 @@ export class ChatUI {
     this.handleHistoryModalClose = this.handleHistoryModalClose.bind(this);
     this.handleDocumentClick = this.handleDocumentClick.bind(this);
 
-    console.log('💬 ChatUI created (Phase 6B-B3)');
+    // Profile mismatch handlers (Phase 6B-B4)
+    this.handleProfileChange = this.handleProfileChange.bind(this);
+    this.handleStartNewChat = this.handleStartNewChat.bind(this);
+    this.hideMismatchBanner = this.hideMismatchBanner.bind(this);
+
+    console.log('💬 ChatUI created (Phase 6B-B4)');
   }
 
   // =========================================================================
@@ -99,6 +112,14 @@ export class ChatUI {
     this.deleteCancelX = document.getElementById('chat-delete-cancel-x');
     this.pendingDeleteId = null; // Track which conversation is pending delete
 
+    // Profile mismatch elements (Phase 6B-B4)
+    this.profileBadge = document.getElementById('chat-profile-badge');
+    this.profileBadgeText = document.getElementById('chat-profile-badge-text');
+    this.mismatchBanner = document.getElementById('chat-mismatch-banner');
+    this.mismatchBannerText = document.getElementById('chat-mismatch-banner-text');
+    this.mismatchCta = document.getElementById('chat-mismatch-cta');
+    this.mismatchDismiss = document.getElementById('chat-mismatch-dismiss');
+
     if (!this.container) {
       console.warn('💬 ChatUI: Container not found, chat may not be visible');
       return;
@@ -115,6 +136,9 @@ export class ChatUI {
 
     // Load conversation history
     this.loadConversationHistory();
+
+    // Initial profile badge update (Phase 6B-B4)
+    this.updateProfileBadge();
 
     console.log('💬 ChatUI initialized');
   }
@@ -192,6 +216,15 @@ export class ChatUI {
           this.hideDeleteConfirmation();
         }
       });
+    }
+
+    // Profile mismatch handlers (Phase 6B-B4)
+    window.addEventListener('profile-changed', this.handleProfileChange);
+    if (this.mismatchCta) {
+      this.mismatchCta.addEventListener('click', this.handleStartNewChat);
+    }
+    if (this.mismatchDismiss) {
+      this.mismatchDismiss.addEventListener('click', this.hideMismatchBanner);
     }
   }
 
@@ -354,6 +387,9 @@ export class ChatUI {
       if (result.usage) {
         console.log('💬 Token usage:', result.usage);
       }
+
+      // Update profile badge (may change from "New:" to profile name)
+      this.updateProfileBadge();
 
       // Refresh history list (conversation may have been created/updated)
       this.loadConversationHistory();
@@ -671,6 +707,10 @@ export class ChatUI {
     // Reset history button title
     this.updateHistoryButtonTitle('New chat');
 
+    // Update profile badge and hide any mismatch banner (Phase 6B-B4)
+    this.updateProfileBadge();
+    this.hideMismatchBanner();
+
     // Focus input
     this.input?.focus();
 
@@ -710,6 +750,140 @@ export class ChatUI {
     if (messages.length > 0 && this.emptyState) {
       this.emptyState.style.display = 'none';
     }
+  }
+
+  // =========================================================================
+  // Profile Mismatch Handling (Phase 6B-B4)
+  // =========================================================================
+
+  /**
+   * Handle profile change event
+   * @param {CustomEvent} e
+   */
+  handleProfileChange(e) {
+    console.log('💬 Profile changed, checking mismatch...');
+
+    // Update badge
+    this.updateProfileBadge();
+
+    // Check for mismatch
+    this.checkMismatch();
+  }
+
+  /**
+   * Update the profile badge display
+   */
+  updateProfileBadge() {
+    if (!this.profileBadgeText) return;
+
+    const hasMessages = this.chatManager.messages.length > 0;
+
+    if (hasMessages) {
+      // Show chat's profile
+      const chatProfileName = this.chatManager.getChatProfileName() || 'Unknown';
+      this.profileBadgeText.textContent = chatProfileName;
+    } else {
+      // Show current profile (what new chat would be)
+      const currentProfile = window.ProtocolMemoryApp?.profileManager?.getCurrentProfile();
+      const name = currentProfile?.name || 'Profile';
+      this.profileBadgeText.textContent = `New: ${name}`;
+    }
+  }
+
+  /**
+   * Check for profile mismatch and show/hide banner
+   */
+  checkMismatch() {
+    const currentProfileId = this.chatManager.getCurrentProfileId();
+    const hasMessages = this.chatManager.messages.length > 0;
+    const isMismatch = this.chatManager.isProfileMismatch(currentProfileId);
+
+    console.log('💬 Mismatch check:', { hasMessages, isMismatch, currentProfileId });
+
+    if (hasMessages && isMismatch) {
+      this.showMismatchBanner();
+    } else {
+      this.hideMismatchBanner();
+
+      // If empty, silently adopt current profile
+      if (!hasMessages) {
+        const currentProfile = window.ProtocolMemoryApp?.profileManager?.getCurrentProfile();
+        if (currentProfile) {
+          this.chatManager.chatProfile = { id: currentProfile.id, name: currentProfile.name };
+        }
+      }
+    }
+  }
+
+  /**
+   * Show the mismatch banner with current context
+   */
+  showMismatchBanner() {
+    if (!this.mismatchBanner) return;
+
+    const currentProfile = window.ProtocolMemoryApp?.profileManager?.getCurrentProfile();
+    const chatProfile = this.chatManager.chatProfile;
+
+    if (!currentProfile || !chatProfile) return;
+
+    // Update banner text
+    if (this.mismatchBannerText) {
+      this.mismatchBannerText.textContent =
+        `You switched to ${currentProfile.name}. This chat stays with ${chatProfile.name}.`;
+    }
+
+    // Update CTA button text
+    if (this.mismatchCta) {
+      this.mismatchCta.textContent = `Start New Chat with ${currentProfile.name}`;
+    }
+
+    // Show banner
+    this.mismatchBanner.classList.add('visible');
+    console.log('💬 Mismatch banner shown');
+  }
+
+  /**
+   * Hide the mismatch banner
+   */
+  hideMismatchBanner() {
+    if (this.mismatchBanner) {
+      this.mismatchBanner.classList.remove('visible');
+    }
+  }
+
+  /**
+   * Handle "Start New Chat with [Profile]" CTA click
+   */
+  async handleStartNewChat() {
+    console.log('💬 Starting new chat with current profile...');
+
+    // Adopt current profile (saves, clears, sets new profile)
+    await this.chatManager.adoptCurrentProfile();
+
+    // Clear UI messages
+    this.clearMessages();
+
+    // Show empty state
+    if (this.emptyState) {
+      this.emptyState.style.display = 'flex';
+    }
+
+    // Update badge
+    this.updateProfileBadge();
+
+    // Hide banner
+    this.hideMismatchBanner();
+
+    // Update history button
+    this.updateHistoryButtonTitle('New chat');
+
+    // Refresh history list
+    this.loadConversationHistory();
+
+    // Focus input
+    this.input?.focus();
+
+    console.log('💬 Started new chat with current profile');
   }
 
   // =========================================================================
@@ -877,7 +1051,13 @@ export class ChatUI {
       if (result.conversation.model && this.modelSelector) {
         this.modelSelector.value = result.conversation.model;
       }
-      console.log('💬 Loaded conversation:', result.conversation.title);
+
+      // Update profile badge and check for mismatch (Phase 6B-B4)
+      this.updateProfileBadge();
+      this.checkMismatch();
+
+      console.log('💬 Loaded conversation:', result.conversation.title,
+        'profile:', result.conversation.profileName);
     } else {
       console.error('💬 Failed to load conversation:', result.error);
       this.showError('Failed to load conversation');
@@ -1150,6 +1330,15 @@ export class ChatUI {
     }
     document.removeEventListener('click', this.handleDocumentClick);
 
+    // Profile mismatch cleanup (Phase 6B-B4)
+    window.removeEventListener('profile-changed', this.handleProfileChange);
+    if (this.mismatchCta) {
+      this.mismatchCta.removeEventListener('click', this.handleStartNewChat);
+    }
+    if (this.mismatchDismiss) {
+      this.mismatchDismiss.removeEventListener('click', this.hideMismatchBanner);
+    }
+
     console.log('💬 ChatUI destroyed');
   }
 }
@@ -1157,4 +1346,4 @@ export class ChatUI {
 // Global access for compatibility
 window.ChatUI = ChatUI;
 
-console.log('💬 ChatUI module loaded (Phase 6B-B3 - with history)');
+console.log('💬 ChatUI module loaded (Phase 6B-B4 - with profile tracking)');

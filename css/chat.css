@@ -1267,3 +1267,157 @@
   /* Ensure scrollIntoView works */
   scroll-margin-bottom: var(--space-4);
 }
+
+/* =========================================================================
+   PROFILE BADGE (Phase 6B-B4)
+   Shows which profile the chat belongs to
+   ========================================================================= */
+
+.chat-profile-badge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 180px;
+  flex-shrink: 0;
+}
+
+.chat-profile-badge__icon {
+  font-size: var(--text-sm);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.chat-profile-badge__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+}
+
+/* =========================================================================
+   PROFILE MISMATCH BANNER (Phase 6B-B4)
+   Shown when current profile differs from chat's profile
+   ========================================================================= */
+
+.chat-mismatch-banner {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  margin: 0;
+  background: rgba(59, 130, 246, 0.08);
+  border-bottom: var(--border-width) solid rgba(59, 130, 246, 0.2);
+  font-size: var(--text-sm);
+  flex-shrink: 0;
+}
+
+.chat-mismatch-banner.visible {
+  display: flex;
+}
+
+.chat-mismatch-banner__content {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.chat-mismatch-banner__icon {
+  flex-shrink: 0;
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+
+.chat-mismatch-banner__text {
+  flex: 1;
+  color: var(--text-primary);
+  line-height: var(--leading-relaxed);
+}
+
+.chat-mismatch-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-left: calc(var(--text-base) + var(--space-2));
+}
+
+.chat-mismatch-cta {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--accent-color);
+  background: transparent;
+  border: var(--border-width) solid var(--accent-color);
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.chat-mismatch-cta:hover {
+  background: var(--accent-color);
+  color: var(--text-on-accent);
+}
+
+.chat-mismatch-dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-base);
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--text-base);
+  transition: all var(--transition-fast);
+}
+
+.chat-mismatch-dismiss:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* =========================================================================
+   MOBILE RESPONSIVE - PROFILE BADGE & BANNER
+   ========================================================================= */
+
+@media (max-width: 768px) {
+  .chat-profile-badge {
+    max-width: 100px;
+    padding: var(--space-1) var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .chat-mismatch-banner {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .chat-mismatch-banner__actions {
+    flex-wrap: wrap;
+    padding-left: 0;
+    margin-top: var(--space-1);
+  }
+
+  .chat-mismatch-cta {
+    flex: 1;
+    text-align: center;
+    padding: var(--space-2);
+  }
+}
+
+/* =========================================================================
+   DARK MODE - PROFILE BADGE & BANNER
+   ========================================================================= */
+
+[data-theme="dark"] .chat-mismatch-banner {
+  background: rgba(59, 130, 246, 0.12);
+  border-bottom-color: rgba(59, 130, 246, 0.25);
+}

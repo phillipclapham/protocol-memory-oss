@@ -220,8 +220,13 @@
         <!-- Chat Mode Content (Phase 6B-B2) -->
         <div class="hero-content hero-content--chat">
           <div class="chat-container" id="chat-container">
-            <!-- Chat Header: Model selector + History + New chat -->
+            <!-- Chat Header: Profile badge + Model selector + History + New chat -->
             <div class="chat-header">
+              <!-- Profile Badge (Phase 6B-B4) -->
+              <div class="chat-profile-badge" id="chat-profile-badge">
+                <span class="chat-profile-badge__icon">💬</span>
+                <span class="chat-profile-badge__text" id="chat-profile-badge-text">New chat</span>
+              </div>
               <div class="chat-header__provider">
                 <select class="chat-model-selector" id="chat-model-selector">
                   <optgroup label="Claude">
@@ -250,6 +255,20 @@
                 <span class="chat-new-btn__icon">+</span>
                 <span class="chat-new-btn__label">New</span>
               </button>
+            </div>
+
+            <!-- Profile Mismatch Banner (Phase 6B-B4) -->
+            <div class="chat-mismatch-banner" id="chat-mismatch-banner">
+              <div class="chat-mismatch-banner__content">
+                <span class="chat-mismatch-banner__icon">ℹ️</span>
+                <span class="chat-mismatch-banner__text" id="chat-mismatch-banner-text">
+                  You switched profiles. This chat belongs to a different profile.
+                </span>
+              </div>
+              <div class="chat-mismatch-banner__actions">
+                <button class="chat-mismatch-cta" id="chat-mismatch-cta">Start New Chat</button>
+                <button class="chat-mismatch-dismiss" id="chat-mismatch-dismiss" title="Dismiss">✕</button>
+              </div>
             </div>
 
             <!-- Messages Area -->

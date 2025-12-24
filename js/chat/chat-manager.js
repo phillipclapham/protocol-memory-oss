@@ -24,6 +24,10 @@ export class ChatManager {
     // Cached system prompt (for prompt caching efficiency)
     this.cachedSystemPrompt = null;
 
+    // Profile tracking (Phase 6B-B4)
+    // Tracks which profile the current conversation belongs to
+    this.chatProfile = null; // { id: string, name: string } | null
+
     // Bind methods for event handlers
     this.setMode = this.setMode.bind(this);
     this.getMode = this.getMode.bind(this);
@@ -197,7 +201,12 @@ export class ChatManager {
     this.messages = [];
     this.cachedSystemPrompt = null; // Clear cached prompt for fresh context
 
-    console.log(`💬 New conversation started: ${this.conversationId}`);
+    // Set chatProfile to current profile (Phase 6B-B4)
+    const currentProfileId = this.getCurrentProfileId();
+    this.chatProfile = this.getProfileInfo(currentProfileId);
+
+    console.log(`💬 New conversation started: ${this.conversationId}`,
+      this.chatProfile ? `for profile: ${this.chatProfile.name}` : '');
     return this.conversationId;
   }
 
@@ -347,6 +356,25 @@ export class ChatManager {
    * @returns {Promise<string>}
    */
   async getContextPrompt(forceRefresh = false) {
+    // Phase 6B-B4: Profile mismatch protection
+    // If chat belongs to a different profile than currently selected,
+    // we MUST use the cached prompt - never regenerate from wrong profile
+    const currentProfileId = this.getCurrentProfileId();
+    const isMismatch = this.isProfileMismatch(currentProfileId);
+
+    if (isMismatch && this.messages.length > 0) {
+      if (this.cachedSystemPrompt) {
+        console.log('💬 Using cached prompt (profile mismatch protection)');
+        return this.cachedSystemPrompt;
+      } else {
+        // Critical error: mismatch with no cache means we'd use wrong profile's context
+        console.error('💬 CRITICAL: Profile mismatch but no cached prompt!',
+          'Chat profile:', this.chatProfile?.name,
+          'Current profile:', currentProfileId);
+        // Fall through to regenerate, but this indicates a bug elsewhere
+      }
+    }
+
     // Return cached prompt if available and not forcing refresh
     // This helps with prompt caching - same system prompt = cache hit
     if (this.cachedSystemPrompt && !forceRefresh) {
@@ -381,8 +409,17 @@ export class ChatManager {
   /**
    * Clear the cached system prompt
    * Call this when user updates their PM profile
+   * Note: Protected during profile mismatch to prevent wrong context loading
    */
   clearContextCache() {
+    // Phase 6B-B4: Don't clear cache during profile mismatch
+    // This protects against accidentally loading wrong profile's context
+    const currentProfileId = this.getCurrentProfileId();
+    if (this.isProfileMismatch(currentProfileId) && this.messages.length > 0) {
+      console.warn('💬 Refusing to clear context cache during profile mismatch');
+      return;
+    }
+
     this.cachedSystemPrompt = null;
     console.log('💬 Context cache cleared');
   }
@@ -416,6 +453,72 @@ export class ChatManager {
    */
   getCurrentProfileId() {
     return window.ProtocolMemoryApp?.storage?.currentProfileId || null;
+  }
+
+  // =========================================================================
+  // Profile Tracking (Phase 6B-B4)
+  // =========================================================================
+
+  /**
+   * Get profile info from ProfileManager
+   * @param {string} profileId
+   * @returns {{id: string, name: string}|null}
+   */
+  getProfileInfo(profileId) {
+    if (!profileId) return null;
+    const profiles = window.ProtocolMemoryApp?.profileManager?.profiles || [];
+    const profile = profiles.find(p => p.id === profileId);
+    if (!profile) return null;
+    return { id: profile.id, name: profile.name };
+  }
+
+  /**
+   * Get the chat's profile ID
+   * @returns {string|null}
+   */
+  getChatProfileId() {
+    return this.chatProfile?.id || null;
+  }
+
+  /**
+   * Get the chat's profile name
+   * @returns {string|null}
+   */
+  getChatProfileName() {
+    return this.chatProfile?.name || null;
+  }
+
+  /**
+   * Check if there's a profile mismatch
+   * @param {string} currentProfileId - The currently selected profile ID
+   * @returns {boolean}
+   */
+  isProfileMismatch(currentProfileId) {
+    // Mismatch only if we have a chat profile AND it differs from current
+    return this.chatProfile?.id && this.chatProfile.id !== currentProfileId;
+  }
+
+  /**
+   * Adopt the current profile for a new conversation
+   * Saves current conversation (if any), clears state, sets new profile
+   * @returns {Promise<void>}
+   */
+  async adoptCurrentProfile() {
+    // Save current conversation if it has messages
+    if (this.messages.length > 0) {
+      await this.saveConversation();
+    }
+
+    // Clear conversation state
+    this.conversationId = null;
+    this.messages = [];
+    this.cachedSystemPrompt = null;
+
+    // Set chatProfile to current profile
+    const currentProfileId = this.getCurrentProfileId();
+    this.chatProfile = this.getProfileInfo(currentProfileId);
+
+    console.log('💬 Adopted current profile:', this.chatProfile?.name);
   }
 
   /**
@@ -585,7 +688,15 @@ export class ChatManager {
         this.currentModel = conv.model;
       }
 
-      console.log('💬 Loaded conversation:', { id: conv.id, title: conv.title, messageCount: msgs.length });
+      // Set chatProfile from loaded conversation (Phase 6B-B4)
+      this.chatProfile = this.getProfileInfo(conv.profile_id);
+
+      console.log('💬 Loaded conversation:', {
+        id: conv.id,
+        title: conv.title,
+        messageCount: msgs.length,
+        profile: this.chatProfile?.name
+      });
       return {
         success: true,
         conversation: {
@@ -593,6 +704,8 @@ export class ChatManager {
           title: conv.title,
           provider: conv.provider,
           model: conv.model,
+          profileId: conv.profile_id,
+          profileName: this.chatProfile?.name,
           createdAt: conv.created_at,
           updatedAt: conv.updated_at,
           messages: this.messages
@@ -734,4 +847,4 @@ export class ChatManager {
 // Global access for compatibility
 window.ChatManager = ChatManager;
 
-console.log('💬 ChatManager module loaded (Phase 6B-B3 - with persistence)');
+console.log('💬 ChatManager module loaded (Phase 6B-B4 - with profile tracking)');
