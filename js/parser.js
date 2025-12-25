@@ -336,7 +336,8 @@ class ResponseParser {
 
         // Session 26g Phase B: Return stats alongside updates for accurate toast messages
         // Parser Hardening (Dec 15, 2025): Add semantic linting with regression detection
-        const { issues, warnings } = this.lintWrapBlock(updates, currentData);
+        // BUG FIX (Dec 25, 2025): Pass raw content to distinguish omitted vs empty fields
+        const { issues, warnings } = this.lintWrapBlock(updates, currentData, content);
         const lint = {
             valid: issues.length === 0,
             issues,
@@ -430,7 +431,10 @@ class ResponseParser {
     // - issues: blocking problems (user should fix before continuing)
     // - warnings: non-blocking suggestions (shown in toast)
     // Parser Hardening (Dec 15, 2025): Accept currentData for regression detection
-    lintWrapBlock(updates, currentData = null) {
+    // BUG FIX (Dec 25, 2025): Accept rawContent to distinguish omitted vs empty fields
+    // - Omitted fields (not in wrap) = intentional preservation, no warning
+    // - Empty fields (in wrap but no content) = potential data loss, should warn
+    lintWrapBlock(updates, currentData = null, rawContent = '') {
         const issues = [];
         const warnings = [];
 
@@ -455,9 +459,12 @@ class ResponseParser {
             warnings.push('recent_work_compressed should contain "This Session:" section');
         }
 
-        // Check PRINCIPLES - only issue if completely empty
+        // Check PRINCIPLES - only issue if field was PRESENT in wrap but empty
+        // BUG FIX (Dec 25, 2025): Distinguish omitted (intentional) vs empty (destructive)
+        // Omitted fields preserve existing data - that's the safe/intended behavior for minimal wraps
         const principles = updates.relationship?.learned_principles;
-        if (!principles || principles.trim().length === 0) {
+        const principlesWasInWrap = /PRINCIPLES:/i.test(rawContent);
+        if (principlesWasInWrap && (!principles || principles.trim().length === 0)) {
             issues.push('PRINCIPLES is empty — should contain earned wisdom from past sessions');
         }
 
