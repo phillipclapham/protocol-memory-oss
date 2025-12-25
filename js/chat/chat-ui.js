@@ -536,9 +536,16 @@ export class ChatUI {
       }
 
       // Phase 6B-D: Check for [!wrap] block
-      const wrapMatch = this.streamingContent.match(/\[!wrap\]([\s\S]*?)\[\/wrap\]/i);
+      // BUG FIX (Dec 25, 2025): Use matchAll to get ALL wraps, then use the LAST one
+      // Spec: "Apply always uses last complete wrap" - handles AI refinement within single response
+      const wrapMatches = [...this.streamingContent.matchAll(/\[!wrap\]([\s\S]*?)\[\/wrap\]/gi)];
+      const wrapMatch = wrapMatches.length > 0 ? wrapMatches[wrapMatches.length - 1] : null;
       if (wrapMatch) {
-        console.log('💾 Wrap block detected in AI response');
+        if (wrapMatches.length > 1) {
+          console.log(`💾 ${wrapMatches.length} wrap blocks detected - using LAST one (AI refinement)`);
+        } else {
+          console.log('💾 Wrap block detected in AI response');
+        }
 
         // Hide previous wrap action UI if exists (iteration tracking)
         if (this.wrapActionEl) {
@@ -1179,6 +1186,19 @@ export class ChatUI {
       // 8. Regenerate the system prompt with new data
       this.chatManager.clearContextCache();
       app.generatePrompt();
+
+      // 9. Refresh UI elements that need explicit updates after parsing
+      // (Parser sets values in storage but UI components need explicit refresh)
+      // BUG FIX (Dec 25, 2025): Energy timestamp wasn't updating after wrap apply
+      app.updateEnergyTimestamp();
+
+      // Refresh seeds UI (parser updates storage but seedsUI needs explicit refresh)
+      if (app.seedsManager) {
+        app.seedsManager.clearCache();
+      }
+      if (app.seedsUI) {
+        app.seedsUI.loadSeeds();
+      }
 
       console.log('💾 Wrap applied successfully from Chat mode');
 
