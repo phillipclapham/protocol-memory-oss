@@ -1,7 +1,7 @@
 /**
  * ChatUI - Chat interface rendering and event handling
  *
- * Phase 6B-B2: Full implementation
+ * Phase 6B-D: Wrap Detection & Apply
  * Pattern: ES6 export + window global + bound methods
  *
  * Responsibilities:
@@ -11,6 +11,9 @@
  * - Show/hide API key input
  * - Manage empty state
  * - Auto-scroll behavior
+ * - Detect [!wrap] blocks in AI responses (6B-D)
+ * - Show inline wrap action UI with Apply button (6B-D)
+ * - Apply wraps using existing parser infrastructure (6B-D)
  */
 
 import { marked } from 'marked';
@@ -52,6 +55,12 @@ export class ChatUI {
     this.mismatchCta = null;
     this.mismatchDismiss = null;
 
+    // Wrap detection state (Phase 6B-D)
+    this.wrapDetectedMessageEl = null;  // DOM element of message containing wrap
+    this.wrapCount = 0;                 // Number of wraps detected in conversation
+    this.wrapActionEl = null;           // Current wrap action UI element
+    this.pendingWrapContent = null;     // Extracted [!wrap] block content
+
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
@@ -71,7 +80,11 @@ export class ChatUI {
     this.handleStartNewChat = this.handleStartNewChat.bind(this);
     this.hideMismatchBanner = this.hideMismatchBanner.bind(this);
 
-    console.log('💬 ChatUI created (Phase 6B-B4)');
+    // Wrap detection handlers (Phase 6B-D)
+    this.handleApplyWrap = this.handleApplyWrap.bind(this);
+    this.handlePreviewWrap = this.handlePreviewWrap.bind(this);
+
+    console.log('💬 ChatUI created (Phase 6B-D)');
   }
 
   // =========================================================================
@@ -509,6 +522,7 @@ export class ChatUI {
 
   /**
    * Finalize streaming message with markdown rendering
+   * Phase 6B-D: Also detects [!wrap] blocks and shows action UI
    */
   finalizeStreamingMessage() {
     if (this.streamingMessageEl) {
@@ -521,7 +535,29 @@ export class ChatUI {
         bubbleEl.innerHTML = this.renderMarkdown(this.streamingContent);
       }
 
-      // Reset state
+      // Phase 6B-D: Check for [!wrap] block
+      const wrapMatch = this.streamingContent.match(/\[!wrap\]([\s\S]*?)\[\/wrap\]/i);
+      if (wrapMatch) {
+        console.log('💾 Wrap block detected in AI response');
+
+        // Hide previous wrap action UI if exists (iteration tracking)
+        if (this.wrapActionEl) {
+          this.hideWrapActionUI();
+        }
+
+        // Track this wrap
+        this.wrapCount++;
+        this.wrapDetectedMessageEl = this.streamingMessageEl;
+        this.pendingWrapContent = wrapMatch[0]; // Full [!wrap]...[/wrap] block
+
+        // Show wrap action UI below this message
+        this.showWrapActionUI(this.streamingMessageEl);
+
+        // Save pending wrap to localStorage
+        this.savePendingWrap();
+      }
+
+      // Reset streaming state (but NOT wrap state)
       this.streamingMessageEl = null;
       this.streamingContent = '';
 
@@ -730,6 +766,9 @@ export class ChatUI {
     // Reset streaming state
     this.streamingMessageEl = null;
     this.streamingContent = '';
+
+    // Reset wrap state (Phase 6B-D)
+    this.resetWrapState();
   }
 
   /**
@@ -884,6 +923,335 @@ export class ChatUI {
     this.input?.focus();
 
     console.log('💬 Started new chat with current profile');
+  }
+
+  // =========================================================================
+  // Wrap Detection & Apply (Phase 6B-D)
+  // =========================================================================
+
+  /**
+   * Parse wrap content and extract stats for badge display
+   * @returns {{seedsCreate: number, seedsEdit: number, hasObservations: boolean, hasPrinciples: boolean, hasEnergy: boolean, energy: string|null}}
+   */
+  getWrapStats() {
+    if (!this.pendingWrapContent) {
+      return { seedsCreate: 0, seedsEdit: 0, hasObservations: false, hasPrinciples: false, hasEnergy: false, energy: null };
+    }
+
+    const content = this.pendingWrapContent;
+    const stats = {
+      seedsCreate: 0,
+      seedsEdit: 0,
+      hasObservations: false,
+      hasPrinciples: false,
+      hasEnergy: false,
+      energy: null
+    };
+
+    // Count SEEDS_CREATE entries
+    const seedsMatch = content.match(/SEEDS_CREATE:\s*([\s\S]*?)(?=\n[A-Z_]+:|$)/i);
+    if (seedsMatch && seedsMatch[1].trim() && seedsMatch[1].trim().toLowerCase() !== 'none') {
+      const lines = seedsMatch[1].split('\n').filter(l => /^[-•*]\s/.test(l.trim()) || /^\d+\.\s/.test(l.trim()));
+      stats.seedsCreate = lines.length;
+    }
+
+    // Count SEEDS_EDIT entries
+    const seedsEditMatch = content.match(/SEEDS_EDIT:\s*([\s\S]*?)(?=\n[A-Z_]+:|$)/i);
+    if (seedsEditMatch && seedsEditMatch[1].trim() && seedsEditMatch[1].trim().toLowerCase() !== 'none') {
+      const lines = seedsEditMatch[1].split('\n').filter(l => l.includes('"') && l.includes(':'));
+      stats.seedsEdit = lines.length;
+    }
+
+    // Check for OBSERVATIONS
+    const obsMatch = content.match(/OBSERVATIONS:\s*(.+?)(?=\n[A-Z_]+:|$)/s);
+    stats.hasObservations = obsMatch && obsMatch[1].trim() && obsMatch[1].trim().toLowerCase() !== 'none';
+
+    // Check for PRINCIPLES
+    const principlesMatch = content.match(/PRINCIPLES:\s*([\s\S]*?)(?=\n[A-Z_]+:|$)/i);
+    stats.hasPrinciples = principlesMatch && principlesMatch[1].trim() && principlesMatch[1].trim().toLowerCase() !== 'none';
+
+    // Check for ENERGY_STATE
+    const energyMatch = content.match(/ENERGY_STATE:\s*([lmh]|low|med(?:ium)?|high)/i);
+    if (energyMatch) {
+      stats.hasEnergy = true;
+      const rawEnergy = energyMatch[1].toLowerCase();
+      if (rawEnergy === 'l' || rawEnergy === 'low') stats.energy = 'l';
+      else if (rawEnergy === 'm' || rawEnergy === 'med' || rawEnergy === 'medium') stats.energy = 'm';
+      else if (rawEnergy === 'h' || rawEnergy === 'high') stats.energy = 'h';
+    }
+
+    return stats;
+  }
+
+  /**
+   * Generate badge text from wrap stats
+   * @returns {string} Badge text like "3 seeds • Observations • energy: m"
+   */
+  generateBadgeText() {
+    const stats = this.getWrapStats();
+    const parts = [];
+
+    if (stats.seedsCreate > 0) {
+      parts.push(`+${stats.seedsCreate} seed${stats.seedsCreate > 1 ? 's' : ''}`);
+    }
+    if (stats.seedsEdit > 0) {
+      parts.push(`~${stats.seedsEdit} edited`);
+    }
+    if (stats.hasObservations) {
+      parts.push('Observations');
+    }
+    if (stats.hasPrinciples) {
+      parts.push('Principles');
+    }
+    if (stats.hasEnergy) {
+      parts.push(`energy: ${stats.energy}`);
+    }
+
+    return parts.length > 0 ? parts.join(' • ') : 'Session data';
+  }
+
+  /**
+   * Show wrap action UI below the message
+   * @param {HTMLElement} messageEl - The message element containing the wrap
+   */
+  showWrapActionUI(messageEl) {
+    if (!messageEl) return;
+
+    // Create the action UI
+    const actionEl = document.createElement('div');
+    actionEl.className = 'chat-wrap-action';
+    actionEl.id = 'chat-wrap-action';
+
+    // Get stats for badge
+    const badgeText = this.generateBadgeText();
+    const iterationText = this.wrapCount > 1 ? `Latest of ${this.wrapCount} wraps` : '';
+
+    actionEl.innerHTML = `
+      <div class="chat-wrap-action__indicator">
+        <span class="chat-wrap-action__icon">💾</span>
+        <span class="chat-wrap-action__text">Session wrap detected</span>
+        <span class="chat-wrap-action__badge">${this.escapeHtml(badgeText)}</span>
+      </div>
+      <div class="chat-wrap-action__buttons">
+        <button class="chat-wrap-action__preview" id="wrap-preview-btn">Preview</button>
+        <button class="chat-wrap-action__apply" id="wrap-apply-btn">Apply to Profile</button>
+      </div>
+      ${iterationText ? `<span class="chat-wrap-action__iteration">${iterationText}</span>` : ''}
+    `;
+
+    // Append to message element (after the bubble)
+    messageEl.appendChild(actionEl);
+    this.wrapActionEl = actionEl;
+
+    // Add event listeners
+    const applyBtn = actionEl.querySelector('#wrap-apply-btn');
+    const previewBtn = actionEl.querySelector('#wrap-preview-btn');
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', this.handleApplyWrap);
+    }
+    if (previewBtn) {
+      previewBtn.addEventListener('click', this.handlePreviewWrap);
+    }
+
+    console.log('💾 Wrap action UI shown:', badgeText);
+  }
+
+  /**
+   * Hide and remove wrap action UI
+   */
+  hideWrapActionUI() {
+    if (this.wrapActionEl) {
+      // Remove event listeners
+      const applyBtn = this.wrapActionEl.querySelector('#wrap-apply-btn');
+      const previewBtn = this.wrapActionEl.querySelector('#wrap-preview-btn');
+      if (applyBtn) applyBtn.removeEventListener('click', this.handleApplyWrap);
+      if (previewBtn) previewBtn.removeEventListener('click', this.handlePreviewWrap);
+
+      // Remove from DOM
+      this.wrapActionEl.remove();
+      this.wrapActionEl = null;
+    }
+  }
+
+  /**
+   * Apply the pending wrap to the profile
+   * Reuses existing parser infrastructure from Generate mode
+   */
+  async handleApplyWrap() {
+    if (!this.pendingWrapContent) {
+      console.warn('💾 No pending wrap content to apply');
+      return;
+    }
+
+    const app = window.ProtocolMemoryApp;
+    if (!app) {
+      console.error('💾 ProtocolMemoryApp not available');
+      return;
+    }
+
+    // Get apply button to show loading state
+    const applyBtn = this.wrapActionEl?.querySelector('#wrap-apply-btn');
+    if (applyBtn) {
+      applyBtn.disabled = true;
+      applyBtn.textContent = 'Applying...';
+    }
+
+    try {
+      console.log('💾 Applying wrap from Chat mode...');
+
+      // 1. Snapshot before parse (for rollback capability)
+      app.snapshotBeforeParse('parse');
+
+      // 2. Refresh from cloud first (avoid conflicts)
+      await app.storage.load();
+
+      // 3. Parse and apply using existing infrastructure
+      const result = await app.parser.parseAndApply(this.pendingWrapContent, app.storage);
+
+      // 4. Handle empty result
+      if (result.updates?.empty) {
+        app.showToast('ℹ️ No valid wrap content found', 4000);
+        console.log('💾 Empty wrap result:', result.updates?.reason);
+
+        // Reset button state
+        if (applyBtn) {
+          applyBtn.disabled = false;
+          applyBtn.textContent = 'Apply to Profile';
+        }
+        return;
+      }
+
+      // 5. Handle sync conflict
+      if (result.conflict) {
+        app.showToast('⚠️ Sync conflict - data refreshed from cloud. Try again.', 5000);
+
+        // Reset button state
+        if (applyBtn) {
+          applyBtn.disabled = false;
+          applyBtn.textContent = 'Apply to Profile';
+        }
+        return;
+      }
+
+      // 6. Success! Generate toast message from stats
+      const stats = result.updates?.stats || {};
+      const lint = result.updates?.lint || { valid: true, issues: [], warnings: [] };
+      const parts = [];
+
+      if (stats.seedsCreated > 0) parts.push(`+${stats.seedsCreated} seeds`);
+      if (stats.seedsEdited > 0) parts.push(`~${stats.seedsEdited} edited`);
+      if (result.updates?.relationship?.ai_observations) parts.push('Observations');
+      if (result.updates?.relationship?.learned_principles) parts.push('Principles');
+      if (result.updates?.relationship?.recent_work) parts.push('Recent work');
+      if (result.updates?.base?.current_state?.energy) parts.push(`Energy: ${result.updates.base.current_state.energy}`);
+      if (stats.currentStateFields?.length > 0) {
+        parts.push(...stats.currentStateFields.map(f => f.charAt(0).toUpperCase() + f.slice(1)));
+      }
+
+      // Handle lint issues (warnings)
+      if (!lint.valid && lint.issues?.length > 0) {
+        const issueList = lint.issues.map(i => `• ${i}`).join('\n');
+        app.showToast(
+          `⚠️ Session recorded with issues:\n\n${issueList}\n\n💡 Ask your AI to regenerate [!wrap] with these corrections`,
+          0,
+          'warning'
+        );
+      } else {
+        // Success message
+        let message = `✅ Session recorded! ${parts.join(' • ') || 'Profile updated'}`;
+
+        // Add regression warnings if any
+        const warnings = lint.warnings || [];
+        if (warnings.length > 0) {
+          message += '\n\n⚠️ ' + warnings.join('\n⚠️ ');
+        }
+
+        app.showToast(message, warnings.length > 0 ? 6000 : 4000);
+      }
+
+      // 7. Cleanup wrap state
+      this.hideWrapActionUI();
+      this.clearPendingWrap();
+      this.wrapDetectedMessageEl = null;
+      this.pendingWrapContent = null;
+
+      // 8. Regenerate the system prompt with new data
+      this.chatManager.clearContextCache();
+      app.generatePrompt();
+
+      console.log('💾 Wrap applied successfully from Chat mode');
+
+    } catch (error) {
+      console.error('💾 Error applying wrap:', error);
+      app.showToast(`❌ Apply failed: ${error.message}`, 5000);
+
+      // Reset button state
+      if (applyBtn) {
+        applyBtn.disabled = false;
+        applyBtn.textContent = 'Apply to Profile';
+      }
+    }
+  }
+
+  /**
+   * Preview the pending wrap (Phase 6B-D-Wrap-2)
+   * For now, shows a simple toast - modal preview coming in D-Wrap-2
+   */
+  handlePreviewWrap() {
+    // Phase D-Wrap-2 will implement full preview modal
+    // For now, log the stats
+    const stats = this.getWrapStats();
+    console.log('💾 Wrap preview:', stats);
+
+    const app = window.ProtocolMemoryApp;
+    if (app) {
+      app.showToast('Preview coming in next phase. Click Apply to save now.', 3000);
+    }
+  }
+
+  /**
+   * Save pending wrap to localStorage for session protection
+   */
+  savePendingWrap() {
+    if (!this.pendingWrapContent) return;
+
+    const pendingData = {
+      conversationId: this.chatManager.getConversationId(),
+      profileId: this.chatManager.getChatProfileId(),
+      wrapContent: this.pendingWrapContent,
+      detectedAt: Date.now()
+    };
+
+    try {
+      localStorage.setItem('pm-pending-wrap', JSON.stringify(pendingData));
+      console.log('💾 Pending wrap saved to localStorage');
+    } catch (e) {
+      console.warn('💾 Failed to save pending wrap to localStorage:', e);
+    }
+  }
+
+  /**
+   * Clear pending wrap from localStorage
+   */
+  clearPendingWrap() {
+    try {
+      localStorage.removeItem('pm-pending-wrap');
+      console.log('💾 Pending wrap cleared from localStorage');
+    } catch (e) {
+      console.warn('💾 Failed to clear pending wrap from localStorage:', e);
+    }
+  }
+
+  /**
+   * Clear wrap state (for new conversation or conversation switch)
+   */
+  resetWrapState() {
+    this.hideWrapActionUI();
+    this.wrapDetectedMessageEl = null;
+    this.wrapCount = 0;
+    this.pendingWrapContent = null;
+    // Don't clear localStorage here - that's handled separately
   }
 
   // =========================================================================
