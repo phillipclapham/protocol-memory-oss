@@ -156,6 +156,7 @@ export class ChatManager {
   /**
    * Set the current model
    * @param {string} modelId
+   * BUG FIX (Dec 25, 2025): Now persists to database for model stickiness
    */
   setModel(modelId) {
     if (this.currentProvider) {
@@ -164,9 +165,38 @@ export class ChatManager {
       if (validModel) {
         this.currentModel = modelId;
         console.log(`💬 Model set: ${modelId}`);
+
+        // Persist to database if we have an active conversation
+        if (this.conversationId) {
+          this.persistModelChange(modelId);
+        }
       } else {
         console.warn(`💬 Invalid model ID: ${modelId}`);
       }
+    }
+  }
+
+  /**
+   * Persist model change to database
+   * @param {string} modelId
+   */
+  async persistModelChange(modelId) {
+    const supabase = this.getSupabase();
+    if (!supabase || !this.conversationId) return;
+
+    try {
+      const { error } = await supabase
+        .from('conversations')
+        .update({ model: modelId })
+        .eq('id', this.conversationId);
+
+      if (error) {
+        console.warn('💬 Failed to persist model change:', error);
+      } else {
+        console.log(`💬 Model persisted to conversation: ${modelId}`);
+      }
+    } catch (e) {
+      console.warn('💬 Error persisting model change:', e);
     }
   }
 
