@@ -960,6 +960,11 @@ protocolmemory.com`);
                         this.updateEnergyTimestamp();
                         // SESSION 22D.9: Auto-update public profile
                         await this.autoUpdatePublicProfile();
+                        // BUG FIX (Dec 25, 2025): Clear chat context cache so AI sees energy change
+                        if (this.chatManager?.clearContextCache) {
+                            this.chatManager.clearContextCache();
+                            console.log('⚡ Energy changed - chat context cache cleared');
+                        }
                     }
                 });
 

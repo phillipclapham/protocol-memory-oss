@@ -44,6 +44,7 @@ class ConversationSeedsManager {
     }
 
     // Save seeds to storage
+    // BUG FIX (Dec 25, 2025): Also clears chat context cache so AI sees changes immediately
     saveSeeds(seeds) {
         if (!this.storageManager) {
             console.error('❌ Cannot save seeds - storage manager not initialized');
@@ -63,7 +64,16 @@ class ConversationSeedsManager {
         this.storageManager.data.base.workspace.conversation_seeds = seeds;
 
         // Save to storage
-        return this.storageManager.save();
+        const result = this.storageManager.save();
+
+        // Clear chat context cache so AI sees updated seeds immediately
+        // Without this, AI continues using cached system prompt with old seed data
+        if (result && window.ProtocolMemoryApp?.chatManager?.clearContextCache) {
+            window.ProtocolMemoryApp.chatManager.clearContextCache();
+            console.log('🌱 Seeds changed - chat context cache cleared');
+        }
+
+        return result;
     }
 
     // Parse text input for smart seed creation
