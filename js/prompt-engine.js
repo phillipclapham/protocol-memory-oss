@@ -139,11 +139,8 @@ class PromptEngine {
         const energyDisplay = { 'l': 'Low', 'm': 'Medium', 'h': 'High' }[energyLevel] || 'Medium';
         const staleWarning = this.getStaleEnergyWarning();
 
-        // Context window monitoring affects [!wrap] format field
-        const contextMonitoring = this.data.base.settings?.contextWindowMonitoring;
-        const wrapFormat = contextMonitoring
-            ? 'SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES, CONTEXT_STATUS'
-            : 'SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES';
+        // Wrap format is consistent - no more CONTEXT_STATUS (removed: qualitative awareness doesn't need metrics)
+        const wrapFormat = 'SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, ENERGY_STATE, PRINCIPLES';
 
         let formatted = `<protocol_memory>
     <current_state>
@@ -495,7 +492,7 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
 
         // Settings section - only include if fields have values
         const settingsFields = [];
-        if (data.settings.contextWindowMonitoring) settingsFields.push('- **Context Window Monitoring**: Enabled');
+        if (data.settings.contextWindowMonitoring) settingsFields.push('- **Session Wrap Reminders**: Enabled');
         if (settingsFields.length > 0) {
             prompt += `## Settings\n${settingsFields.join('\n')}\n\n`;
         }
@@ -1105,20 +1102,38 @@ When an observation is validated across multiple sessions, integrate it into Und
 Be specific and concrete. Base observations on actual evidence from our interactions.
 `;
 
-        // Add context window monitoring instructions if enabled (consolidated single location)
+        // Add session wrap reminders if enabled (qualitative awareness, not fake metrics)
         if (data.settings.contextWindowMonitoring) {
             prompt += `
 
-### Context Window Monitoring
+### Session Wrap Reminders
 
-Actively monitor context window usage throughout this conversation:
-- At **50%**: "Context: ~50% - plenty of room"
-- At **75%**: "Context: ~75% - consider wrapping soon"
-- At **90%**: "Context: ~90% - should wrap now"
+Proactively protect session continuity by monitoring conversation depth.
 
-When approaching limits, suggest [!wrap]. Reserve ~1500 tokens for wrap output.
+**Your awareness signals** (use these, not percentages):
+- Exchange count and density
+- Technical content (code, detailed analysis fills faster)
+- Length of your own responses
+- Whether PM block instructions feel crisp or fuzzy
 
-In [!wrap] response, include: \`CONTEXT_STATUS: {percentage}% used, ~{tokens} remaining\`
+**Engagement phases:**
+
+**Early/Mid session**: Work normally. No awareness messages needed. If user asks about context/tokens, provide honest qualitative assessment, but don't interrupt flow otherwise.
+
+**Substantial session** (significant work done, many exchanges, or dense content):
+- Mention once: "We've covered good ground. Consider wrapping within the next few exchanges to preserve our work."
+- Continue working normally after
+
+**Extended session** (long conversation, complex multi-topic work):
+- "This has been a substantial session. I'd recommend wrapping within the next exchange or two."
+
+**Critical** (very long OR you sense your hold on early context weakening):
+- "We should wrap now to ensure I can generate a complete summary. Ready?"
+- If truly critical, don't wait—generate [!wrap] proactively
+
+**Guiding principle**: Warn early rather than precisely. A premature wrap loses nothing (user continues in fresh session with full context restored). A late wrap risks breaking continuity.
+
+**Never output**: Percentages, token counts, or metrics you cannot actually measure. Qualitative awareness only.
 `;
         }
 
