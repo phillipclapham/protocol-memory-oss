@@ -178,6 +178,14 @@ class ConversationSeedsManager {
         // Save
         if (this.saveSeeds(seeds)) {
             this.clearCache();
+
+            // Delta injection: Inform AI of new seed mid-conversation
+            if (window.ProtocolMemoryApp?.chatManager?.injectDeltaMessage) {
+                window.ProtocolMemoryApp.chatManager.injectDeltaMessage('seed_created', {
+                    text: seed.text
+                });
+            }
+
             return seed;
         }
 
@@ -196,6 +204,9 @@ class ConversationSeedsManager {
             return false;
         }
 
+        // Capture original for delta message
+        const originalSeed = seeds[index];
+
         // Update seed
         seeds[index] = { ...seeds[index], ...updates };
 
@@ -207,6 +218,27 @@ class ConversationSeedsManager {
         // Save
         if (this.saveSeeds(seeds)) {
             this.clearCache();
+
+            // Delta injection: Inform AI of updated seed mid-conversation
+            if (window.ProtocolMemoryApp?.chatManager?.injectDeltaMessage) {
+                // Build a human-readable changes description
+                const changeDescriptions = [];
+                if (updates.status && updates.status !== originalSeed.status) {
+                    changeDescriptions.push(`status → ${updates.status}`);
+                }
+                if (updates.priority && updates.priority !== originalSeed.priority) {
+                    changeDescriptions.push(`priority → ${updates.priority}`);
+                }
+                if (updates.text && updates.text !== originalSeed.text) {
+                    changeDescriptions.push(`text updated`);
+                }
+
+                window.ProtocolMemoryApp.chatManager.injectDeltaMessage('seed_updated', {
+                    text: originalSeed.text,
+                    changes: changeDescriptions.length > 0 ? changeDescriptions.join(', ') : null
+                });
+            }
+
             return true;
         }
 
@@ -218,6 +250,9 @@ class ConversationSeedsManager {
         if (!seedId) return false;
 
         const seeds = this.getStoredSeeds();
+
+        // Capture the seed text BEFORE deleting for delta message
+        const deletedSeed = seeds.find(s => s.id === seedId);
         const filteredSeeds = seeds.filter(s => s.id !== seedId);
 
         if (seeds.length === filteredSeeds.length) {
@@ -228,6 +263,14 @@ class ConversationSeedsManager {
         // Save
         if (this.saveSeeds(filteredSeeds)) {
             this.clearCache();
+
+            // Delta injection: Inform AI of deleted seed mid-conversation
+            if (deletedSeed && window.ProtocolMemoryApp?.chatManager?.injectDeltaMessage) {
+                window.ProtocolMemoryApp.chatManager.injectDeltaMessage('seed_deleted', {
+                    text: deletedSeed.text
+                });
+            }
+
             return true;
         }
 

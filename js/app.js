@@ -940,6 +940,12 @@ protocolmemory.com`);
             btn.addEventListener('click', () => {
                 const level = btn.dataset.level;
 
+                // Capture old energy for delta injection
+                const oldEnergy = this.storage.data.base.current_state.energy;
+
+                // Skip if clicking already-active level
+                if (oldEnergy === level) return;
+
                 // Remove active class from all energy buttons
                 document.querySelectorAll('.energy-btn').forEach(sibling => {
                     sibling.classList.remove('active');
@@ -964,6 +970,13 @@ protocolmemory.com`);
                         if (this.chatManager?.clearContextCache) {
                             this.chatManager.clearContextCache();
                             console.log('⚡ Energy changed - chat context cache cleared');
+                        }
+                        // Delta injection (Dec 25, 2025): Inform AI of energy change mid-conversation
+                        if (this.chatManager?.injectDeltaMessage) {
+                            this.chatManager.injectDeltaMessage('energy_changed', {
+                                oldValue: oldEnergy,
+                                newValue: level
+                            });
                         }
                     }
                 });

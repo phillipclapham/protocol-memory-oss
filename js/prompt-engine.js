@@ -657,6 +657,32 @@ When [!wrap] is invoked, output exactly ONE fenced code block (\`\`\`yaml) conta
 
 **When genuinely uncertain:** Ask "Shall I wrap up our session?"
 
+## Wrap Scope: Full vs Delta
+
+**Read context to determine wrap scope:**
+
+**Full Wrap** (comprehensive session summary):
+- Bare \`[!wrap]\` command with no other context
+- Session endings: "wrap up", "that's all", "gotta go", "thanks for today"
+- Explicit: "full summary", "comprehensive wrap"
+- Long session with significant work
+→ Include all fields with fresh, merged content.
+
+**Delta Wrap** (quick, targeted update):
+- Quick task language: "just mark X done", "add this seed"
+- Single changes: "update my energy", "complete that task"
+- Keywords: "just", "only", "quick"
+→ Include ONLY changed fields. **Omitted fields preserve existing values.**
+
+**Examples:**
+- "Just mark the parser task done" → Delta: only \`SEEDS_EDIT\`
+- "Add a seed: review docs tomorrow" → Delta: only \`SEEDS_CREATE\`
+- "I'm low energy now" → Delta: only \`ENERGY_STATE: l\`
+- "[!wrap]" (bare) → Full: all fields
+- "Wrap up our session" → Full: all fields
+
+**When uncertain:** Ask "Quick update or full session summary?"
+
 **⚠️ WRAP OUTPUT RULE:** During [!wrap] output, do NOT announce command application, do NOT ask questions, do NOT include any preamble or commentary. Output ONLY the fenced code block.
 
 Once triggered, create a structured summary that maintains continuity through narrative compression.
@@ -738,12 +764,14 @@ This check takes precedence over any "first sessions" language in field specs be
 
 ## Field Specifications
 
-### SESSION_SUMMARY (required)
+**Scope Rule:** For full wraps, include all fields below. For delta wraps, include only what changed—omitted fields preserve existing values. This is safe and intentional.
+
+### SESSION_SUMMARY (full wrap)
 Brief 1-2 sentence narrative of what you accomplished this session.
 
 ---
 
-### recent_work_compressed (required)
+### recent_work_compressed (full wrap)
 Gradient narrative capturing work trajectory - more detail for recent, thematic for older.
 
 Structure:
@@ -769,7 +797,7 @@ If "Recent Work Together" is empty in context above: Only "This Session" section
 
 ---
 
-### ai_observations_updated (required)
+### ai_observations_updated (full wrap)
 Two-section format: integrated understanding + recent observations being validated.
 
 Structure:
@@ -839,7 +867,7 @@ At each [!wrap], review seeds - if session work completed or blocked any, includ
 
 ---
 
-### ENERGY_STATE (required)
+### ENERGY_STATE (full wrap; or delta to update energy only)
 Single dimension: l/m/h (lowercase)
 
 **Source of truth:** \`Current State → Energy\` in the prompt above is canonical during the session. \`ENERGY_STATE\` is the persisted value in [!wrap] that carries forward to next session.
@@ -880,7 +908,7 @@ Important: Only create contexts when explicitly requested. Do not proactively su
 
 ---
 
-### PRINCIPLES (required)
+### PRINCIPLES (full wrap)
 Integrated narrative of earned wisdom - CUMULATIVE and DOMAIN-SPECIFIC.
 
 MERGE ALGORITHM:
@@ -1009,16 +1037,48 @@ PRINCIPLES: |
 
 ---
 
+## Delta Wrap Examples
+
+These are valid minimal wraps. Omitted fields are preserved unchanged.
+
+**Mark a task complete:**
+[!wrap]
+SEEDS_EDIT:
+- "parser task": completed
+[/wrap]
+
+**Add a new seed:**
+[!wrap]
+SEEDS_CREATE:
+- Review API documentation tomorrow (priority: medium, type: action)
+[/wrap]
+
+**Update energy only:**
+[!wrap]
+ENERGY_STATE: l
+[/wrap]
+
+**Quick task + energy update:**
+[!wrap]
+SEEDS_EDIT:
+- "fix mobile layout": completed
+ENERGY_STATE: m
+[/wrap]
+
+---
+
 ## Pre-Output Checklist
 
 **Before outputting your [!wrap], verify:**
 
 1. ✅ All top-level fields start at column 0 (no leading spaces/indentation)
-2. ✅ Required fields present: SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, ENERGY_STATE, PRINCIPLES
+2. ✅ Scope matches intent:
+   - **Full wrap**: All major fields present (SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, ENERGY_STATE, PRINCIPLES)
+   - **Delta wrap**: Only changed fields present; omitted fields intentionally preserved
 3. ✅ Only allowed fields used (no invented field names)
 4. ✅ Output is a fenced code block (\`\`\`yaml) with [!wrap] and [/wrap] INSIDE the fence
    *(The \`yaml\` label is for syntax highlighting only; the payload is a Protocol Memory block, not strict YAML)*
-5. ✅ PRINCIPLES contains MERGED content (existing + new), not just this session's insights
+5. ✅ For full wraps: PRINCIPLES contains MERGED content (existing + new), not just this session's insights
 
 If any check fails, fix before outputting.`;
 

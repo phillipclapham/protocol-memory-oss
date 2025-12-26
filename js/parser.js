@@ -468,9 +468,9 @@ class ResponseParser {
             issues.push('PRINCIPLES is empty — should contain earned wisdom from past sessions');
         }
 
-        // Check ENERGY_STATE
+        // Check ENERGY_STATE - informational only (delta wraps may intentionally omit)
         if (!updates.base?.current_state?.energy) {
-            warnings.push('ENERGY_STATE not found — energy level will not be updated');
+            console.log('ℹ️ ENERGY_STATE not in wrap — existing energy level preserved');
         }
 
         // === REGRESSION DETECTION (only if we have current data to compare) ===

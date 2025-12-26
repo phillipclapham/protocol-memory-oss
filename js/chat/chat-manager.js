@@ -454,6 +454,94 @@ export class ChatManager {
     console.log('💬 Context cache cleared');
   }
 
+  // =========================================================================
+  // Delta Injection (D-Wrap-1-Cleanup - Dec 25, 2025)
+  // =========================================================================
+
+  /**
+   * Inject a delta message to inform AI of mid-conversation PM changes
+   *
+   * Problem: AI's context is frozen from conversation start. When user changes
+   * PM data (seeds, energy, etc.) via UI, AI doesn't see it until next conversation.
+   *
+   * Solution: Inject a system-style message into the conversation history that
+   * informs the AI of the change. AI reads this on next turn and understands
+   * the current state has changed.
+   *
+   * @param {string} deltaType - Type of change: 'seed_created', 'seed_deleted', 'seed_updated', 'energy_changed'
+   * @param {Object} detail - Details about the change
+   * @param {string} [detail.text] - Seed text (for seed changes)
+   * @param {string} [detail.oldValue] - Previous value (for updates)
+   * @param {string} [detail.newValue] - New value (for updates)
+   */
+  injectDeltaMessage(deltaType, detail = {}) {
+    // Only inject if we have an active conversation with messages
+    if (!this.conversationId || this.messages.length === 0) {
+      console.log('💬 No active conversation, skipping delta injection');
+      return;
+    }
+
+    // Don't inject during profile mismatch
+    const currentProfileId = this.getCurrentProfileId();
+    if (this.isProfileMismatch(currentProfileId)) {
+      console.log('💬 Profile mismatch, skipping delta injection');
+      return;
+    }
+
+    // Generate human-readable delta message
+    let message = '';
+
+    switch (deltaType) {
+      case 'seed_created':
+        message = `[PM Sync] New seed added: "${this.truncate(detail.text, 60)}"`;
+        break;
+      case 'seed_deleted':
+        message = `[PM Sync] Seed removed: "${this.truncate(detail.text, 60)}"`;
+        break;
+      case 'seed_updated':
+        if (detail.changes) {
+          message = `[PM Sync] Seed updated: "${this.truncate(detail.text, 40)}" → ${detail.changes}`;
+        } else {
+          message = `[PM Sync] Seed updated: "${this.truncate(detail.text, 60)}"`;
+        }
+        break;
+      case 'energy_changed':
+        const energyLabels = { l: 'Low', m: 'Medium', h: 'High' };
+        const oldLabel = energyLabels[detail.oldValue] || detail.oldValue;
+        const newLabel = energyLabels[detail.newValue] || detail.newValue;
+        message = `[PM Sync] Energy updated: ${oldLabel} → ${newLabel}`;
+        break;
+      default:
+        message = `[PM Sync] Profile data updated`;
+    }
+
+    // Add as a user message with system-note formatting
+    // The [PM Sync] prefix tells AI this is a system notification, not user speech
+    this.messages.push({
+      role: 'user',
+      content: message
+    });
+
+    console.log('💬 Delta injected:', message);
+
+    // Auto-save to persist the delta message
+    this.saveConversation().catch(e => {
+      console.warn('💬 Failed to save delta message (non-critical):', e);
+    });
+  }
+
+  /**
+   * Truncate text for delta messages
+   * @param {string} text
+   * @param {number} maxLength
+   * @returns {string}
+   */
+  truncate(text, maxLength = 50) {
+    if (!text) return '';
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength - 3) + '...';
+  }
+
   /**
    * Process [!command] in user message
    * @param {string} content - Raw user message
