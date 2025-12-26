@@ -37,6 +37,15 @@ export class ChatManager {
     // Listen for mode change events from hero toggle
     document.addEventListener('pm:modechange', this.handleModeChange);
 
+    // Safety net: save on page hide/close (Dec 25, 2025 bug fix)
+    // Uses visibilitychange which is more reliable than beforeunload for async ops
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && this.messages.length > 0) {
+        // Use sendBeacon pattern via keepalive fetch for reliability
+        this.saveConversation().catch(() => {});
+      }
+    });
+
     console.log('💬 ChatManager initialized (Phase 6B-B1)');
   }
 
@@ -327,10 +336,13 @@ export class ChatManager {
           usage: result.usage
         });
 
-        // Auto-save conversation to database (non-blocking)
-        this.saveConversation().catch(e => {
-          console.warn('💬 Auto-save failed (non-critical):', e);
-        });
+        // Auto-save conversation to database (BLOCKING to prevent data loss on refresh)
+        // BUG FIX (Dec 25, 2025): Non-blocking save caused message loss on page refresh
+        const saveResult = await this.saveConversation();
+        if (!saveResult.success) {
+          console.warn('💬 Auto-save failed:', saveResult.error);
+          // Continue anyway - message is in UI, will try again on next message
+        }
 
         return {
           success: true,
