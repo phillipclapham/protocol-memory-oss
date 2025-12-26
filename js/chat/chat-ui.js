@@ -1141,6 +1141,23 @@ export class ChatUI {
         return;
       }
 
+      // 5.5 Handle CONTEXT_CREATE (same as manual parse flow)
+      // BUG FIX (Dec 25, 2025): Chat wrap apply was missing context creation
+      let contextsCreated = 0;
+      let contextsFailed = 0;
+      if (result.updates?.contextsToCreate?.length > 0) {
+        for (const contextData of result.updates.contextsToCreate) {
+          const contextResult = await app.handleContextCreate(contextData);
+          if (contextResult.success) {
+            contextsCreated++;
+          } else if (contextResult.warning) {
+            console.warn('⚠️ Context creation skipped:', contextResult.warning);
+            contextsFailed++;
+          }
+        }
+        console.log(`📋 Chat: Contexts created: ${contextsCreated}, failed: ${contextsFailed}`);
+      }
+
       // 6. Success! Generate toast message from stats
       const stats = result.updates?.stats || {};
       const lint = result.updates?.lint || { valid: true, issues: [], warnings: [] };
@@ -1148,6 +1165,8 @@ export class ChatUI {
 
       if (stats.seedsCreated > 0) parts.push(`+${stats.seedsCreated} seeds`);
       if (stats.seedsEdited > 0) parts.push(`~${stats.seedsEdited} edited`);
+      if (contextsCreated > 0) parts.push(`+${contextsCreated} context${contextsCreated !== 1 ? 's' : ''}`);
+      if (contextsFailed > 0) parts.push(`${contextsFailed} context${contextsFailed !== 1 ? 's' : ''} failed`);
       if (result.updates?.relationship?.ai_observations) parts.push('Observations');
       if (result.updates?.relationship?.learned_principles) parts.push('Principles');
       if (result.updates?.relationship?.recent_work) parts.push('Recent work');
