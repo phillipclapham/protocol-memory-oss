@@ -511,6 +511,9 @@ export class ChatManager {
         const newLabel = energyLabels[detail.newValue] || detail.newValue;
         message = `[PM Sync] Energy updated: ${oldLabel} → ${newLabel}`;
         break;
+      case 'context_created':
+        message = `[PM Sync] New context created: "${detail.name}"`;
+        break;
       default:
         message = `[PM Sync] Profile data updated`;
     }

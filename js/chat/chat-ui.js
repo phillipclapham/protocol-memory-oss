@@ -1150,6 +1150,8 @@ export class ChatUI {
           const contextResult = await app.handleContextCreate(contextData);
           if (contextResult.success) {
             contextsCreated++;
+            // Notify chat of new context so AI knows it exists
+            this.chatManager.injectDeltaMessage('context_created', { name: contextResult.name });
           } else if (contextResult.warning) {
             console.warn('⚠️ Context creation skipped:', contextResult.warning);
             contextsFailed++;
