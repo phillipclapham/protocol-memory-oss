@@ -258,12 +258,20 @@ class ConversationSeedsUI {
                 this.elements.seedEnergy.value || null
             );
 
-            if (seed && tags.length > 0) {
-                // Update with tags
-                this.seedsManager.updateSeed(seed.id, { tags: tags });
-            }
-
             if (seed) {
+                // BUG FIX (Dec 25, 2025): Apply status and tags after creation
+                // createSeed() doesn't accept status parameter, so we update after
+                const updates = {};
+                const status = this.elements.seedStatus.value;
+                if (status && status !== 'active') {
+                    updates.status = status;
+                }
+                if (tags.length > 0) {
+                    updates.tags = tags;
+                }
+                if (Object.keys(updates).length > 0) {
+                    this.seedsManager.updateSeed(seed.id, updates);
+                }
                 this.showNotification('Seed created successfully');
             }
         }
