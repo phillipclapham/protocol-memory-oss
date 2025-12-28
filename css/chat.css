@@ -1710,6 +1710,46 @@
   padding: var(--space-3);
   border-radius: var(--radius-base);
   border: var(--border-width) solid var(--border-color);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* D-Wrap-2 Fix: Collapsed state for long content */
+.chat-wrap-preview__section-content--collapsed {
+  max-height: 120px;
+  overflow: hidden;
+  position: relative;
+}
+
+.chat-wrap-preview__section-content--collapsed::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  background: linear-gradient(transparent, var(--bg-secondary));
+  pointer-events: none;
+}
+
+/* Expand button */
+.chat-wrap-preview__expand-btn {
+  display: block;
+  width: 100%;
+  padding: var(--space-2);
+  margin-top: var(--space-2);
+  background: transparent;
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-base);
+  color: var(--accent-color);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chat-wrap-preview__expand-btn:hover {
+  background: var(--accent-color-faint);
+  border-color: var(--accent-color);
 }
 
 /* Seeds list */

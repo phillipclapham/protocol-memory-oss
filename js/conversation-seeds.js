@@ -396,28 +396,32 @@ class ConversationSeedsManager {
             grouped.actions.forEach(seed => {
                 const prefix = seed.priority === 'high' ? '🔴' : seed.priority === 'low' ? '🔵' : '⚪';
                 const energy = seed.energy ? ` [${seed.energy.toUpperCase()}]` : '';
-                formatted.push(`- ${prefix} ${seed.text}${energy}`);
+                const notes = seed.notes ? ` — ${seed.notes}` : '';
+                formatted.push(`- ${prefix} ${seed.text}${energy}${notes}`);
             });
         }
 
         if (grouped.questions.length > 0) {
             formatted.push('\n**Open Questions:**');
             grouped.questions.forEach(seed => {
-                formatted.push(`- ❓ ${seed.text}`);
+                const notes = seed.notes ? ` — ${seed.notes}` : '';
+                formatted.push(`- ❓ ${seed.text}${notes}`);
             });
         }
 
         if (grouped.thoughts.length > 0) {
             formatted.push('\n**Thoughts & Notes:**');
             grouped.thoughts.forEach(seed => {
-                formatted.push(`- 💭 ${seed.text}`);
+                const notes = seed.notes ? ` — ${seed.notes}` : '';
+                formatted.push(`- 💭 ${seed.text}${notes}`);
             });
         }
 
         if (grouped.blocked.length > 0) {
             formatted.push('\n**Blocked Items:**');
             grouped.blocked.forEach(seed => {
-                formatted.push(`- 🚫 ${seed.text}`);
+                const notes = seed.notes ? ` — ${seed.notes}` : '';
+                formatted.push(`- 🚫 ${seed.text}${notes}`);
             });
         }
 

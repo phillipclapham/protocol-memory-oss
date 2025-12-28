@@ -1409,16 +1409,18 @@ export class ChatUI {
     const seeds = base.workspace?.conversation_seeds || [];
     const contextsToCreate = updates.contextsToCreate || [];
 
-    // Seeds section
-    if (seeds.length > 0 || stats.seedsCreated > 0 || stats.seedsEdited > 0) {
-      const seedItems = seeds.map(seed => {
-        const isEdit = seed._editAction; // Check if it's an edit
-        const icon = isEdit ? '~' : '+';
+    // Seeds section - D-Wrap-2 Fix: Show ONLY delta (created/edited seeds)
+    const deltaSeeds = seeds.filter(s => s._isNew || s._isEdited);
+    if (deltaSeeds.length > 0 || stats.seedsCreated > 0 || stats.seedsEdited > 0) {
+      const seedItems = deltaSeeds.map(seed => {
+        const isEdit = seed._isEdited;
+        const icon = isEdit ? '✏️' : '+';
         const iconClass = isEdit ? 'chat-wrap-preview__seed-icon--edit' : 'chat-wrap-preview__seed-icon--create';
         const meta = [];
         if (seed.type) meta.push(seed.type);
         if (seed.status && seed.status !== 'active') meta.push(seed.status);
         if (seed.priority && seed.priority !== 'medium') meta.push(seed.priority);
+        if (seed.notes) meta.push('has notes');
 
         return `
           <li class="chat-wrap-preview__seed-item">
@@ -1429,55 +1431,61 @@ export class ChatUI {
         `;
       }).join('');
 
-      const seedCount = seeds.length || (stats.seedsCreated || 0) + (stats.seedsEdited || 0);
+      const seedCount = deltaSeeds.length || (stats.seedsCreated || 0) + (stats.seedsEdited || 0);
       sections.push(`
         <div class="chat-wrap-preview__section">
-          <h4 class="chat-wrap-preview__section-title">Seeds (${seedCount})</h4>
+          <h4 class="chat-wrap-preview__section-title">Seeds (${seedCount} changed)</h4>
           <ul class="chat-wrap-preview__seeds chat-wrap-preview__section-content">
-            ${seedItems || '<li class="chat-wrap-preview__seed-item">No seed details available</li>'}
+            ${seedItems || '<li class="chat-wrap-preview__seed-item">No seed changes in this wrap</li>'}
           </ul>
         </div>
       `);
     }
 
-    // Observations section
+    // Observations section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.ai_observations) {
-      const obsText = relationship.ai_observations.substring(0, 300);
-      const truncated = relationship.ai_observations.length > 300 ? '...' : '';
+      const fullText = relationship.ai_observations;
+      const isLong = fullText.length > 300;
+      const sectionId = `obs-${Date.now()}`;
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Observations</h4>
-          <div class="chat-wrap-preview__section-content">
-            ${this.escapeHtml(obsText)}${truncated}
+          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">
+            ${this.escapeHtml(fullText)}
           </div>
+          ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
         </div>
       `);
     }
 
-    // Principles section
+    // Principles section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.learned_principles) {
-      const principlesText = relationship.learned_principles.substring(0, 300);
-      const truncated = relationship.learned_principles.length > 300 ? '...' : '';
+      const fullText = relationship.learned_principles;
+      const isLong = fullText.length > 300;
+      const sectionId = `prin-${Date.now()}`;
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Principles</h4>
-          <div class="chat-wrap-preview__section-content">
-            ${this.escapeHtml(principlesText)}${truncated}
+          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">
+            ${this.escapeHtml(fullText)}
           </div>
+          ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
         </div>
       `);
     }
 
-    // Recent Work section
+    // Recent Work section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.recent_work) {
-      const workText = relationship.recent_work.substring(0, 300);
-      const truncated = relationship.recent_work.length > 300 ? '...' : '';
+      const fullText = relationship.recent_work;
+      const isLong = fullText.length > 300;
+      const sectionId = `work-${Date.now()}`;
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Recent Work</h4>
-          <div class="chat-wrap-preview__section-content">
-            ${this.escapeHtml(workText)}${truncated}
+          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">
+            ${this.escapeHtml(fullText)}
           </div>
+          ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
         </div>
       `);
     }

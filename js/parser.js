@@ -168,6 +168,7 @@ class ResponseParser {
                     existingTexts.add(normalizedText);
 
                     // Create seed with normalized metadata (Phase 6B D-Wrap-2: Added notes)
+                    // D-Wrap-2 Fix: Mark as new for preview delta display
                     updates.base.workspace.conversation_seeds.push({
                         id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
                         text: text,
@@ -178,7 +179,8 @@ class ResponseParser {
                         notes: metadata.notes || null,  // Phase 6B D-Wrap-2
                         created_at: new Date().toISOString(),
                         completed_at: null,
-                        tags: ['wrap-seeds']
+                        tags: ['wrap-seeds'],
+                        _isNew: true  // D-Wrap-2: Flag for preview delta display
                     });
                     createdCount++;
                 });
@@ -249,6 +251,9 @@ class ResponseParser {
                             existingSeed.completed_at = new Date().toISOString();
                         }
                     }
+
+                    // D-Wrap-2 Fix: Mark as edited for preview delta display
+                    existingSeed._isEdited = true;
 
                     console.log(`✅ SEEDS_EDIT: Updated "${seedText.substring(0, 40)}..." → ${changesStr}`);
                     editedCount++;
