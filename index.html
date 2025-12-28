@@ -1869,6 +1869,9 @@ This action cannot be undone.</p>
             heroSection.dataset.heroMode = mode;
           }
 
+          // D-Wrap-2-Hotfix: Add body class for chat mode (allows wider layout)
+          document.body.classList.toggle('chat-mode', mode === 'chat');
+
           // Update toggle button states
           const toggleBtns = document.querySelectorAll('.hero-mode-toggle__btn');
           toggleBtns.forEach(btn => {

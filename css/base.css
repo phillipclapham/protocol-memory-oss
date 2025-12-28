@@ -21,6 +21,18 @@ body {
   font-style: normal;
 }
 
+/* D-Wrap-2-Hotfix: Wider body for chat mode */
+body.chat-mode {
+  max-width: 1400px;
+}
+
+@media (max-width: 768px) {
+  body.chat-mode {
+    max-width: none;
+    padding: 0;
+  }
+}
+
 h1 {
   font-size: var(--text-4xl);
   margin-bottom: var(--space-8);

@@ -1442,52 +1442,43 @@ export class ChatUI {
       `);
     }
 
-    // Observations section - D-Wrap-2 Fix: Full content with expand/collapse
+    // Observations section - D-Wrap-2-Hotfix: Content on same line as div to avoid template whitespace
     if (relationship.ai_observations) {
-      // D-Wrap-2 Fix: Normalize whitespace - strip leading spaces from each line (YAML indent)
-      const fullText = relationship.ai_observations.trim().split('\n').map(line => line.trimStart()).join('\n');
+      const fullText = relationship.ai_observations;
       const isLong = fullText.length > 300;
       const sectionId = `obs-${Date.now()}`;
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Observations</h4>
-          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">
-            ${this.escapeHtml(fullText)}
-          </div>
+          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">${this.escapeHtml(fullText)}</div>
           ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
         </div>
       `);
     }
 
-    // Principles section - D-Wrap-2 Fix: Full content with expand/collapse
+    // Principles section - D-Wrap-2-Hotfix: Content on same line as div to avoid template whitespace
     if (relationship.learned_principles) {
-      // D-Wrap-2 Fix: Normalize whitespace - strip leading spaces from each line (YAML indent)
-      const fullText = relationship.learned_principles.trim().split('\n').map(line => line.trimStart()).join('\n');
+      const fullText = relationship.learned_principles;
       const isLong = fullText.length > 300;
       const sectionId = `prin-${Date.now()}`;
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Principles</h4>
-          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">
-            ${this.escapeHtml(fullText)}
-          </div>
+          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">${this.escapeHtml(fullText)}</div>
           ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
         </div>
       `);
     }
 
-    // Recent Work section - D-Wrap-2 Fix: Full content with expand/collapse
+    // Recent Work section - D-Wrap-2-Hotfix: Content on same line as div to avoid template whitespace
     if (relationship.recent_work) {
-      // D-Wrap-2 Fix: Normalize whitespace - strip leading spaces from each line (YAML indent)
-      const fullText = relationship.recent_work.trim().split('\n').map(line => line.trimStart()).join('\n');
+      const fullText = relationship.recent_work;
       const isLong = fullText.length > 300;
       const sectionId = `work-${Date.now()}`;
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Recent Work</h4>
-          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">
-            ${this.escapeHtml(fullText)}
-          </div>
+          <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">${this.escapeHtml(fullText)}</div>
           ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
         </div>
       `);
