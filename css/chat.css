@@ -229,7 +229,35 @@
 @media (max-width: 768px) {
   .session-hero[data-hero-mode="chat"] {
     max-width: none; /* Full width on mobile */
-    padding: 0 var(--space-2); /* Minimal side padding */
+    padding: 0; /* Zero padding - let inner elements control spacing */
+    margin: 0; /* Remove top margin for more chat space */
+  }
+
+  /* Chat-mode specific: tighter card padding */
+  .session-hero[data-hero-mode="chat"] .session-hero__card {
+    padding: var(--space-2); /* 8px all sides instead of 16px */
+  }
+
+  /* Chat-mode specific: tighter messages padding */
+  .session-hero[data-hero-mode="chat"] .chat-messages {
+    padding: var(--space-3) var(--space-2); /* 12px top/bottom, 8px sides */
+  }
+
+  /* Chat-mode specific: tighter input area */
+  .session-hero[data-hero-mode="chat"] .chat-input-area {
+    padding: var(--space-2); /* 8px all sides */
+  }
+
+  /* Chat-mode specific: larger input for thumb typing */
+  .session-hero[data-hero-mode="chat"] .chat-input {
+    min-height: 44px; /* Apple's minimum touch target */
+    font-size: 16px; /* Prevent iOS zoom */
+  }
+
+  /* Chat-mode specific: larger send button */
+  .session-hero[data-hero-mode="chat"] .chat-send-btn {
+    width: 44px;
+    height: 44px;
   }
 }
 
