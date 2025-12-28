@@ -1444,7 +1444,8 @@ export class ChatUI {
 
     // Observations section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.ai_observations) {
-      const fullText = relationship.ai_observations.trim();
+      // D-Wrap-2 Fix: Normalize whitespace - strip leading spaces from each line (YAML indent)
+      const fullText = relationship.ai_observations.trim().split('\n').map(line => line.trimStart()).join('\n');
       const isLong = fullText.length > 300;
       const sectionId = `obs-${Date.now()}`;
       sections.push(`
@@ -1460,7 +1461,8 @@ export class ChatUI {
 
     // Principles section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.learned_principles) {
-      const fullText = relationship.learned_principles.trim();
+      // D-Wrap-2 Fix: Normalize whitespace - strip leading spaces from each line (YAML indent)
+      const fullText = relationship.learned_principles.trim().split('\n').map(line => line.trimStart()).join('\n');
       const isLong = fullText.length > 300;
       const sectionId = `prin-${Date.now()}`;
       sections.push(`
@@ -1476,7 +1478,8 @@ export class ChatUI {
 
     // Recent Work section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.recent_work) {
-      const fullText = relationship.recent_work.trim();
+      // D-Wrap-2 Fix: Normalize whitespace - strip leading spaces from each line (YAML indent)
+      const fullText = relationship.recent_work.trim().split('\n').map(line => line.trimStart()).join('\n');
       const isLong = fullText.length > 300;
       const sectionId = `work-${Date.now()}`;
       sections.push(`
