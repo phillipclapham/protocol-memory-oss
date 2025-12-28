@@ -229,13 +229,21 @@
 @media (max-width: 768px) {
   .session-hero[data-hero-mode="chat"] {
     max-width: none; /* Full width on mobile */
-    padding: 0; /* Zero padding - let inner elements control spacing */
-    margin: 0; /* Remove top margin for more chat space */
+    /* Keep default padding - only chat container breaks out to full-width */
   }
 
-  /* Chat-mode specific: tighter card padding */
+  /* Chat-mode specific: card stays bounded (toggle is inside card) */
   .session-hero[data-hero-mode="chat"] .session-hero__card {
-    padding: var(--space-2); /* 8px all sides instead of 16px */
+    padding: var(--space-2); /* 8px all sides */
+  }
+
+  /* Chat-mode specific: chat container breaks out to full viewport width
+     Card is bounded, so container needs to break out of: card padding (8px) + hero padding (12px) + body padding (20px) = 40px */
+  .session-hero[data-hero-mode="chat"] .chat-container {
+    margin-left: -40px;
+    margin-right: -40px;
+    width: calc(100% + 80px);
+    border-radius: 0; /* No rounded corners when edge-to-edge */
   }
 
   /* Chat-mode specific: tighter messages padding */

@@ -29,7 +29,7 @@ body.chat-mode {
 @media (max-width: 768px) {
   body.chat-mode {
     max-width: none;
-    padding: 0;
+    /* Keep default padding - chat container breaks out where needed */
   }
 }
 
