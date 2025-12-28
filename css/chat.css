@@ -237,16 +237,16 @@
     padding: var(--space-2); /* 8px all sides */
   }
 
-  /* Chat-mode specific: chat container breaks out to full viewport width
-     Using margin technique with overflow-x:hidden on body for safety */
+  /* Chat-mode specific: chat container breaks out within body's content area
+     Escapes card+hero padding but respects body padding (20px from viewport edges) */
   .session-hero[data-hero-mode="chat"] .chat-container {
-    /* Break out by parent offsets: card(8) + hero(12) + body(20) = 40px each side */
-    --breakout: calc(var(--space-2) + var(--space-3) + var(--space-5));
+    /* Break out by inner offsets only: card(8) + hero(12) = 20px each side */
+    --breakout: calc(var(--space-2) + var(--space-3));
     margin-left: calc(-1 * var(--breakout));
     margin-right: calc(-1 * var(--breakout));
     width: calc(100% + 2 * var(--breakout));
-    max-width: 100vw; /* Safety cap - combined with overflow-x:hidden prevents overflow */
-    border-radius: 0; /* No rounded corners when edge-to-edge */
+    /* No max-width needed - staying within body's content area */
+    border-radius: 0; /* No rounded corners when expanded */
   }
 
   /* Chat-mode specific: tighter messages padding */
