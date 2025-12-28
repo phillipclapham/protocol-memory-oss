@@ -230,6 +230,18 @@
     font-size: 11px;
 }
 
+/* Notes Indicator (Phase 6B D-Wrap-2) */
+.seed-notes-indicator {
+    font-size: 12px;
+    opacity: 0.6;
+    cursor: help;
+    transition: opacity 0.15s ease;
+}
+
+.seed-notes-indicator:hover {
+    opacity: 1;
+}
+
 /* Seed Actions */
 .seed-actions {
     display: flex;

@@ -836,7 +836,7 @@ New tasks, questions, or thoughts to add to workspace.
 - Test parser with real Claude.ai conversation (priority: high, type: action)
 - What's the best approach for API versioning? (type: question, priority: medium)
 - Consider adding keyboard shortcuts for power users (type: thought, priority: low)
-- Fix mobile layout bug (status: blocked, priority: high, type: action)
+- Fix mobile layout bug (status: blocked, priority: high, type: action, notes: "Waiting on design specs from team")
 - Review analytics setup when energy allows (type: action, energy: h)
 
 **IMPORTANT:** Only include NEW seeds. Do not repeat seeds already shown in Current Workspace above.
@@ -848,7 +848,9 @@ New tasks, questions, or thoughts to add to workspace.
 
 **Status:** active (default) | blocked (waiting on something → 🚫 Blocked Items)
 
-All metadata optional. Defaults: status=active, priority=medium, type=action, energy=null
+**Notes:** Optional context for any seed. Especially useful for blocked items (why blocked) or completed items (resolution notes).
+
+All metadata optional. Defaults: status=active, priority=medium, type=action, energy=null, notes=null
 
 ---
 
@@ -858,8 +860,11 @@ Modify existing seeds shown in Current Workspace above.
 Format:
 - "exact seed text": completed
 - "exact seed text": (status: blocked, priority: high)
+- "exact seed text": (status: blocked, notes: "Waiting on API key from vendor")
+- "exact seed text": (status: completed, notes: "Resolved by using fallback approach")
 
 Use exact or close text match. Status: active, completed, blocked.
+Notes: Add context when marking blocked (why?) or completed (how resolved?).
 At each [!wrap], review seeds - if session work completed or blocked any, include here.
 
 ---

@@ -167,7 +167,7 @@ class ResponseParser {
                     // Add to existing texts set to catch duplicates within same SEEDS_CREATE block
                     existingTexts.add(normalizedText);
 
-                    // Create seed with normalized metadata
+                    // Create seed with normalized metadata (Phase 6B D-Wrap-2: Added notes)
                     updates.base.workspace.conversation_seeds.push({
                         id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
                         text: text,
@@ -175,6 +175,7 @@ class ResponseParser {
                         status: metadata.status,  // Can be 'active' or 'blocked'
                         priority: metadata.priority,
                         energy: metadata.energy,
+                        notes: metadata.notes || null,  // Phase 6B D-Wrap-2
                         created_at: new Date().toISOString(),
                         completed_at: null,
                         tags: ['wrap-seeds']
@@ -236,13 +237,14 @@ class ResponseParser {
                             existingSeed.completed_at = new Date().toISOString();
                         }
                     } else if (changesStr.startsWith('(')) {
-                        // Metadata tuple - reuse parseMetadata
+                        // Metadata tuple - reuse parseMetadata (Phase 6B D-Wrap-2: Added notes support)
                         const { metadata } = this.parseMetadata('dummy ' + changesStr);
                         if (metadata.status && metadata.status !== 'active') {
                             existingSeed.status = metadata.status;
                         }
                         if (metadata.priority) existingSeed.priority = metadata.priority;
                         if (metadata.energy !== undefined) existingSeed.energy = metadata.energy;
+                        if (metadata.notes !== null) existingSeed.notes = metadata.notes;  // Phase 6B D-Wrap-2
                         if (existingSeed.status === 'completed' && !existingSeed.completed_at) {
                             existingSeed.completed_at = new Date().toISOString();
                         }
@@ -802,14 +804,16 @@ class ResponseParser {
         return null;
     }
 
-    // Parse metadata from parentheses: (status: blocked, priority: high, type: action, energy: m)
+    // Parse metadata from parentheses: (status: blocked, priority: high, type: action, energy: m, notes: "reason")
     // Handles maximum format variations for AI output leniency
+    // Phase 6B D-Wrap-2: Added notes support
     parseMetadata(text) {
         const metadata = {
             status: 'active',    // Defaults
             priority: 'medium',
             type: 'action',
-            energy: null
+            energy: null,
+            notes: null          // Phase 6B D-Wrap-2
         };
 
         // Extract content from parentheses at end of line
@@ -820,8 +824,35 @@ class ResponseParser {
         const cleanText = text.replace(/\s*\([^)]+\)$/, '').trim();
         const metaString = parenMatch[1];
 
-        // Parse key:value pairs - ROBUST regex handles spacing variations
-        // Matches: "priority: high", "priority:high", "priority :high", "priority : high"
+        // Phase 6B D-Wrap-2: Extract notes first (can contain commas, so special handling)
+        // Supports: notes: "quoted text", notes: 'single quoted', notes: unquoted
+        const notesMatch = metaString.match(/notes\s*:\s*["']([^"']+)["']|notes\s*:\s*([^,)]+)/i);
+        if (notesMatch) {
+            metadata.notes = (notesMatch[1] || notesMatch[2] || '').trim();
+            // Remove notes from metaString for further parsing
+            const cleanedMetaString = metaString.replace(/,?\s*notes\s*:\s*["'][^"']+["']|,?\s*notes\s*:\s*[^,)]+/i, '');
+
+            // Parse remaining key:value pairs
+            const kvRegex = /(\w+)\s*:\s*([^,]+)/g;
+            let match;
+            const parsed = {};
+
+            while ((match = kvRegex.exec(cleanedMetaString)) !== null) {
+                const key = match[1].toLowerCase().trim();
+                const value = match[2].trim();
+                parsed[key] = value;
+            }
+
+            // Apply normalizations for non-notes fields
+            if (parsed.status) metadata.status = this.normalizeStatus(parsed.status);
+            if (parsed.priority) metadata.priority = this.normalizePriority(parsed.priority);
+            if (parsed.type) metadata.type = this.normalizeType(parsed.type);
+            if (parsed.energy) metadata.energy = this.normalizeEnergy(parsed.energy);
+
+            return { text: cleanText, metadata };
+        }
+
+        // Standard parsing without notes
         const kvRegex = /(\w+)\s*:\s*([^,]+)/g;
         let match;
         const parsed = {};

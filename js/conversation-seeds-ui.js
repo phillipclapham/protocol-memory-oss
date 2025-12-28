@@ -31,6 +31,8 @@ class ConversationSeedsUI {
             seedEnergy: document.getElementById('seed-energy'),
             seedStatus: document.getElementById('seed-status'),
             seedTags: document.getElementById('seed-tags'),
+            seedNotes: document.getElementById('seed-notes'),           // Phase 6B D-Wrap-2
+            seedNotesLabel: document.getElementById('seed-notes-label'), // Phase 6B D-Wrap-2
             saveBtn: document.getElementById('seed-save'),
             cancelBtn: document.getElementById('seed-cancel')
         };
@@ -148,6 +150,13 @@ class ConversationSeedsUI {
                 this.closeModal();
             }
         });
+
+        // Phase 6B D-Wrap-2: Update notes placeholder when status changes
+        if (this.elements.seedStatus) {
+            this.elements.seedStatus.addEventListener('change', (e) => {
+                this.updateNotesPlaceholder(e.target.value);
+            });
+        }
     }
 
     setupTabChangeListener() {
@@ -192,9 +201,26 @@ class ConversationSeedsUI {
         this.elements.seedEnergy.value = '';
         this.elements.seedStatus.value = 'active';
         this.elements.seedTags.value = '';
+        if (this.elements.seedNotes) this.elements.seedNotes.value = '';  // Phase 6B D-Wrap-2
+
+        // Update notes placeholder based on status (Phase 6B D-Wrap-2)
+        this.updateNotesPlaceholder('active');
 
         this.elements.modal.classList.add('visible');
         this.elements.seedText.focus();
+    }
+
+    // Phase 6B D-Wrap-2: Update notes placeholder based on seed status
+    updateNotesPlaceholder(status) {
+        if (!this.elements.seedNotes) return;
+
+        const placeholders = {
+            active: 'Additional details (optional)',
+            blocked: 'Why is this blocked?',
+            completed: 'Resolution notes (optional)'
+        };
+
+        this.elements.seedNotes.placeholder = placeholders[status] || placeholders.active;
     }
 
     showEditModal(seedId) {
@@ -213,6 +239,10 @@ class ConversationSeedsUI {
         this.elements.seedEnergy.value = seed.energy || '';
         this.elements.seedStatus.value = seed.status;
         this.elements.seedTags.value = seed.tags ? seed.tags.join(', ') : '';
+        if (this.elements.seedNotes) this.elements.seedNotes.value = seed.notes || '';  // Phase 6B D-Wrap-2
+
+        // Update notes placeholder based on status (Phase 6B D-Wrap-2)
+        this.updateNotesPlaceholder(seed.status);
 
         this.elements.modal.classList.add('visible');
         this.elements.seedText.focus();
@@ -235,15 +265,19 @@ class ConversationSeedsUI {
             .map(tag => tag.trim())
             .filter(tag => tag);
 
+        // Phase 6B D-Wrap-2: Get notes value
+        const notes = this.elements.seedNotes?.value.trim() || null;
+
         if (this.editingSeedId) {
-            // Update existing seed
+            // Update existing seed (Phase 6B D-Wrap-2: Added notes)
             const updated = this.seedsManager.updateSeed(this.editingSeedId, {
                 text: text,
                 type: this.elements.seedType.value,
                 priority: this.elements.seedPriority.value,
                 energy: this.elements.seedEnergy.value || null,
                 status: this.elements.seedStatus.value,
-                tags: tags
+                tags: tags,
+                notes: notes  // Phase 6B D-Wrap-2
             });
 
             if (updated) {
@@ -259,8 +293,8 @@ class ConversationSeedsUI {
             );
 
             if (seed) {
-                // BUG FIX (Dec 25, 2025): Apply status and tags after creation
-                // createSeed() doesn't accept status parameter, so we update after
+                // BUG FIX (Dec 25, 2025): Apply status, tags, and notes after creation
+                // createSeed() doesn't accept these parameters, so we update after
                 const updates = {};
                 const status = this.elements.seedStatus.value;
                 if (status && status !== 'active') {
@@ -268,6 +302,9 @@ class ConversationSeedsUI {
                 }
                 if (tags.length > 0) {
                     updates.tags = tags;
+                }
+                if (notes) {  // Phase 6B D-Wrap-2
+                    updates.notes = notes;
                 }
                 if (Object.keys(updates).length > 0) {
                     this.seedsManager.updateSeed(seed.id, updates);
@@ -444,6 +481,10 @@ class ConversationSeedsUI {
         const tags = seed.tags && seed.tags.length > 0 ?
             seed.tags.map(tag => `<span class="seed-tag">#${tag}</span>`).join(' ') : '';
 
+        // Phase 6B D-Wrap-2: Show notes indicator if seed has notes
+        const notesIndicator = seed.notes ?
+            `<span class="seed-notes-indicator" title="${this.escapeHtml(seed.notes)}">📝</span>` : '';
+
         return `
             <div class="seed-item ${priorityClass} ${statusClass}" data-seed-id="${seed.id}">
                 <button class="seed-status" title="Toggle status">
@@ -452,6 +493,7 @@ class ConversationSeedsUI {
                 <div class="seed-content">
                     <span class="seed-type-icon">${typeIcon}</span>
                     <span class="seed-text">${this.escapeHtml(seed.text)}</span>
+                    ${notesIndicator}
                     ${energyBadge}
                     ${tags}
                 </div>

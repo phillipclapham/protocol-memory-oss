@@ -85,6 +85,7 @@ class ConversationSeedsManager {
                 status: 'active',
                 priority: 'medium',
                 energy: null,
+                notes: null,
                 tags: []
             };
         }
@@ -95,6 +96,7 @@ class ConversationSeedsManager {
             status: 'active',
             priority: 'medium',
             energy: null,
+            notes: null,
             tags: []
         };
 
@@ -156,7 +158,7 @@ class ConversationSeedsManager {
         if (priority) parsed.priority = priority;
         if (energy) parsed.energy = energy;
 
-        // Create seed object
+        // Create seed object (Phase 6B D-Wrap-2: Added notes field)
         const seed = {
             id: `seed_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
             text: parsed.text,
@@ -164,6 +166,7 @@ class ConversationSeedsManager {
             status: parsed.status,
             priority: parsed.priority,
             energy: parsed.energy,
+            notes: parsed.notes || null,  // Optional notes field
             created_at: new Date().toISOString(),
             completed_at: null,
             tags: parsed.tags

@@ -133,6 +133,17 @@ export class ChatUI {
     this.mismatchCta = document.getElementById('chat-mismatch-cta');
     this.mismatchDismiss = document.getElementById('chat-mismatch-dismiss');
 
+    // Wrap preview modal elements (Phase 6B D-Wrap-2)
+    this.wrapPreviewModal = document.getElementById('chat-wrap-preview-modal');
+    this.wrapPreviewBody = document.getElementById('wrap-preview-body');
+    this.wrapPreviewIteration = document.getElementById('wrap-preview-iteration');
+    this.wrapPreviewClose = document.getElementById('wrap-preview-close');
+    this.wrapPreviewCancel = document.getElementById('wrap-preview-cancel');
+    this.wrapPreviewApply = document.getElementById('wrap-preview-apply');
+
+    // Copy conversation button (Phase 6B D-Wrap-2)
+    this.copyAllBtn = document.getElementById('chat-copy-all-btn');
+
     if (!this.container) {
       console.warn('💬 ChatUI: Container not found, chat may not be visible');
       return;
@@ -238,6 +249,33 @@ export class ChatUI {
     }
     if (this.mismatchDismiss) {
       this.mismatchDismiss.addEventListener('click', this.hideMismatchBanner);
+    }
+
+    // Wrap preview modal handlers (Phase 6B D-Wrap-2)
+    if (this.wrapPreviewClose) {
+      this.wrapPreviewClose.addEventListener('click', () => this.closePreviewModal());
+    }
+    if (this.wrapPreviewCancel) {
+      this.wrapPreviewCancel.addEventListener('click', () => this.closePreviewModal());
+    }
+    if (this.wrapPreviewApply) {
+      this.wrapPreviewApply.addEventListener('click', () => {
+        this.closePreviewModal();
+        this.handleApplyWrap();
+      });
+    }
+    if (this.wrapPreviewModal) {
+      // Close on backdrop click
+      this.wrapPreviewModal.addEventListener('click', (e) => {
+        if (e.target === this.wrapPreviewModal) {
+          this.closePreviewModal();
+        }
+      });
+    }
+
+    // Copy conversation button (Phase 6B D-Wrap-2)
+    if (this.copyAllBtn) {
+      this.copyAllBtn.addEventListener('click', () => this.copyConversation());
     }
   }
 
@@ -446,12 +484,85 @@ export class ChatUI {
     }
 
     messageEl.appendChild(bubbleEl);
+
+    // Add copy button (Phase 6B D-Wrap-2)
+    const copyBtn = this.createCopyButton(content);
+    messageEl.appendChild(copyBtn);
+
     this.messagesContainer?.appendChild(messageEl);
 
     // Scroll to bottom
     this.scrollToBottom();
 
     return messageEl;
+  }
+
+  /**
+   * Create a copy button for a message (Phase 6B D-Wrap-2)
+   * @param {string} content - The raw text content to copy
+   * @returns {HTMLElement} The copy button element
+   */
+  createCopyButton(content) {
+    const btn = document.createElement('button');
+    btn.className = 'chat-message__copy';
+    btn.title = 'Copy message';
+    btn.innerHTML = '📋';
+
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await this.copyToClipboard(content);
+
+      // Visual feedback
+      btn.innerHTML = '✓';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.innerHTML = '📋';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+
+    return btn;
+  }
+
+  /**
+   * Copy text to clipboard (Phase 6B D-Wrap-2)
+   * @param {string} text - Text to copy
+   */
+  async copyToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      console.log('📋 Copied to clipboard');
+    } catch (err) {
+      console.error('📋 Failed to copy:', err);
+      // Fallback for older browsers
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+  }
+
+  /**
+   * Copy entire conversation to clipboard (Phase 6B D-Wrap-2)
+   */
+  async copyConversation() {
+    const messages = this.chatManager.getMessages();
+    if (!messages || messages.length === 0) {
+      window.ProtocolMemoryApp?.showToast('No messages to copy', 2000);
+      return;
+    }
+
+    const text = messages.map(msg => {
+      const role = msg.role === 'user' ? 'You' : 'Assistant';
+      return `${role}:\n${msg.content}`;
+    }).join('\n\n---\n\n');
+
+    await this.copyToClipboard(text);
+    window.ProtocolMemoryApp?.showToast('📋 Conversation copied!', 2000);
   }
 
   /**
@@ -534,6 +645,10 @@ export class ChatUI {
       if (bubbleEl) {
         bubbleEl.innerHTML = this.renderMarkdown(this.streamingContent);
       }
+
+      // Phase 6B D-Wrap-2: Add copy button to completed message
+      const copyBtn = this.createCopyButton(this.streamingContent);
+      this.streamingMessageEl.appendChild(copyBtn);
 
       // Phase 6B-D: Check for [!wrap] block
       // BUG FIX (Dec 25, 2025): Use matchAll to get ALL wraps, then use the LAST one
@@ -1236,18 +1351,239 @@ export class ChatUI {
   }
 
   /**
-   * Preview the pending wrap (Phase 6B-D-Wrap-2)
-   * For now, shows a simple toast - modal preview coming in D-Wrap-2
+   * Preview the pending wrap (Phase 6B D-Wrap-2)
+   * Shows a modal with formatted sections before applying
    */
   handlePreviewWrap() {
-    // Phase D-Wrap-2 will implement full preview modal
-    // For now, log the stats
-    const stats = this.getWrapStats();
-    console.log('💾 Wrap preview:', stats);
+    if (!this.pendingWrapContent) {
+      console.warn('💾 No pending wrap content to preview');
+      return;
+    }
 
     const app = window.ProtocolMemoryApp;
-    if (app) {
-      app.showToast('Preview coming in next phase. Click Apply to save now.', 3000);
+    if (!app || !app.parser) {
+      console.error('💾 ProtocolMemoryApp or parser not available');
+      return;
+    }
+
+    try {
+      // Parse without applying (dry run)
+      const result = app.parser.parse(this.pendingWrapContent, app.storage.data);
+      console.log('💾 Wrap preview parse result:', result);
+
+      // Render the preview content
+      this.renderPreviewContent(result);
+
+      // Update iteration badge
+      if (this.wrapPreviewIteration) {
+        this.wrapPreviewIteration.textContent = this.wrapCount > 1
+          ? `Latest of ${this.wrapCount} wraps`
+          : '';
+      }
+
+      // Open the modal
+      this.openPreviewModal();
+
+    } catch (error) {
+      console.error('💾 Error parsing wrap for preview:', error);
+      app.showToast(`❌ Preview failed: ${error.message}`, 5000);
+    }
+  }
+
+  /**
+   * Render the preview content in the modal body
+   * @param {Object} result - Parser result with updates, stats, lint
+   */
+  renderPreviewContent(result) {
+    if (!this.wrapPreviewBody) return;
+
+    const sections = [];
+    const updates = result || {};
+    const stats = updates.stats || {};
+    const lint = updates.lint || { valid: true, issues: [], warnings: [] };
+
+    // Extract data from updates
+    const base = updates.base || {};
+    const relationship = updates.relationship || {};
+    const currentState = base.current_state || {};
+    const seeds = base.workspace?.conversation_seeds || [];
+    const contextsToCreate = updates.contextsToCreate || [];
+
+    // Seeds section
+    if (seeds.length > 0 || stats.seedsCreated > 0 || stats.seedsEdited > 0) {
+      const seedItems = seeds.map(seed => {
+        const isEdit = seed._editAction; // Check if it's an edit
+        const icon = isEdit ? '~' : '+';
+        const iconClass = isEdit ? 'chat-wrap-preview__seed-icon--edit' : 'chat-wrap-preview__seed-icon--create';
+        const meta = [];
+        if (seed.type) meta.push(seed.type);
+        if (seed.status && seed.status !== 'active') meta.push(seed.status);
+        if (seed.priority && seed.priority !== 'medium') meta.push(seed.priority);
+
+        return `
+          <li class="chat-wrap-preview__seed-item">
+            <span class="chat-wrap-preview__seed-icon ${iconClass}">${icon}</span>
+            <span class="chat-wrap-preview__seed-text">${this.escapeHtml(seed.text || '')}</span>
+            ${meta.length > 0 ? `<span class="chat-wrap-preview__seed-meta">(${meta.join(', ')})</span>` : ''}
+          </li>
+        `;
+      }).join('');
+
+      const seedCount = seeds.length || (stats.seedsCreated || 0) + (stats.seedsEdited || 0);
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Seeds (${seedCount})</h4>
+          <ul class="chat-wrap-preview__seeds chat-wrap-preview__section-content">
+            ${seedItems || '<li class="chat-wrap-preview__seed-item">No seed details available</li>'}
+          </ul>
+        </div>
+      `);
+    }
+
+    // Observations section
+    if (relationship.ai_observations) {
+      const obsText = relationship.ai_observations.substring(0, 300);
+      const truncated = relationship.ai_observations.length > 300 ? '...' : '';
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Observations</h4>
+          <div class="chat-wrap-preview__section-content">
+            ${this.escapeHtml(obsText)}${truncated}
+          </div>
+        </div>
+      `);
+    }
+
+    // Principles section
+    if (relationship.learned_principles) {
+      const principlesText = relationship.learned_principles.substring(0, 300);
+      const truncated = relationship.learned_principles.length > 300 ? '...' : '';
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Principles</h4>
+          <div class="chat-wrap-preview__section-content">
+            ${this.escapeHtml(principlesText)}${truncated}
+          </div>
+        </div>
+      `);
+    }
+
+    // Recent Work section
+    if (relationship.recent_work) {
+      const workText = relationship.recent_work.substring(0, 300);
+      const truncated = relationship.recent_work.length > 300 ? '...' : '';
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Recent Work</h4>
+          <div class="chat-wrap-preview__section-content">
+            ${this.escapeHtml(workText)}${truncated}
+          </div>
+        </div>
+      `);
+    }
+
+    // Energy section
+    if (currentState.energy) {
+      const energyLabels = { l: 'Low', m: 'Medium', h: 'High' };
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Energy State</h4>
+          <div class="chat-wrap-preview__energy">
+            <span class="chat-wrap-preview__energy-label">Energy:</span>
+            <span class="chat-wrap-preview__energy-value">${energyLabels[currentState.energy] || currentState.energy}</span>
+          </div>
+        </div>
+      `);
+    }
+
+    // Current State fields (location, availability, focus)
+    const stateFields = [];
+    if (currentState.location) stateFields.push(`Location: ${currentState.location}`);
+    if (currentState.availability) stateFields.push(`Availability: ${currentState.availability}`);
+    if (currentState.focus) stateFields.push(`Focus: ${currentState.focus}`);
+
+    if (stateFields.length > 0) {
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">State Updates</h4>
+          <div class="chat-wrap-preview__section-content">
+            ${stateFields.map(f => this.escapeHtml(f)).join('<br>')}
+          </div>
+        </div>
+      `);
+    }
+
+    // Contexts to create
+    if (contextsToCreate.length > 0) {
+      const contextItems = contextsToCreate.map(ctx => `
+        <li class="chat-wrap-preview__seed-item">
+          <span class="chat-wrap-preview__seed-icon chat-wrap-preview__seed-icon--create">+</span>
+          <span class="chat-wrap-preview__seed-text">${this.escapeHtml(ctx.name || 'Unnamed context')}</span>
+          ${ctx.command ? `<span class="chat-wrap-preview__seed-meta">(/${ctx.command})</span>` : ''}
+        </li>
+      `).join('');
+
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Contexts (${contextsToCreate.length})</h4>
+          <ul class="chat-wrap-preview__seeds chat-wrap-preview__section-content">
+            ${contextItems}
+          </ul>
+        </div>
+      `);
+    }
+
+    // Warnings section
+    if (!lint.valid || lint.issues?.length > 0 || lint.warnings?.length > 0) {
+      const allWarnings = [...(lint.issues || []), ...(lint.warnings || [])];
+      const warningItems = allWarnings.map(w => `
+        <div class="chat-wrap-preview__warning-item">
+          <span class="chat-wrap-preview__warning-icon">⚠️</span>
+          <span>${this.escapeHtml(w)}</span>
+        </div>
+      `).join('');
+
+      sections.push(`
+        <div class="chat-wrap-preview__section">
+          <h4 class="chat-wrap-preview__section-title">Warnings</h4>
+          <div class="chat-wrap-preview__section-content chat-wrap-preview__warnings">
+            ${warningItems}
+          </div>
+        </div>
+      `);
+    }
+
+    // Empty state
+    if (sections.length === 0) {
+      this.wrapPreviewBody.innerHTML = `
+        <div class="chat-wrap-preview__empty">
+          <div class="chat-wrap-preview__empty-icon">📋</div>
+          <p>No extractable content found in this wrap.</p>
+          <p>Try asking your AI to regenerate the [!wrap] block.</p>
+        </div>
+      `;
+    } else {
+      this.wrapPreviewBody.innerHTML = sections.join('');
+    }
+  }
+
+  /**
+   * Open the preview modal
+   */
+  openPreviewModal() {
+    if (this.wrapPreviewModal) {
+      this.wrapPreviewModal.classList.add('open');
+      console.log('💾 Preview modal opened');
+    }
+  }
+
+  /**
+   * Close the preview modal
+   */
+  closePreviewModal() {
+    if (this.wrapPreviewModal) {
+      this.wrapPreviewModal.classList.remove('open');
+      console.log('💾 Preview modal closed');
     }
   }
 

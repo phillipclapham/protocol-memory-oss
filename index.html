@@ -255,6 +255,9 @@
                 <span class="chat-new-btn__icon">+</span>
                 <span class="chat-new-btn__label">New</span>
               </button>
+              <button class="chat-copy-all-btn" id="chat-copy-all-btn" title="Copy entire conversation">
+                <span class="chat-copy-all-btn__icon">📋</span>
+              </button>
             </div>
 
             <!-- Profile Mismatch Banner (Phase 6B-B4) -->
@@ -1685,6 +1688,14 @@
             <label>Tags (comma separated)</label>
             <input type="text" id="seed-tags" placeholder="e.g., urgent, project-x, bug">
           </div>
+
+          <!-- Notes field - Phase 6B D-Wrap-2 -->
+          <div class="form-group">
+            <label id="seed-notes-label">Notes</label>
+            <textarea id="seed-notes"
+                      placeholder="Additional context (optional)"
+                      rows="2"></textarea>
+          </div>
         </div>
         <div class="modal-footer">
           <button class="btn-secondary" id="seed-cancel">Cancel</button>
@@ -1723,6 +1734,30 @@ This action cannot be undone.</p>
         <div class="confirmation-footer">
           <button class="confirmation-cancel-btn" id="chat-delete-cancel">Cancel</button>
           <button class="confirmation-confirm-btn confirmation-confirm-btn--danger" id="chat-delete-confirm">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chat Wrap Preview Modal (Phase 6B D-Wrap-2) -->
+    <div class="chat-wrap-preview-modal" id="chat-wrap-preview-modal">
+      <div class="chat-wrap-preview-modal__content">
+        <div class="chat-wrap-preview-modal__header">
+          <h3 class="chat-wrap-preview-modal__title">
+            <span class="chat-wrap-preview-modal__icon">📋</span>
+            Session Wrap Preview
+          </h3>
+          <span class="chat-wrap-preview-modal__iteration" id="wrap-preview-iteration"></span>
+          <button class="chat-wrap-preview-modal__close" id="wrap-preview-close">&times;</button>
+        </div>
+        <div class="chat-wrap-preview-modal__body" id="wrap-preview-body">
+          <!-- Sections populated by chat-ui.js -->
+        </div>
+        <div class="chat-wrap-preview-modal__hint">
+          <p>💡 <strong>Not satisfied?</strong> Ask your AI: "Re-wrap with more detail" or "Include topic X"</p>
+        </div>
+        <div class="chat-wrap-preview-modal__footer">
+          <button class="chat-wrap-preview-modal__cancel" id="wrap-preview-cancel">Cancel</button>
+          <button class="chat-wrap-preview-modal__apply" id="wrap-preview-apply">Apply to Profile</button>
         </div>
       </div>
     </div>
