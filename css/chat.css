@@ -238,11 +238,14 @@
   }
 
   /* Chat-mode specific: chat container breaks out to full viewport width
-     Card is bounded, so container needs to break out of: card padding (8px) + hero padding (12px) + body padding (20px) = 40px */
+     Using margin technique with overflow-x:hidden on body for safety */
   .session-hero[data-hero-mode="chat"] .chat-container {
-    margin-left: -40px;
-    margin-right: -40px;
-    width: calc(100% + 80px);
+    /* Break out by parent offsets: card(8) + hero(12) + body(20) = 40px each side */
+    --breakout: calc(var(--space-2) + var(--space-3) + var(--space-5));
+    margin-left: calc(-1 * var(--breakout));
+    margin-right: calc(-1 * var(--breakout));
+    width: calc(100% + 2 * var(--breakout));
+    max-width: 100vw; /* Safety cap - combined with overflow-x:hidden prevents overflow */
     border-radius: 0; /* No rounded corners when edge-to-edge */
   }
 

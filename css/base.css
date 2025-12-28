@@ -29,6 +29,7 @@ body.chat-mode {
 @media (max-width: 768px) {
   body.chat-mode {
     max-width: none;
+    overflow-x: hidden; /* Prevent horizontal scroll from chat breakout */
     /* Keep default padding - chat container breaks out where needed */
   }
 }
