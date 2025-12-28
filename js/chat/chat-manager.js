@@ -740,13 +740,16 @@ export class ChatManager {
           .eq('conversation_id', conversationId);
       }
 
-      // Insert all messages
+      // Insert all messages with sequence for reliable ordering
+      // BUG FIX (Dec 28, 2025): Messages were loading out of order because
+      // delete-and-reinsert gave all messages the same created_at timestamp
       const messagesToInsert = this.messages.map((msg, idx) => ({
         conversation_id: conversationId,
         role: msg.role,
         content: msg.content,
         tokens_in: msg.tokensIn || 0,
-        tokens_out: msg.tokensOut || 0
+        tokens_out: msg.tokensOut || 0,
+        sequence: idx  // Explicit ordering - fixes out-of-order bug
       }));
 
       const { error: msgError } = await supabase
@@ -791,11 +794,14 @@ export class ChatManager {
         return { success: false, error: convError.message };
       }
 
-      // Load messages
+      // Load messages - order by sequence (with created_at fallback for old messages)
+      // BUG FIX (Dec 28, 2025): Order by sequence first, then created_at
+      // Old messages without sequence will sort by created_at (nulls go last in sequence sort)
       const { data: msgs, error: msgError } = await supabase
         .from('messages')
         .select('*')
         .eq('conversation_id', conversationId)
+        .order('sequence', { ascending: true, nullsFirst: false })
         .order('created_at', { ascending: true });
 
       if (msgError) {
