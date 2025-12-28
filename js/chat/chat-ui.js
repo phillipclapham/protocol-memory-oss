@@ -1435,8 +1435,8 @@ export class ChatUI {
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Seeds (${seedCount} changed)</h4>
-          <ul class="chat-wrap-preview__seeds chat-wrap-preview__section-content">
-            ${seedItems || '<li class="chat-wrap-preview__seed-item">No seed changes in this wrap</li>'}
+          <ul class="chat-wrap-preview__seeds">
+            ${seedItems || '<li class="chat-wrap-preview__seed-item chat-wrap-preview__seed-item--empty">No seed changes in this wrap</li>'}
           </ul>
         </div>
       `);
@@ -1444,7 +1444,7 @@ export class ChatUI {
 
     // Observations section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.ai_observations) {
-      const fullText = relationship.ai_observations;
+      const fullText = relationship.ai_observations.trim();
       const isLong = fullText.length > 300;
       const sectionId = `obs-${Date.now()}`;
       sections.push(`
@@ -1460,7 +1460,7 @@ export class ChatUI {
 
     // Principles section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.learned_principles) {
-      const fullText = relationship.learned_principles;
+      const fullText = relationship.learned_principles.trim();
       const isLong = fullText.length > 300;
       const sectionId = `prin-${Date.now()}`;
       sections.push(`
@@ -1476,7 +1476,7 @@ export class ChatUI {
 
     // Recent Work section - D-Wrap-2 Fix: Full content with expand/collapse
     if (relationship.recent_work) {
-      const fullText = relationship.recent_work;
+      const fullText = relationship.recent_work.trim();
       const isLong = fullText.length > 300;
       const sectionId = `work-${Date.now()}`;
       sections.push(`
@@ -1534,7 +1534,7 @@ export class ChatUI {
       sections.push(`
         <div class="chat-wrap-preview__section">
           <h4 class="chat-wrap-preview__section-title">Contexts (${contextsToCreate.length})</h4>
-          <ul class="chat-wrap-preview__seeds chat-wrap-preview__section-content">
+          <ul class="chat-wrap-preview__seeds">
             ${contextItems}
           </ul>
         </div>
