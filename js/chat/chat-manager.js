@@ -820,9 +820,10 @@ export class ChatManager {
       this.cachedSystemPrompt = null; // Clear cache to refresh context
 
       // Set provider/model if available
-      if (conv.provider && this.providers.has(conv.provider)) {
-        this.currentProvider = this.providers.get(conv.provider);
+      if (conv.provider) {
+        await this.setProvider(conv.provider);
       }
+      // Override with saved model (setProvider resets to default)
       if (conv.model) {
         this.currentModel = conv.model;
       }
