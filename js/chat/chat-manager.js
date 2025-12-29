@@ -719,6 +719,32 @@ export class ChatManager {
         conversationId = convData.id;
         this.conversationId = conversationId;
         console.log('💬 Created conversation:', conversationId);
+
+        // D-Wrap-3 FIX (Dec 29, 2025): Update pending wrap with real UUID
+        // When wrap is detected BEFORE conversation is saved, localStorage has stale conv_xxx ID
+        // This ensures: 1) localStorage has correct UUID for toast View button
+        //               2) Database has has_pending_wrap flag for history badge
+        try {
+          const pendingData = localStorage.getItem('pm-pending-wrap');
+          if (pendingData) {
+            const parsed = JSON.parse(pendingData);
+            if (parsed.conversationId && parsed.conversationId.startsWith('conv_')) {
+              // Update localStorage with real UUID
+              parsed.conversationId = conversationId;
+              localStorage.setItem('pm-pending-wrap', JSON.stringify(parsed));
+              console.log('💾 Updated pending wrap with real conversationId:', conversationId);
+
+              // Set has_pending_wrap flag in database
+              await supabase
+                .from('conversations')
+                .update({ has_pending_wrap: true })
+                .eq('id', conversationId);
+              console.log('💾 Set has_pending_wrap flag on new conversation');
+            }
+          }
+        } catch (e) {
+          console.warn('💾 Failed to update pending wrap data:', e);
+        }
       } else {
         // Update existing conversation's updated_at
         const { error: updateError } = await supabase
