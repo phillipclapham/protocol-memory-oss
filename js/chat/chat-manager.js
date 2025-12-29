@@ -819,24 +819,13 @@ export class ChatManager {
       }));
       this.cachedSystemPrompt = null; // Clear cache to refresh context
 
-      // DEBUG: Log what's in the database
-      console.log('🔍 [Model Debug] DB values:', {
-        provider: conv.provider,
-        model: conv.model,
-        modelType: typeof conv.model
-      });
-
       // Set provider/model if available
       if (conv.provider) {
         await this.setProvider(conv.provider);
-        console.log('🔍 [Model Debug] After setProvider, currentModel:', this.currentModel);
       }
       // Override with saved model (setProvider resets to default)
       if (conv.model) {
         this.currentModel = conv.model;
-        console.log('🔍 [Model Debug] After override, currentModel:', this.currentModel);
-      } else {
-        console.warn('🔍 [Model Debug] conv.model is falsy, NOT overriding. Value:', conv.model);
       }
 
       // Set chatProfile from loaded conversation (Phase 6B-B4)
@@ -846,8 +835,7 @@ export class ChatManager {
         id: conv.id,
         title: conv.title,
         messageCount: msgs.length,
-        profile: this.chatProfile?.name,
-        model: this.currentModel
+        profile: this.chatProfile?.name
       });
       return {
         success: true,
