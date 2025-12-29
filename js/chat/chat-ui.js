@@ -1795,8 +1795,19 @@ export class ChatUI {
       // Update button title
       this.updateHistoryButtonTitle(result.conversation.title || 'Untitled');
       // Update model selector if different
+      console.log('🔍 [Model Debug] UI update:', {
+        modelFromResult: result.conversation.model,
+        hasSelector: !!this.modelSelector,
+        selectorValueBefore: this.modelSelector?.value
+      });
       if (result.conversation.model && this.modelSelector) {
         this.modelSelector.value = result.conversation.model;
+        console.log('🔍 [Model Debug] UI after set:', {
+          selectorValueAfter: this.modelSelector.value,
+          matched: this.modelSelector.value === result.conversation.model
+        });
+      } else {
+        console.warn('🔍 [Model Debug] Skipped UI update - model or selector missing');
       }
 
       // Update profile badge and check for mismatch (Phase 6B-B4)
@@ -1804,7 +1815,8 @@ export class ChatUI {
       this.checkMismatch();
 
       console.log('💬 Loaded conversation:', result.conversation.title,
-        'profile:', result.conversation.profileName);
+        'profile:', result.conversation.profileName,
+        'model:', result.conversation.model);
     } else {
       console.error('💬 Failed to load conversation:', result.error);
       this.showError('Failed to load conversation');
