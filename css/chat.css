@@ -1102,20 +1102,6 @@
   color: var(--text-muted);
 }
 
-/* Pending wrap badge (Phase 6B D-Wrap-3) */
-.chat-history-item__badge {
-  margin-left: 0.375rem;
-  font-size: 0.75rem;
-}
-
-.chat-history-item--pending {
-  background: var(--accent-bg, rgba(99, 102, 241, 0.08));
-}
-
-.chat-history-item--pending:hover {
-  background: var(--accent-bg-hover, rgba(99, 102, 241, 0.12));
-}
-
 /* =========================================================================
    CHAT HISTORY MODAL (Phase 6B-B3)
    Full conversation list modal
@@ -1263,21 +1249,6 @@
 .chat-history-modal__item-delete:hover {
   background: rgba(220, 38, 38, 0.1);
   color: var(--color-error, #dc2626);
-}
-
-/* Pending wrap badge in modal (Phase 6B D-Wrap-3) */
-.chat-history-modal__item-badge {
-  margin-left: 0.375rem;
-  font-size: 0.75rem;
-}
-
-.chat-history-modal__item--pending {
-  background: var(--accent-bg, rgba(99, 102, 241, 0.08));
-  border-left: 3px solid var(--accent-color, #6366f1);
-}
-
-.chat-history-modal__item--pending:hover {
-  background: var(--accent-bg-hover, rgba(99, 102, 241, 0.12));
 }
 
 /* Empty state in modal */

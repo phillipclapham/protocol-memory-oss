@@ -1780,12 +1780,11 @@ export class ChatUI {
       conversations.forEach(conv => {
         const isActive = conv.id === currentConvId;
         const dateStr = this.formatRelativeDate(conv.updated_at);
-        const pendingBadge = conv.has_pending_wrap ? '<span class="chat-history-item__badge" title="Unsaved session wrap">💾</span>' : '';
         html += `
-          <button class="chat-history-item ${isActive ? 'chat-history-item--active' : ''} ${conv.has_pending_wrap ? 'chat-history-item--pending' : ''}"
+          <button class="chat-history-item ${isActive ? 'chat-history-item--active' : ''}"
                   data-action="load"
                   data-id="${conv.id}">
-            <span class="chat-history-item__title">${this.escapeHtml(conv.title || 'Untitled')}${pendingBadge}</span>
+            <span class="chat-history-item__title">${this.escapeHtml(conv.title || 'Untitled')}</span>
             <span class="chat-history-item__date">${dateStr}</span>
           </button>
         `;
@@ -2006,11 +2005,10 @@ export class ChatUI {
       conversations.forEach(conv => {
         const isActive = conv.id === currentConvId;
         const dateStr = this.formatDate(conv.updated_at);
-        const pendingBadge = conv.has_pending_wrap ? '<span class="chat-history-modal__item-badge" title="Unsaved session wrap">💾</span>' : '';
         html += `
-          <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''} ${conv.has_pending_wrap ? 'chat-history-modal__item--pending' : ''}"
+          <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''}"
                data-id="${conv.id}">
-            <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}${pendingBadge}</span>
+            <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}</span>
             <div class="chat-history-modal__item-meta">
               <span class="chat-history-modal__item-date">${dateStr}</span>
               <button class="chat-history-modal__item-delete" data-id="${conv.id}" title="Delete">🗑️</button>

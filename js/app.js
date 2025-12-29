@@ -509,35 +509,22 @@ class App {
         viewBtn.type = 'button';  // Prevent form submission behavior
 
         // Capture references for closure
+        const app = this;
         const chatUI = this.chatUI;
-        const chatManager = this.chatManager;
 
         viewBtn.addEventListener('click', async (e) => {
             e.preventDefault();
             e.stopPropagation();
-            console.log('💾 View button clicked, conversationId:', conversationId);
 
             toast.classList.remove('visible');
             setTimeout(() => toast.remove(), 300);
 
+            // Switch to chat mode (this is the UI toggle, not just state)
+            app.switchMode('chat');
+
+            // Load the conversation
             if (chatUI) {
-                // FIX: Switch to chat mode FIRST so UI container is visible
-                if (chatManager?.getMode() !== 'chat') {
-                    console.log('💾 Switching to chat mode first...');
-                    chatManager.setMode('chat');
-                    // Wait for mode switch to render
-                    await new Promise(r => setTimeout(r, 150));
-                }
-
-                // Now load the conversation
-                console.log('💾 Loading conversation...');
                 await chatUI.loadConversation(conversationId);
-
-                // Scroll to bottom so user sees latest messages
-                chatUI.scrollToBottom();
-                console.log('💾 Conversation loaded and scrolled to bottom');
-            } else {
-                console.error('💾 ChatUI not available!');
             }
         });
 
@@ -546,25 +533,17 @@ class App {
         dismissBtn.className = 'pending-wrap-btn pending-wrap-btn--dismiss';
         dismissBtn.textContent = 'Dismiss';
         dismissBtn.type = 'button';
+        const chatManager = this.chatManager;
 
-        dismissBtn.addEventListener('click', async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            console.log('💾 Dismiss button clicked');
-
+        dismissBtn.addEventListener('click', async () => {
             toast.classList.remove('visible');
             setTimeout(() => toast.remove(), 300);
 
-            // Clear pending wrap from both localStorage and Supabase
-            try {
-                localStorage.removeItem('pm-pending-wrap');
-            } catch (e) {}
-
+            // Clear pending wrap
+            try { localStorage.removeItem('pm-pending-wrap'); } catch {}
             if (chatManager) {
                 await chatManager.clearPendingWrap(conversationId);
             }
-
-            console.log('💾 Pending wrap dismissed');
         });
 
         buttons.appendChild(viewBtn);
