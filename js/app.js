@@ -54,6 +54,12 @@ class App {
         this.chatManager = null; // Phase 6B: AI Chat system
         this.chatUI = null; // Phase 6B-B2: Chat UI
 
+        // Generate mode wrap preview state (Dec 28, 2025)
+        this.generatePreviewModal = null;
+        this.generatePreviewBody = null;
+        this.pendingWrapParseResult = null; // Stores parsed result until user confirms apply
+        this.pendingWrapContent = null; // Original wrap content for re-parsing if needed
+
         // Mode management
         this.modes = {
             configure: {
@@ -81,6 +87,11 @@ class App {
         this.importContext = this.importContext.bind(this);
         this.parseResponse = this.parseResponse.bind(this);
         this.switchMode = this.switchMode.bind(this);
+
+        // Generate mode wrap preview bindings (Dec 28, 2025)
+        this.showWrapPreview = this.showWrapPreview.bind(this);
+        this.applyPendingWrap = this.applyPendingWrap.bind(this);
+        this.closePreviewModal = this.closePreviewModal.bind(this);
 
         // Energy history tracking debounce timer
         this.energyHistoryTimer = null;
@@ -732,7 +743,30 @@ protocolmemory.com`);
 
         const parseBtn = document.getElementById('parse-response');
         if (parseBtn) {
-            parseBtn.addEventListener('click', this.parseResponse);
+            // Dec 28, 2025: Changed from direct parseResponse to showWrapPreview
+            // Adds preview modal step before applying - same UX as integrated chat
+            parseBtn.addEventListener('click', this.showWrapPreview);
+        }
+
+        // Generate mode wrap preview modal setup (Dec 28, 2025)
+        this.generatePreviewModal = document.getElementById('generate-wrap-preview-modal');
+        this.generatePreviewBody = document.getElementById('generate-preview-body');
+
+        const previewCloseBtn = document.getElementById('generate-preview-close');
+        const previewCancelBtn = document.getElementById('generate-preview-cancel');
+        const previewApplyBtn = document.getElementById('generate-preview-apply');
+
+        if (previewCloseBtn) previewCloseBtn.addEventListener('click', this.closePreviewModal);
+        if (previewCancelBtn) previewCancelBtn.addEventListener('click', this.closePreviewModal);
+        if (previewApplyBtn) previewApplyBtn.addEventListener('click', this.applyPendingWrap);
+
+        // Close on backdrop click
+        if (this.generatePreviewModal) {
+            this.generatePreviewModal.addEventListener('click', (e) => {
+                if (e.target === this.generatePreviewModal) {
+                    this.closePreviewModal();
+                }
+            });
         }
 
         // Session 26h Phase B.6: Real-time [!wrap] detection indicator
@@ -2946,7 +2980,481 @@ protocolmemory.com`);
             this.updateStatus('Parse failed: ' + error.message);
         }
     }
-    
+
+    // =========================================================================
+    // Generate Mode Wrap Preview (Dec 28, 2025)
+    // Mirrors integrated chat's preview modal for consistent UX
+    // Flow: Parse button → Preview modal → Review → Apply/Cancel
+    // =========================================================================
+
+    /**
+     * Show wrap preview modal instead of immediately applying
+     * Called when user clicks "Parse & Update" button
+     */
+    async showWrapPreview() {
+        try {
+            const responseTextArea = document.getElementById('ai-response');
+            const responseText = responseTextArea?.value;
+            if (!responseText) {
+                this.updateStatus('No response to parse');
+                return;
+            }
+
+            // Check for [!wrap] block first
+            if (!/\[!wrap\][\s\S]*?\[\/wrap\]/i.test(responseText)) {
+                this.showToast('ℹ️ No [!wrap] block found — nothing to preview', 4000);
+                return;
+            }
+
+            console.log('📋 Parsing wrap for preview...');
+
+            // Parse without applying (dry run)
+            const result = this.parser.parse(responseText, this.storage.data);
+            console.log('📋 Preview parse result:', result);
+
+            // Check for empty result
+            if (result.empty) {
+                this.showToast('ℹ️ No extractable content found in wrap', 4000);
+                return;
+            }
+
+            // Store pending data for later apply
+            this.pendingWrapParseResult = result;
+            this.pendingWrapContent = responseText;
+
+            // Render preview content
+            this.renderPreviewContent(result);
+
+            // Open modal
+            this.openPreviewModal();
+
+        } catch (error) {
+            console.error('📋 Preview parse error:', error);
+            this.showToast('❌ Preview failed: ' + error.message, 5000);
+        }
+    }
+
+    /**
+     * Render preview content in the modal body
+     * Mirrors chat-ui.js renderPreviewContent logic
+     */
+    renderPreviewContent(result) {
+        if (!this.generatePreviewBody) return;
+
+        const sections = [];
+        const updates = result || {};
+        const stats = updates.stats || {};
+        const lint = updates.lint || { valid: true, issues: [], warnings: [] };
+
+        // Extract data from updates
+        const base = updates.base || {};
+        const relationship = updates.relationship || {};
+        const currentState = base.current_state || {};
+        const seeds = base.workspace?.conversation_seeds || [];
+        const contextsToCreate = updates.contextsToCreate || [];
+
+        // Seeds section - Show ONLY delta (created/edited seeds)
+        const deltaSeeds = seeds.filter(s => s._isNew || s._isEdited);
+        if (deltaSeeds.length > 0 || stats.seedsCreated > 0 || stats.seedsEdited > 0) {
+            const seedItems = deltaSeeds.map(seed => {
+                const isEdit = seed._isEdited;
+                const icon = isEdit ? '✏️' : '+';
+                const iconClass = isEdit ? 'chat-wrap-preview__seed-icon--edit' : 'chat-wrap-preview__seed-icon--create';
+                const meta = [];
+                if (seed.type) meta.push(seed.type);
+                if (seed.status && seed.status !== 'active') meta.push(seed.status);
+                if (seed.priority && seed.priority !== 'medium') meta.push(seed.priority);
+                if (seed.notes) meta.push('has notes');
+
+                return `
+                    <li class="chat-wrap-preview__seed-item">
+                        <span class="chat-wrap-preview__seed-icon ${iconClass}">${icon}</span>
+                        <span class="chat-wrap-preview__seed-text">${this.escapeHtml(seed.text || '')}</span>
+                        ${meta.length > 0 ? `<span class="chat-wrap-preview__seed-meta">(${meta.join(', ')})</span>` : ''}
+                    </li>
+                `;
+            }).join('');
+
+            const seedCount = deltaSeeds.length || (stats.seedsCreated || 0) + (stats.seedsEdited || 0);
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Seeds (${seedCount} changed)</h4>
+                    <ul class="chat-wrap-preview__seeds">
+                        ${seedItems || '<li class="chat-wrap-preview__seed-item chat-wrap-preview__seed-item--empty">No seed changes in this wrap</li>'}
+                    </ul>
+                </div>
+            `);
+        }
+
+        // Observations section
+        if (relationship.ai_observations) {
+            const fullText = relationship.ai_observations;
+            const isLong = fullText.length > 300;
+            const sectionId = `gen-obs-${Date.now()}`;
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Observations</h4>
+                    <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">${this.escapeHtml(fullText)}</div>
+                    ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
+                </div>
+            `);
+        }
+
+        // Principles section
+        if (relationship.learned_principles) {
+            const fullText = relationship.learned_principles;
+            const isLong = fullText.length > 300;
+            const sectionId = `gen-prin-${Date.now()}`;
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Principles</h4>
+                    <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">${this.escapeHtml(fullText)}</div>
+                    ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
+                </div>
+            `);
+        }
+
+        // Recent Work section
+        if (relationship.recent_work) {
+            const fullText = relationship.recent_work;
+            const isLong = fullText.length > 300;
+            const sectionId = `gen-work-${Date.now()}`;
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Recent Work</h4>
+                    <div class="chat-wrap-preview__section-content ${isLong ? 'chat-wrap-preview__section-content--collapsed' : ''}" id="${sectionId}">${this.escapeHtml(fullText)}</div>
+                    ${isLong ? `<button class="chat-wrap-preview__expand-btn" onclick="this.previousElementSibling.classList.toggle('chat-wrap-preview__section-content--collapsed'); this.textContent = this.textContent === 'Show more ↓' ? 'Show less ↑' : 'Show more ↓';">Show more ↓</button>` : ''}
+                </div>
+            `);
+        }
+
+        // Energy section
+        if (currentState.energy) {
+            const energyLabels = { l: 'Low', m: 'Medium', h: 'High' };
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Energy State</h4>
+                    <div class="chat-wrap-preview__energy">
+                        <span class="chat-wrap-preview__energy-label">Energy:</span>
+                        <span class="chat-wrap-preview__energy-value">${energyLabels[currentState.energy] || currentState.energy}</span>
+                    </div>
+                </div>
+            `);
+        }
+
+        // Current State fields (location, availability, focus)
+        const stateFields = [];
+        if (currentState.location) stateFields.push(`Location: ${currentState.location}`);
+        if (currentState.availability) stateFields.push(`Availability: ${currentState.availability}`);
+        if (currentState.focus) stateFields.push(`Focus: ${currentState.focus}`);
+
+        if (stateFields.length > 0) {
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">State Updates</h4>
+                    <div class="chat-wrap-preview__section-content">
+                        ${stateFields.map(f => this.escapeHtml(f)).join('<br>')}
+                    </div>
+                </div>
+            `);
+        }
+
+        // Contexts to create
+        if (contextsToCreate.length > 0) {
+            const contextItems = contextsToCreate.map(ctx => `
+                <li class="chat-wrap-preview__seed-item">
+                    <span class="chat-wrap-preview__seed-icon chat-wrap-preview__seed-icon--create">+</span>
+                    <span class="chat-wrap-preview__seed-text">${this.escapeHtml(ctx.name || 'Unnamed context')}</span>
+                    ${ctx.command ? `<span class="chat-wrap-preview__seed-meta">(/${ctx.command})</span>` : ''}
+                </li>
+            `).join('');
+
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Contexts (${contextsToCreate.length})</h4>
+                    <ul class="chat-wrap-preview__seeds">
+                        ${contextItems}
+                    </ul>
+                </div>
+            `);
+        }
+
+        // Warnings section
+        if (!lint.valid || lint.issues?.length > 0 || lint.warnings?.length > 0) {
+            const allWarnings = [...(lint.issues || []), ...(lint.warnings || [])];
+            const warningItems = allWarnings.map(w => `
+                <div class="chat-wrap-preview__warning-item">
+                    <span class="chat-wrap-preview__warning-icon">⚠️</span>
+                    <span>${this.escapeHtml(w)}</span>
+                </div>
+            `).join('');
+
+            sections.push(`
+                <div class="chat-wrap-preview__section">
+                    <h4 class="chat-wrap-preview__section-title">Warnings</h4>
+                    <div class="chat-wrap-preview__section-content chat-wrap-preview__warnings">
+                        ${warningItems}
+                    </div>
+                </div>
+            `);
+        }
+
+        // Empty state
+        if (sections.length === 0) {
+            this.generatePreviewBody.innerHTML = `
+                <div class="chat-wrap-preview__empty">
+                    <div class="chat-wrap-preview__empty-icon">📋</div>
+                    <p>No extractable content found in this wrap.</p>
+                    <p>Try asking your AI to regenerate the [!wrap] block.</p>
+                </div>
+            `;
+        } else {
+            this.generatePreviewBody.innerHTML = sections.join('');
+        }
+    }
+
+    /**
+     * Helper to escape HTML
+     */
+    escapeHtml(text) {
+        if (!text) return '';
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    /**
+     * Open the preview modal
+     */
+    openPreviewModal() {
+        if (this.generatePreviewModal) {
+            this.generatePreviewModal.classList.add('open');
+            console.log('📋 Preview modal opened');
+        }
+    }
+
+    /**
+     * Close the preview modal
+     */
+    closePreviewModal() {
+        if (this.generatePreviewModal) {
+            this.generatePreviewModal.classList.remove('open');
+            console.log('📋 Preview modal closed');
+        }
+        // Note: We intentionally keep pendingWrapParseResult in case user wants to preview again
+    }
+
+    /**
+     * Apply the pending wrap (called from preview modal Apply button)
+     * Uses the original parseResponse logic but with pre-parsed result
+     */
+    async applyPendingWrap() {
+        if (!this.pendingWrapContent) {
+            console.warn('📋 No pending wrap to apply');
+            return;
+        }
+
+        // Close modal first
+        this.closePreviewModal();
+
+        try {
+            // Get apply button to show loading state (if needed for future enhancement)
+            const applyBtn = document.getElementById('generate-preview-apply');
+            if (applyBtn) {
+                applyBtn.disabled = true;
+                applyBtn.textContent = 'Applying...';
+            }
+
+            // Follow the same flow as parseResponse but use stored content
+            const responseTextArea = document.getElementById('ai-response');
+            const responseText = this.pendingWrapContent;
+
+            // SESSION 26g FIX: Force refresh from cloud BEFORE parsing
+            console.log('🔄 Refreshing from cloud before applying...');
+            await this.storage.load();
+
+            // CRITICAL FIX (Session 22K.2): Refresh data reference before parsing
+            if (window.ProtocolMemoryApp?.storage) {
+                window.ProtocolMemoryApp.storage.data = this.storage.data;
+            }
+
+            // Rollback UI: Snapshot current state before parse
+            this.snapshotBeforeParse('parse');
+
+            // Session 26g: Parse and apply
+            const result = await this.parser.parseAndApply(responseText, this.storage);
+            const { updates, success, conflict } = result;
+
+            // Session 26h: Handle empty parse result
+            if (updates?.empty) {
+                this.showToast('ℹ️ No [!wrap] block found — no changes applied', 4000);
+                this.updateStatus('No [!wrap] block found in response');
+                this.resetApplyButton();
+                return;
+            }
+
+            // Update prompt engine with new data
+            this.promptEngine.data = this.storage.data;
+
+            // CRITICAL FIX (Session 22K.2): Clear cache and refresh seeds UI
+            if (this.seedsManager) {
+                this.seedsManager.clearCache();
+            }
+            if (this.seedsUI) {
+                this.seedsUI.loadSeeds();
+            }
+
+            // FIX (Session 22K.2 Phase 4B.3f): Refresh energy timestamp UI
+            this.updateEnergyTimestamp();
+
+            // Clear the textarea (ready for next paste)
+            if (responseTextArea) {
+                responseTextArea.value = '';
+                // Reset indicator
+                const wrapIndicator = document.getElementById('wrap-detection-indicator');
+                if (wrapIndicator) {
+                    wrapIndicator.classList.remove('visible', 'ready', 'warning');
+                }
+            }
+
+            // Session 26g: Handle sync conflict case
+            if (conflict) {
+                this.showToast('⚠️ Sync conflict - data refreshed from cloud. Try again.', 5000);
+                this.updateStatus('Sync conflict detected - data refreshed');
+                this.resetApplyButton();
+                return;
+            }
+
+            // Session 26h Phase B.5: Handle CONTEXT_CREATE
+            let contextsCreated = 0;
+            let contextsFailed = 0;
+            if (updates.contextsToCreate && updates.contextsToCreate.length > 0) {
+                for (const contextData of updates.contextsToCreate) {
+                    const contextResult = await this.handleContextCreate(contextData);
+                    if (contextResult.success) {
+                        contextsCreated++;
+                    } else if (contextResult.warning) {
+                        console.warn('⚠️ Context creation skipped:', contextResult.warning);
+                        contextsFailed++;
+                    }
+                }
+                console.log(`📋 Contexts created: ${contextsCreated}, failed: ${contextsFailed}`);
+            }
+
+            // Parser Hardening: Handle lint results
+            const lint = updates.lint;
+            if (lint) {
+                if (!lint.valid && lint.issues?.length > 0) {
+                    const issueList = lint.issues.map(i => `• ${i}`).join('\n');
+                    this.showToast(
+                        `⚠️ Session recorded with issues:\n\n${issueList}\n\n💡 Ask your AI to regenerate [!wrap] with these corrections`,
+                        0,
+                        'warning'
+                    );
+                    this.updateStatus('Parsed with lint issues');
+
+                    if (window.updatePulseIndicator) {
+                        window.updatePulseIndicator();
+                    }
+                    console.log('🔄 Auto-regenerating prompt after parse (with lint issues)...');
+                    this.generatePrompt();
+                    this.clearPendingWrap();
+                    this.resetApplyButton();
+                    return;
+                }
+            }
+
+            // Build success toast with details
+            const stats = updates.stats || {};
+            const rel = updates.relationship || {};
+
+            const parts = [];
+            if (stats.seedsCreated > 0) {
+                parts.push(`+${stats.seedsCreated} seed${stats.seedsCreated !== 1 ? 's' : ''}`);
+            }
+            if (stats.seedsEdited > 0) {
+                parts.push(`${stats.seedsEdited} edited`);
+            }
+            if (contextsCreated > 0) {
+                parts.push(`+${contextsCreated} context${contextsCreated !== 1 ? 's' : ''}`);
+            }
+            if (contextsFailed > 0) {
+                parts.push(`${contextsFailed} context${contextsFailed !== 1 ? 's' : ''} failed`);
+            }
+            if (stats.currentStateFields?.length > 0) {
+                parts.push('state updated');
+            }
+            if (rel.ai_observations) parts.push('Observations updated');
+            if (rel.recent_work) parts.push('Recent work updated');
+            if (rel.learned_principles) parts.push('Principles updated');
+            if (rel.last_session_timestamp && parts.length === 0) {
+                parts.push('Session timestamp recorded');
+            }
+
+            let message = '✅ Session recorded!';
+            if (parts.length > 0) {
+                message += ' ' + parts.join(' • ');
+            }
+
+            const warnings = lint?.warnings || [];
+            if (warnings.length > 0) {
+                message += '\n\n⚠️ ' + warnings.join('\n⚠️ ');
+            }
+
+            this.showToast(message, warnings.length > 0 ? 6000 : 4000);
+            this.updateStatus('Response parsed and applied');
+
+            // Update pulse indicator
+            if (window.updatePulseIndicator) {
+                window.updatePulseIndicator();
+            }
+
+            // Auto-regenerate prompt
+            console.log('🔄 Auto-regenerating prompt after successful parse...');
+            this.generatePrompt();
+
+            // Visual feedback on prompt textarea
+            const promptTextarea = document.getElementById('generated-prompt');
+            if (promptTextarea) {
+                promptTextarea.classList.add('just-updated');
+                setTimeout(() => {
+                    promptTextarea.classList.remove('just-updated');
+                }, 1500);
+            }
+
+            console.log('✅ Wrap applied successfully via preview modal');
+
+            // Clear pending state
+            this.clearPendingWrap();
+            this.resetApplyButton();
+
+        } catch (error) {
+            console.error('📋 Apply failed:', error);
+            this.showToast('❌ Apply failed: ' + error.message, 5000);
+            this.updateStatus('Apply failed: ' + error.message);
+            this.resetApplyButton();
+        }
+    }
+
+    /**
+     * Clear pending wrap state
+     */
+    clearPendingWrap() {
+        this.pendingWrapParseResult = null;
+        this.pendingWrapContent = null;
+    }
+
+    /**
+     * Reset apply button state
+     */
+    resetApplyButton() {
+        const applyBtn = document.getElementById('generate-preview-apply');
+        if (applyBtn) {
+            applyBtn.disabled = false;
+            applyBtn.textContent = 'Apply to Profile';
+        }
+    }
+
     // Switch to a different mode and auto-select appropriate tab
     switchMode(mode) {
         this.currentMode = mode;

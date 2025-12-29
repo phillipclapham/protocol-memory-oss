@@ -899,20 +899,29 @@ class ResponseParser {
         return { text: cleanText, metadata };
     }
 
-    // Normalize status value to standard active/blocked
+    // Normalize status value to standard active/blocked/completed
+    // BUG FIX (Dec 28, 2025): Added "completed" to valid statuses
+    // Root cause: When AI used metadata tuple like (status: completed, notes: "..."),
+    // normalizeStatus() returned "active" because "completed" wasn't in the list.
+    // This broke SEEDS_EDIT completion when notes were also being added.
     normalizeStatus(value) {
         if (!value) return 'active';  // Default
 
         const normalized = value.toString().toLowerCase().trim();
 
-        // Direct matches
-        if (['active', 'blocked'].includes(normalized)) {
+        // Direct matches - includes completed for SEEDS_EDIT status changes
+        if (['active', 'blocked', 'completed'].includes(normalized)) {
             return normalized;
         }
 
         // Synonyms for blocked
         if (/^(blocked|waiting|pending|stuck|paused)/.test(normalized)) {
             return 'blocked';
+        }
+
+        // Synonyms for completed
+        if (/^(completed|done|finished|resolved)/.test(normalized)) {
+            return 'completed';
         }
 
         // Default to active

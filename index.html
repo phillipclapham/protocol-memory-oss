@@ -1109,6 +1109,31 @@
       </div><!-- /.drawer__content -->
     </div><!-- /#update-drawer -->
 
+    <!-- GENERATE MODE WRAP PREVIEW MODAL (Dec 28, 2025) -->
+    <!-- Mirrors chat-wrap-preview-modal but with generate- prefixed IDs to avoid conflicts -->
+    <!-- Allows users to preview parsed wrap content before applying to profile -->
+    <div class="chat-wrap-preview-modal" id="generate-wrap-preview-modal">
+      <div class="chat-wrap-preview-modal__content">
+        <div class="chat-wrap-preview-modal__header">
+          <h3 class="chat-wrap-preview-modal__title">
+            <span class="chat-wrap-preview-modal__icon">📋</span>
+            Session Wrap Preview
+          </h3>
+          <button class="chat-wrap-preview-modal__close" id="generate-preview-close">&times;</button>
+        </div>
+        <div class="chat-wrap-preview-modal__body" id="generate-preview-body">
+          <!-- Sections populated by app.js -->
+        </div>
+        <div class="chat-wrap-preview-modal__hint">
+          <p>💡 <strong>Not satisfied?</strong> Ask your AI: "Re-wrap with more detail" or "Include topic X"</p>
+        </div>
+        <div class="chat-wrap-preview-modal__footer">
+          <button class="chat-wrap-preview-modal__cancel" id="generate-preview-cancel">Cancel</button>
+          <button class="chat-wrap-preview-modal__apply" id="generate-preview-apply">Apply to Profile</button>
+        </div>
+      </div>
+    </div>
+
     <!-- HISTORY DRAWER - Profile Time Travel (Rollback UI Dec 2025) -->
     <!-- Phase 3: Added preview state with drill-down navigation -->
     <div class="drawer" id="history-drawer">
