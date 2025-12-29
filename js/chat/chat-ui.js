@@ -1590,7 +1590,8 @@ export class ChatUI {
   }
 
   /**
-   * Save pending wrap to localStorage for session protection
+   * Save pending wrap to localStorage AND Supabase for session protection
+   * Phase 6B D-Wrap-3: Dual storage for same-device + cross-device recovery
    */
   savePendingWrap() {
     if (!this.pendingWrapContent) return;
@@ -1602,24 +1603,39 @@ export class ChatUI {
       detectedAt: Date.now()
     };
 
+    // 1. localStorage (instant, offline-capable)
     try {
       localStorage.setItem('pm-pending-wrap', JSON.stringify(pendingData));
       console.log('💾 Pending wrap saved to localStorage');
     } catch (e) {
       console.warn('💾 Failed to save pending wrap to localStorage:', e);
     }
+
+    // 2. Supabase (async, cross-device)
+    // Fire and forget - non-blocking
+    this.chatManager.setPendingWrap().catch(e => {
+      console.warn('💾 Failed to set pending wrap in Supabase (non-critical):', e);
+    });
   }
 
   /**
-   * Clear pending wrap from localStorage
+   * Clear pending wrap from localStorage AND Supabase
+   * Phase 6B D-Wrap-3: Clear both storage locations
    */
   clearPendingWrap() {
+    // 1. localStorage (instant)
     try {
       localStorage.removeItem('pm-pending-wrap');
       console.log('💾 Pending wrap cleared from localStorage');
     } catch (e) {
       console.warn('💾 Failed to clear pending wrap from localStorage:', e);
     }
+
+    // 2. Supabase (async, cross-device)
+    // Fire and forget - non-blocking
+    this.chatManager.clearPendingWrap().catch(e => {
+      console.warn('💾 Failed to clear pending wrap in Supabase (non-critical):', e);
+    });
   }
 
   /**
@@ -1631,6 +1647,81 @@ export class ChatUI {
     this.wrapCount = 0;
     this.pendingWrapContent = null;
     // Don't clear localStorage here - that's handled separately
+  }
+
+  /**
+   * Restore wrap action UI for a loaded conversation with pending wrap
+   * Phase 6B D-Wrap-3: Re-detect wrap from messages and show action UI
+   *
+   * Flow:
+   * 1. Scan assistant messages from end (most recent first)
+   * 2. Find last message containing [!wrap]...[/wrap]
+   * 3. Extract wrap content
+   * 4. Find the rendered message element
+   * 5. Show action UI below it
+   */
+  restorePendingWrapUI() {
+    const messages = this.chatManager.getMessages();
+    if (!messages || messages.length === 0) {
+      console.log('💾 No messages to scan for wrap restoration');
+      return;
+    }
+
+    // Scan from end to find last assistant message with wrap
+    let wrapContent = null;
+    let wrapMessageIndex = -1;
+
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const msg = messages[i];
+      if (msg.role === 'assistant') {
+        const wrapMatches = [...msg.content.matchAll(/\[!wrap\]([\s\S]*?)\[\/wrap\]/gi)];
+        if (wrapMatches.length > 0) {
+          // Use last wrap in this message (handles AI refinement)
+          wrapContent = wrapMatches[wrapMatches.length - 1][0];
+          wrapMessageIndex = i;
+          break;
+        }
+      }
+    }
+
+    if (!wrapContent) {
+      console.warn('💾 Conversation marked as pending wrap but no wrap found in messages');
+      // Clear the stale flag
+      this.chatManager.clearPendingWrap().catch(() => {});
+      return;
+    }
+
+    // Find the corresponding message element in the DOM
+    const messageElements = this.messagesContainer?.querySelectorAll('.chat-message--assistant');
+    if (!messageElements || messageElements.length === 0) {
+      console.warn('💾 No assistant message elements found in DOM');
+      return;
+    }
+
+    // Count assistant messages to find the right element
+    let assistantIndex = 0;
+    for (let i = 0; i <= wrapMessageIndex; i++) {
+      if (messages[i].role === 'assistant') {
+        assistantIndex++;
+      }
+    }
+
+    // Get the element (1-indexed to 0-indexed)
+    const targetElement = messageElements[assistantIndex - 1];
+    if (!targetElement) {
+      console.warn('💾 Could not find message element for wrap at index', assistantIndex - 1);
+      return;
+    }
+
+    // Set up wrap state
+    this.pendingWrapContent = wrapContent;
+    this.wrapDetectedMessageEl = targetElement;
+    this.wrapCount = 1;
+
+    // Show the action UI
+    this.showWrapActionUI(targetElement);
+
+    console.log('💾 Restored pending wrap UI for conversation');
   }
 
   // =========================================================================
@@ -1677,11 +1768,12 @@ export class ChatUI {
       conversations.forEach(conv => {
         const isActive = conv.id === currentConvId;
         const dateStr = this.formatRelativeDate(conv.updated_at);
+        const pendingBadge = conv.has_pending_wrap ? '<span class="chat-history-item__badge" title="Unsaved session wrap">💾</span>' : '';
         html += `
-          <button class="chat-history-item ${isActive ? 'chat-history-item--active' : ''}"
+          <button class="chat-history-item ${isActive ? 'chat-history-item--active' : ''} ${conv.has_pending_wrap ? 'chat-history-item--pending' : ''}"
                   data-action="load"
                   data-id="${conv.id}">
-            <span class="chat-history-item__title">${this.escapeHtml(conv.title || 'Untitled')}</span>
+            <span class="chat-history-item__title">${this.escapeHtml(conv.title || 'Untitled')}${pendingBadge}</span>
             <span class="chat-history-item__date">${dateStr}</span>
           </button>
         `;
@@ -1803,8 +1895,14 @@ export class ChatUI {
       this.updateProfileBadge();
       this.checkMismatch();
 
+      // Phase 6B D-Wrap-3: Restore wrap UI if conversation has pending wrap
+      if (result.conversation.hasPendingWrap) {
+        this.restorePendingWrapUI();
+      }
+
       console.log('💬 Loaded conversation:', result.conversation.title,
-        'profile:', result.conversation.profileName);
+        'profile:', result.conversation.profileName,
+        'hasPendingWrap:', result.conversation.hasPendingWrap);
     } else {
       console.error('💬 Failed to load conversation:', result.error);
       this.showError('Failed to load conversation');
@@ -1870,10 +1968,11 @@ export class ChatUI {
       conversations.forEach(conv => {
         const isActive = conv.id === currentConvId;
         const dateStr = this.formatDate(conv.updated_at);
+        const pendingBadge = conv.has_pending_wrap ? '<span class="chat-history-modal__item-badge" title="Unsaved session wrap">💾</span>' : '';
         html += `
-          <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''}"
+          <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''} ${conv.has_pending_wrap ? 'chat-history-modal__item--pending' : ''}"
                data-id="${conv.id}">
-            <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}</span>
+            <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}${pendingBadge}</span>
             <div class="chat-history-modal__item-meta">
               <span class="chat-history-modal__item-date">${dateStr}</span>
               <button class="chat-history-modal__item-delete" data-id="${conv.id}" title="Delete">🗑️</button>
@@ -2093,4 +2192,4 @@ export class ChatUI {
 // Global access for compatibility
 window.ChatUI = ChatUI;
 
-console.log('💬 ChatUI module loaded (Phase 6B-B4 - with profile tracking)');
+console.log('💬 ChatUI module loaded (Phase 6B D-Wrap-3 - with pending wrap restoration)');

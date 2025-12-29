@@ -835,7 +835,8 @@ export class ChatManager {
         id: conv.id,
         title: conv.title,
         messageCount: msgs.length,
-        profile: this.chatProfile?.name
+        profile: this.chatProfile?.name,
+        hasPendingWrap: conv.has_pending_wrap || false
       });
       return {
         success: true,
@@ -848,6 +849,7 @@ export class ChatManager {
           profileName: this.chatProfile?.name,
           createdAt: conv.created_at,
           updatedAt: conv.updated_at,
+          hasPendingWrap: conv.has_pending_wrap || false,
           messages: this.messages
         }
       };
@@ -877,7 +879,7 @@ export class ChatManager {
     try {
       const { data, error } = await supabase
         .from('conversations')
-        .select('id, title, provider, model, created_at, updated_at')
+        .select('id, title, provider, model, created_at, updated_at, has_pending_wrap')
         .eq('profile_id', profileId)
         .order('updated_at', { ascending: false })
         .limit(limit);
@@ -928,6 +930,126 @@ export class ChatManager {
 
     } catch (e) {
       console.error('💬 deleteConversation error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  // =========================================================================
+  // Pending Wrap Tracking (Phase 6B D-Wrap-3)
+  // =========================================================================
+
+  /**
+   * Set pending wrap flag on a conversation
+   * Called when [!wrap] block is detected in AI response
+   * @param {string} [conversationId] - Conversation ID (defaults to current)
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async setPendingWrap(conversationId = null) {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      console.warn('💾 Supabase not available, skipping setPendingWrap');
+      return { success: false, error: 'Database not available' };
+    }
+
+    const targetId = conversationId || this.conversationId;
+    if (!targetId || targetId.startsWith('conv_')) {
+      // Conversation not yet persisted - will be set when saved
+      console.log('💾 Conversation not persisted yet, pending wrap will be set on save');
+      return { success: false, error: 'Conversation not persisted' };
+    }
+
+    try {
+      const { error } = await supabase
+        .from('conversations')
+        .update({ has_pending_wrap: true })
+        .eq('id', targetId);
+
+      if (error) {
+        console.error('💾 Failed to set pending wrap:', error);
+        return { success: false, error: error.message };
+      }
+
+      console.log('💾 Pending wrap flag set for conversation:', targetId);
+      return { success: true };
+
+    } catch (e) {
+      console.error('💾 setPendingWrap error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Clear pending wrap flag on a conversation
+   * Called when wrap is applied or dismissed
+   * @param {string} [conversationId] - Conversation ID (defaults to current)
+   * @returns {Promise<{success: boolean, error?: string}>}
+   */
+  async clearPendingWrap(conversationId = null) {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      console.warn('💾 Supabase not available, skipping clearPendingWrap');
+      return { success: false, error: 'Database not available' };
+    }
+
+    const targetId = conversationId || this.conversationId;
+    if (!targetId || targetId.startsWith('conv_')) {
+      return { success: false, error: 'Conversation not persisted' };
+    }
+
+    try {
+      const { error } = await supabase
+        .from('conversations')
+        .update({ has_pending_wrap: false })
+        .eq('id', targetId);
+
+      if (error) {
+        console.error('💾 Failed to clear pending wrap:', error);
+        return { success: false, error: error.message };
+      }
+
+      console.log('💾 Pending wrap flag cleared for conversation:', targetId);
+      return { success: true };
+
+    } catch (e) {
+      console.error('💾 clearPendingWrap error:', e);
+      return { success: false, error: e.message };
+    }
+  }
+
+  /**
+   * Get conversations with pending wraps for current profile
+   * Used on app init to check for unapplied wraps
+   * @returns {Promise<{success: boolean, conversations?: Array, error?: string}>}
+   */
+  async getPendingWrapConversations() {
+    const supabase = this.getSupabase();
+    if (!supabase) {
+      return { success: false, error: 'Database not available' };
+    }
+
+    const profileId = this.getCurrentProfileId();
+    if (!profileId) {
+      return { success: false, error: 'No profile selected' };
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from('conversations')
+        .select('id, title, updated_at')
+        .eq('profile_id', profileId)
+        .eq('has_pending_wrap', true)
+        .order('updated_at', { ascending: false });
+
+      if (error) {
+        console.error('💾 Failed to get pending wrap conversations:', error);
+        return { success: false, error: error.message };
+      }
+
+      console.log('💾 Found pending wrap conversations:', data?.length || 0);
+      return { success: true, conversations: data || [] };
+
+    } catch (e) {
+      console.error('💾 getPendingWrapConversations error:', e);
       return { success: false, error: e.message };
     }
   }
@@ -987,4 +1109,4 @@ export class ChatManager {
 // Global access for compatibility
 window.ChatManager = ChatManager;
 
-console.log('💬 ChatManager module loaded (Phase 6B-B4 - with profile tracking)');
+console.log('💬 ChatManager module loaded (Phase 6B D-Wrap-3 - with pending wrap tracking)');

@@ -364,6 +364,9 @@ class App {
         // Mark initialization as complete
         this.fullyInitialized = true;
 
+        // Phase 6B D-Wrap-3: Check for pending wraps and show toast if found
+        this.checkPendingWraps();
+
         // Session 23: Handle Stripe checkout callback (success/cancel)
         this.handleCheckoutCallback();
 
@@ -424,6 +427,135 @@ class App {
         // Reload for fresh start
         console.log('🔄 Reloading for fresh start...');
         setTimeout(() => window.location.reload(), 100);
+    }
+
+    // =========================================================================
+    // Phase 6B D-Wrap-3: Pending Wrap Check
+    // =========================================================================
+
+    /**
+     * Check for pending wraps on app init and show toast if found
+     * Checks localStorage first (fast), then Supabase (cross-device)
+     */
+    async checkPendingWraps() {
+        // Skip if no ChatManager
+        if (!this.chatManager) {
+            console.log('💾 No ChatManager, skipping pending wrap check');
+            return;
+        }
+
+        // 1. Check localStorage first (same-device, fast)
+        try {
+            const stored = localStorage.getItem('pm-pending-wrap');
+            if (stored) {
+                const pendingData = JSON.parse(stored);
+                const currentProfileId = this.storage?.currentProfileId;
+
+                // Only show if it's for the current profile
+                if (pendingData.profileId === currentProfileId && pendingData.conversationId) {
+                    console.log('💾 Found pending wrap in localStorage:', pendingData.conversationId);
+                    this.showPendingWrapToast(pendingData.conversationId, 'localStorage');
+                    return;
+                }
+            }
+        } catch (e) {
+            console.warn('💾 Error checking localStorage for pending wrap:', e);
+        }
+
+        // 2. Check Supabase (cross-device fallback)
+        try {
+            const result = await this.chatManager.getPendingWrapConversations();
+            if (result.success && result.conversations?.length > 0) {
+                // Show toast for most recent pending wrap
+                const conv = result.conversations[0];
+                console.log('💾 Found pending wrap in Supabase:', conv.id, conv.title);
+                this.showPendingWrapToast(conv.id, 'supabase', conv.title);
+            }
+        } catch (e) {
+            console.warn('💾 Error checking Supabase for pending wraps:', e);
+        }
+    }
+
+    /**
+     * Show toast notification for pending wrap with View/Dismiss actions
+     * @param {string} conversationId - The conversation with pending wrap
+     * @param {string} source - 'localStorage' or 'supabase'
+     * @param {string} [title] - Optional conversation title (from Supabase)
+     */
+    showPendingWrapToast(conversationId, source, title = null) {
+        // Remove any existing pending wrap toast
+        const existing = document.querySelector('.pending-wrap-toast');
+        if (existing) existing.remove();
+
+        // Create toast element
+        const toast = document.createElement('div');
+        toast.className = 'pending-wrap-toast toast-notification';
+
+        // Create content
+        const displayTitle = title ? `"${title.substring(0, 30)}${title.length > 30 ? '...' : ''}"` : 'a conversation';
+        const message = document.createElement('span');
+        message.className = 'pending-wrap-message';
+        message.textContent = `💾 Unsaved session wrap in ${displayTitle}`;
+
+        // Create button container
+        const buttons = document.createElement('div');
+        buttons.className = 'pending-wrap-buttons';
+
+        // View button
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'pending-wrap-btn pending-wrap-btn--view';
+        viewBtn.textContent = 'View';
+        viewBtn.onclick = async () => {
+            toast.classList.remove('visible');
+            setTimeout(() => toast.remove(), 300);
+
+            // Load the conversation (which will restore wrap UI)
+            if (this.chatUI) {
+                await this.chatUI.loadConversation(conversationId);
+                // Switch to chat mode if needed
+                if (this.chatManager?.getMode() !== 'chat') {
+                    this.chatManager.setMode('chat');
+                }
+            }
+        };
+
+        // Dismiss button
+        const dismissBtn = document.createElement('button');
+        dismissBtn.className = 'pending-wrap-btn pending-wrap-btn--dismiss';
+        dismissBtn.textContent = 'Dismiss';
+        dismissBtn.onclick = async () => {
+            toast.classList.remove('visible');
+            setTimeout(() => toast.remove(), 300);
+
+            // Clear pending wrap from both localStorage and Supabase
+            try {
+                localStorage.removeItem('pm-pending-wrap');
+            } catch (e) {}
+
+            if (this.chatManager) {
+                await this.chatManager.clearPendingWrap(conversationId);
+            }
+
+            console.log('💾 Pending wrap dismissed');
+        };
+
+        buttons.appendChild(viewBtn);
+        buttons.appendChild(dismissBtn);
+
+        toast.appendChild(message);
+        toast.appendChild(buttons);
+        document.body.appendChild(toast);
+
+        // Trigger animation
+        setTimeout(() => toast.classList.add('visible'), 10);
+
+        // Auto-dismiss after 15 seconds if not interacted with
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.classList.remove('visible');
+                setTimeout(() => toast.remove(), 300);
+            }
+        }, 15000);
     }
 
     // Session 23: Handle Stripe checkout callback from URL params
