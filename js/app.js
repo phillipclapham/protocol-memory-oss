@@ -508,8 +508,7 @@ class App {
         viewBtn.textContent = 'View';
         viewBtn.type = 'button';  // Prevent form submission behavior
 
-        // Capture references for closure
-        const app = this;
+        // Capture reference for closure
         const chatUI = this.chatUI;
 
         viewBtn.addEventListener('click', async (e) => {
@@ -519,8 +518,10 @@ class App {
             toast.classList.remove('visible');
             setTimeout(() => toast.remove(), 300);
 
-            // Switch to chat mode (this is the UI toggle, not just state)
-            app.switchMode('chat');
+            // Switch to chat mode using the global hero mode toggle
+            if (window.setHeroMode) {
+                window.setHeroMode('chat');
+            }
 
             // Load the conversation
             if (chatUI) {

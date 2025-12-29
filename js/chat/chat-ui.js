@@ -1934,8 +1934,8 @@ export class ChatUI {
       }
 
       // Scroll to bottom so user sees latest messages
-      // Small delay to ensure DOM is fully rendered
-      setTimeout(() => this.scrollToBottom(), 50);
+      // Delay to ensure DOM is fully rendered after mode switch
+      setTimeout(() => this.scrollToBottom(), 150);
 
       console.log('💬 Loaded conversation:', result.conversation.title,
         'profile:', result.conversation.profileName,
