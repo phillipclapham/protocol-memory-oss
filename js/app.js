@@ -520,15 +520,22 @@ class App {
             toast.classList.remove('visible');
             setTimeout(() => toast.remove(), 300);
 
-            // Load the conversation (which will restore wrap UI)
             if (chatUI) {
+                // FIX: Switch to chat mode FIRST so UI container is visible
+                if (chatManager?.getMode() !== 'chat') {
+                    console.log('💾 Switching to chat mode first...');
+                    chatManager.setMode('chat');
+                    // Wait for mode switch to render
+                    await new Promise(r => setTimeout(r, 150));
+                }
+
+                // Now load the conversation
                 console.log('💾 Loading conversation...');
                 await chatUI.loadConversation(conversationId);
-                // Switch to chat mode if needed
-                if (chatManager?.getMode() !== 'chat') {
-                    chatManager.setMode('chat');
-                }
-                console.log('💾 Conversation loaded');
+
+                // Scroll to bottom so user sees latest messages
+                chatUI.scrollToBottom();
+                console.log('💾 Conversation loaded and scrolled to bottom');
             } else {
                 console.error('💾 ChatUI not available!');
             }

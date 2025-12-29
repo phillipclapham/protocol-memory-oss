@@ -1934,6 +1934,10 @@ export class ChatUI {
         this.restorePendingWrapUI();
       }
 
+      // Scroll to bottom so user sees latest messages
+      // Small delay to ensure DOM is fully rendered
+      setTimeout(() => this.scrollToBottom(), 50);
+
       console.log('💬 Loaded conversation:', result.conversation.title,
         'profile:', result.conversation.profileName,
         'hasPendingWrap:', result.conversation.hasPendingWrap);
