@@ -54,9 +54,12 @@ class App {
         this.chatManager = null; // Phase 6B: AI Chat system
         this.chatUI = null; // Phase 6B-B2: Chat UI
 
-        // Generate mode wrap preview state (Dec 28, 2025)
-        this.generatePreviewModal = null;
-        this.generatePreviewBody = null;
+        // Update drawer two-screen flow state (Dec 28, 2025)
+        this.updateDrawerInputScreen = null;
+        this.updateDrawerPreviewScreen = null;
+        this.updateDrawerBackBtn = null;
+        this.updateDrawerTitle = null;
+        this.updatePreviewBody = null;
         this.pendingWrapParseResult = null; // Stores parsed result until user confirms apply
         this.pendingWrapContent = null; // Original wrap content for re-parsing if needed
 
@@ -88,10 +91,11 @@ class App {
         this.parseResponse = this.parseResponse.bind(this);
         this.switchMode = this.switchMode.bind(this);
 
-        // Generate mode wrap preview bindings (Dec 28, 2025)
+        // Update drawer two-screen flow bindings (Dec 28, 2025)
         this.showWrapPreview = this.showWrapPreview.bind(this);
+        this.showUpdateInput = this.showUpdateInput.bind(this);
         this.applyPendingWrap = this.applyPendingWrap.bind(this);
-        this.closePreviewModal = this.closePreviewModal.bind(this);
+        this.closeUpdateDrawer = this.closeUpdateDrawer.bind(this);
 
         // Energy history tracking debounce timer
         this.energyHistoryTimer = null;
@@ -743,29 +747,39 @@ protocolmemory.com`);
 
         const parseBtn = document.getElementById('parse-response');
         if (parseBtn) {
-            // Dec 28, 2025: Changed from direct parseResponse to showWrapPreview
-            // Adds preview modal step before applying - same UX as integrated chat
+            // Dec 28, 2025: Shows preview in drawer before applying
             parseBtn.addEventListener('click', this.showWrapPreview);
         }
 
-        // Generate mode wrap preview modal setup (Dec 28, 2025)
-        this.generatePreviewModal = document.getElementById('generate-wrap-preview-modal');
-        this.generatePreviewBody = document.getElementById('generate-preview-body');
+        // Update drawer two-screen flow setup (Dec 28, 2025)
+        this.updateDrawerInputScreen = document.getElementById('update-drawer-input');
+        this.updateDrawerPreviewScreen = document.getElementById('update-drawer-preview');
+        this.updateDrawerBackBtn = document.getElementById('update-drawer-back');
+        this.updateDrawerTitle = document.getElementById('update-drawer-title');
+        this.updatePreviewBody = document.getElementById('update-preview-body');
 
-        const previewCloseBtn = document.getElementById('generate-preview-close');
-        const previewCancelBtn = document.getElementById('generate-preview-cancel');
-        const previewApplyBtn = document.getElementById('generate-preview-apply');
+        // Back button returns to input screen
+        if (this.updateDrawerBackBtn) {
+            this.updateDrawerBackBtn.addEventListener('click', this.showUpdateInput);
+        }
 
-        if (previewCloseBtn) previewCloseBtn.addEventListener('click', this.closePreviewModal);
-        if (previewCancelBtn) previewCancelBtn.addEventListener('click', this.closePreviewModal);
+        // Preview screen buttons
+        const previewCancelBtn = document.getElementById('update-preview-cancel');
+        const previewApplyBtn = document.getElementById('update-preview-apply');
+
+        if (previewCancelBtn) previewCancelBtn.addEventListener('click', this.showUpdateInput);
         if (previewApplyBtn) previewApplyBtn.addEventListener('click', this.applyPendingWrap);
 
-        // Close on backdrop click
-        if (this.generatePreviewModal) {
-            this.generatePreviewModal.addEventListener('click', (e) => {
-                if (e.target === this.generatePreviewModal) {
-                    this.closePreviewModal();
-                }
+        // Reset drawer state when closed via X, Done, or backdrop
+        // This ensures drawer always opens in input state
+        const updateDrawer = document.getElementById('update-drawer');
+        if (updateDrawer) {
+            const closeElements = updateDrawer.querySelectorAll('[data-close-drawer]');
+            closeElements.forEach(el => {
+                el.addEventListener('click', () => {
+                    // Reset to input screen before drawer closes
+                    this.showUpdateInput();
+                });
             });
         }
 
@@ -2988,8 +3002,8 @@ protocolmemory.com`);
     // =========================================================================
 
     /**
-     * Show wrap preview modal instead of immediately applying
-     * Called when user clicks "Parse & Update" button
+     * Show wrap preview in drawer (transitions from input screen to preview screen)
+     * Called when user clicks "Preview Changes" button
      */
     async showWrapPreview() {
         try {
@@ -3025,8 +3039,8 @@ protocolmemory.com`);
             // Render preview content
             this.renderPreviewContent(result);
 
-            // Open modal
-            this.openPreviewModal();
+            // Transition to preview screen (same drawer, different content)
+            this.showPreviewScreen();
 
         } catch (error) {
             console.error('📋 Preview parse error:', error);
@@ -3035,11 +3049,66 @@ protocolmemory.com`);
     }
 
     /**
-     * Render preview content in the modal body
+     * Transition drawer to preview screen
+     */
+    showPreviewScreen() {
+        if (this.updateDrawerInputScreen) {
+            this.updateDrawerInputScreen.style.display = 'none';
+        }
+        if (this.updateDrawerPreviewScreen) {
+            this.updateDrawerPreviewScreen.style.display = 'block';
+        }
+        if (this.updateDrawerBackBtn) {
+            this.updateDrawerBackBtn.style.display = 'block';
+        }
+        if (this.updateDrawerTitle) {
+            this.updateDrawerTitle.textContent = 'Preview Changes';
+        }
+        console.log('📋 Transitioned to preview screen');
+    }
+
+    /**
+     * Transition drawer back to input screen
+     * Called when user clicks back button or Cancel
+     */
+    showUpdateInput() {
+        if (this.updateDrawerPreviewScreen) {
+            this.updateDrawerPreviewScreen.style.display = 'none';
+        }
+        if (this.updateDrawerInputScreen) {
+            this.updateDrawerInputScreen.style.display = 'block';
+        }
+        if (this.updateDrawerBackBtn) {
+            this.updateDrawerBackBtn.style.display = 'none';
+        }
+        if (this.updateDrawerTitle) {
+            this.updateDrawerTitle.textContent = 'Update Context';
+        }
+        console.log('📋 Returned to input screen');
+    }
+
+    /**
+     * Close the update drawer completely
+     */
+    closeUpdateDrawer() {
+        // First return to input screen (reset state)
+        this.showUpdateInput();
+
+        // Then close the drawer using the global drawer close mechanism
+        const updateDrawer = document.getElementById('update-drawer');
+        if (updateDrawer) {
+            updateDrawer.classList.remove('open');
+            document.body.classList.remove('drawer-open');
+        }
+        console.log('📋 Update drawer closed');
+    }
+
+    /**
+     * Render preview content in the drawer preview body
      * Mirrors chat-ui.js renderPreviewContent logic
      */
     renderPreviewContent(result) {
-        if (!this.generatePreviewBody) return;
+        if (!this.updatePreviewBody) return;
 
         const sections = [];
         const updates = result || {};
@@ -3201,7 +3270,7 @@ protocolmemory.com`);
 
         // Empty state
         if (sections.length === 0) {
-            this.generatePreviewBody.innerHTML = `
+            this.updatePreviewBody.innerHTML = `
                 <div class="chat-wrap-preview__empty">
                     <div class="chat-wrap-preview__empty-icon">📋</div>
                     <p>No extractable content found in this wrap.</p>
@@ -3209,7 +3278,7 @@ protocolmemory.com`);
                 </div>
             `;
         } else {
-            this.generatePreviewBody.innerHTML = sections.join('');
+            this.updatePreviewBody.innerHTML = sections.join('');
         }
     }
 
@@ -3224,28 +3293,7 @@ protocolmemory.com`);
     }
 
     /**
-     * Open the preview modal
-     */
-    openPreviewModal() {
-        if (this.generatePreviewModal) {
-            this.generatePreviewModal.classList.add('open');
-            console.log('📋 Preview modal opened');
-        }
-    }
-
-    /**
-     * Close the preview modal
-     */
-    closePreviewModal() {
-        if (this.generatePreviewModal) {
-            this.generatePreviewModal.classList.remove('open');
-            console.log('📋 Preview modal closed');
-        }
-        // Note: We intentionally keep pendingWrapParseResult in case user wants to preview again
-    }
-
-    /**
-     * Apply the pending wrap (called from preview modal Apply button)
+     * Apply the pending wrap (called from preview screen Apply button)
      * Uses the original parseResponse logic but with pre-parsed result
      */
     async applyPendingWrap() {
@@ -3254,12 +3302,9 @@ protocolmemory.com`);
             return;
         }
 
-        // Close modal first
-        this.closePreviewModal();
-
         try {
-            // Get apply button to show loading state (if needed for future enhancement)
-            const applyBtn = document.getElementById('generate-preview-apply');
+            // Show loading state on apply button
+            const applyBtn = document.getElementById('update-preview-apply');
             if (applyBtn) {
                 applyBtn.disabled = true;
                 applyBtn.textContent = 'Applying...';
@@ -3422,11 +3467,12 @@ protocolmemory.com`);
                 }, 1500);
             }
 
-            console.log('✅ Wrap applied successfully via preview modal');
+            console.log('✅ Wrap applied successfully via preview screen');
 
-            // Clear pending state
+            // Clear pending state and close drawer
             this.clearPendingWrap();
             this.resetApplyButton();
+            this.closeUpdateDrawer();
 
         } catch (error) {
             console.error('📋 Apply failed:', error);
@@ -3448,7 +3494,7 @@ protocolmemory.com`);
      * Reset apply button state
      */
     resetApplyButton() {
-        const applyBtn = document.getElementById('generate-preview-apply');
+        const applyBtn = document.getElementById('update-preview-apply');
         if (applyBtn) {
             applyBtn.disabled = false;
             applyBtn.textContent = 'Apply to Profile';

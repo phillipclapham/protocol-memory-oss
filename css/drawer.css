@@ -546,6 +546,78 @@
   content: '⚠';
 }
 
+/* Update Drawer: Two-Screen Flow (Dec 28, 2025) */
+.update-drawer__screen {
+  /* Screens fill the drawer body */
+}
+
+.update-drawer__preview-body {
+  /* Reuses chat-wrap-preview styles from chat.css */
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: var(--space-4);
+}
+
+.update-drawer__preview-hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  padding: var(--space-3);
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  margin: var(--space-4) 0;
+}
+
+.update-drawer__preview-hint p {
+  margin: 0;
+}
+
+.update-drawer__preview-actions {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-light);
+  margin-top: auto;
+}
+
+.update-drawer__preview-cancel {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.update-drawer__preview-cancel:hover {
+  background: var(--bg-secondary);
+  border-color: var(--border-dark);
+}
+
+.update-drawer__preview-apply {
+  flex: 1;
+  padding: var(--space-3) var(--space-4);
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--color-accent);
+  color: white;
+  font-size: var(--text-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.update-drawer__preview-apply:hover {
+  background: var(--color-accent-hover);
+}
+
+.update-drawer__preview-apply:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ==========================================================================
    10. DARK MODE
    ========================================================================== */

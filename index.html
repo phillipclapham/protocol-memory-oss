@@ -1083,56 +1083,50 @@
       </div><!-- /.drawer__content -->
     </div><!-- /#customize-drawer -->
 
-    <!-- UPDATE CONTEXT DRAWER -->
+    <!-- UPDATE CONTEXT DRAWER (Dec 28, 2025: Refactored to two-screen flow) -->
+    <!-- Screen 1: Input (paste wrap) → Screen 2: Preview (review before apply) -->
     <div class="drawer" id="update-drawer">
       <div class="drawer__backdrop" data-close-drawer></div>
       <div class="drawer__content">
         <header class="drawer__header">
+          <button class="drawer__back" id="update-drawer-back" title="Back to input" style="display: none;">←</button>
           <button class="drawer__close" data-close-drawer>&times;</button>
-          <h2 class="drawer__title">Update Context</h2>
+          <h2 class="drawer__title" id="update-drawer-title">Update Context</h2>
           <button class="drawer__done" data-close-drawer>Done</button>
         </header>
         <div class="drawer__body">
-          <p class="update-drawer__hint">When your AI conversation ends, paste the <code>[!wrap]</code> response here to update your profile:</p>
-          <textarea
-            id="ai-response"
-            class="update-drawer__textarea"
-            placeholder="Paste AI response here..."
-          ></textarea>
-          <!-- Session 26h Phase B.6: Real-time [!wrap] detection indicator -->
-          <div id="wrap-detection-indicator" class="update-drawer__indicator">
-            <span class="indicator-icon"></span>
-            <span class="indicator-text"></span>
+          <!-- SCREEN 1: INPUT (paste wrap content) -->
+          <div class="update-drawer__screen" id="update-drawer-input">
+            <p class="update-drawer__hint">When your AI conversation ends, paste the <code>[!wrap]</code> response here to update your profile:</p>
+            <textarea
+              id="ai-response"
+              class="update-drawer__textarea"
+              placeholder="Paste AI response here..."
+            ></textarea>
+            <!-- Session 26h Phase B.6: Real-time [!wrap] detection indicator -->
+            <div id="wrap-detection-indicator" class="update-drawer__indicator">
+              <span class="indicator-icon"></span>
+              <span class="indicator-text"></span>
+            </div>
+            <button id="parse-response" class="update-drawer__parse-btn">Preview Changes</button>
           </div>
-          <button id="parse-response" class="update-drawer__parse-btn">Parse & Update</button>
+
+          <!-- SCREEN 2: PREVIEW (review before applying) -->
+          <div class="update-drawer__screen" id="update-drawer-preview" style="display: none;">
+            <div class="update-drawer__preview-body" id="update-preview-body">
+              <!-- Populated by app.js renderPreviewContent() -->
+            </div>
+            <div class="update-drawer__preview-hint">
+              <p>💡 <strong>Not satisfied?</strong> Click back to edit, or ask your AI to regenerate the wrap.</p>
+            </div>
+            <div class="update-drawer__preview-actions">
+              <button class="update-drawer__preview-cancel" id="update-preview-cancel">Cancel</button>
+              <button class="update-drawer__preview-apply" id="update-preview-apply">Apply to Profile</button>
+            </div>
+          </div>
         </div><!-- /.drawer__body -->
       </div><!-- /.drawer__content -->
     </div><!-- /#update-drawer -->
-
-    <!-- GENERATE MODE WRAP PREVIEW MODAL (Dec 28, 2025) -->
-    <!-- Mirrors chat-wrap-preview-modal but with generate- prefixed IDs to avoid conflicts -->
-    <!-- Allows users to preview parsed wrap content before applying to profile -->
-    <div class="chat-wrap-preview-modal" id="generate-wrap-preview-modal">
-      <div class="chat-wrap-preview-modal__content">
-        <div class="chat-wrap-preview-modal__header">
-          <h3 class="chat-wrap-preview-modal__title">
-            <span class="chat-wrap-preview-modal__icon">📋</span>
-            Session Wrap Preview
-          </h3>
-          <button class="chat-wrap-preview-modal__close" id="generate-preview-close">&times;</button>
-        </div>
-        <div class="chat-wrap-preview-modal__body" id="generate-preview-body">
-          <!-- Sections populated by app.js -->
-        </div>
-        <div class="chat-wrap-preview-modal__hint">
-          <p>💡 <strong>Not satisfied?</strong> Ask your AI: "Re-wrap with more detail" or "Include topic X"</p>
-        </div>
-        <div class="chat-wrap-preview-modal__footer">
-          <button class="chat-wrap-preview-modal__cancel" id="generate-preview-cancel">Cancel</button>
-          <button class="chat-wrap-preview-modal__apply" id="generate-preview-apply">Apply to Profile</button>
-        </div>
-      </div>
-    </div>
 
     <!-- HISTORY DRAWER - Profile Time Travel (Rollback UI Dec 2025) -->
     <!-- Phase 3: Added preview state with drill-down navigation -->
