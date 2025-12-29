@@ -482,8 +482,11 @@ class ConversationSeedsUI {
             seed.tags.map(tag => `<span class="seed-tag">#${tag}</span>`).join(' ') : '';
 
         // Phase 6B D-Wrap-2: Show notes indicator if seed has notes
+        // BUG FIX (Dec 29, 2025): Use escapeAttr to handle quotes/newlines in tooltip
+        const notesPreview = seed.notes ?
+            (seed.notes.length > 100 ? seed.notes.substring(0, 100) + '...' : seed.notes) : '';
         const notesIndicator = seed.notes ?
-            `<span class="seed-notes-indicator" title="${this.escapeHtml(seed.notes)}">📝</span>` : '';
+            `<span class="seed-notes-indicator" title="${this.escapeAttr(notesPreview)}">📝</span>` : '';
 
         return `
             <div class="seed-item ${priorityClass} ${statusClass}" data-seed-id="${seed.id}">
@@ -509,6 +512,24 @@ class ConversationSeedsUI {
         const div = document.createElement('div');
         div.textContent = text;
         return div.innerHTML;
+    }
+
+    /**
+     * Escape text for use in HTML attributes (like title="...")
+     * Escapes quotes and newlines in addition to HTML entities
+     * @param {string} text
+     * @returns {string}
+     */
+    escapeAttr(text) {
+        if (!text) return '';
+        return text
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+            .replace(/\n/g, '&#10;')  // Preserve newlines in tooltip
+            .replace(/\r/g, '');
     }
 
     showNotification(message, type = 'success') {
