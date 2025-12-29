@@ -1612,22 +1612,18 @@ export class ChatUI {
       console.warn('💾 Failed to save pending wrap to localStorage:', e);
     }
 
-    // 2. Supabase (async, cross-device)
-    // Fire and forget - non-blocking
-    this.chatManager.setPendingWrap().catch(e => {
-      console.warn('💾 Failed to set pending wrap in Supabase (non-critical):', e);
+    // 2. Supabase (async, cross-device) + refresh history for badge
+    // BUG FIX (Dec 29, 2025): Refresh history after Supabase write to show badge
+    // Can't update local list optimistically because new conversations aren't in list yet
+    this.chatManager.setPendingWrap().then(() => {
+      // Small delay to ensure Supabase write is visible
+      setTimeout(() => {
+        this.loadConversationHistory();
+        console.log('💾 Refreshed history for badge display');
+      }, 300);
+    }).catch(e => {
+      console.warn('💾 Failed to set pending wrap in Supabase:', e);
     });
-
-    // 3. Update local conversations list for immediate badge display
-    // BUG FIX (Dec 29, 2025): History badge wasn't showing because local list was stale
-    if (conversationId && this.conversationsList) {
-      const conv = this.conversationsList.find(c => c.id === conversationId);
-      if (conv) {
-        conv.has_pending_wrap = true;
-        this.renderHistoryDropdown();
-        console.log('💾 Updated local conversation list for badge display');
-      }
-    }
   }
 
   /**
@@ -1635,8 +1631,6 @@ export class ChatUI {
    * Phase 6B D-Wrap-3: Clear both storage locations
    */
   clearPendingWrap() {
-    const conversationId = this.chatManager.getConversationId();
-
     // 1. localStorage (instant)
     try {
       localStorage.removeItem('pm-pending-wrap');
@@ -1645,22 +1639,15 @@ export class ChatUI {
       console.warn('💾 Failed to clear pending wrap from localStorage:', e);
     }
 
-    // 2. Supabase (async, cross-device)
-    // Fire and forget - non-blocking
-    this.chatManager.clearPendingWrap().catch(e => {
-      console.warn('💾 Failed to clear pending wrap in Supabase (non-critical):', e);
+    // 2. Supabase (async, cross-device) + refresh history to remove badge
+    this.chatManager.clearPendingWrap().then(() => {
+      setTimeout(() => {
+        this.loadConversationHistory();
+        console.log('💾 Refreshed history after clearing badge');
+      }, 300);
+    }).catch(e => {
+      console.warn('💾 Failed to clear pending wrap in Supabase:', e);
     });
-
-    // 3. Update local conversations list to remove badge
-    // BUG FIX (Dec 29, 2025): Keep local list in sync with Supabase
-    if (conversationId && this.conversationsList) {
-      const conv = this.conversationsList.find(c => c.id === conversationId);
-      if (conv) {
-        conv.has_pending_wrap = false;
-        this.renderHistoryDropdown();
-        console.log('💾 Cleared badge from local conversation list');
-      }
-    }
   }
 
   /**

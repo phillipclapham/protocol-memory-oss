@@ -502,28 +502,49 @@ class App {
         buttons.className = 'pending-wrap-buttons';
 
         // View button
+        // BUG FIX (Dec 29, 2025): Use addEventListener instead of onclick for reliability
         const viewBtn = document.createElement('button');
         viewBtn.className = 'pending-wrap-btn pending-wrap-btn--view';
         viewBtn.textContent = 'View';
-        viewBtn.onclick = async () => {
+        viewBtn.type = 'button';  // Prevent form submission behavior
+
+        // Capture references for closure
+        const chatUI = this.chatUI;
+        const chatManager = this.chatManager;
+
+        viewBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('💾 View button clicked, conversationId:', conversationId);
+
             toast.classList.remove('visible');
             setTimeout(() => toast.remove(), 300);
 
             // Load the conversation (which will restore wrap UI)
-            if (this.chatUI) {
-                await this.chatUI.loadConversation(conversationId);
+            if (chatUI) {
+                console.log('💾 Loading conversation...');
+                await chatUI.loadConversation(conversationId);
                 // Switch to chat mode if needed
-                if (this.chatManager?.getMode() !== 'chat') {
-                    this.chatManager.setMode('chat');
+                if (chatManager?.getMode() !== 'chat') {
+                    chatManager.setMode('chat');
                 }
+                console.log('💾 Conversation loaded');
+            } else {
+                console.error('💾 ChatUI not available!');
             }
-        };
+        });
 
         // Dismiss button
         const dismissBtn = document.createElement('button');
         dismissBtn.className = 'pending-wrap-btn pending-wrap-btn--dismiss';
         dismissBtn.textContent = 'Dismiss';
-        dismissBtn.onclick = async () => {
+        dismissBtn.type = 'button';
+
+        dismissBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            console.log('💾 Dismiss button clicked');
+
             toast.classList.remove('visible');
             setTimeout(() => toast.remove(), 300);
 
@@ -532,12 +553,12 @@ class App {
                 localStorage.removeItem('pm-pending-wrap');
             } catch (e) {}
 
-            if (this.chatManager) {
-                await this.chatManager.clearPendingWrap(conversationId);
+            if (chatManager) {
+                await chatManager.clearPendingWrap(conversationId);
             }
 
             console.log('💾 Pending wrap dismissed');
-        };
+        });
 
         buttons.appendChild(viewBtn);
         buttons.appendChild(dismissBtn);
