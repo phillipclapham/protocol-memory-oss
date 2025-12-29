@@ -1596,8 +1596,9 @@ export class ChatUI {
   savePendingWrap() {
     if (!this.pendingWrapContent) return;
 
+    const conversationId = this.chatManager.getConversationId();
     const pendingData = {
-      conversationId: this.chatManager.getConversationId(),
+      conversationId,
       profileId: this.chatManager.getChatProfileId(),
       wrapContent: this.pendingWrapContent,
       detectedAt: Date.now()
@@ -1616,6 +1617,17 @@ export class ChatUI {
     this.chatManager.setPendingWrap().catch(e => {
       console.warn('💾 Failed to set pending wrap in Supabase (non-critical):', e);
     });
+
+    // 3. Update local conversations list for immediate badge display
+    // BUG FIX (Dec 29, 2025): History badge wasn't showing because local list was stale
+    if (conversationId && this.conversationsList) {
+      const conv = this.conversationsList.find(c => c.id === conversationId);
+      if (conv) {
+        conv.has_pending_wrap = true;
+        this.renderHistoryDropdown();
+        console.log('💾 Updated local conversation list for badge display');
+      }
+    }
   }
 
   /**
@@ -1623,6 +1635,8 @@ export class ChatUI {
    * Phase 6B D-Wrap-3: Clear both storage locations
    */
   clearPendingWrap() {
+    const conversationId = this.chatManager.getConversationId();
+
     // 1. localStorage (instant)
     try {
       localStorage.removeItem('pm-pending-wrap');
@@ -1636,6 +1650,17 @@ export class ChatUI {
     this.chatManager.clearPendingWrap().catch(e => {
       console.warn('💾 Failed to clear pending wrap in Supabase (non-critical):', e);
     });
+
+    // 3. Update local conversations list to remove badge
+    // BUG FIX (Dec 29, 2025): Keep local list in sync with Supabase
+    if (conversationId && this.conversationsList) {
+      const conv = this.conversationsList.find(c => c.id === conversationId);
+      if (conv) {
+        conv.has_pending_wrap = false;
+        this.renderHistoryDropdown();
+        console.log('💾 Cleared badge from local conversation list');
+      }
+    }
   }
 
   /**
@@ -1887,8 +1912,30 @@ export class ChatUI {
       // Update button title
       this.updateHistoryButtonTitle(result.conversation.title || 'Untitled');
       // Update model selector if different
+      // BUG FIX (Dec 29, 2025): Added logging and sync to diagnose model stickiness issues
       if (result.conversation.model && this.modelSelector) {
+        const previousValue = this.modelSelector.value;
         this.modelSelector.value = result.conversation.model;
+        const newValue = this.modelSelector.value;
+
+        // Check if the assignment actually worked
+        if (newValue !== result.conversation.model) {
+          console.warn('💬 Model selector assignment failed!', {
+            requested: result.conversation.model,
+            actual: newValue,
+            previous: previousValue,
+            availableOptions: Array.from(this.modelSelector.options).map(o => o.value)
+          });
+        } else {
+          console.log('💬 Model restored:', result.conversation.model);
+        }
+
+        // Ensure ChatManager model is in sync with UI
+        // This catches any race conditions where setProvider reset the model
+        if (this.chatManager.currentModel !== result.conversation.model) {
+          console.log('💬 Syncing ChatManager model:', this.chatManager.currentModel, '→', result.conversation.model);
+          this.chatManager.currentModel = result.conversation.model;
+        }
       }
 
       // Update profile badge and check for mismatch (Phase 6B-B4)

@@ -869,11 +869,16 @@ button.success:hover {
 }
 
 /* Pending Wrap Toast (Phase 6B D-Wrap-3) */
+/* BUG FIX (Dec 29, 2025): Proper theme-aware styling */
 .pending-wrap-toast {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   max-width: 380px;
+  /* Override base toast colors for better appearance */
+  background: #1e293b;  /* slate-800 */
+  color: #f1f5f9;       /* slate-100 */
+  border-left: 3px solid var(--accent-color, #6366f1);
 }
 
 .pending-wrap-message {
@@ -909,23 +914,31 @@ button.success:hover {
 }
 
 .pending-wrap-btn--dismiss {
-  background: transparent;
-  color: var(--text-secondary, #64748b);
-  border: 1px solid var(--border-color, #e2e8f0);
+  background: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;  /* slate-300 */
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .pending-wrap-btn--dismiss:hover {
-  background: var(--bg-secondary, #f1f5f9);
-  color: var(--text-primary, #1e293b);
+  background: rgba(255, 255, 255, 0.15);
+  color: #f1f5f9;  /* slate-100 */
+}
+
+/* Dark mode - same dark style works well */
+.dark .pending-wrap-toast {
+  background: #0f172a;  /* slate-900 */
+  color: #e2e8f0;       /* slate-200 */
 }
 
 .dark .pending-wrap-btn--dismiss {
-  border-color: var(--border-color, #334155);
+  background: rgba(255, 255, 255, 0.08);
+  color: #94a3b8;  /* slate-400 */
+  border-color: rgba(255, 255, 255, 0.15);
 }
 
 .dark .pending-wrap-btn--dismiss:hover {
-  background: var(--bg-secondary, #1e293b);
-  color: var(--text-primary, #f1f5f9);
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
 }
 
 @media (max-width: 640px) {
