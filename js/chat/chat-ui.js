@@ -1806,8 +1806,10 @@ export class ChatUI {
     nudgeEl.id = 'chat-wrap-nudge';
 
     nudgeEl.innerHTML = `
-      <span class="chat-wrap-nudge__icon">💾</span>
-      <span class="chat-wrap-nudge__text">Long conversation — wrap to save?</span>
+      <div class="chat-wrap-nudge__header">
+        <span class="chat-wrap-nudge__icon">💾</span>
+        <span class="chat-wrap-nudge__text">Long conversation — wrap to save?</span>
+      </div>
       <div class="chat-wrap-nudge__buttons">
         <button class="chat-wrap-nudge__wrap" id="nudge-wrap-btn">Wrap Up</button>
         <button class="chat-wrap-nudge__close" id="nudge-close-btn">Not Yet</button>
