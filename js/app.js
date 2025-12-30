@@ -2006,6 +2006,9 @@ protocolmemory.com`);
 
     // Close history drawer
     closeHistoryDrawer() {
+        // Defensive blur: Release focus to prevent iOS touch event corruption
+        document.activeElement?.blur();
+
         const drawer = document.getElementById('history-drawer');
         if (drawer) {
             drawer.classList.remove('open');
@@ -3231,6 +3234,9 @@ protocolmemory.com`);
      * Close the update drawer completely
      */
     closeUpdateDrawer() {
+        // Defensive blur: Release focus to prevent iOS touch event corruption
+        document.activeElement?.blur();
+
         // First return to input screen (reset state)
         this.showUpdateInput();
 

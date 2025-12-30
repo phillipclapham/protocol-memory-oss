@@ -2036,6 +2036,10 @@ This action cannot be undone.</p>
         }
 
         function closeDrawer(drawerId) {
+          // Defensive blur: Release focus to prevent iOS touch event corruption
+          // after editing multiple text fields (Dec 29, 2025)
+          document.activeElement?.blur();
+
           const drawer = drawers[drawerId];
           if (drawer) {
             drawer.classList.remove('open');
