@@ -15,7 +15,7 @@ const corsHeaders = {
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const CLAUDE_API_VERSION = '2023-06-01';
 
-// Request body interface
+// Request body interface (Model Settings Session - extended)
 interface ChatRequest {
   messages: Array<{ role: 'user' | 'assistant'; content: string }>;
   model: string;
@@ -23,6 +23,11 @@ interface ChatRequest {
   system?: Array<{ type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }> | string;
   max_tokens?: number;
   stream?: boolean;
+  // Model Settings Session - new parameters
+  temperature?: number;
+  top_p?: number;
+  thinking?: { type: 'enabled' | 'disabled'; budget_tokens?: number };
+  effort?: 'high' | 'medium' | 'low'; // Opus 4.5 only, requires beta header
 }
 
 // Validate API key format
@@ -92,22 +97,55 @@ serve(async (req) => {
       claudeRequest.system = body.system;
     }
 
+    // Model Settings Session - add temperature (not compatible with thinking)
+    if (body.temperature !== undefined && !body.thinking) {
+      claudeRequest.temperature = body.temperature;
+    }
+
+    // Model Settings Session - add top_p (not compatible with temperature)
+    if (body.top_p !== undefined && body.temperature === undefined && !body.thinking) {
+      claudeRequest.top_p = body.top_p;
+    }
+
+    // Model Settings Session - add extended thinking
+    if (body.thinking && body.thinking.type === 'enabled') {
+      claudeRequest.thinking = body.thinking;
+    }
+
+    // Model Settings Session - add effort (Opus 4.5 only)
+    // API structure: output_config: { effort: "high"|"medium"|"low" }
+    if (body.effort && body.model.includes('opus')) {
+      claudeRequest.output_config = { effort: body.effort };
+    }
+
+    // Build headers - add beta header if effort is used
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      'x-api-key': body.apiKey,
+      'anthropic-version': CLAUDE_API_VERSION,
+    };
+
+    // Effort requires beta header (verified Dec 30, 2025)
+    if (body.effort && body.model.includes('opus')) {
+      headers['anthropic-beta'] = 'effort-2025-11-24';
+    }
+
     console.log('📤 Calling Claude API:', {
       model: body.model,
       messageCount: body.messages.length,
       hasSystem: !!body.system,
       stream: claudeRequest.stream,
-      max_tokens: claudeRequest.max_tokens
+      max_tokens: claudeRequest.max_tokens,
+      temperature: claudeRequest.temperature,
+      thinking: !!claudeRequest.thinking,
+      effort: body.effort,
+      hasBetaHeader: !!headers['anthropic-beta']
     });
 
     // Make request to Claude API
     const claudeResponse = await fetch(CLAUDE_API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': body.apiKey,
-        'anthropic-version': CLAUDE_API_VERSION,
-      },
+      headers,
       body: JSON.stringify(claudeRequest),
     });
 

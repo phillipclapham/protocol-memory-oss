@@ -1106,3 +1106,48 @@ body.drawer-open {
   min-height: auto !important;
 }
 
+/* ==========================================================================
+   15. LEFT-SIDE DRAWER - Model Settings (Model Settings Session)
+
+   Left-side drawers slide in from the left (vs. default right).
+   Used for chat-mode settings that don't need full-width content.
+   ========================================================================== */
+
+/* Desktop: slide from left instead of right */
+@media (min-width: 769px) {
+  .drawer--left .drawer__content {
+    left: 0;
+    right: auto;
+    transform: translateX(-100%);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+  }
+
+  .drawer--left.open .drawer__content {
+    transform: translateX(0);
+  }
+
+  /* Model settings drawer: moderate width (not as wide as customize) */
+  #model-settings-drawer .drawer__content {
+    width: min(450px, 90vw);
+  }
+}
+
+/* Mobile: same slide-up behavior, no difference from other drawers */
+@media (max-width: 768px) {
+  .drawer--left .drawer__content {
+    /* Mobile uses the same slide-up animation as other drawers */
+    /* No left/right positioning needed - it's full width */
+  }
+}
+
+/* Dark mode adjustments for left drawer */
+.dark-mode .drawer--left .drawer__content {
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+}
+
+@media (prefers-color-scheme: dark) {
+  .drawer--left .drawer__content {
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+  }
+}
+

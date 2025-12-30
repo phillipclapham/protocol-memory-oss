@@ -149,17 +149,46 @@ export class ClaudeProvider extends ProviderBase {
       };
     }
 
-    // Build system prompt with cache_control if provided
-    const system = systemPrompt ? this.buildSystemPrompt(systemPrompt) : undefined;
+    // Get model settings (Model Settings Session)
+    const apiSettings = window.modelSettings?.getApiSettings(model) || { max_tokens: 4096 };
+    const aiName = window.modelSettings?.getAiName() || 'Claude';
 
-    // Build request
+    // Build system prompt with cache_control if provided
+    // Include AI name personalization if set and different from default
+    let finalSystemPrompt = systemPrompt;
+    if (aiName && aiName !== 'Claude' && systemPrompt) {
+      finalSystemPrompt = `Your name is ${aiName}. Address yourself as ${aiName} when appropriate.\n\n${systemPrompt}`;
+    }
+    const system = finalSystemPrompt ? this.buildSystemPrompt(finalSystemPrompt) : undefined;
+
+    // Build request with model settings
     const requestBody = {
       model,
       messages: this.formatMessages(messages),
       apiKey,
       stream: !!onChunk, // Stream if callback provided
-      max_tokens: 4096,
+      max_tokens: apiSettings.max_tokens || 4096,
     };
+
+    // Add temperature if set (not compatible with thinking)
+    if (apiSettings.temperature !== undefined) {
+      requestBody.temperature = apiSettings.temperature;
+    }
+
+    // Add top_p if set (not compatible with temperature)
+    if (apiSettings.top_p !== undefined) {
+      requestBody.top_p = apiSettings.top_p;
+    }
+
+    // Add extended thinking if enabled
+    if (apiSettings.thinking) {
+      requestBody.thinking = apiSettings.thinking;
+    }
+
+    // Add effort for Opus 4.5 (requires beta header in edge function)
+    if (apiSettings.effort) {
+      requestBody.effort = apiSettings.effort;
+    }
 
     if (system) {
       requestBody.system = system;
@@ -169,7 +198,13 @@ export class ClaudeProvider extends ProviderBase {
       model,
       messageCount: messages?.length || 0,
       hasSystem: !!system,
-      streaming: !!onChunk
+      streaming: !!onChunk,
+      settings: {
+        maxTokens: requestBody.max_tokens,
+        temperature: requestBody.temperature,
+        thinking: !!requestBody.thinking,
+        effort: requestBody.effort
+      }
     });
 
     try {

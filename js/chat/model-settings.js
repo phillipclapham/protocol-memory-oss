@@ -1,0 +1,457 @@
+/**
+ * ModelSettings - Manages Claude API parameters per profile
+ *
+ * Model Settings Session: Exposes temperature, max_tokens, thinking, effort, top_p
+ * Settings are stored per-profile in localStorage.
+ *
+ * API Parameter Notes (verified Dec 30, 2025):
+ * - temperature: 0-1, default 1.0, NOT compatible with thinking
+ * - top_p: 0.95-1.0, NOT compatible with temperature (use one or the other)
+ * - max_tokens: 1-64000, required
+ * - thinking: { type: "enabled", budget_tokens: N } where N >= 1024
+ * - effort: Opus 4.5 only, requires beta header "effort-2025-11-24"
+ *           Structure: output_config: { effort: "high"|"medium"|"low" }
+ */
+
+export class ModelSettings {
+  constructor() {
+    // Storage key prefix
+    this.storagePrefix = 'pm-model-settings-';
+
+    // Currently active profile ID
+    this.currentProfileId = null;
+
+    // Default settings
+    this.defaults = {
+      aiName: '',
+      temperature: 1.0,
+      maxTokens: 4096,
+      thinkingEnabled: false,
+      budgetTokens: 10000,
+      effort: 'high',
+      topP: 1.0
+    };
+
+    // Current settings (loaded per profile)
+    this.settings = { ...this.defaults };
+
+    // DOM element references (populated by init)
+    this.elements = {};
+
+    // Model that supports effort (only Opus 4.5)
+    this.effortSupportedModels = ['claude-opus-4-5-20251101'];
+
+    console.log('⚙️ ModelSettings initialized');
+  }
+
+  /**
+   * Initialize UI bindings
+   * Called after DOM is ready
+   */
+  init() {
+    // Cache DOM elements
+    this.elements = {
+      // Drawer
+      drawer: document.getElementById('model-settings-drawer'),
+      openBtn: document.getElementById('chat-settings-btn'),
+
+      // AI Name
+      aiNameInput: document.getElementById('ai-name-input'),
+
+      // Temperature
+      temperatureField: document.getElementById('temperature-field'),
+      temperatureSlider: document.getElementById('temperature-slider'),
+      temperatureValue: document.getElementById('temperature-value'),
+
+      // Max Tokens
+      maxTokensSlider: document.getElementById('max-tokens-slider'),
+      maxTokensValue: document.getElementById('max-tokens-value'),
+
+      // Thinking
+      thinkingToggle: document.getElementById('thinking-toggle'),
+      budgetTokensField: document.getElementById('budget-tokens-field'),
+      budgetTokensSlider: document.getElementById('budget-tokens-slider'),
+      budgetTokensValue: document.getElementById('budget-tokens-value'),
+
+      // Effort
+      effortSection: document.getElementById('effort-section'),
+      effortSelect: document.getElementById('effort-select'),
+
+      // Top P
+      topPField: document.getElementById('top-p-field'),
+      topPSlider: document.getElementById('top-p-slider'),
+      topPValue: document.getElementById('top-p-value'),
+
+      // Reset
+      resetBtn: document.getElementById('model-settings-reset')
+    };
+
+    // Bind event handlers
+    this.bindEvents();
+
+    // Load settings for current profile
+    this.loadCurrentProfile();
+
+    console.log('⚙️ ModelSettings UI initialized');
+  }
+
+  /**
+   * Bind event handlers for all form elements
+   */
+  bindEvents() {
+    const { elements } = this;
+
+    // Open drawer button
+    if (elements.openBtn) {
+      elements.openBtn.addEventListener('click', () => this.openDrawer());
+    }
+
+    // AI Name
+    if (elements.aiNameInput) {
+      elements.aiNameInput.addEventListener('input', (e) => {
+        this.settings.aiName = e.target.value;
+        this.saveSettings();
+      });
+    }
+
+    // Temperature slider
+    if (elements.temperatureSlider) {
+      elements.temperatureSlider.addEventListener('input', (e) => {
+        const value = parseFloat(e.target.value);
+        this.settings.temperature = value;
+        if (elements.temperatureValue) {
+          elements.temperatureValue.textContent = value.toFixed(1);
+        }
+        this.saveSettings();
+      });
+    }
+
+    // Max Tokens slider
+    if (elements.maxTokensSlider) {
+      elements.maxTokensSlider.addEventListener('input', (e) => {
+        const value = parseInt(e.target.value, 10);
+        this.settings.maxTokens = value;
+        if (elements.maxTokensValue) {
+          elements.maxTokensValue.textContent = value.toLocaleString();
+        }
+        this.saveSettings();
+      });
+    }
+
+    // Thinking toggle
+    if (elements.thinkingToggle) {
+      elements.thinkingToggle.addEventListener('change', (e) => {
+        this.settings.thinkingEnabled = e.target.checked;
+        this.updateThinkingUI();
+        this.saveSettings();
+      });
+    }
+
+    // Budget tokens slider
+    if (elements.budgetTokensSlider) {
+      elements.budgetTokensSlider.addEventListener('input', (e) => {
+        const value = parseInt(e.target.value, 10);
+        this.settings.budgetTokens = value;
+        if (elements.budgetTokensValue) {
+          elements.budgetTokensValue.textContent = value.toLocaleString();
+        }
+        this.saveSettings();
+      });
+    }
+
+    // Effort select
+    if (elements.effortSelect) {
+      elements.effortSelect.addEventListener('change', (e) => {
+        this.settings.effort = e.target.value;
+        this.saveSettings();
+      });
+    }
+
+    // Top P slider
+    if (elements.topPSlider) {
+      elements.topPSlider.addEventListener('input', (e) => {
+        const value = parseFloat(e.target.value);
+        this.settings.topP = value;
+        if (elements.topPValue) {
+          elements.topPValue.textContent = value.toFixed(2);
+        }
+        this.saveSettings();
+      });
+    }
+
+    // Reset button
+    if (elements.resetBtn) {
+      elements.resetBtn.addEventListener('click', () => this.resetToDefaults());
+    }
+
+    // Listen for model changes to show/hide effort section
+    const modelSelector = document.getElementById('chat-model-selector');
+    if (modelSelector) {
+      modelSelector.addEventListener('change', (e) => {
+        this.updateEffortVisibility(e.target.value);
+      });
+    }
+
+    // Listen for profile changes to reload settings
+    document.addEventListener('pm:profilechange', () => {
+      this.loadCurrentProfile();
+    });
+  }
+
+  /**
+   * Open the settings drawer
+   */
+  openDrawer() {
+    if (this.elements.drawer) {
+      this.elements.drawer.classList.add('open');
+      document.body.classList.add('drawer-open');
+    }
+  }
+
+  /**
+   * Close the settings drawer
+   */
+  closeDrawer() {
+    if (this.elements.drawer) {
+      this.elements.drawer.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+    }
+  }
+
+  /**
+   * Get the current profile ID from the app
+   */
+  getCurrentProfileId() {
+    // Try to get from ProtocolMemoryApp
+    const app = window.ProtocolMemoryApp;
+    if (app?.storage?.currentProfileId) {
+      return app.storage.currentProfileId;
+    }
+    // Fallback to chatManager
+    if (window.chatManager?.chatProfile?.id) {
+      return window.chatManager.chatProfile.id;
+    }
+    return 'default';
+  }
+
+  /**
+   * Load settings for the current profile
+   */
+  loadCurrentProfile() {
+    const profileId = this.getCurrentProfileId();
+
+    if (profileId !== this.currentProfileId) {
+      this.currentProfileId = profileId;
+      this.loadSettings();
+      this.updateUI();
+    }
+  }
+
+  /**
+   * Load settings from localStorage for current profile
+   */
+  loadSettings() {
+    const key = this.storagePrefix + this.currentProfileId;
+    const stored = localStorage.getItem(key);
+
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        // Merge with defaults (in case new settings were added)
+        this.settings = { ...this.defaults, ...parsed };
+      } catch (e) {
+        console.warn('⚙️ Failed to parse stored settings:', e);
+        this.settings = { ...this.defaults };
+      }
+    } else {
+      this.settings = { ...this.defaults };
+    }
+
+    console.log(`⚙️ Loaded settings for profile ${this.currentProfileId}:`, this.settings);
+  }
+
+  /**
+   * Save current settings to localStorage
+   */
+  saveSettings() {
+    const key = this.storagePrefix + this.currentProfileId;
+    localStorage.setItem(key, JSON.stringify(this.settings));
+    console.log(`⚙️ Saved settings for profile ${this.currentProfileId}`);
+  }
+
+  /**
+   * Update all UI elements to reflect current settings
+   */
+  updateUI() {
+    const { elements, settings } = this;
+
+    // AI Name
+    if (elements.aiNameInput) {
+      elements.aiNameInput.value = settings.aiName || '';
+    }
+
+    // Temperature
+    if (elements.temperatureSlider) {
+      elements.temperatureSlider.value = settings.temperature;
+    }
+    if (elements.temperatureValue) {
+      elements.temperatureValue.textContent = settings.temperature.toFixed(1);
+    }
+
+    // Max Tokens
+    if (elements.maxTokensSlider) {
+      elements.maxTokensSlider.value = settings.maxTokens;
+    }
+    if (elements.maxTokensValue) {
+      elements.maxTokensValue.textContent = settings.maxTokens.toLocaleString();
+    }
+
+    // Thinking
+    if (elements.thinkingToggle) {
+      elements.thinkingToggle.checked = settings.thinkingEnabled;
+    }
+    if (elements.budgetTokensSlider) {
+      elements.budgetTokensSlider.value = settings.budgetTokens;
+    }
+    if (elements.budgetTokensValue) {
+      elements.budgetTokensValue.textContent = settings.budgetTokens.toLocaleString();
+    }
+
+    // Effort
+    if (elements.effortSelect) {
+      elements.effortSelect.value = settings.effort;
+    }
+
+    // Top P
+    if (elements.topPSlider) {
+      elements.topPSlider.value = settings.topP;
+    }
+    if (elements.topPValue) {
+      elements.topPValue.textContent = settings.topP.toFixed(2);
+    }
+
+    // Update conditional visibility
+    this.updateThinkingUI();
+    this.updateEffortVisibility();
+  }
+
+  /**
+   * Update UI based on thinking toggle state
+   * When thinking is enabled:
+   * - Show budget tokens field
+   * - Disable temperature slider (not compatible)
+   */
+  updateThinkingUI() {
+    const { elements, settings } = this;
+
+    // Show/hide budget tokens
+    if (elements.budgetTokensField) {
+      elements.budgetTokensField.style.display = settings.thinkingEnabled ? 'block' : 'none';
+    }
+
+    // Disable temperature when thinking is enabled
+    if (elements.temperatureField) {
+      if (settings.thinkingEnabled) {
+        elements.temperatureField.classList.add('model-settings__field--disabled');
+      } else {
+        elements.temperatureField.classList.remove('model-settings__field--disabled');
+      }
+    }
+
+    if (elements.temperatureSlider) {
+      elements.temperatureSlider.disabled = settings.thinkingEnabled;
+    }
+  }
+
+  /**
+   * Update effort section visibility based on current model
+   */
+  updateEffortVisibility(model) {
+    if (!model) {
+      const modelSelector = document.getElementById('chat-model-selector');
+      model = modelSelector?.value || '';
+    }
+
+    const isOpus45 = this.effortSupportedModels.includes(model);
+
+    if (this.elements.effortSection) {
+      this.elements.effortSection.style.display = isOpus45 ? 'block' : 'none';
+    }
+  }
+
+  /**
+   * Reset all settings to defaults
+   */
+  resetToDefaults() {
+    this.settings = { ...this.defaults };
+    this.saveSettings();
+    this.updateUI();
+    console.log('⚙️ Settings reset to defaults');
+  }
+
+  /**
+   * Get settings formatted for the Claude API
+   * Called by claude-provider.js before making API requests
+   *
+   * @param {string} model - Current model ID
+   * @returns {Object} API-ready settings object
+   */
+  getApiSettings(model) {
+    const { settings } = this;
+    const apiSettings = {
+      max_tokens: settings.maxTokens
+    };
+
+    // Add AI name if set (for system prompt personalization)
+    if (settings.aiName) {
+      apiSettings.aiName = settings.aiName;
+    }
+
+    // Extended thinking
+    if (settings.thinkingEnabled) {
+      apiSettings.thinking = {
+        type: 'enabled',
+        budget_tokens: settings.budgetTokens
+      };
+      // Temperature and top_p are NOT compatible with thinking
+    } else {
+      // Only add temperature if it differs from default
+      if (settings.temperature !== 1.0) {
+        apiSettings.temperature = settings.temperature;
+      }
+
+      // Only add top_p if it differs from default AND temperature is default
+      // (can't use both together)
+      if (settings.topP !== 1.0 && settings.temperature === 1.0) {
+        apiSettings.top_p = settings.topP;
+      }
+    }
+
+    // Effort (Opus 4.5 only)
+    if (this.effortSupportedModels.includes(model)) {
+      // Only include if not default (high)
+      if (settings.effort !== 'high') {
+        apiSettings.effort = settings.effort;
+        // Beta header will be added by claude-provider.js
+      }
+    }
+
+    return apiSettings;
+  }
+
+  /**
+   * Get the AI name for the current profile
+   * Used for personalizing system prompts
+   */
+  getAiName() {
+    return this.settings.aiName || 'Claude';
+  }
+}
+
+// Export singleton instance
+export const modelSettings = new ModelSettings();
+
+// Also expose on window for legacy code
+if (typeof window !== 'undefined') {
+  window.modelSettings = modelSettings;
+}
