@@ -61,9 +61,9 @@ export class ChatUI {
     this.wrapActionEl = null;           // Current wrap action UI element
     this.pendingWrapContent = null;     // Extracted [!wrap] block content
 
-    // Proactive nudge state (Phase 6B D-Wrap-4)
+    // Length-based nudge state (Phase 6B D-Wrap-4)
     this.nudgeEl = null;                // Current nudge UI element
-    this.lastUserMessage = null;        // Track last user message for goodbye detection
+    this.lengthNudgeShown = false;      // Track if nudge was shown/dismissed this session
 
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
@@ -442,9 +442,9 @@ export class ChatUI {
       // Finalize the streaming message with markdown
       this.finalizeStreamingMessage();
 
-      // Phase 6B D-Wrap-4: Check for ending signal (after wrap detection)
-      // If user sent goodbye pattern AND no wrap detected, show nudge
-      this.checkForEndingSignal(content);
+      // Phase 6B D-Wrap-4: Check conversation length (after wrap detection)
+      // If conversation is long AND no wrap detected, show nudge
+      this.checkConversationLength();
 
       // Log usage for debugging
       if (result.usage) {
@@ -1752,58 +1752,41 @@ export class ChatUI {
   }
 
   // =========================================================================
-  // Proactive Nudge (Phase 6B D-Wrap-4)
+  // Length-Based Nudge (Phase 6B D-Wrap-4)
   // =========================================================================
 
   /**
-   * Check if user message is an ending signal
-   * Triggers nudge if: goodbye pattern + 10+ messages + no wrap detected
-   * @param {string} userMessage - The user's message content
+   * Check if conversation is long enough to warrant a wrap nudge
+   * Triggers nudge if: 20+ messages + no wrap detected + not already shown
+   *
+   * Design rationale: Instead of trying to detect "goodbye" patterns (impossible
+   * to cover all natural language variations), we use an objective metric.
+   * The AI handles session-end detection via prompt instructions; PM handles
+   * length-based safety nudges with actionable UI.
    */
-  checkForEndingSignal(userMessage) {
-    // Ending patterns - matches common session-ending phrases
-    const endingPatterns = [
-      /^thanks!?$/i,
-      /^thank you!?$/i,
-      /^bye!?$/i,
-      /^goodbye!?$/i,
-      /^that's all/i,
-      /^thats all/i,
-      /^i'm done/i,
-      /^im done/i,
-      /^talk later/i,
-      /^see ya/i,
-      /^cheers!?$/i,
-      /^ttyl!?$/i,
-      /^later!?$/i,
-      /^gotta go/i,
-      /^got to go/i,
-      /^take care!?$/i
-    ];
-
-    const isEnding = endingPatterns.some(p => p.test(userMessage.trim()));
+  checkConversationLength() {
     const messageCount = this.chatManager.getMessages().length;
-    const hasEnoughMessages = messageCount >= 10;
+    const isLongConversation = messageCount >= 20;
     const noWrapDetected = !this.wrapDetectedMessageEl && this.wrapCount === 0;
+    const notYetShown = !this.lengthNudgeShown;
 
-    console.log('💬 Ending signal check:', {
-      userMessage: userMessage.substring(0, 30),
-      isEnding,
+    console.log('💬 Length check:', {
       messageCount,
-      hasEnoughMessages,
-      noWrapDetected
+      isLongConversation,
+      noWrapDetected,
+      notYetShown
     });
 
-    if (isEnding && hasEnoughMessages && noWrapDetected) {
-      this.showEndSessionNudge();
+    if (isLongConversation && noWrapDetected && notYetShown) {
+      this.showLengthNudge();
     }
   }
 
   /**
-   * Show the end session nudge UI
-   * Appears after the last message in the conversation
+   * Show the length-based nudge UI
+   * Appears after the last message when conversation is long
    */
-  showEndSessionNudge() {
+  showLengthNudge() {
     // Don't show if already showing
     if (this.nudgeEl) {
       console.log('💬 Nudge already visible');
@@ -1817,10 +1800,10 @@ export class ChatUI {
 
     nudgeEl.innerHTML = `
       <span class="chat-wrap-nudge__icon">💾</span>
-      <span class="chat-wrap-nudge__text">End session?</span>
+      <span class="chat-wrap-nudge__text">Long conversation — wrap to save?</span>
       <div class="chat-wrap-nudge__buttons">
         <button class="chat-wrap-nudge__wrap" id="nudge-wrap-btn">Wrap Up</button>
-        <button class="chat-wrap-nudge__close" id="nudge-close-btn">Just Close</button>
+        <button class="chat-wrap-nudge__close" id="nudge-close-btn">Not Yet</button>
       </div>
     `;
 
@@ -1842,13 +1825,13 @@ export class ChatUI {
     // Scroll to show nudge
     this.scrollToBottom();
 
-    console.log('💬 End session nudge shown');
+    console.log('💬 Length nudge shown');
   }
 
   /**
-   * Hide the end session nudge UI
+   * Hide the length nudge UI
    */
-  hideEndSessionNudge() {
+  hideLengthNudge() {
     if (this.nudgeEl) {
       // Remove event listeners
       const wrapBtn = this.nudgeEl.querySelector('#nudge-wrap-btn');
@@ -1860,7 +1843,7 @@ export class ChatUI {
       this.nudgeEl.remove();
       this.nudgeEl = null;
 
-      console.log('💬 End session nudge hidden');
+      console.log('💬 Length nudge hidden');
     }
   }
 
@@ -1869,26 +1852,28 @@ export class ChatUI {
    * Sends wrap instruction to AI
    */
   handleWrapUpClick() {
-    this.hideEndSessionNudge();
+    this.hideLengthNudge();
+    this.lengthNudgeShown = true;  // Don't show again after wrapping
     this.sendMessage('Please provide a [!wrap] summary of our session.');
     console.log('💬 Wrap Up clicked - sending wrap request');
   }
 
   /**
-   * Handle "Just Close" button click
-   * Dismisses nudge without action
+   * Handle "Not Yet" button click
+   * Dismisses nudge, marks as shown so it won't reappear
    */
   handleJustCloseClick() {
-    this.hideEndSessionNudge();
-    console.log('💬 Just Close clicked - nudge dismissed');
+    this.hideLengthNudge();
+    this.lengthNudgeShown = true;  // Don't show again this session
+    console.log('💬 Not Yet clicked - nudge dismissed, won\'t reappear');
   }
 
   /**
    * Reset nudge state (for new conversation or conversation switch)
    */
   resetNudgeState() {
-    this.hideEndSessionNudge();
-    this.lastUserMessage = null;
+    this.hideLengthNudge();
+    this.lengthNudgeShown = false;  // Reset for new conversation
   }
 
   // =========================================================================
