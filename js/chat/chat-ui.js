@@ -414,6 +414,13 @@ export class ChatUI {
    * @param {string} content - Message content
    */
   async sendMessage(content) {
+    // D-Wrap-5: Expand [!wrap] to quality-enhanced directive
+    // Shows expanded text to user (teaches prompting), sends to AI
+    if (content.trim().toLowerCase() === '[!wrap]') {
+      content = 'Please provide a deep, rich [!wrap] summary of our session, ensuring you capture both past and new insights without overcompression.';
+      console.log('💬 [!wrap] expanded to quality-enhanced directive');
+    }
+
     // Clear input
     if (this.input) {
       this.input.value = '';
@@ -1854,7 +1861,7 @@ export class ChatUI {
   handleWrapUpClick() {
     this.hideLengthNudge();
     this.lengthNudgeShown = true;  // Don't show again after wrapping
-    this.sendMessage('Please provide a [!wrap] summary of our session.');
+    this.sendMessage('[!wrap]');   // D-Wrap-5: Expansion handled by sendMessage
     console.log('💬 Wrap Up clicked - sending wrap request');
   }
 
