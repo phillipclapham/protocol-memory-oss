@@ -1773,7 +1773,7 @@ export class ChatUI {
    */
   checkConversationLength() {
     const messageCount = this.chatManager.getMessages().length;
-    const isLongConversation = messageCount >= 20;
+    const isLongConversation = messageCount >= 30;  // ~15 exchanges
     const noWrapDetected = !this.wrapDetectedMessageEl && this.wrapCount === 0;
     const notYetShown = !this.lengthNudgeShown;
 
