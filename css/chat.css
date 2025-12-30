@@ -1646,6 +1646,117 @@
 }
 
 /* =========================================================================
+   PROACTIVE NUDGE UI (Phase 6B D-Wrap-4)
+   End session nudge when goodbye pattern detected
+   ========================================================================= */
+
+.chat-wrap-nudge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) auto;
+  padding: var(--space-3) var(--space-4);
+  max-width: 400px;
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: var(--radius-lg);
+  animation: slideUp var(--transition-base) ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chat-wrap-nudge__icon {
+  font-size: var(--text-lg);
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.chat-wrap-nudge__text {
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+.chat-wrap-nudge__buttons {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.chat-wrap-nudge__wrap {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--text-on-accent);
+  background: var(--accent-color);
+  border: none;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chat-wrap-nudge__wrap:hover {
+  background: var(--accent-hover);
+  transform: scale(1.02);
+}
+
+.chat-wrap-nudge__close {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chat-wrap-nudge__close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .chat-wrap-nudge {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    margin: var(--space-3) var(--space-2);
+  }
+
+  .chat-wrap-nudge__buttons {
+    margin-left: 0;
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .chat-wrap-nudge__wrap,
+  .chat-wrap-nudge__close {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+/* Dark mode */
+[data-theme="dark"] .chat-wrap-nudge {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+/* =========================================================================
    WRAP PREVIEW MODAL (Phase 6B D-Wrap-2)
    Full preview of wrap contents before applying
    ========================================================================= */

@@ -61,6 +61,10 @@ export class ChatUI {
     this.wrapActionEl = null;           // Current wrap action UI element
     this.pendingWrapContent = null;     // Extracted [!wrap] block content
 
+    // Proactive nudge state (Phase 6B D-Wrap-4)
+    this.nudgeEl = null;                // Current nudge UI element
+    this.lastUserMessage = null;        // Track last user message for goodbye detection
+
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
@@ -84,7 +88,11 @@ export class ChatUI {
     this.handleApplyWrap = this.handleApplyWrap.bind(this);
     this.handlePreviewWrap = this.handlePreviewWrap.bind(this);
 
-    console.log('💬 ChatUI created (Phase 6B-D)');
+    // Proactive nudge handlers (Phase 6B D-Wrap-4)
+    this.handleWrapUpClick = this.handleWrapUpClick.bind(this);
+    this.handleJustCloseClick = this.handleJustCloseClick.bind(this);
+
+    console.log('💬 ChatUI created (Phase 6B D-Wrap-4)');
   }
 
   // =========================================================================
@@ -433,6 +441,10 @@ export class ChatUI {
     if (result.success) {
       // Finalize the streaming message with markdown
       this.finalizeStreamingMessage();
+
+      // Phase 6B D-Wrap-4: Check for ending signal (after wrap detection)
+      // If user sent goodbye pattern AND no wrap detected, show nudge
+      this.checkForEndingSignal(content);
 
       // Log usage for debugging
       if (result.usage) {
@@ -891,6 +903,9 @@ export class ChatUI {
 
     // Reset wrap state (Phase 6B-D)
     this.resetWrapState();
+
+    // Reset nudge state (Phase 6B D-Wrap-4)
+    this.resetNudgeState();
   }
 
   /**
@@ -1734,6 +1749,146 @@ export class ChatUI {
     this.showWrapActionUI(targetElement);
 
     console.log('💾 Restored pending wrap UI for conversation');
+  }
+
+  // =========================================================================
+  // Proactive Nudge (Phase 6B D-Wrap-4)
+  // =========================================================================
+
+  /**
+   * Check if user message is an ending signal
+   * Triggers nudge if: goodbye pattern + 10+ messages + no wrap detected
+   * @param {string} userMessage - The user's message content
+   */
+  checkForEndingSignal(userMessage) {
+    // Ending patterns - matches common session-ending phrases
+    const endingPatterns = [
+      /^thanks!?$/i,
+      /^thank you!?$/i,
+      /^bye!?$/i,
+      /^goodbye!?$/i,
+      /^that's all/i,
+      /^thats all/i,
+      /^i'm done/i,
+      /^im done/i,
+      /^talk later/i,
+      /^see ya/i,
+      /^cheers!?$/i,
+      /^ttyl!?$/i,
+      /^later!?$/i,
+      /^gotta go/i,
+      /^got to go/i,
+      /^take care!?$/i
+    ];
+
+    const isEnding = endingPatterns.some(p => p.test(userMessage.trim()));
+    const messageCount = this.chatManager.getMessages().length;
+    const hasEnoughMessages = messageCount >= 10;
+    const noWrapDetected = !this.wrapDetectedMessageEl && this.wrapCount === 0;
+
+    console.log('💬 Ending signal check:', {
+      userMessage: userMessage.substring(0, 30),
+      isEnding,
+      messageCount,
+      hasEnoughMessages,
+      noWrapDetected
+    });
+
+    if (isEnding && hasEnoughMessages && noWrapDetected) {
+      this.showEndSessionNudge();
+    }
+  }
+
+  /**
+   * Show the end session nudge UI
+   * Appears after the last message in the conversation
+   */
+  showEndSessionNudge() {
+    // Don't show if already showing
+    if (this.nudgeEl) {
+      console.log('💬 Nudge already visible');
+      return;
+    }
+
+    // Create the nudge UI
+    const nudgeEl = document.createElement('div');
+    nudgeEl.className = 'chat-wrap-nudge';
+    nudgeEl.id = 'chat-wrap-nudge';
+
+    nudgeEl.innerHTML = `
+      <span class="chat-wrap-nudge__icon">💾</span>
+      <span class="chat-wrap-nudge__text">End session?</span>
+      <div class="chat-wrap-nudge__buttons">
+        <button class="chat-wrap-nudge__wrap" id="nudge-wrap-btn">Wrap Up</button>
+        <button class="chat-wrap-nudge__close" id="nudge-close-btn">Just Close</button>
+      </div>
+    `;
+
+    // Append to messages container
+    this.messagesContainer?.appendChild(nudgeEl);
+    this.nudgeEl = nudgeEl;
+
+    // Add event listeners
+    const wrapBtn = nudgeEl.querySelector('#nudge-wrap-btn');
+    const closeBtn = nudgeEl.querySelector('#nudge-close-btn');
+
+    if (wrapBtn) {
+      wrapBtn.addEventListener('click', this.handleWrapUpClick);
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', this.handleJustCloseClick);
+    }
+
+    // Scroll to show nudge
+    this.scrollToBottom();
+
+    console.log('💬 End session nudge shown');
+  }
+
+  /**
+   * Hide the end session nudge UI
+   */
+  hideEndSessionNudge() {
+    if (this.nudgeEl) {
+      // Remove event listeners
+      const wrapBtn = this.nudgeEl.querySelector('#nudge-wrap-btn');
+      const closeBtn = this.nudgeEl.querySelector('#nudge-close-btn');
+      if (wrapBtn) wrapBtn.removeEventListener('click', this.handleWrapUpClick);
+      if (closeBtn) closeBtn.removeEventListener('click', this.handleJustCloseClick);
+
+      // Remove from DOM
+      this.nudgeEl.remove();
+      this.nudgeEl = null;
+
+      console.log('💬 End session nudge hidden');
+    }
+  }
+
+  /**
+   * Handle "Wrap Up" button click
+   * Sends wrap instruction to AI
+   */
+  handleWrapUpClick() {
+    this.hideEndSessionNudge();
+    this.sendMessage('Please provide a [!wrap] summary of our session.');
+    console.log('💬 Wrap Up clicked - sending wrap request');
+  }
+
+  /**
+   * Handle "Just Close" button click
+   * Dismisses nudge without action
+   */
+  handleJustCloseClick() {
+    this.hideEndSessionNudge();
+    console.log('💬 Just Close clicked - nudge dismissed');
+  }
+
+  /**
+   * Reset nudge state (for new conversation or conversation switch)
+   */
+  resetNudgeState() {
+    this.hideEndSessionNudge();
+    this.lastUserMessage = null;
   }
 
   // =========================================================================
