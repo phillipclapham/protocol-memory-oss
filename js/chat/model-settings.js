@@ -1,10 +1,16 @@
 /**
- * ModelSettings - Manages Claude API parameters per profile
+ * ModelSettings - Manages AI provider parameters per profile
  *
  * Model Settings Session: Exposes temperature, max_tokens, thinking, effort, top_p
  * Settings are stored per-profile in localStorage.
  *
- * API Parameter Notes (verified Dec 30, 2025):
+ * Phase C Ready (Dec 30, 2025):
+ * - Provider detection from model ID (claude, openai, gemini, openrouter)
+ * - Universal defaults (temp, max_tokens, topP) shared across providers
+ * - Provider-specific defaults (thinking/effort for Claude, penalties for OpenAI, topK for Gemini)
+ * - getDefaultsForProvider() returns combined defaults for any provider
+ *
+ * API Parameter Notes (Claude, verified Dec 30, 2025):
  * - temperature: 0-1, default 1.0, NOT compatible with thinking
  * - top_p: 0.95-1.0, NOT compatible with temperature (use one or the other)
  * - max_tokens: 1-64000, required
@@ -21,15 +27,45 @@ export class ModelSettings {
     // Currently active profile ID
     this.currentProfileId = null;
 
-    // Default settings
-    this.defaults = {
+    // Provider detection patterns (Phase C ready)
+    this.providerPatterns = {
+      claude: /^claude-/,
+      openai: /^gpt-|^o1-|^chatgpt-/,
+      gemini: /^gemini-/,
+      openrouter: /^openrouter\//
+    };
+
+    // Provider-specific default settings (Phase C ready)
+    // Universal settings (all providers): temperature, maxTokens, topP
+    // Provider-specific settings vary by provider
+    this.providerDefaults = {
+      claude: {
+        thinkingEnabled: false,
+        budgetTokens: 10000,
+        effort: 'high'
+      },
+      openai: {
+        frequencyPenalty: 0,
+        presencePenalty: 0
+      },
+      gemini: {
+        topK: 40
+      }
+    };
+
+    // Universal defaults (all providers)
+    this.universalDefaults = {
       aiName: '',
       temperature: 1.0,
       maxTokens: 4096,
-      thinkingEnabled: false,
-      budgetTokens: 10000,
-      effort: 'high',
       topP: 1.0
+    };
+
+    // Combined defaults for Claude (current provider)
+    this.defaults = {
+      provider: 'claude',
+      ...this.universalDefaults,
+      ...this.providerDefaults.claude
     };
 
     // Current settings (loaded per profile)
@@ -42,6 +78,34 @@ export class ModelSettings {
     this.effortSupportedModels = ['claude-opus-4-5-20251101'];
 
     console.log('⚙️ ModelSettings initialized');
+  }
+
+  /**
+   * Detect provider from model ID (Phase C ready)
+   * @param {string} modelId - The model identifier
+   * @returns {string} Provider name ('claude', 'openai', 'gemini', 'openrouter', 'unknown')
+   */
+  detectProvider(modelId) {
+    if (!modelId) return 'unknown';
+    for (const [provider, pattern] of Object.entries(this.providerPatterns)) {
+      if (pattern.test(modelId)) {
+        return provider;
+      }
+    }
+    return 'unknown';
+  }
+
+  /**
+   * Get defaults for a specific provider (Phase C ready)
+   * @param {string} provider - Provider name
+   * @returns {Object} Combined universal + provider-specific defaults
+   */
+  getDefaultsForProvider(provider) {
+    return {
+      provider,
+      ...this.universalDefaults,
+      ...(this.providerDefaults[provider] || {})
+    };
   }
 
   /**
@@ -428,12 +492,10 @@ export class ModelSettings {
     }
 
     // Effort (Opus 4.5 only)
-    if (this.effortSupportedModels.includes(model)) {
-      // Only include if not default (high)
-      if (settings.effort !== 'high') {
-        apiSettings.effort = settings.effort;
-        // Beta header will be added by claude-provider.js
-      }
+    // Always include for Opus to ensure beta header is added by edge function
+    // Previous "only if not default" optimization broke the feature entirely
+    if (this.effortSupportedModels.includes(model) && settings.effort) {
+      apiSettings.effort = settings.effort;
     }
 
     return apiSettings;

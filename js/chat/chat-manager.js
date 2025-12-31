@@ -13,6 +13,7 @@ export class ChatManager {
     // Provider state
     this.currentProvider = null;
     this.currentModel = null;
+    this.pendingModel = null; // Stores user's model selection before provider is ready
     this.providers = new Map();
 
     // Conversation state
@@ -159,6 +160,16 @@ export class ChatManager {
     this.currentModel = provider.getDefaultModel();
 
     console.log(`💬 Provider set: ${provider.getName()}, model: ${this.currentModel}`);
+
+    // Apply any pending model selection (user selected before provider was ready)
+    // This fixes the race condition where model selector changes were lost
+    if (this.pendingModel) {
+      const pending = this.pendingModel;
+      this.pendingModel = null; // Clear before calling setModel to avoid any edge cases
+      this.setModel(pending); // setModel validates against provider's model list
+      console.log(`💬 Applied pending model selection: ${pending}`);
+    }
+
     return true;
   }
 
@@ -173,6 +184,7 @@ export class ChatManager {
       const validModel = models.find(m => m.id === modelId);
       if (validModel) {
         this.currentModel = modelId;
+        this.pendingModel = null; // Clear pending since we're now active
         console.log(`💬 Model set: ${modelId}`);
 
         // Persist to database if we have an active conversation
@@ -182,6 +194,11 @@ export class ChatManager {
       } else {
         console.warn(`💬 Invalid model ID: ${modelId}`);
       }
+    } else {
+      // Provider not ready yet - store intent for when it is
+      // This handles the race condition where user selects model before first message
+      this.pendingModel = modelId;
+      console.log(`💬 Model queued (provider not ready): ${modelId}`);
     }
   }
 
