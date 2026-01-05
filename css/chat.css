@@ -2449,51 +2449,80 @@
 }
 
 /* Toggle */
+/* Phase C: Fixed toggle positioning - toggle now on right, text doesn't overflow */
 .model-settings__toggle-label {
   display: flex;
+  flex-direction: row-reverse;  /* Toggle on right */
   align-items: center;
+  justify-content: space-between;  /* Push toggle to far right */
   gap: var(--space-3);
   cursor: pointer;
 }
 
-.model-settings__toggle {
+/* Toggle - iOS-style, proven design
+   Uses input[type="checkbox"] prefix to beat base.css specificity (0,1,1 vs 0,2,1) */
+input[type="checkbox"].model-settings__toggle {
   appearance: none;
   -webkit-appearance: none;
-  width: 44px;
-  height: 24px;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-full);
+  -moz-appearance: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  width: 51px;
+  height: 31px;
+  background-color: #e9e9eb;  /* iOS OFF gray - visible in light mode */
+  border-radius: 15.5px;
   position: relative;
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background-color 0.2s ease;
   flex-shrink: 0;
 }
 
-.model-settings__toggle::after {
+/* Dark mode: slightly lighter track for visibility */
+@media (prefers-color-scheme: dark) {
+  input[type="checkbox"].model-settings__toggle {
+    background-color: #39393d;
+  }
+}
+.dark input[type="checkbox"].model-settings__toggle {
+  background-color: #39393d;
+}
+
+input[type="checkbox"].model-settings__toggle::before {
+  display: none;
+}
+
+input[type="checkbox"].model-settings__toggle::after {
   content: '';
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 20px;
-  height: 20px;
+  width: 27px;
+  height: 27px;
   background: white;
   border-radius: 50%;
-  transition: transform var(--transition-fast);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16);
 }
 
-.model-settings__toggle:checked {
-  background: var(--color-accent);
+input[type="checkbox"].model-settings__toggle:checked {
+  background-color: #34c759;  /* iOS green */
 }
 
-.model-settings__toggle:checked::after {
+input[type="checkbox"].model-settings__toggle:checked::after {
   transform: translateX(20px);
+}
+
+input[type="checkbox"].model-settings__toggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--bg-primary), 0 0 0 4px #34c759;
 }
 
 .model-settings__toggle-text {
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
   color: var(--text-primary);
+  min-width: 0;  /* Phase C: Allow text to shrink, prevent overflow */
 }
 
 /* Select dropdown */

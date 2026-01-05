@@ -809,9 +809,39 @@ class ResponseParser {
         return null;
     }
 
+    // Phase C: Find balanced parentheses at end of string
+    // Walks backwards to handle nested parens in notes like (1), (2), etc.
+    // Returns { content, startIndex } or null if not found
+    findBalancedParentheses(text) {
+        const trimmed = text.trim();
+        if (!trimmed.endsWith(')')) return null;
+
+        let depth = 0;
+
+        // Walk backwards from end
+        for (let i = trimmed.length - 1; i >= 0; i--) {
+            const char = trimmed[i];
+            if (char === ')') {
+                depth++;
+            } else if (char === '(') {
+                depth--;
+                if (depth === 0) {
+                    // Found the matching open paren
+                    return {
+                        content: trimmed.substring(i + 1, trimmed.length - 1),
+                        startIndex: i
+                    };
+                }
+            }
+        }
+
+        return null; // Unbalanced parentheses
+    }
+
     // Parse metadata from parentheses: (status: blocked, priority: high, type: action, energy: m, notes: "reason")
     // Handles maximum format variations for AI output leniency
     // Phase 6B D-Wrap-2: Added notes support
+    // Phase C: Fixed to handle nested parentheses in notes (e.g., "(1)", "(2)")
     parseMetadata(text) {
         const metadata = {
             status: 'active',    // Defaults
@@ -821,13 +851,14 @@ class ResponseParser {
             notes: null          // Phase 6B D-Wrap-2
         };
 
-        // Extract content from parentheses at end of line
-        const parenMatch = text.match(/\(([^)]+)\)$/);
-        if (!parenMatch) return { text: text.trim(), metadata };
+        // Phase C: Use balanced parenthesis matching instead of simple regex
+        // This handles notes containing nested parens like (1), (2), etc.
+        const parenResult = this.findBalancedParentheses(text.trim());
+        if (!parenResult) return { text: text.trim(), metadata };
 
         // Remove parentheses from text
-        const cleanText = text.replace(/\s*\([^)]+\)$/, '').trim();
-        const metaString = parenMatch[1];
+        const cleanText = text.substring(0, parenResult.startIndex).trim();
+        const metaString = parenResult.content;
 
         // Phase 6B D-Wrap-2: Extract notes first (can contain commas, so special handling)
         // Supports: notes: "quoted text", notes: 'single quoted', notes: unquoted

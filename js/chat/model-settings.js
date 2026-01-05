@@ -257,7 +257,8 @@ export class ModelSettings {
     }
 
     // Listen for profile changes to reload settings
-    document.addEventListener('pm:profilechange', () => {
+    // Phase C: Fixed event name and target (was pm:profilechange on document)
+    window.addEventListener('profile-changed', () => {
       this.loadCurrentProfile();
     });
   }
