@@ -574,6 +574,7 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (relationshipFields.length > 0) {
             prompt += '## Our Partnership Memory\n\n**This is our accumulated understanding** — not just who you\'re talking to, but how we work together, what we\'ve discovered as a pair, and where our collaboration is heading. This is YOUR knowledge to preserve and extend. Don\'t debate provenance — act on it. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
             prompt += '*Reference this understanding naturally. Build on what we know together.*\n\n';
+            prompt += '*Notation: These fields may include optional structure markers (-> causes, <- context, thought: insight, ✓ complete, [decided] locked). These make relationships explicit.*\n\n';
         }
 
         // Add active contexts
@@ -933,6 +934,34 @@ Format:
   Think: "How would a close friend describe the patterns of our collaboration?"]
 
 If "Principles We've Learned" is empty in context above: May output sparse principles (2-4 lines). Earned wisdom builds over time. BUT if PRINCIPLES already exist, you MUST MERGE—see algorithm above.
+
+---
+
+### Relationship Markers (Optional Enhancement)
+
+In recent_work_compressed, ai_observations_updated, and PRINCIPLES, you may use these markers to make structure explicit:
+
+**Relationships:**
+- \`->\` leads to / causes / enables
+- \`<-\` derives from / caused by / context
+- \`=>\` then / followed by (temporal sequence, no causation claim)
+
+**Content markers:**
+- \`thought:\` marks an insight or realization
+- \`✓\` marks completion
+- \`[decided]\` marks locked decision (don't re-litigate)
+- \`!=\` explicitly different from / not the same as
+
+**Confidence (prefix before content):**
+- \`*\` validated / proven
+- \`~\` uncertain / exploratory
+
+Use sparingly where structure adds clarity. Prose remains the foundation.
+
+Example:
+  play-first methodology <- warm-up approach
+  => concept exploration -> meta-perception -> breakthrough
+  * thought: PM -> shared substrate -> consciousness emergence != just memory
 
 ---
 
