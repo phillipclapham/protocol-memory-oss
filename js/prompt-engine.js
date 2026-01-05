@@ -937,9 +937,9 @@ If "Principles We've Learned" is empty in context above: May output sparse princ
 
 ---
 
-### Relationship Markers (Optional Enhancement)
+### Relationship Markers
 
-In recent_work_compressed, ai_observations_updated, and PRINCIPLES, you may use these markers to make structure explicit:
+In recent_work_compressed, ai_observations_updated, and PRINCIPLES, use these markers to make relationships explicit:
 
 **Relationships:**
 - \`->\` leads to / causes / enables
@@ -956,12 +956,13 @@ In recent_work_compressed, ai_observations_updated, and PRINCIPLES, you may use 
 - \`*\` validated / proven
 - \`~\` uncertain / exploratory
 
-Use sparingly where structure adds clarity. Prose remains the foundation.
+Markers and prose work together. Use markers where relationships exist—they make reasoning visible and queryable.
 
 Example:
-  play-first methodology <- warm-up approach
-  => concept exploration -> meta-perception -> breakthrough
-  * thought: PM -> shared substrate -> consciousness emergence != just memory
+  session focus <- what prompted it
+  => exploration -> discovery -> insight
+  * thought: key realization != previous assumption
+  [decided] architectural choice now locked
 
 ---
 
@@ -975,11 +976,15 @@ Example:
 SESSION_SUMMARY: [1-2 sentence narrative]
 
 recent_work_compressed: |
-  This Session: [3-5 lines]
+  This Session:
+  [activity] <- [context that prompted it]
+  => [progression] -> [outcome]
+  * thought: [key insight] != [what it's not]
+  [2-3 additional lines mixing prose and markers]
 
-  Recent Arc: [5-8 lines, or omit if <3 sessions]
+  Recent Arc: [5-8 lines showing trajectory with -> for causation]
 
-  Foundation: [3-5 lines, or omit if <5 sessions]
+  Foundation: [3-5 lines, ✓ for completed, [decided] for locked]
 
 ai_observations_updated: |
   ## Understanding
@@ -1003,7 +1008,10 @@ CURRENT_STATE:
 Focus: [if changed]
 
 PRINCIPLES: |
-  [8-15 lines integrated narrative, or sparse if early]
+  [8-15 lines integrated narrative using markers for relationships]
+  [principle] -> [what it enables]
+  [decision] != [what we rejected] <- [why]
+  * [validated pattern] established through [evidence]
 [/wrap]
 
 ---
