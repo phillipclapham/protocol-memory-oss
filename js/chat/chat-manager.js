@@ -244,6 +244,52 @@ export class ChatManager {
     ];
   }
 
+  /**
+   * Get available tools formatted for current provider
+   * Tools are only included if their required API keys are configured
+   * @returns {Array|null} - Tools in provider-specific format, or null if no tools available
+   */
+  getAvailableTools() {
+    // Get tool registry and executor
+    const toolRegistry = window.toolRegistry;
+    const toolExecutor = window.toolExecutor;
+
+    if (!toolRegistry || !toolExecutor) {
+      return null;
+    }
+
+    // Check which tools have their required keys
+    const availability = toolExecutor.getToolAvailability();
+    const availableToolNames = Object.entries(availability)
+      .filter(([, info]) => info.available)
+      .map(([name]) => name);
+
+    if (availableToolNames.length === 0) {
+      return null;
+    }
+
+    // Get provider ID
+    const providerId = this.currentProvider?.getId() || 'claude';
+
+    // Get tools formatted for this provider (only available ones)
+    const allTools = toolRegistry.getForProvider(providerId);
+
+    // Filter to only available tools
+    const availableTools = allTools.filter(tool => {
+      // Handle different provider formats
+      const toolName = tool.name || tool.function?.name;
+      return availableToolNames.includes(toolName);
+    });
+
+    console.log('💬 Tools available:', {
+      providerId,
+      available: availableToolNames,
+      total: toolRegistry.count()
+    });
+
+    return availableTools.length > 0 ? availableTools : null;
+  }
+
   // =========================================================================
   // Conversation Management
   // =========================================================================
@@ -322,21 +368,32 @@ export class ChatManager {
     this.abortController = new AbortController();
     this.isStreaming = true;
 
+    // Get tools if available (Tool Infrastructure)
+    const tools = this.getAvailableTools();
+
     console.log('💬 Sending message:', {
       conversationId: this.conversationId,
       messageCount: this.messages.length,
       model: options.model || this.currentModel,
       hasSystemPrompt: !!systemPrompt,
-      streaming: !!options.onChunk
+      streaming: !!options.onChunk,
+      toolCount: tools?.length || 0
     });
 
     try {
-      // Call provider
-      const result = await this.currentProvider.sendMessage({
+      // Call provider with tools if available
+      // Use sendMessageWithTools for tool-enabled conversations
+      const sendMethod = tools && tools.length > 0 && this.currentProvider.sendMessageWithTools
+        ? 'sendMessageWithTools'
+        : 'sendMessage';
+
+      const result = await this.currentProvider[sendMethod]({
         model: options.model || this.currentModel,
         messages: this.messages,
         systemPrompt,
+        tools, // Pass tools (sendMessageWithTools will use them, sendMessage will ignore)
         onChunk: options.onChunk,
+        onToolStatus: options.onToolStatus, // UI callback for tool status (Part C)
         signal: this.abortController.signal
       });
 

@@ -38,6 +38,9 @@ import './auth.js';
 
 // Phase 6B: Chat system
 import './providers/provider-base.js';
+// Tool Infrastructure (must load before chat-manager)
+import './tools/tool-registry.js';
+import './tools/tool-executor.js';
 import './chat/chat-manager.js';
 import './chat/model-settings.js';
 import './chat/chat-ui.js';

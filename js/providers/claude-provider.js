@@ -285,6 +285,239 @@ export class ClaudeProvider extends ProviderBase {
   }
 
   /**
+   * Send a message with tool support
+   *
+   * This method handles the complete tool loop:
+   * 1. Send message with tools available
+   * 2. If Claude responds with tool_use, execute the tools
+   * 3. Send tool results back to Claude
+   * 4. Repeat until Claude responds without tool_use (or max iterations)
+   *
+   * @param {Object} params
+   * @param {string} params.model - Model ID to use
+   * @param {Array} params.messages - Conversation history
+   * @param {string} [params.systemPrompt] - System prompt
+   * @param {Array} [params.tools] - Tool definitions (Claude format)
+   * @param {function} [params.onChunk] - Callback for streaming text chunks
+   * @param {function} [params.onToolStatus] - Callback for tool execution status
+   * @param {AbortSignal} [params.signal] - Abort signal
+   * @returns {Promise<{success: boolean, content?: string, error?: string, usage?: Object}>}
+   */
+  async sendMessageWithTools(params) {
+    const {
+      model = this.getDefaultModel(),
+      messages,
+      systemPrompt,
+      tools,
+      onChunk,
+      onToolStatus,
+      signal
+    } = params;
+
+    // If no tools provided, fall back to regular sendMessage
+    if (!tools || tools.length === 0) {
+      return this.sendMessage({ model, messages, systemPrompt, onChunk, signal });
+    }
+
+    // Get API key
+    const apiKey = this.loadApiKey();
+    if (!apiKey) {
+      return {
+        success: false,
+        error: 'No API key configured. Please add your Claude API key in Settings.'
+      };
+    }
+
+    // Get tool executor
+    const toolExecutor = window.toolExecutor;
+    if (!toolExecutor) {
+      console.error('💬 [Claude] Tool executor not available');
+      return {
+        success: false,
+        error: 'Tool system not initialized. Please refresh the page.'
+      };
+    }
+
+    const MAX_ITERATIONS = 10;
+    let currentMessages = [...messages];
+    let iterations = 0;
+    let fullContent = '';
+    let totalUsage = { input_tokens: 0, output_tokens: 0 };
+
+    console.log('💬 [Claude] Starting tool-enabled conversation:', {
+      model,
+      toolCount: tools.length,
+      toolNames: tools.map(t => t.name)
+    });
+
+    try {
+      while (iterations < MAX_ITERATIONS) {
+        iterations++;
+
+        // Build request (non-streaming for tool responses, streaming for final)
+        // Note: We disable streaming during tool loops because we need the full response
+        // to detect and extract tool calls. Streaming will be enabled for the final response.
+        const isToolLoop = iterations > 1;
+
+        const apiSettings = window.modelSettings?.getApiSettings(model) || { max_tokens: 4096 };
+        const aiName = window.modelSettings?.getAiName() || 'Claude';
+
+        let finalSystemPrompt = systemPrompt;
+        if (aiName && aiName !== 'Claude' && systemPrompt) {
+          finalSystemPrompt = `Your name is ${aiName}. Address yourself as ${aiName} when appropriate.\n\n${systemPrompt}`;
+        }
+        const system = finalSystemPrompt ? this.buildSystemPrompt(finalSystemPrompt) : undefined;
+
+        const requestBody = {
+          model,
+          messages: currentMessages,
+          apiKey,
+          tools, // Include tools
+          stream: false, // Don't stream during tool loop (need full response for parsing)
+          max_tokens: apiSettings.max_tokens || 4096,
+        };
+
+        if (apiSettings.temperature !== undefined && !apiSettings.thinking) {
+          requestBody.temperature = apiSettings.temperature;
+        }
+        if (apiSettings.top_p !== undefined && apiSettings.temperature === undefined && !apiSettings.thinking) {
+          requestBody.top_p = apiSettings.top_p;
+        }
+        if (apiSettings.thinking) {
+          requestBody.thinking = apiSettings.thinking;
+        }
+        if (apiSettings.effort) {
+          requestBody.effort = apiSettings.effort;
+        }
+        if (system) {
+          requestBody.system = system;
+        }
+
+        console.log(`💬 [Claude] Tool loop iteration ${iterations}:`, {
+          messageCount: currentMessages.length
+        });
+
+        // Make API call
+        const response = await fetch(this.edgeFunctionUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+          },
+          body: JSON.stringify(requestBody),
+          signal,
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          console.error('💬 [Claude] API error in tool loop:', response.status, errorData);
+          return {
+            success: false,
+            error: errorData.error || `API error: ${response.status}`,
+            content: fullContent // Return any accumulated content
+          };
+        }
+
+        const result = await response.json();
+
+        // Accumulate usage
+        if (result.usage) {
+          totalUsage.input_tokens += result.usage.input_tokens || 0;
+          totalUsage.output_tokens += result.usage.output_tokens || 0;
+        }
+
+        // Check for tool calls
+        if (this.hasToolCalls(result)) {
+          // Extract any text content (Claude might say "Let me search for that...")
+          const textContent = this.extractTextContent(result);
+          if (textContent) {
+            fullContent += textContent;
+            onChunk?.(textContent);
+          }
+
+          // Extract and execute tool calls
+          const toolCalls = this.extractToolCalls(result);
+          console.log(`💬 [Claude] Tool calls detected:`, toolCalls.map(t => t.name));
+
+          // Execute tools (in parallel)
+          const toolResults = await Promise.all(
+            toolCalls.map(async (call) => {
+              // Notify UI of tool execution
+              onToolStatus?.({
+                type: call.name,
+                status: 'executing',
+                input: call.input
+              });
+
+              // Execute tool
+              const toolResult = await toolExecutor.execute(call.name, call.input);
+
+              // Notify UI of completion
+              onToolStatus?.({
+                type: call.name,
+                status: 'complete',
+                result: toolResult
+              });
+
+              return {
+                id: call.id,
+                name: call.name,
+                result: toolResult
+              };
+            })
+          );
+
+          // Build messages with tool results for next iteration
+          currentMessages = this.appendToolResults(currentMessages, result, toolResults);
+
+        } else {
+          // No tool calls - this is the final response
+          const finalContent = this.extractTextContent(result) ||
+                               result.content?.[0]?.text ||
+                               '';
+          fullContent += finalContent;
+          onChunk?.(finalContent);
+
+          console.log('💬 [Claude] Tool loop complete:', {
+            iterations,
+            contentLength: fullContent.length,
+            totalUsage
+          });
+
+          return {
+            success: true,
+            content: fullContent,
+            usage: totalUsage,
+            stopReason: result.stop_reason
+          };
+        }
+      }
+
+      // Max iterations reached
+      console.warn('💬 [Claude] Max tool iterations reached');
+      return {
+        success: true, // Partial success - we have content
+        content: fullContent + '\n\n[Tool loop limit reached]',
+        usage: totalUsage,
+        stopReason: 'max_iterations'
+      };
+
+    } catch (e) {
+      if (e.name === 'AbortError') {
+        console.log('💬 [Claude] Tool request aborted');
+        return { success: false, error: 'Request cancelled', aborted: true, content: fullContent };
+      }
+
+      console.error('💬 [Claude] Tool loop error:', e);
+      return {
+        success: false,
+        error: e.message || 'Tool execution error',
+        content: fullContent
+      };
+    }
+  }
+
+  /**
    * Handle SSE streaming response
    * @param {Response} response - Fetch response with SSE body
    * @param {function} onChunk - Callback for each text chunk
@@ -447,9 +680,110 @@ export class ClaudeProvider extends ProviderBase {
       }
     ];
   }
+
+  // =========================================================================
+  // Tool Support (Tool Infrastructure Session)
+  // =========================================================================
+
+  /**
+   * Check if response contains tool calls
+   * @param {Object} response - Claude API response
+   * @returns {boolean}
+   */
+  hasToolCalls(response) {
+    if (!response?.content || !Array.isArray(response.content)) {
+      return false;
+    }
+    return response.content.some(block => block.type === 'tool_use');
+  }
+
+  /**
+   * Extract tool calls from response
+   * @param {Object} response - Claude API response
+   * @returns {Array<{id: string, name: string, input: Object}>}
+   */
+  extractToolCalls(response) {
+    if (!response?.content || !Array.isArray(response.content)) {
+      return [];
+    }
+
+    return response.content
+      .filter(block => block.type === 'tool_use')
+      .map(block => ({
+        id: block.id,
+        name: block.name,
+        input: block.input
+      }));
+  }
+
+  /**
+   * Extract text content from response (for display while tools execute)
+   * @param {Object} response - Claude API response
+   * @returns {string}
+   */
+  extractTextContent(response) {
+    if (!response?.content || !Array.isArray(response.content)) {
+      return '';
+    }
+
+    return response.content
+      .filter(block => block.type === 'text')
+      .map(block => block.text)
+      .join('');
+  }
+
+  /**
+   * Format tool results for Claude API
+   * @param {Array<{id: string, name: string, result: Object}>} toolResults
+   * @returns {Array} - Claude tool_result format
+   */
+  formatToolResults(toolResults) {
+    return toolResults.map(result => ({
+      type: 'tool_result',
+      tool_use_id: result.id,
+      content: typeof result.result === 'string'
+        ? result.result
+        : JSON.stringify(result.result)
+    }));
+  }
+
+  /**
+   * Build messages array with tool results appended
+   * This creates the continuation messages for the tool loop.
+   *
+   * Claude's tool flow:
+   * 1. User message → Claude responds with tool_use
+   * 2. We execute the tool
+   * 3. We send: [original messages] + [assistant's tool_use response] + [user message with tool_result]
+   * 4. Claude responds with final answer (or more tool calls)
+   *
+   * @param {Array} messages - Original message history
+   * @param {Object} assistantResponse - Claude's response containing tool_use
+   * @param {Array<{id: string, name: string, result: Object}>} toolResults
+   * @returns {Array} - Messages ready for next API call
+   */
+  appendToolResults(messages, assistantResponse, toolResults) {
+    // Clone messages to avoid mutation
+    const newMessages = [...messages];
+
+    // Add assistant's response (which contained the tool_use blocks)
+    // Note: response.content is an array that may contain both text and tool_use blocks
+    newMessages.push({
+      role: 'assistant',
+      content: assistantResponse.content
+    });
+
+    // Add tool results as a user message
+    newMessages.push({
+      role: 'user',
+      content: this.formatToolResults(toolResults)
+    });
+
+    return newMessages;
+  }
 }
 
 // Global access for compatibility
 window.ClaudeProvider = ClaudeProvider;
 
-console.log('💬 ClaudeProvider loaded (Phase 6B-B1 implementation)');
+console.log('💬 ClaudeProvider loaded (Phase 6B-B1 + Tool Infrastructure)');

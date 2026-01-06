@@ -15,9 +15,9 @@ const corsHeaders = {
 const CLAUDE_API_URL = 'https://api.anthropic.com/v1/messages';
 const CLAUDE_API_VERSION = '2023-06-01';
 
-// Request body interface (Model Settings Session - extended)
+// Request body interface (Model Settings Session - extended, Tool Infrastructure Session - tools)
 interface ChatRequest {
-  messages: Array<{ role: 'user' | 'assistant'; content: string }>;
+  messages: Array<{ role: 'user' | 'assistant'; content: string | Array<unknown> }>;
   model: string;
   apiKey: string;
   system?: Array<{ type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }> | string;
@@ -28,6 +28,16 @@ interface ChatRequest {
   top_p?: number;
   thinking?: { type: 'enabled' | 'disabled'; budget_tokens?: number };
   effort?: 'high' | 'medium' | 'low'; // Opus 4.5 only, requires beta header
+  // Tool Infrastructure Session - tools parameter
+  tools?: Array<{
+    name: string;
+    description: string;
+    input_schema: {
+      type: 'object';
+      properties: Record<string, unknown>;
+      required?: string[];
+    };
+  }>;
 }
 
 // Validate API key format
@@ -118,6 +128,11 @@ serve(async (req) => {
       claudeRequest.output_config = { effort: body.effort };
     }
 
+    // Tool Infrastructure Session - add tools if provided
+    if (body.tools && body.tools.length > 0) {
+      claudeRequest.tools = body.tools;
+    }
+
     // Build headers - add beta header if effort is used
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -139,7 +154,8 @@ serve(async (req) => {
       temperature: claudeRequest.temperature,
       thinking: !!claudeRequest.thinking,
       effort: body.effort,
-      hasBetaHeader: !!headers['anthropic-beta']
+      hasBetaHeader: !!headers['anthropic-beta'],
+      toolCount: body.tools?.length || 0
     });
 
     // Make request to Claude API
