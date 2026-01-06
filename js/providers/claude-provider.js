@@ -366,6 +366,16 @@ export class ClaudeProvider extends ProviderBase {
         if (aiName && aiName !== 'Claude' && systemPrompt) {
           finalSystemPrompt = `Your name is ${aiName}. Address yourself as ${aiName} when appropriate.\n\n${systemPrompt}`;
         }
+
+        // Add tool guidance when tools are available
+        if (tools && tools.length > 0) {
+          const toolGuidance = `\n\n## Available Tools\n\nYou have access to the following tools:\n\n` +
+            `- **web_search**: Search the web for current information. USE THIS for any questions about current events, prices, news, recent developments, or anything that may have changed since your training cutoff.\n\n` +
+            `- **fetch_url**: Read the content of a specific URL. Use this when you have a URL to read.\n\n` +
+            `IMPORTANT: When the user asks about current information (prices, news, recent events), you MUST use the web_search tool first. Do not say you cannot access current information - use the tool instead.`;
+          finalSystemPrompt = (finalSystemPrompt || '') + toolGuidance;
+        }
+
         const system = finalSystemPrompt ? this.buildSystemPrompt(finalSystemPrompt) : undefined;
 
         const requestBody = {
