@@ -3965,6 +3965,8 @@ protocolmemory.com`);
                 }
             });
         }
+
+        // Note: Chat API key handlers (Claude, Tavily) are in index.html inline script (Phase 6B-B3)
     }
 
     showAccountSettingsModal() {

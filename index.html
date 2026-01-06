@@ -1629,6 +1629,26 @@
               <p class="account-settings-hint">Get your key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></p>
             </div>
 
+            <!-- Tavily API Key (Tool Infrastructure Part C) -->
+            <div class="api-key-row" id="account-tavily-key-row">
+              <div class="api-key-row__header">
+                <span class="api-key-row__label">Tavily (Web Search)</span>
+                <span class="api-key-row__status" id="account-tavily-key-status">Not set</span>
+              </div>
+              <div class="api-key-row__input">
+                <input
+                  type="password"
+                  id="account-tavily-key-input"
+                  class="form-control"
+                  placeholder="tvly-..."
+                  autocomplete="off"
+                >
+                <button class="btn-secondary btn-small" id="account-tavily-key-toggle" title="Show/Hide">👁️</button>
+                <button class="btn-primary btn-small" id="account-tavily-key-save">Save</button>
+              </div>
+              <p class="account-settings-hint">Get your key at <a href="https://tavily.com" target="_blank" rel="noopener">tavily.com</a> (1000 free searches/month)</p>
+            </div>
+
             <!-- GPT API Key (Coming Soon) -->
             <div class="api-key-row api-key-row--disabled">
               <div class="api-key-row__header">
@@ -2611,6 +2631,79 @@ This action cannot be undone.</p>
 
         // Initial status check
         updateClaudeKeyStatus();
+
+        // =======================================================================
+        // TAVILY API KEY SETTINGS (Tool Infrastructure Part C)
+        // =======================================================================
+
+        const TAVILY_KEY_STORAGE = 'tavily_api_key';
+        const tavilyKeyInput = document.getElementById('account-tavily-key-input');
+        const tavilyKeyStatus = document.getElementById('account-tavily-key-status');
+        const tavilyKeySave = document.getElementById('account-tavily-key-save');
+        const tavilyKeyToggle = document.getElementById('account-tavily-key-toggle');
+
+        // Check if Tavily key exists and update status
+        function updateTavilyKeyStatus() {
+          if (!tavilyKeyInput || !tavilyKeyStatus) return;
+          const key = localStorage.getItem(TAVILY_KEY_STORAGE);
+          if (key) {
+            tavilyKeyStatus.textContent = 'Configured';
+            tavilyKeyStatus.classList.add('api-key-row__status--active');
+            // Show masked key in input
+            tavilyKeyInput.placeholder = 'tvly-***' + key.slice(-4);
+          } else {
+            tavilyKeyStatus.textContent = 'Not set';
+            tavilyKeyStatus.classList.remove('api-key-row__status--active');
+            tavilyKeyInput.placeholder = 'tvly-...';
+          }
+        }
+
+        // Save button handler
+        if (tavilyKeySave) {
+          tavilyKeySave.addEventListener('click', async () => {
+            const key = tavilyKeyInput.value.trim();
+
+            if (!key) {
+              // Clear key
+              localStorage.removeItem(TAVILY_KEY_STORAGE);
+              updateTavilyKeyStatus();
+              tavilyKeyInput.value = '';
+              return;
+            }
+
+            // Basic validation
+            if (!key.startsWith('tvly-')) {
+              alert('Invalid key format. Tavily keys start with tvly-');
+              return;
+            }
+
+            // Save key
+            localStorage.setItem(TAVILY_KEY_STORAGE, key);
+            updateTavilyKeyStatus();
+            tavilyKeyInput.value = '';
+
+            console.log('🔧 Tavily API key saved from Account Settings');
+          });
+        }
+
+        // Toggle visibility handler
+        if (tavilyKeyToggle) {
+          tavilyKeyToggle.addEventListener('click', () => {
+            const key = localStorage.getItem(TAVILY_KEY_STORAGE);
+            if (tavilyKeyInput.type === 'password') {
+              tavilyKeyInput.type = 'text';
+              tavilyKeyInput.value = key || '';
+              tavilyKeyToggle.textContent = '🙈';
+            } else {
+              tavilyKeyInput.type = 'password';
+              tavilyKeyInput.value = '';
+              tavilyKeyToggle.textContent = '👁️';
+            }
+          });
+        }
+
+        // Initial status check
+        updateTavilyKeyStatus();
 
         // =======================================================================
         // SETTINGS DROPDOWN SIGN OUT BUTTON

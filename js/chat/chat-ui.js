@@ -65,6 +65,9 @@ export class ChatUI {
     this.nudgeEl = null;                // Current nudge UI element
     this.lengthNudgeShown = false;      // Track if nudge was shown/dismissed this session
 
+    // Tool status state (Tool Infrastructure Part C)
+    this.toolStatusEl = null;           // Current tool status element inside bubble
+
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
@@ -92,7 +95,10 @@ export class ChatUI {
     this.handleWrapUpClick = this.handleWrapUpClick.bind(this);
     this.handleJustCloseClick = this.handleJustCloseClick.bind(this);
 
-    console.log('💬 ChatUI created (Phase 6B D-Wrap-4)');
+    // Tool status handler (Tool Infrastructure Part C)
+    this.handleToolStatus = this.handleToolStatus.bind(this);
+
+    console.log('💬 ChatUI created (Tool Infrastructure Part C)');
   }
 
   // =========================================================================
@@ -437,9 +443,10 @@ export class ChatUI {
     // Scroll to bottom
     this.scrollToBottom();
 
-    // Send to ChatManager with streaming callback
+    // Send to ChatManager with streaming and tool status callbacks
     const result = await this.chatManager.sendMessage(content, {
-      onChunk: (chunk) => this.handleStreamingChunk(chunk)
+      onChunk: (chunk) => this.handleStreamingChunk(chunk),
+      onToolStatus: (status) => this.handleToolStatus(status)
     });
 
     // Remove typing indicator
@@ -619,6 +626,12 @@ export class ChatUI {
     // Hide typing indicator on first chunk
     this.hideTypingIndicator();
 
+    // Tool Infrastructure Part C: Clear tool status when text starts streaming
+    // The status served its purpose - now we're getting actual content
+    if (this.toolStatusEl) {
+      this.clearToolStatus();
+    }
+
     // Create streaming message element if not exists
     if (!this.streamingMessageEl) {
       this.streamingMessageEl = document.createElement('div');
@@ -648,6 +661,89 @@ export class ChatUI {
 
     // Auto-scroll if near bottom
     this.scrollToBottomIfNear();
+  }
+
+  /**
+   * Handle tool execution status updates (Tool Infrastructure Part C)
+   * Shows tool status inside the AI message bubble
+   * @param {{ type: string, status: string, input?: any, result?: any }} statusInfo
+   */
+  handleToolStatus(statusInfo) {
+    const { type, status, input } = statusInfo;
+    console.log('🔧 Tool status:', type, status);
+
+    // Map tool types to icons and text
+    const toolConfig = {
+      web_search: { icon: '🔍', text: 'Searching the web...' },
+      fetch_url: { icon: '📄', text: 'Reading article...' }
+    };
+
+    const config = toolConfig[type] || { icon: '⚙️', text: `Running ${type}...` };
+
+    if (status === 'executing') {
+      // Hide typing indicator - tool execution IS the "thinking"
+      this.hideTypingIndicator();
+
+      // Create message bubble if not exists (same as streaming start)
+      if (!this.streamingMessageEl) {
+        this.streamingMessageEl = document.createElement('div');
+        this.streamingMessageEl.className = 'chat-message chat-message--assistant chat-message--streaming';
+
+        const bubbleEl = document.createElement('div');
+        bubbleEl.className = 'chat-message__bubble';
+        this.streamingMessageEl.appendChild(bubbleEl);
+
+        // Hide empty state
+        if (this.emptyState) {
+          this.emptyState.style.display = 'none';
+        }
+
+        this.messagesContainer?.appendChild(this.streamingMessageEl);
+        this.streamingContent = '';
+      }
+
+      // Get bubble element
+      const bubbleEl = this.streamingMessageEl.querySelector('.chat-message__bubble');
+      if (!bubbleEl) return;
+
+      // Remove previous tool status if exists (for tool chaining)
+      if (this.toolStatusEl) {
+        this.toolStatusEl.remove();
+      }
+
+      // Create tool status element inside the bubble
+      const statusEl = document.createElement('div');
+      statusEl.className = 'chat-tool-status';
+      statusEl.dataset.tool = type;
+      statusEl.innerHTML = `
+        <span class="chat-tool-status__icon">${config.icon}</span>
+        <span class="chat-tool-status__text">${config.text}</span>
+      `;
+
+      // Add to bubble
+      bubbleEl.appendChild(statusEl);
+      this.toolStatusEl = statusEl;
+
+      // Scroll to show status
+      this.scrollToBottom();
+
+    } else if (status === 'complete') {
+      // Mark status as complete (visual feedback)
+      if (this.toolStatusEl) {
+        this.toolStatusEl.classList.add('chat-tool-status--complete');
+      }
+      // Don't remove yet - next tool or streaming will handle cleanup
+    }
+  }
+
+  /**
+   * Clear tool status element from bubble (Tool Infrastructure Part C)
+   */
+  clearToolStatus() {
+    if (this.toolStatusEl) {
+      this.toolStatusEl.remove();
+      this.toolStatusEl = null;
+    }
   }
 
   /**
@@ -907,6 +1003,9 @@ export class ChatUI {
     // Reset streaming state
     this.streamingMessageEl = null;
     this.streamingContent = '';
+
+    // Reset tool status state (Tool Infrastructure Part C)
+    this.toolStatusEl = null;
 
     // Reset wrap state (Phase 6B-D)
     this.resetWrapState();
@@ -2377,4 +2476,4 @@ export class ChatUI {
 // Global access for compatibility
 window.ChatUI = ChatUI;
 
-console.log('💬 ChatUI module loaded (Phase 6B D-Wrap-3 - with pending wrap restoration)');
+console.log('💬 ChatUI module loaded (Tool Infrastructure Part C - with tool status UI)');

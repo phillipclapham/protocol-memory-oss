@@ -38,6 +38,8 @@ interface ChatRequest {
       required?: string[];
     };
   }>;
+  // Tool Infrastructure Part C - tool_choice parameter
+  tool_choice?: { type: 'auto' | 'any' | 'tool'; name?: string };
 }
 
 // Validate API key format
@@ -133,6 +135,11 @@ serve(async (req) => {
       claudeRequest.tools = body.tools;
     }
 
+    // Tool Infrastructure Part C - add tool_choice if provided
+    if (body.tool_choice) {
+      claudeRequest.tool_choice = body.tool_choice;
+    }
+
     // Build headers - add beta header if effort is used
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
@@ -155,7 +162,8 @@ serve(async (req) => {
       thinking: !!claudeRequest.thinking,
       effort: body.effort,
       hasBetaHeader: !!headers['anthropic-beta'],
-      toolCount: body.tools?.length || 0
+      toolCount: body.tools?.length || 0,
+      toolChoice: body.tool_choice?.type || 'auto'
     });
 
     // Make request to Claude API

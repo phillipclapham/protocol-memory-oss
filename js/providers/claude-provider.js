@@ -369,11 +369,16 @@ export class ClaudeProvider extends ProviderBase {
 
         // Add tool guidance when tools are available
         if (tools && tools.length > 0) {
-          const toolGuidance = `\n\n## Available Tools\n\nYou have access to the following tools:\n\n` +
-            `- **web_search**: Search the web for current information. USE THIS for any questions about current events, prices, news, recent developments, or anything that may have changed since your training cutoff.\n\n` +
-            `- **fetch_url**: Read the content of a specific URL. Use this when you have a URL to read.\n\n` +
-            `IMPORTANT: When the user asks about current information (prices, news, recent events), you MUST use the web_search tool first. Do not say you cannot access current information - use the tool instead.`;
+          const toolGuidance = `\n\n## Available Tools - CRITICAL INSTRUCTIONS\n\nYou have access to the following tools and MUST use them appropriately:\n\n` +
+            `- **web_search**: Search the web for current information. You MUST use this tool for ANY question about:\n` +
+            `  - Current prices (stocks, crypto, commodities)\n` +
+            `  - Recent news or events\n` +
+            `  - Information that may have changed since your training cutoff\n` +
+            `  - Any query containing words like "current", "today", "latest", "now", "recent"\n\n` +
+            `- **fetch_url**: Read the content of a specific URL.\n\n` +
+            `CRITICAL: Your training data is outdated. When asked about current information, you MUST use web_search FIRST before responding. Do NOT guess or use outdated information. Do NOT say you cannot access real-time data - USE THE TOOL.`;
           finalSystemPrompt = (finalSystemPrompt || '') + toolGuidance;
+          console.log('💬 [Claude] Tool guidance added to system prompt');
         }
 
         const system = finalSystemPrompt ? this.buildSystemPrompt(finalSystemPrompt) : undefined;
@@ -386,6 +391,16 @@ export class ClaudeProvider extends ProviderBase {
           stream: false, // Don't stream during tool loop (need full response for parsing)
           max_tokens: apiSettings.max_tokens || 4096,
         };
+
+        // Force tool use on first iteration to prevent Claude from hallucinating tool results
+        // BUT: Can't force tool_choice when thinking is enabled (API limitation)
+        // On subsequent iterations, Claude can decide (might not need tools for final response)
+        if (iterations === 1 && tools && tools.length > 0 && !apiSettings.thinking) {
+          requestBody.tool_choice = { type: 'any' };
+          console.log('💬 [Claude] Forcing tool use on first iteration (thinking disabled)');
+        } else if (iterations === 1 && tools && tools.length > 0 && apiSettings.thinking) {
+          console.log('💬 [Claude] Tool use NOT forced (thinking enabled - API limitation). Relying on prompting.');
+        }
 
         if (apiSettings.temperature !== undefined && !apiSettings.thinking) {
           requestBody.temperature = apiSettings.temperature;
@@ -482,6 +497,7 @@ export class ClaudeProvider extends ProviderBase {
 
         } else {
           // No tool calls - this is the final response
+          console.log('💬 [Claude] No tool calls in response - Claude answered directly');
           const finalContent = this.extractTextContent(result) ||
                                result.content?.[0]?.text ||
                                '';

@@ -1068,7 +1068,8 @@ body.drawer-open {
   border-radius: var(--radius-full);
 }
 
-.api-key-row__status--active {
+.api-key-row__status--active,
+.api-key-row__status.configured {
   color: var(--color-success, #22c55e);
   background: rgba(34, 197, 94, 0.1);
 }

@@ -2617,3 +2617,62 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
   color: var(--text-tertiary);
   margin-left: var(--space-2);
 }
+
+/* =========================================================================
+   TOOL STATUS INDICATOR (Tool Infrastructure Part C)
+   Shows tool execution status inside the AI message bubble
+   ========================================================================= */
+
+.chat-tool-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  animation: toolPulse 1.5s ease-in-out infinite;
+}
+
+.chat-tool-status__icon {
+  font-size: var(--text-base);
+  line-height: 1;
+}
+
+.chat-tool-status__text {
+  line-height: 1.4;
+}
+
+/* Pulse animation for tool status */
+@keyframes toolPulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+/* Multiple tool statuses stack vertically */
+.chat-tool-status + .chat-tool-status {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border-light);
+}
+
+/* Tool status completion state (brief flash before removal) */
+.chat-tool-status--complete {
+  animation: none;
+  opacity: 0.5;
+}
+
+/* Mobile adjustments */
+@media (max-width: 768px) {
+  .chat-tool-status {
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+  }
+
+  .chat-tool-status__icon {
+    font-size: var(--text-sm);
+  }
+}
