@@ -274,6 +274,12 @@ class App {
         // For now, keep it to avoid breaking changes mid-refactor
         await this.storage.setMode('cloud', session);
 
+        // Connect ModelSettings to storage manager for cloud sync (Jan 6, 2026)
+        // Must happen before profile init so settings load from metadata.modelSettings
+        if (window.modelSettings) {
+            window.modelSettings.setStorageManager(this.storage);
+        }
+
         // Initialize profiles for authenticated user (loads from cloud)
         const profileInitialized = await this.profileManager.initializeForUser();
 

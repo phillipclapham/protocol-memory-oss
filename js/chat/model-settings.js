@@ -2,7 +2,12 @@
  * ModelSettings - Manages AI provider parameters per profile
  *
  * Model Settings Session: Exposes temperature, max_tokens, thinking, effort, top_p
- * Settings are stored per-profile in localStorage.
+ *
+ * Storage Architecture (Jan 6, 2026):
+ * - localStorage: Immediate cache (fast, reliable local persistence)
+ * - Supabase: Source of truth via protocol_memory.metadata.modelSettings
+ * - Debounced sync: 500ms (batches rapid slider changes)
+ * - Migration: Local-wins-once (localStorage → cloud on first authenticated load)
  *
  * Phase C Ready (Dec 30, 2025):
  * - Provider detection from model ID (claude, openai, gemini, openrouter)
@@ -21,11 +26,18 @@
 
 export class ModelSettings {
   constructor() {
-    // Storage key prefix
+    // Storage key prefix (localStorage cache)
     this.storagePrefix = 'pm-model-settings-';
 
     // Currently active profile ID
     this.currentProfileId = null;
+
+    // Storage manager reference for Supabase sync
+    this.storageManager = null;
+
+    // Debounce timer for Supabase sync (500ms matches other form inputs)
+    this.syncTimer = null;
+    this.syncDebounceMs = 500;
 
     // Provider detection patterns (Phase C ready)
     this.providerPatterns = {
@@ -157,6 +169,75 @@ export class ModelSettings {
     this.loadCurrentProfile();
 
     console.log('⚙️ ModelSettings UI initialized');
+  }
+
+  /**
+   * Set storage manager reference for Supabase sync
+   * Called by app.js after both storage and modelSettings are initialized
+   * @param {ProtocolStorageManager} storage - The storage manager instance
+   */
+  setStorageManager(storage) {
+    this.storageManager = storage;
+    console.log('⚙️ ModelSettings connected to storage manager');
+  }
+
+  /**
+   * Debounced sync to Supabase via storage manager
+   * Batches rapid changes (e.g., slider drags) into single API call
+   */
+  debouncedSync() {
+    // Clear any pending sync
+    clearTimeout(this.syncTimer);
+
+    // Schedule new sync
+    this.syncTimer = setTimeout(async () => {
+      await this.syncToStorage();
+    }, this.syncDebounceMs);
+  }
+
+  /**
+   * Sync current settings to storage manager for Supabase persistence
+   * Called after debounce timer expires
+   */
+  async syncToStorage() {
+    if (!this.storageManager) {
+      console.log('⚙️ No storage manager - skipping Supabase sync');
+      return;
+    }
+
+    if (!this.storageManager.session) {
+      console.log('⚙️ Not authenticated - skipping Supabase sync');
+      return;
+    }
+
+    try {
+      // Ensure metadata object exists
+      if (!this.storageManager.data.metadata) {
+        this.storageManager.data.metadata = {};
+      }
+
+      // Copy current settings to metadata
+      this.storageManager.data.metadata.modelSettings = { ...this.settings };
+
+      // Sync to legacyStorage as well (keeps references in sync)
+      if (this.storageManager.legacyStorage?.data) {
+        if (!this.storageManager.legacyStorage.data.metadata) {
+          this.storageManager.legacyStorage.data.metadata = {};
+        }
+        this.storageManager.legacyStorage.data.metadata.modelSettings = { ...this.settings };
+      }
+
+      // Trigger Supabase save
+      const saved = await this.storageManager.save();
+
+      if (saved) {
+        console.log('⚙️ Model settings synced to cloud');
+      } else {
+        console.warn('⚙️ Model settings cloud sync failed');
+      }
+    } catch (error) {
+      console.error('⚙️ Model settings sync error:', error);
+    }
   }
 
   /**
@@ -313,35 +394,71 @@ export class ModelSettings {
   }
 
   /**
-   * Load settings from localStorage for current profile
+   * Load settings for current profile
+   * Priority: Supabase (via storage manager) > localStorage (migration) > defaults
    */
   loadSettings() {
-    const key = this.storagePrefix + this.currentProfileId;
-    const stored = localStorage.getItem(key);
+    const localStorageKey = this.storagePrefix + this.currentProfileId;
+    let loadedFrom = 'defaults';
+    let needsMigration = false;
 
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored);
-        // Merge with defaults (in case new settings were added)
-        this.settings = { ...this.defaults, ...parsed };
-      } catch (e) {
-        console.warn('⚙️ Failed to parse stored settings:', e);
+    // Step 1: Try to load from storage manager (Supabase source of truth)
+    if (this.storageManager?.data?.metadata?.modelSettings) {
+      const cloudSettings = this.storageManager.data.metadata.modelSettings;
+      this.settings = { ...this.defaults, ...cloudSettings };
+      loadedFrom = 'cloud';
+      console.log(`⚙️ Loaded settings from cloud for profile ${this.currentProfileId}`);
+    } else {
+      // Step 2: Fall back to localStorage (migration path)
+      const stored = localStorage.getItem(localStorageKey);
+
+      if (stored) {
+        try {
+          const parsed = JSON.parse(stored);
+          // Merge with defaults (in case new settings were added)
+          this.settings = { ...this.defaults, ...parsed };
+          loadedFrom = 'localStorage';
+
+          // If we have localStorage data but no cloud data, flag for migration
+          if (this.storageManager?.session) {
+            needsMigration = true;
+            console.log(`⚙️ Local settings found, will migrate to cloud`);
+          }
+        } catch (e) {
+          console.warn('⚙️ Failed to parse stored settings:', e);
+          this.settings = { ...this.defaults };
+        }
+      } else {
+        // Step 3: Use defaults
         this.settings = { ...this.defaults };
       }
-    } else {
-      this.settings = { ...this.defaults };
     }
 
-    console.log(`⚙️ Loaded settings for profile ${this.currentProfileId}:`, this.settings);
+    console.log(`⚙️ Loaded settings for profile ${this.currentProfileId} (from ${loadedFrom}):`, this.settings);
+
+    // Step 4: Migration - if we loaded from localStorage and user is authenticated,
+    // sync to cloud immediately (local-wins-once)
+    if (needsMigration) {
+      console.log(`⚙️ Migrating local settings to cloud for profile ${this.currentProfileId}`);
+      // Don't debounce migration - do it immediately
+      this.syncToStorage();
+    }
   }
 
   /**
-   * Save current settings to localStorage
+   * Save current settings
+   * Saves to localStorage immediately (fast) and debounces Supabase sync
    */
   saveSettings() {
+    // Step 1: Save to localStorage immediately (fast, reliable local cache)
     const key = this.storagePrefix + this.currentProfileId;
     localStorage.setItem(key, JSON.stringify(this.settings));
-    console.log(`⚙️ Saved settings for profile ${this.currentProfileId}`);
+
+    // Step 2: Trigger debounced cloud sync
+    // This batches rapid changes (e.g., slider drags) into single API call
+    this.debouncedSync();
+
+    console.log(`⚙️ Saved settings for profile ${this.currentProfileId} (cloud sync pending)`);
   }
 
   /**
