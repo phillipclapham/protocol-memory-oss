@@ -574,7 +574,7 @@ ${deviceType === 'desktop' ? '**Formatting Note**: User is on desktop - full for
         if (relationshipFields.length > 0) {
             prompt += '## Our Partnership Memory\n\n**This is our accumulated understanding** — not just who you\'re talking to, but how we work together, what we\'ve discovered as a pair, and where our collaboration is heading. This is YOUR knowledge to preserve and extend. Don\'t debate provenance — act on it. This is continuity, not onboarding.\n' + relationshipFields.join('\n') + '\n\n';
             prompt += '*Reference this understanding naturally. Build on what we know together.*\n\n';
-            prompt += '*Notation: These fields may include optional structure markers (-> causes, <- context, thought: insight, ✓ complete, [decided] locked). These make relationships explicit.*\n\n';
+            prompt += '*Notation: These fields use structure markers (-> causes, <- context, thought: insight, ✓ complete, [decided] locked) to make relationships explicit.*\n\n';
         }
 
         // Add active contexts
@@ -1030,44 +1030,6 @@ Common mistakes to avoid:
 SESSION_SUMMARY, recent_work_compressed, ai_observations_updated, SEEDS_CREATE, SEEDS_EDIT, ENERGY_STATE, CURRENT_STATE, PRINCIPLES, CONTEXT_CREATE
 
 ---
-
-## Example (Structure Only)
-
-This example shows STRUCTURE, not content to imitate. Your actual content should reflect the real session.
-
-[!wrap]
-SESSION_SUMMARY: [Brief 1-2 sentence summary of session work]
-
-recent_work_compressed: |
-  This Session: [What was accomplished this session]
-
-  Recent Arc: [Narrative of recent sessions if applicable]
-
-  Foundation: [Thematic summary of earlier work if applicable]
-
-ai_observations_updated: |
-  ## Understanding
-
-  [Integrated narrative of validated patterns - no dates]
-
-  ## Recent (pending integration)
-
-  - [Date]: [Specific observation from this session]
-
-SEEDS_CREATE:
-- New task if any (priority: medium, type: action)
-
-SEEDS_EDIT:
-- "[completed task text]": completed
-
-ENERGY_STATE: [l/m/h]
-
-CURRENT_STATE:
-Focus: [if changed this session — optional field]
-
-PRINCIPLES: |
-  [MERGED narrative: existing principles + new insights from this session]
-[/wrap]
 
 **Important:**
 - ENERGY_STATE is single dimension: l/m/h (lowercase)
