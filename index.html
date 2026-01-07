@@ -347,6 +347,10 @@
                   data-gramm_editor="false"
                   data-enable-grammarly="false"
                 ></textarea>
+                <!-- Voice input button (Voice I/O A session) -->
+                <button class="chat-mic-btn" id="chat-mic-btn" type="button" title="Voice input" style="display: none;">
+                  <span class="chat-mic-btn__icon">🎤</span>
+                </button>
                 <button class="chat-send-btn" id="chat-send-btn" disabled title="Send message">
                   <span class="chat-send-btn__icon">↑</span>
                 </button>
@@ -1399,6 +1403,67 @@
             </div>
           </div>
 
+          <!-- Voice Section (Voice I/O A session) -->
+          <div class="model-settings__section" id="voice-section">
+            <h3 class="model-settings__section-title">Voice</h3>
+
+            <!-- Voice Mode Toggle -->
+            <div class="model-settings__field">
+              <label class="model-settings__toggle-label">
+                <input
+                  type="checkbox"
+                  class="model-settings__toggle"
+                  id="voice-enabled-toggle"
+                >
+                <span class="model-settings__toggle-text">Enable Voice Mode</span>
+              </label>
+              <p class="model-settings__hint">Show microphone and play buttons</p>
+            </div>
+
+            <!-- Auto-play Toggle (shown when voice enabled) -->
+            <div class="model-settings__field model-settings__field--nested" id="voice-autoplay-field" style="display: none;">
+              <label class="model-settings__toggle-label">
+                <input
+                  type="checkbox"
+                  class="model-settings__toggle"
+                  id="voice-autoplay-toggle"
+                >
+                <span class="model-settings__toggle-text">Auto-play AI Responses</span>
+              </label>
+              <p class="model-settings__hint">Speak responses automatically when received</p>
+            </div>
+
+            <!-- Voice Selection (shown when voice enabled) -->
+            <div class="model-settings__field model-settings__field--nested" id="voice-selection-field" style="display: none;">
+              <label class="model-settings__label" for="voice-selection">Voice</label>
+              <select class="model-settings__select" id="voice-selection">
+                <option value="">System Default</option>
+                <!-- Populated dynamically by model-settings.js -->
+              </select>
+            </div>
+
+            <!-- Voice Speed (shown when voice enabled) -->
+            <div class="model-settings__field model-settings__field--nested" id="voice-speed-field" style="display: none;">
+              <label class="model-settings__label" for="voice-speed-slider">
+                Speed
+                <span class="model-settings__value" id="voice-speed-value">1.0x</span>
+              </label>
+              <input
+                type="range"
+                class="model-settings__slider"
+                id="voice-speed-slider"
+                min="0.5"
+                max="2"
+                step="0.25"
+                value="1"
+              >
+              <div class="model-settings__slider-labels">
+                <span>Slow (0.5x)</span>
+                <span>Fast (2x)</span>
+              </div>
+            </div>
+          </div>
+
           <!-- Advanced Section (Collapsed) -->
           <details class="model-settings__advanced">
             <summary class="model-settings__advanced-toggle">
@@ -2310,6 +2375,12 @@ This action cannot be undone.</p>
         if (window.modelSettings) {
           window.modelSettings.init();
           console.log('⚙️ Model Settings initialized');
+        }
+
+        // Initialize Voice Controller (Voice I/O A session)
+        if (window.voiceController) {
+          window.voiceController.init();
+          console.log('🎤 Voice Controller initialized');
         }
 
         // Close drawer buttons (any element with data-close-drawer)

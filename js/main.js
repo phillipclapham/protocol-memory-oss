@@ -43,6 +43,7 @@ import './tools/tool-registry.js';
 import './tools/tool-executor.js';
 import './chat/chat-manager.js';
 import './chat/model-settings.js';
+import './chat/voice-controller.js';  // Voice I/O A session
 import './chat/chat-ui.js';
 
 // App initialization (must be last)

@@ -587,9 +587,10 @@ export class ChatUI {
 
     messageEl.appendChild(bubbleEl);
 
-    // Add copy button (Phase 6B D-Wrap-2)
-    const copyBtn = this.createCopyButton(content);
-    messageEl.appendChild(copyBtn);
+    // Add message actions (Voice I/O A - play for assistant, copy for all)
+    const isAssistant = role === 'assistant';
+    const actionsEl = this.createMessageActions(content, isAssistant);
+    messageEl.appendChild(actionsEl);
 
     this.messagesContainer?.appendChild(messageEl);
 
@@ -645,6 +646,55 @@ export class ChatUI {
   }
 
   /**
+   * Create message actions container with copy and optionally play buttons
+   * (Voice I/O A session - refactored from D-Wrap-2)
+   * @param {string} content - The raw text content
+   * @param {boolean} isAssistant - Whether this is an assistant message (adds play button)
+   * @returns {HTMLElement} The actions container element
+   */
+  createMessageActions(content, isAssistant = false) {
+    const container = document.createElement('div');
+    container.className = 'chat-message__actions';
+
+    // Play button (assistant messages only, Voice I/O A)
+    if (isAssistant) {
+      const playBtn = this.createPlayButton(content);
+      container.appendChild(playBtn);
+    }
+
+    // Copy button
+    const copyBtn = this.createCopyButton(content);
+    container.appendChild(copyBtn);
+
+    return container;
+  }
+
+  /**
+   * Create a play button for TTS (Voice I/O A session)
+   * @param {string} content - The text content to speak
+   * @returns {HTMLElement} The play button element
+   */
+  createPlayButton(content) {
+    const btn = document.createElement('button');
+    btn.className = 'chat-message__play';
+    btn.title = 'Play';
+    btn.innerHTML = '▶';
+
+    // Get voice settings to determine visibility
+    const voiceEnabled = window.modelSettings?.getVoiceSettings()?.enabled || false;
+    btn.style.display = voiceEnabled ? 'inline-flex' : 'none';
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (window.voiceController) {
+        window.voiceController.togglePlay(content, btn);
+      }
+    });
+
+    return btn;
+  }
+
+  /**
    * Create a copy button for a message (Phase 6B D-Wrap-2)
    * @param {string} content - The raw text content to copy
    * @returns {HTMLElement} The copy button element
@@ -652,7 +702,7 @@ export class ChatUI {
   createCopyButton(content) {
     const btn = document.createElement('button');
     btn.className = 'chat-message__copy';
-    btn.title = 'Copy message';
+    btn.title = 'Copy';
     btn.innerHTML = '📋';
 
     btn.addEventListener('click', async (e) => {
@@ -884,9 +934,14 @@ export class ChatUI {
         bubbleEl.innerHTML = this.renderMarkdown(this.streamingContent);
       }
 
-      // Phase 6B D-Wrap-2: Add copy button to completed message
-      const copyBtn = this.createCopyButton(this.streamingContent);
-      this.streamingMessageEl.appendChild(copyBtn);
+      // Voice I/O A: Add message actions (play + copy) to completed message
+      const actionsEl = this.createMessageActions(this.streamingContent, true);
+      this.streamingMessageEl.appendChild(actionsEl);
+
+      // Voice I/O A: Auto-play if enabled
+      if (window.voiceController) {
+        window.voiceController.autoPlayIfEnabled(this.streamingContent);
+      }
 
       // Phase 6B-D: Check for [!wrap] block
       // BUG FIX (Dec 25, 2025): Use matchAll to get ALL wraps, then use the LAST one

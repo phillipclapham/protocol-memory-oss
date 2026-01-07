@@ -73,11 +73,21 @@ export class ModelSettings {
       topP: 1.0
     };
 
+    // Voice defaults (Voice I/O A session)
+    this.voiceDefaults = {
+      voiceEnabled: false,      // Show mic/play buttons
+      voiceAutoPlay: false,     // Auto-speak AI responses
+      voiceSelection: null,     // SpeechSynthesis voice URI
+      voiceSpeed: 1.0           // Playback rate (0.5-2.0)
+    };
+
     // Combined defaults for Claude (current provider)
+    // Includes universal, provider-specific, and voice settings
     this.defaults = {
       provider: 'claude',
       ...this.universalDefaults,
-      ...this.providerDefaults.claude
+      ...this.providerDefaults.claude,
+      ...this.voiceDefaults
     };
 
     // Current settings (loaded per profile)
@@ -159,7 +169,17 @@ export class ModelSettings {
       topPValue: document.getElementById('top-p-value'),
 
       // Reset
-      resetBtn: document.getElementById('model-settings-reset')
+      resetBtn: document.getElementById('model-settings-reset'),
+
+      // Voice (Voice I/O A session)
+      voiceEnabledToggle: document.getElementById('voice-enabled-toggle'),
+      voiceAutoPlayField: document.getElementById('voice-autoplay-field'),
+      voiceAutoPlayToggle: document.getElementById('voice-autoplay-toggle'),
+      voiceSelectionField: document.getElementById('voice-selection-field'),
+      voiceSelectionSelect: document.getElementById('voice-selection'),
+      voiceSpeedField: document.getElementById('voice-speed-field'),
+      voiceSpeedSlider: document.getElementById('voice-speed-slider'),
+      voiceSpeedValue: document.getElementById('voice-speed-value')
     };
 
     // Bind event handlers
@@ -342,6 +362,56 @@ export class ModelSettings {
     window.addEventListener('profile-changed', () => {
       this.loadCurrentProfile();
     });
+
+    // Voice enabled toggle (Voice I/O A session)
+    if (elements.voiceEnabledToggle) {
+      elements.voiceEnabledToggle.addEventListener('change', (e) => {
+        this.settings.voiceEnabled = e.target.checked;
+        this.updateVoiceUI();
+        this.saveSettings();
+        // Emit event for voice controller to show/hide buttons
+        window.dispatchEvent(new CustomEvent('voice-settings-changed', {
+          detail: { voiceEnabled: this.settings.voiceEnabled }
+        }));
+      });
+    }
+
+    // Voice auto-play toggle
+    if (elements.voiceAutoPlayToggle) {
+      elements.voiceAutoPlayToggle.addEventListener('change', (e) => {
+        this.settings.voiceAutoPlay = e.target.checked;
+        this.saveSettings();
+        window.dispatchEvent(new CustomEvent('voice-settings-changed', {
+          detail: { voiceAutoPlay: this.settings.voiceAutoPlay }
+        }));
+      });
+    }
+
+    // Voice selection
+    if (elements.voiceSelectionSelect) {
+      elements.voiceSelectionSelect.addEventListener('change', (e) => {
+        this.settings.voiceSelection = e.target.value || null;
+        this.saveSettings();
+        window.dispatchEvent(new CustomEvent('voice-settings-changed', {
+          detail: { voiceSelection: this.settings.voiceSelection }
+        }));
+      });
+    }
+
+    // Voice speed slider
+    if (elements.voiceSpeedSlider) {
+      elements.voiceSpeedSlider.addEventListener('input', (e) => {
+        const value = parseFloat(e.target.value);
+        this.settings.voiceSpeed = value;
+        if (elements.voiceSpeedValue) {
+          elements.voiceSpeedValue.textContent = value.toFixed(1) + 'x';
+        }
+        this.saveSettings();
+        window.dispatchEvent(new CustomEvent('voice-settings-changed', {
+          detail: { voiceSpeed: this.settings.voiceSpeed }
+        }));
+      });
+    }
   }
 
   /**
@@ -512,9 +582,25 @@ export class ModelSettings {
       elements.topPValue.textContent = settings.topP.toFixed(2);
     }
 
+    // Voice settings (Voice I/O A session)
+    if (elements.voiceEnabledToggle) {
+      elements.voiceEnabledToggle.checked = settings.voiceEnabled;
+    }
+    if (elements.voiceAutoPlayToggle) {
+      elements.voiceAutoPlayToggle.checked = settings.voiceAutoPlay;
+    }
+    if (elements.voiceSpeedSlider) {
+      elements.voiceSpeedSlider.value = settings.voiceSpeed;
+    }
+    if (elements.voiceSpeedValue) {
+      elements.voiceSpeedValue.textContent = settings.voiceSpeed.toFixed(1) + 'x';
+    }
+    // Voice selection populated separately (needs speechSynthesis.getVoices())
+
     // Update conditional visibility
     this.updateThinkingUI();
     this.updateEffortVisibility();
+    this.updateVoiceUI();
   }
 
   /**
@@ -559,6 +645,114 @@ export class ModelSettings {
     if (this.elements.effortSection) {
       this.elements.effortSection.style.display = isOpus45 ? 'block' : 'none';
     }
+  }
+
+  /**
+   * Update voice settings UI visibility (Voice I/O A session)
+   * When voice is enabled, show nested options (auto-play, voice selection, speed)
+   */
+  updateVoiceUI() {
+    const { elements, settings } = this;
+    const showVoiceOptions = settings.voiceEnabled;
+
+    // Show/hide nested voice options
+    if (elements.voiceAutoPlayField) {
+      elements.voiceAutoPlayField.style.display = showVoiceOptions ? 'block' : 'none';
+    }
+    if (elements.voiceSelectionField) {
+      elements.voiceSelectionField.style.display = showVoiceOptions ? 'block' : 'none';
+    }
+    if (elements.voiceSpeedField) {
+      elements.voiceSpeedField.style.display = showVoiceOptions ? 'block' : 'none';
+    }
+
+    // Populate voice selection dropdown if not already done
+    if (showVoiceOptions && elements.voiceSelectionSelect) {
+      this.populateVoiceSelection();
+    }
+  }
+
+  /**
+   * Populate the voice selection dropdown with available system voices
+   * Called when voice is enabled and dropdown needs population
+   */
+  populateVoiceSelection() {
+    const select = this.elements.voiceSelectionSelect;
+    if (!select || !window.speechSynthesis) return;
+
+    // Check if already populated (has more than just the default option)
+    if (select.options.length > 1) {
+      // Just ensure the correct value is selected
+      select.value = this.settings.voiceSelection || '';
+      return;
+    }
+
+    const populateOptions = () => {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length === 0) return;
+
+      // Clear existing options except default
+      while (select.options.length > 1) {
+        select.remove(1);
+      }
+
+      // Group voices by language for better UX
+      const voicesByLang = {};
+      voices.forEach(voice => {
+        const lang = voice.lang.split('-')[0].toUpperCase();
+        if (!voicesByLang[lang]) {
+          voicesByLang[lang] = [];
+        }
+        voicesByLang[lang].push(voice);
+      });
+
+      // Add English voices first (most common), then others alphabetically
+      const sortedLangs = Object.keys(voicesByLang).sort((a, b) => {
+        if (a === 'EN') return -1;
+        if (b === 'EN') return 1;
+        return a.localeCompare(b);
+      });
+
+      sortedLangs.forEach(lang => {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = lang;
+
+        voicesByLang[lang].forEach(voice => {
+          const option = document.createElement('option');
+          option.value = voice.voiceURI;
+          option.textContent = `${voice.name}${voice.default ? ' (Default)' : ''}`;
+          optgroup.appendChild(option);
+        });
+
+        select.appendChild(optgroup);
+      });
+
+      // Set the selected value
+      select.value = this.settings.voiceSelection || '';
+      console.log(`🎤 Populated ${voices.length} voices for selection`);
+    };
+
+    // Voices may load async (especially Chrome)
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      populateOptions();
+    } else {
+      // Wait for voices to load
+      window.speechSynthesis.addEventListener('voiceschanged', populateOptions, { once: true });
+    }
+  }
+
+  /**
+   * Get voice settings for the voice controller
+   * @returns {Object} Voice settings object
+   */
+  getVoiceSettings() {
+    return {
+      enabled: this.settings.voiceEnabled,
+      autoPlay: this.settings.voiceAutoPlay,
+      voiceURI: this.settings.voiceSelection,
+      speed: this.settings.voiceSpeed
+    };
   }
 
   /**

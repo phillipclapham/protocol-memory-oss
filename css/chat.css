@@ -2157,44 +2157,69 @@
   position: relative;
 }
 
-.chat-message__copy {
+/* =========================================================================
+   MESSAGE ACTIONS CONTAINER (Voice I/O A session)
+   Container for play + copy buttons - positioned in message corner
+   ========================================================================= */
+
+.chat-message__actions {
   position: absolute;
   top: var(--space-2);
   right: var(--space-2);
-  width: 28px;
-  height: 28px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  background: var(--bg-secondary);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-base);
-  font-size: var(--text-sm);
-  cursor: pointer;
+  gap: var(--space-1);
   opacity: 0;
-  transition: all var(--transition-fast);
+  transition: opacity var(--transition-fast);
   z-index: 10;
 }
 
-.chat-message:hover .chat-message__copy {
+.chat-message:hover .chat-message__actions {
   opacity: 1;
 }
 
-.chat-message__copy:hover {
-  background: var(--bg-hover);
-  border-color: var(--text-muted);
+/* User messages: position actions on left */
+.chat-message--user .chat-message__actions {
+  right: auto;
+  left: var(--space-2);
 }
 
+/* Shared button styles for copy and play */
+.chat-message__copy,
+.chat-message__play {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--text-secondary);
+}
+
+.chat-message__copy:hover,
+.chat-message__play:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+/* Copy button success state */
 .chat-message__copy.copied {
   background: rgba(16, 185, 129, 0.15);
   border-color: rgba(16, 185, 129, 0.4);
   color: var(--color-success, #10b981);
 }
 
-/* User message copy button adjustment */
-.chat-message--user .chat-message__copy {
-  right: auto;
-  left: var(--space-2);
+/* Play button playing state */
+.chat-message__play.playing {
+  background: rgba(14, 165, 233, 0.15);
+  border-color: rgba(14, 165, 233, 0.4);
+  color: var(--color-accent, #0ea5e9);
 }
 
 /* =========================================================================
@@ -2228,15 +2253,20 @@
 }
 
 /* =========================================================================
-   MOBILE RESPONSIVE - COPY BUTTONS
+   MOBILE RESPONSIVE - MESSAGE ACTIONS (Voice I/O A)
    ========================================================================= */
 
 @media (max-width: 768px) {
-  .chat-message__copy {
+  /* Mobile: always show actions (no hover) */
+  .chat-message__actions {
     opacity: 0.7;
+  }
+
+  .chat-message__copy,
+  .chat-message__play {
     width: 24px;
     height: 24px;
-    font-size: var(--text-xs);
+    font-size: 11px;
   }
 
   .chat-copy-all-btn {
@@ -2708,6 +2738,56 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
   line-height: 1;
 }
 
+/* =========================================================================
+   VOICE INPUT BUTTON (Voice I/O A session)
+   Microphone button for speech-to-text
+   ========================================================================= */
+
+.chat-mic-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.chat-mic-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.chat-mic-btn__icon {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+/* Recording state - pulsing red indicator */
+.chat-mic-btn.recording {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  animation: pulse-recording 1.5s ease-in-out infinite;
+}
+
+.chat-mic-btn.recording:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+@keyframes pulse-recording {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0);
+  }
+}
+
 /* File preview container (shows before send) */
 .chat-file-previews {
   display: flex;
@@ -3023,6 +3103,16 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
   }
 
   .chat-attach-btn__icon {
+    font-size: var(--text-base);
+  }
+
+  /* Voice mic button mobile (Voice I/O A session) */
+  .chat-mic-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .chat-mic-btn__icon {
     font-size: var(--text-base);
   }
 
