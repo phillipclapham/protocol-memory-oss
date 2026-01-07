@@ -58,7 +58,9 @@ export class VoiceController {
       enabled: false,
       autoPlay: false,
       voiceURI: null,
-      speed: 1.0
+      speed: 1.0,
+      sttQuality: 'premium',  // 'premium' (Whisper) or 'standard' (Web Speech)
+      ttsQuality: 'premium'   // 'premium' (OpenAI TTS) or 'standard' (SpeechSynthesis)
     };
 
     // Browser support flags
@@ -128,7 +130,10 @@ export class VoiceController {
     console.log('🎤 VoiceController initialized', {
       isPro: this._isPro,
       hasOpenAIKey: this.hasOpenAIKey(),
-      useProVoice: this.useProVoice()
+      sttQuality: this.settings.sttQuality,
+      ttsQuality: this.settings.ttsQuality,
+      useProSTT: this.useProSTT(),
+      useProTTS: this.useProTTS()
     });
   }
 
@@ -182,12 +187,31 @@ export class VoiceController {
   }
 
   /**
-   * Check if Pro voice features should be used
+   * Check if Pro voice features should be used (legacy - checks both STT and TTS)
    * Requires: Pro subscription + OpenAI key configured
    * @returns {boolean}
+   * @deprecated Use useProSTT() or useProTTS() for specific checks
    */
   useProVoice() {
     return this.isPro() && this.hasOpenAIKey();
+  }
+
+  /**
+   * Check if Pro STT (Whisper) should be used
+   * Requires: Pro subscription + OpenAI key + sttQuality set to 'premium'
+   * @returns {boolean}
+   */
+  useProSTT() {
+    return this.isPro() && this.hasOpenAIKey() && this.settings.sttQuality === 'premium';
+  }
+
+  /**
+   * Check if Pro TTS (OpenAI) should be used
+   * Requires: Pro subscription + OpenAI key + ttsQuality set to 'premium'
+   * @returns {boolean}
+   */
+  useProTTS() {
+    return this.isPro() && this.hasOpenAIKey() && this.settings.ttsQuality === 'premium';
   }
 
   // ===========================================================================
@@ -290,7 +314,7 @@ export class VoiceController {
   }
 
   /**
-   * Start recording - routes to Whisper or Web Speech based on Pro status
+   * Start recording - routes to Whisper or Web Speech based on sttQuality setting
    */
   async startRecording() {
     if (this.isRecording) return;
@@ -300,8 +324,8 @@ export class VoiceController {
       this.stopSpeaking();
     }
 
-    // Route to appropriate STT method
-    if (this.useProVoice() && this.mediaRecorderSupported) {
+    // Route to appropriate STT method based on quality setting
+    if (this.useProSTT() && this.mediaRecorderSupported) {
       await this.startWhisperRecording();
     } else if (this.sttSupported) {
       this.startWebSpeechRecording();
@@ -483,7 +507,7 @@ export class VoiceController {
     } else {
       this.micButton.classList.remove('recording');
       this.micButton.classList.remove('transcribing');
-      this.micButton.title = this.useProVoice() ? 'Voice input (Pro)' : 'Voice input';
+      this.micButton.title = this.useProSTT() ? 'Voice input (Whisper)' : 'Voice input';
     }
   }
 
@@ -507,7 +531,7 @@ export class VoiceController {
   // ===========================================================================
 
   /**
-   * Speak text - routes to OpenAI TTS or SpeechSynthesis based on Pro status
+   * Speak text - routes to OpenAI TTS or SpeechSynthesis based on ttsQuality setting
    * @param {string} text - Text to speak
    * @param {HTMLElement} [button] - Optional button to update state
    */
@@ -521,8 +545,8 @@ export class VoiceController {
     // Stop any current speech
     this.stopSpeaking();
 
-    // Route to appropriate TTS method
-    if (this.useProVoice()) {
+    // Route to appropriate TTS method based on quality setting
+    if (this.useProTTS()) {
       await this.speakWithOpenAI(cleanText, button);
     } else if (this.ttsSupported) {
       this.speakWithSpeechSynthesis(cleanText, button);
@@ -764,12 +788,12 @@ export class VoiceController {
   }
 
   /**
-   * Get available voices for the current tier
-   * Pro: OpenAI voices, Free: System voices
+   * Get available voices for the current TTS quality setting
+   * Premium: OpenAI voices, Standard: System voices
    * @returns {Array} Array of voice options
    */
   getAvailableVoices() {
-    if (this.useProVoice()) {
+    if (this.useProTTS()) {
       return OPENAI_VOICES;
     } else {
       // Return system voices

@@ -73,12 +73,14 @@ export class ModelSettings {
       topP: 1.0
     };
 
-    // Voice defaults (Voice I/O A session)
+    // Voice defaults (Voice I/O A session + Voice I/O B quality settings)
     this.voiceDefaults = {
       voiceEnabled: false,      // Show mic/play buttons
       voiceAutoPlay: false,     // Auto-speak AI responses
-      voiceSelection: null,     // SpeechSynthesis voice URI
-      voiceSpeed: 1.0           // Playback rate (0.5-2.0)
+      voiceSelection: null,     // SpeechSynthesis voice URI or OpenAI voice ID
+      voiceSpeed: 1.0,          // Playback rate (0.5-2.0)
+      sttQuality: 'premium',    // 'premium' (Whisper) or 'standard' (Web Speech)
+      ttsQuality: 'premium'     // 'premium' (OpenAI TTS) or 'standard' (SpeechSynthesis)
     };
 
     // Combined defaults for Claude (current provider)
@@ -179,7 +181,13 @@ export class ModelSettings {
       voiceSelectionSelect: document.getElementById('voice-selection'),
       voiceSpeedField: document.getElementById('voice-speed-field'),
       voiceSpeedSlider: document.getElementById('voice-speed-slider'),
-      voiceSpeedValue: document.getElementById('voice-speed-value')
+      voiceSpeedValue: document.getElementById('voice-speed-value'),
+
+      // Voice quality (Voice I/O B - Pro tier)
+      sttQualityField: document.getElementById('stt-quality-field'),
+      sttQualitySelect: document.getElementById('stt-quality-select'),
+      ttsQualityField: document.getElementById('tts-quality-field'),
+      ttsQualitySelect: document.getElementById('tts-quality-select')
     };
 
     // Bind event handlers
@@ -413,6 +421,30 @@ export class ModelSettings {
         }));
       });
     }
+
+    // STT Quality select (Voice I/O B - Pro tier)
+    if (elements.sttQualitySelect) {
+      elements.sttQualitySelect.addEventListener('change', (e) => {
+        this.settings.sttQuality = e.target.value;
+        this.saveSettings();
+        window.dispatchEvent(new CustomEvent('voice-settings-changed', {
+          detail: { sttQuality: this.settings.sttQuality }
+        }));
+      });
+    }
+
+    // TTS Quality select (Voice I/O B - Pro tier)
+    if (elements.ttsQualitySelect) {
+      elements.ttsQualitySelect.addEventListener('change', (e) => {
+        this.settings.ttsQuality = e.target.value;
+        this.saveSettings();
+        // Re-populate voice selection since available voices change with quality
+        this.populateVoiceSelection();
+        window.dispatchEvent(new CustomEvent('voice-settings-changed', {
+          detail: { ttsQuality: this.settings.ttsQuality }
+        }));
+      });
+    }
   }
 
   /**
@@ -478,6 +510,17 @@ export class ModelSettings {
       const cloudSettings = this.storageManager.data.metadata.modelSettings;
       this.settings = { ...this.defaults, ...cloudSettings };
       loadedFrom = 'cloud';
+
+      // Check if defaults added new fields that weren't in cloud
+      // This handles schema evolution (new settings added to code)
+      const defaultKeys = Object.keys(this.defaults);
+      const cloudKeys = Object.keys(cloudSettings);
+      const newKeys = defaultKeys.filter(k => !cloudKeys.includes(k));
+      if (newKeys.length > 0 && this.storageManager?.session) {
+        needsMigration = true;
+        console.log(`⚙️ New settings detected (${newKeys.join(', ')}), will sync to cloud`);
+      }
+
       console.log(`⚙️ Loaded settings from cloud for profile ${this.currentProfileId}`);
     } else {
       // Step 2: Fall back to localStorage (migration path)
@@ -598,6 +641,14 @@ export class ModelSettings {
     }
     // Voice selection populated separately (needs speechSynthesis.getVoices())
 
+    // Voice quality settings (Voice I/O B - Pro tier)
+    if (elements.sttQualitySelect) {
+      elements.sttQualitySelect.value = settings.sttQuality || 'premium';
+    }
+    if (elements.ttsQualitySelect) {
+      elements.ttsQualitySelect.value = settings.ttsQuality || 'premium';
+    }
+
     // Update conditional visibility
     this.updateThinkingUI();
     this.updateEffortVisibility();
@@ -649,12 +700,16 @@ export class ModelSettings {
   }
 
   /**
-   * Update voice settings UI visibility (Voice I/O A session)
+   * Update voice settings UI visibility (Voice I/O A session + Voice I/O B quality)
    * When voice is enabled, show nested options (auto-play, voice selection, speed)
+   * When Pro + OpenAI key, also show quality selection dropdowns
    */
   updateVoiceUI() {
     const { elements, settings } = this;
     const showVoiceOptions = settings.voiceEnabled;
+
+    // Check Pro tier capability (requires Pro subscription + OpenAI key)
+    const hasProCapability = window.voiceController?.isPro?.() && window.voiceController?.hasOpenAIKey?.();
 
     // Show/hide nested voice options
     if (elements.voiceAutoPlayField) {
@@ -667,6 +722,15 @@ export class ModelSettings {
       elements.voiceSpeedField.style.display = showVoiceOptions ? 'block' : 'none';
     }
 
+    // Show quality selectors only for Pro users with OpenAI key
+    const showQualityOptions = showVoiceOptions && hasProCapability;
+    if (elements.sttQualityField) {
+      elements.sttQualityField.style.display = showQualityOptions ? 'block' : 'none';
+    }
+    if (elements.ttsQualityField) {
+      elements.ttsQualityField.style.display = showQualityOptions ? 'block' : 'none';
+    }
+
     // Populate voice selection dropdown if not already done
     if (showVoiceOptions && elements.voiceSelectionSelect) {
       this.populateVoiceSelection();
@@ -675,27 +739,31 @@ export class ModelSettings {
 
   /**
    * Populate the voice selection dropdown with available voices
-   * Pro tier: OpenAI voices (alloy, echo, fable, onyx, nova, shimmer)
-   * Free tier: System voices via SpeechSynthesis API
+   * Based on ttsQuality setting:
+   * - 'premium' + Pro capability: OpenAI voices (alloy, echo, fable, onyx, nova, shimmer)
+   * - 'standard' or no Pro capability: System voices via SpeechSynthesis API
    * Called when voice is enabled and dropdown needs population
    */
   populateVoiceSelection() {
     const select = this.elements.voiceSelectionSelect;
     if (!select) return;
 
-    // Check if Pro tier should show OpenAI voices
-    const useProVoice = window.voiceController?.useProVoice?.() || false;
+    // Check Pro tier capability (requires Pro subscription + OpenAI key)
+    const hasProCapability = window.voiceController?.isPro?.() && window.voiceController?.hasOpenAIKey?.();
+
+    // Show OpenAI voices when: has capability AND ttsQuality is 'premium'
+    const showOpenAIVoices = hasProCapability && this.settings.ttsQuality === 'premium';
 
     // Clear all options except the default
     while (select.options.length > 1) {
       select.remove(1);
     }
 
-    if (useProVoice) {
-      // Pro tier: Show OpenAI TTS voices
+    if (showOpenAIVoices) {
+      // Pro tier with premium TTS: Show OpenAI TTS voices
       this.populateOpenAIVoices(select);
     } else if (window.speechSynthesis) {
-      // Free tier: Show system voices
+      // Standard TTS or no Pro capability: Show system voices
       this.populateSystemVoices(select);
     }
   }
@@ -800,7 +868,9 @@ export class ModelSettings {
       enabled: this.settings.voiceEnabled,
       autoPlay: this.settings.voiceAutoPlay,
       voiceURI: this.settings.voiceSelection,
-      speed: this.settings.voiceSpeed
+      speed: this.settings.voiceSpeed,
+      sttQuality: this.settings.sttQuality || 'premium',
+      ttsQuality: this.settings.ttsQuality || 'premium'
     };
   }
 

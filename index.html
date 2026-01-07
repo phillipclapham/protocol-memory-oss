@@ -1441,6 +1441,26 @@
               <p class="model-settings__hint">Speak responses automatically when received</p>
             </div>
 
+            <!-- STT Quality (Pro tier only) -->
+            <div class="model-settings__field model-settings__field--nested" id="stt-quality-field" style="display: none;">
+              <label class="model-settings__label" for="stt-quality-select">Speech Input</label>
+              <select class="model-settings__select" id="stt-quality-select">
+                <option value="premium">Premium (Whisper)</option>
+                <option value="standard">Standard (Device)</option>
+              </select>
+              <p class="model-settings__hint">Whisper: Better accuracy, slight delay</p>
+            </div>
+
+            <!-- TTS Quality (Pro tier only) -->
+            <div class="model-settings__field model-settings__field--nested" id="tts-quality-field" style="display: none;">
+              <label class="model-settings__label" for="tts-quality-select">Voice Output</label>
+              <select class="model-settings__select" id="tts-quality-select">
+                <option value="premium">Premium (OpenAI)</option>
+                <option value="standard">Standard (Device)</option>
+              </select>
+              <p class="model-settings__hint">OpenAI: Natural voices, uses API credits</p>
+            </div>
+
             <!-- Voice Selection (shown when voice enabled) -->
             <div class="model-settings__field model-settings__field--nested" id="voice-selection-field" style="display: none;">
               <label class="model-settings__label" for="voice-selection">Voice</label>
