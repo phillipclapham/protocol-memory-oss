@@ -370,8 +370,9 @@ export class ModelSettings {
         this.updateVoiceUI();
         this.saveSettings();
         // Emit event for voice controller to show/hide buttons
+        // Key names must match voice-controller's internal settings (enabled, not voiceEnabled)
         window.dispatchEvent(new CustomEvent('voice-settings-changed', {
-          detail: { voiceEnabled: this.settings.voiceEnabled }
+          detail: { enabled: this.settings.voiceEnabled }
         }));
       });
     }
@@ -382,7 +383,7 @@ export class ModelSettings {
         this.settings.voiceAutoPlay = e.target.checked;
         this.saveSettings();
         window.dispatchEvent(new CustomEvent('voice-settings-changed', {
-          detail: { voiceAutoPlay: this.settings.voiceAutoPlay }
+          detail: { autoPlay: this.settings.voiceAutoPlay }
         }));
       });
     }
@@ -393,7 +394,7 @@ export class ModelSettings {
         this.settings.voiceSelection = e.target.value || null;
         this.saveSettings();
         window.dispatchEvent(new CustomEvent('voice-settings-changed', {
-          detail: { voiceSelection: this.settings.voiceSelection }
+          detail: { voiceURI: this.settings.voiceSelection }
         }));
       });
     }
@@ -408,7 +409,7 @@ export class ModelSettings {
         }
         this.saveSettings();
         window.dispatchEvent(new CustomEvent('voice-settings-changed', {
-          detail: { voiceSpeed: this.settings.voiceSpeed }
+          detail: { speed: this.settings.voiceSpeed }
         }));
       });
     }

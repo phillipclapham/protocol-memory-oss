@@ -245,8 +245,11 @@ export class VoiceController {
 
   /**
    * Update button visibility based on settings
+   * Claude iOS pattern: All buttons always visible (mic when voice enabled, send always)
+   * CSS Grid handles stacked layout on mobile for maximum textarea width
    */
   updateVisibility() {
+    // Mic: visible when voice enabled
     if (this.micButton) {
       this.micButton.style.display = this.settings.enabled ? 'flex' : 'none';
     }

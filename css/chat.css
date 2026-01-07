@@ -274,19 +274,35 @@
 
 /* =========================================================================
    CHAT HEADER
-   Model selector and New conversation button
+   Redesigned Jan 7, 2026: Gestalt grouping - left (identity) | right (actions)
    ========================================================================= */
 
 .chat-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   background: var(--bg-tertiary);
   border-bottom: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
   flex-shrink: 0;
+}
+
+/* LEFT GROUP: Identity (profile badge + model selector) */
+.chat-header__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0; /* Allow shrinking */
+  flex: 0 1 auto; /* Don't grow, can shrink */
+}
+
+/* RIGHT GROUP: Actions (settings, history, new, copy) */
+.chat-header__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0; /* Don't shrink actions */
 }
 
 .chat-header__provider {
@@ -860,9 +876,20 @@
 
   .chat-header {
     padding: var(--space-2) var(--space-3);
-    gap: var(--space-2);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     flex-wrap: nowrap; /* D-Wrap-2: Prevent wrapping that causes overlap */
+  }
+
+  .chat-header__left {
+    gap: var(--space-1);
+    flex: 1 1 auto; /* Grow to take available space on mobile */
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .chat-header__right {
+    gap: var(--space-1);
+    flex-shrink: 0;
   }
 
   .chat-header__provider {
@@ -910,18 +937,43 @@
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
   }
 
+  /* =========================================================================
+     MOBILE INPUT: Claude iOS Pattern (Jan 7, 2026)
+     Stacked layout: Textarea full-width on top, action bar below
+     Maximizes typing area, keeps all buttons always visible
+     ========================================================================= */
+
   .chat-input-wrapper {
-    padding: var(--space-1) var(--space-2);
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    grid-template-rows: auto auto;
     gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-lg);
   }
 
+  /* Textarea spans full width (top row) */
   .chat-input {
-    padding: var(--space-2) var(--space-1);
+    grid-column: 1 / -1;
+    grid-row: 1;
+    padding: var(--space-2) 0;
     min-height: 36px;
   }
 
+  /* Action bar (bottom row) */
+  .chat-attach-btn {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .chat-mic-btn {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
   .chat-send-btn {
+    grid-column: 4;
+    grid-row: 2;
     width: 36px;
     height: 36px;
   }
