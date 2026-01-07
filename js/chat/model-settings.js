@@ -50,7 +50,7 @@ export class ModelSettings {
     // Provider detection patterns (Phase C ready)
     this.providerPatterns = {
       claude: /^claude-/,
-      openai: /^gpt-|^o1-|^chatgpt-/,
+      openai: /^gpt-|^o[1-4]|^chatgpt-/,
       gemini: /^gemini-/,
       openrouter: /^openrouter\//
     };

@@ -33,37 +33,38 @@ export class OpenAIProvider extends ProviderBase {
   getModels() {
     // January 2026: Current OpenAI models
     // See: https://platform.openai.com/docs/models
+    // Note: gpt-5.2-pro requires higher API tier, not included
     return [
       {
-        id: 'gpt-4o',
-        name: 'GPT-4o',
-        description: 'Most capable multimodal model'
+        id: 'gpt-5.2',
+        name: 'GPT-5.2',
+        description: 'Current flagship model'
       },
       {
-        id: 'gpt-4o-mini',
-        name: 'GPT-4o Mini',
+        id: 'gpt-5-mini',
+        name: 'GPT-5 Mini',
         description: 'Fast and affordable'
       },
       {
-        id: 'gpt-4-turbo',
-        name: 'GPT-4 Turbo',
-        description: 'Previous flagship model'
-      },
-      {
-        id: 'o1-preview',
-        name: 'o1 Preview',
+        id: 'o3',
+        name: 'o3',
         description: 'Reasoning model (no streaming/tools)'
       },
       {
-        id: 'o1-mini',
-        name: 'o1 Mini',
+        id: 'o3-mini',
+        name: 'o3 Mini',
         description: 'Fast reasoning model'
+      },
+      {
+        id: 'gpt-4o',
+        name: 'GPT-4o (Legacy)',
+        description: 'Previous flagship'
       }
     ];
   }
 
   getDefaultModel() {
-    return 'gpt-4o';
+    return 'gpt-5.2';
   }
 
   // =========================================================================
@@ -100,30 +101,33 @@ export class OpenAIProvider extends ProviderBase {
   }
 
   /**
-   * Check if a model supports streaming (o1 models don't)
+   * Check if a model supports streaming (o-series reasoning models don't)
    * @param {string} modelId
    * @returns {boolean}
    */
   modelSupportsStreaming(modelId) {
-    return !modelId.startsWith('o1-');
+    // o-series reasoning models (o1, o3, o4) don't support streaming
+    return !modelId.match(/^o[1-4]/);
   }
 
   /**
-   * Check if a model supports tools (o1 models don't)
+   * Check if a model supports tools (o-series reasoning models don't)
    * @param {string} modelId
    * @returns {boolean}
    */
   modelSupportsTools(modelId) {
-    return !modelId.startsWith('o1-');
+    // o-series reasoning models don't support function calling
+    return !modelId.match(/^o[1-4]/);
   }
 
   /**
-   * Check if a model supports system prompts (o1 models don't)
+   * Check if a model supports system prompts (o-series reasoning models don't)
    * @param {string} modelId
    * @returns {boolean}
    */
   modelSupportsSystemPrompt(modelId) {
-    return !modelId.startsWith('o1-');
+    // o-series reasoning models don't support system prompts
+    return !modelId.match(/^o[1-4]/);
   }
 
   // =========================================================================

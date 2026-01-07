@@ -97,9 +97,11 @@ serve(async (req) => {
       stream: body.stream !== false, // Default to streaming
     };
 
-    // Add max_tokens if specified (OpenAI default varies by model)
+    // Add max_completion_tokens if specified
+    // Note: GPT-5+ models use max_completion_tokens, not max_tokens
+    // We accept max_tokens from client for universal naming, translate here
     if (body.max_tokens !== undefined) {
-      openaiRequest.max_tokens = body.max_tokens;
+      openaiRequest.max_completion_tokens = body.max_tokens;
     }
 
     // Add temperature if specified
@@ -136,7 +138,7 @@ serve(async (req) => {
       model: body.model,
       messageCount: body.messages.length,
       stream: openaiRequest.stream,
-      max_tokens: openaiRequest.max_tokens,
+      max_completion_tokens: openaiRequest.max_completion_tokens,
       temperature: openaiRequest.temperature,
       toolCount: body.tools?.length || 0,
       toolChoice: body.tool_choice || 'auto'

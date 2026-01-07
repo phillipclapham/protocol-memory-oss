@@ -349,6 +349,53 @@ export class ChatUI {
         }
       });
     }
+
+    // Listen for provider changes (Phase 6B-C - Multi-Provider)
+    // Updates model selector when provider changes (e.g., Claude → OpenAI)
+    window.addEventListener('provider-changed', (e) => {
+      this.populateModelSelector(e.detail.provider);
+    });
+  }
+
+  /**
+   * Populate model selector dropdown from provider's available models
+   * Called when provider changes or on initial load
+   * @param {ProviderBase} provider - The provider instance
+   */
+  populateModelSelector(provider) {
+    if (!this.modelSelector || !provider) {
+      console.warn('💬 Cannot populate model selector: missing selector or provider');
+      return;
+    }
+
+    const models = provider.getModels();
+    const providerName = provider.getName();
+    const defaultModel = provider.getDefaultModel();
+
+    // Clear existing options
+    this.modelSelector.innerHTML = '';
+
+    // Create optgroup for the provider
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = providerName;
+
+    // Add model options
+    models.forEach(model => {
+      const option = document.createElement('option');
+      option.value = model.id;
+      option.textContent = model.name;
+      if (model.id === defaultModel) {
+        option.selected = true;
+      }
+      optgroup.appendChild(option);
+    });
+
+    this.modelSelector.appendChild(optgroup);
+
+    // Dispatch change event so model-settings reloads for the new model
+    this.modelSelector.dispatchEvent(new Event('change', { bubbles: true }));
+
+    console.log(`💬 Model selector populated with ${models.length} models from ${providerName}`);
   }
 
   // =========================================================================

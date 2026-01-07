@@ -162,6 +162,11 @@ export class ChatManager {
 
     console.log(`💬 Provider set: ${provider.getName()}, model: ${this.currentModel}`);
 
+    // Emit event for UI to update model selector
+    window.dispatchEvent(new CustomEvent('provider-changed', {
+      detail: { provider, providerId }
+    }));
+
     // Apply any pending model selection (user selected before provider was ready)
     // This fixes the race condition where model selector changes were lost
     if (this.pendingModel) {
