@@ -674,25 +674,73 @@ export class ModelSettings {
   }
 
   /**
-   * Populate the voice selection dropdown with available system voices
+   * Populate the voice selection dropdown with available voices
+   * Pro tier: OpenAI voices (alloy, echo, fable, onyx, nova, shimmer)
+   * Free tier: System voices via SpeechSynthesis API
    * Called when voice is enabled and dropdown needs population
    */
   populateVoiceSelection() {
     const select = this.elements.voiceSelectionSelect;
-    if (!select || !window.speechSynthesis) return;
+    if (!select) return;
 
-    // Check if already populated (has more than just the default option)
-    if (select.options.length > 1) {
-      // Just ensure the correct value is selected
-      select.value = this.settings.voiceSelection || '';
-      return;
+    // Check if Pro tier should show OpenAI voices
+    const useProVoice = window.voiceController?.useProVoice?.() || false;
+
+    // Clear all options except the default
+    while (select.options.length > 1) {
+      select.remove(1);
     }
 
+    if (useProVoice) {
+      // Pro tier: Show OpenAI TTS voices
+      this.populateOpenAIVoices(select);
+    } else if (window.speechSynthesis) {
+      // Free tier: Show system voices
+      this.populateSystemVoices(select);
+    }
+  }
+
+  /**
+   * Populate dropdown with OpenAI TTS voices (Pro tier)
+   */
+  populateOpenAIVoices(select) {
+    // OpenAI TTS voices
+    const openaiVoices = [
+      { id: 'alloy', name: 'Alloy (Neutral)' },
+      { id: 'echo', name: 'Echo (Male)' },
+      { id: 'fable', name: 'Fable (British)' },
+      { id: 'onyx', name: 'Onyx (Deep Male)' },
+      { id: 'nova', name: 'Nova (Female)' },
+      { id: 'shimmer', name: 'Shimmer (Soft Female)' }
+    ];
+
+    // Add optgroup for OpenAI voices
+    const optgroup = document.createElement('optgroup');
+    optgroup.label = 'OpenAI TTS (Pro)';
+
+    openaiVoices.forEach(voice => {
+      const option = document.createElement('option');
+      option.value = voice.id;
+      option.textContent = voice.name;
+      optgroup.appendChild(option);
+    });
+
+    select.appendChild(optgroup);
+
+    // Set the selected value
+    select.value = this.settings.voiceSelection || 'alloy';
+    console.log('🎤 Populated OpenAI Pro voices');
+  }
+
+  /**
+   * Populate dropdown with system voices (Free tier)
+   */
+  populateSystemVoices(select) {
     const populateOptions = () => {
       const voices = window.speechSynthesis.getVoices();
       if (voices.length === 0) return;
 
-      // Clear existing options except default
+      // Clear options again (async callback may have race)
       while (select.options.length > 1) {
         select.remove(1);
       }
@@ -730,7 +778,7 @@ export class ModelSettings {
 
       // Set the selected value
       select.value = this.settings.voiceSelection || '';
-      console.log(`🎤 Populated ${voices.length} voices for selection`);
+      console.log(`🎤 Populated ${voices.length} system voices`);
     };
 
     // Voices may load async (especially Chrome)

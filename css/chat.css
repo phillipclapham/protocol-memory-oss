@@ -2862,6 +2862,27 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
   }
 }
 
+/* Transcribing state - pulsing orange indicator (Whisper processing) */
+.chat-mic-btn.transcribing {
+  background: rgba(251, 146, 60, 0.15);
+  color: #fb923c;
+  animation: pulse-transcribing 1s ease-in-out infinite;
+  cursor: wait;
+}
+
+.chat-mic-btn.transcribing:hover {
+  background: rgba(251, 146, 60, 0.25);
+}
+
+@keyframes pulse-transcribing {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
 /* File preview container (shows before send) */
 .chat-file-previews {
   display: flex;

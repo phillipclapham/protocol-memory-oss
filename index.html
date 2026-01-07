@@ -1737,12 +1737,24 @@
               <p class="account-settings-hint">Get your key at <a href="https://tavily.com" target="_blank" rel="noopener">tavily.com</a> (1000 free searches/month)</p>
             </div>
 
-            <!-- GPT API Key (Coming Soon) -->
-            <div class="api-key-row api-key-row--disabled">
+            <!-- OpenAI API Key (Voice I/O B - Pro Tier) -->
+            <div class="api-key-row" id="account-openai-key-row">
               <div class="api-key-row__header">
-                <span class="api-key-row__label">ChatGPT (OpenAI)</span>
-                <span class="api-key-row__status">Coming soon</span>
+                <span class="api-key-row__label">OpenAI (Whisper + TTS)</span>
+                <span class="api-key-row__status" id="account-openai-key-status">Not set</span>
               </div>
+              <div class="api-key-row__input">
+                <input
+                  type="password"
+                  id="account-openai-key-input"
+                  class="form-control"
+                  placeholder="sk-..."
+                  autocomplete="off"
+                >
+                <button class="btn-secondary btn-small" id="account-openai-key-toggle" title="Show/Hide">👁️</button>
+                <button class="btn-primary btn-small" id="account-openai-key-save">Save</button>
+              </div>
+              <p class="account-settings-hint">Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Enables Pro voice features (Whisper STT + OpenAI TTS).</p>
             </div>
 
             <!-- Gemini API Key (Coming Soon) -->
@@ -2807,6 +2819,79 @@ This action cannot be undone.</p>
 
         // Initial status check
         updateTavilyKeyStatus();
+
+        // =======================================================================
+        // OPENAI API KEY SETTINGS (Voice I/O B - Pro Tier)
+        // =======================================================================
+
+        const OPENAI_KEY_STORAGE = 'openai_api_key';
+        const openaiKeyInput = document.getElementById('account-openai-key-input');
+        const openaiKeyStatus = document.getElementById('account-openai-key-status');
+        const openaiKeySave = document.getElementById('account-openai-key-save');
+        const openaiKeyToggle = document.getElementById('account-openai-key-toggle');
+
+        // Check if OpenAI key exists and update status
+        function updateOpenAIKeyStatus() {
+          if (!openaiKeyInput || !openaiKeyStatus) return;
+          const key = localStorage.getItem(OPENAI_KEY_STORAGE);
+          if (key) {
+            openaiKeyStatus.textContent = 'Configured';
+            openaiKeyStatus.classList.add('api-key-row__status--active');
+            // Show masked key in input
+            openaiKeyInput.placeholder = 'sk-***' + key.slice(-4);
+          } else {
+            openaiKeyStatus.textContent = 'Not set';
+            openaiKeyStatus.classList.remove('api-key-row__status--active');
+            openaiKeyInput.placeholder = 'sk-...';
+          }
+        }
+
+        // Save button handler
+        if (openaiKeySave) {
+          openaiKeySave.addEventListener('click', async () => {
+            const key = openaiKeyInput.value.trim();
+
+            if (!key) {
+              // Clear key
+              localStorage.removeItem(OPENAI_KEY_STORAGE);
+              updateOpenAIKeyStatus();
+              openaiKeyInput.value = '';
+              return;
+            }
+
+            // Basic validation - OpenAI keys start with sk-
+            if (!key.startsWith('sk-')) {
+              alert('Invalid key format. OpenAI keys start with sk-');
+              return;
+            }
+
+            // Save key
+            localStorage.setItem(OPENAI_KEY_STORAGE, key);
+            updateOpenAIKeyStatus();
+            openaiKeyInput.value = '';
+
+            console.log('🔧 OpenAI API key saved from Account Settings');
+          });
+        }
+
+        // Toggle visibility handler
+        if (openaiKeyToggle) {
+          openaiKeyToggle.addEventListener('click', () => {
+            const key = localStorage.getItem(OPENAI_KEY_STORAGE);
+            if (openaiKeyInput.type === 'password') {
+              openaiKeyInput.type = 'text';
+              openaiKeyInput.value = key || '';
+              openaiKeyToggle.textContent = '🙈';
+            } else {
+              openaiKeyInput.type = 'password';
+              openaiKeyInput.value = '';
+              openaiKeyToggle.textContent = '👁️';
+            }
+          });
+        }
+
+        // Initial status check
+        updateOpenAIKeyStatus();
 
         // =======================================================================
         // SETTINGS DROPDOWN SIGN OUT BUTTON

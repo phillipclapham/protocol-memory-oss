@@ -1,27 +1,53 @@
 /**
  * VoiceController - Manages Speech-to-Text and Text-to-Speech
  *
- * Voice I/O A Session: Free tier using browser-native APIs
+ * Voice I/O A: Free tier using browser-native APIs
  * - STT: Web Speech API (webkitSpeechRecognition)
  * - TTS: SpeechSynthesis API
+ *
+ * Voice I/O B: Pro tier using OpenAI APIs
+ * - STT: Whisper API (better accuracy)
+ * - TTS: OpenAI TTS (premium voices)
  *
  * Architecture:
  * - Reads settings from modelSettings.getVoiceSettings()
  * - Listens for 'voice-settings-changed' events
  * - Emits events for chat-ui.js to handle
+ * - Pro tier: isPro() + hasOpenAIKey() → use OpenAI APIs
+ * - Free tier: Web Speech API fallback
  */
+
+// Constants
+const OPENAI_KEY_STORAGE = 'openai_api_key';
+const SUPABASE_URL = 'https://urfuxifxphtqsrkuoifn.supabase.co';
+
+// OpenAI TTS voices
+export const OPENAI_VOICES = [
+  { id: 'alloy', name: 'Alloy (Neutral)' },
+  { id: 'echo', name: 'Echo (Male)' },
+  { id: 'fable', name: 'Fable (British)' },
+  { id: 'onyx', name: 'Onyx (Deep Male)' },
+  { id: 'nova', name: 'Nova (Female)' },
+  { id: 'shimmer', name: 'Shimmer (Soft Female)' }
+];
 
 export class VoiceController {
   constructor() {
-    // STT state
+    // STT state (Web Speech)
     this.recognition = null;
     this.isRecording = false;
     this.interimTranscript = '';
+
+    // STT state (Whisper/MediaRecorder)
+    this.mediaRecorder = null;
+    this.audioChunks = [];
+    this.isTranscribing = false;
 
     // TTS state
     this.synth = window.speechSynthesis;
     this.currentUtterance = null;
     this.isSpeaking = false;
+    this.currentAudio = null; // For OpenAI TTS audio element
 
     // DOM references (set by init)
     this.micButton = null;
@@ -38,15 +64,24 @@ export class VoiceController {
     // Browser support flags
     this.sttSupported = 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window;
     this.ttsSupported = 'speechSynthesis' in window;
+    this.mediaRecorderSupported = 'MediaRecorder' in window;
 
-    console.log(`🎤 VoiceController: STT=${this.sttSupported}, TTS=${this.ttsSupported}`);
+    // Pro tier cache (refreshed on init and profile change)
+    this._isPro = false;
+    this._proChecked = false;
+
+    console.log(`🎤 VoiceController: STT=${this.sttSupported}, TTS=${this.ttsSupported}, MediaRecorder=${this.mediaRecorderSupported}`);
   }
+
+  // ===========================================================================
+  // INITIALIZATION
+  // ===========================================================================
 
   /**
    * Initialize the voice controller
    * Called after DOM is ready
    */
-  init() {
+  async init() {
     // Get DOM references
     this.micButton = document.getElementById('chat-mic-btn');
     this.chatInput = document.getElementById('chat-input');
@@ -56,6 +91,9 @@ export class VoiceController {
       this.settings = window.modelSettings.getVoiceSettings();
     }
 
+    // Check Pro status
+    await this.refreshProStatus();
+
     // Listen for settings changes (from user interaction)
     window.addEventListener('voice-settings-changed', (e) => {
       this.settings = { ...this.settings, ...e.detail };
@@ -63,19 +101,20 @@ export class VoiceController {
     });
 
     // Listen for profile changes (settings may load from cloud after init)
-    window.addEventListener('profile-changed', () => {
-      // Re-fetch settings after profile change (includes cloud sync)
-      setTimeout(() => {
+    window.addEventListener('profile-changed', async () => {
+      // Re-fetch settings and Pro status after profile change
+      setTimeout(async () => {
         if (window.modelSettings) {
           this.settings = window.modelSettings.getVoiceSettings();
           this.updateVisibility();
         }
+        await this.refreshProStatus();
       }, 100); // Small delay to ensure modelSettings has loaded
     });
 
-    // Initialize STT if supported
+    // Initialize Web Speech STT if supported (always available as fallback)
     if (this.sttSupported) {
-      this.initSTT();
+      this.initWebSpeechSTT();
     }
 
     // Bind mic button click
@@ -86,13 +125,79 @@ export class VoiceController {
     // Update visibility based on initial settings
     this.updateVisibility();
 
-    console.log('🎤 VoiceController initialized');
+    console.log('🎤 VoiceController initialized', {
+      isPro: this._isPro,
+      hasOpenAIKey: this.hasOpenAIKey(),
+      useProVoice: this.useProVoice()
+    });
+  }
+
+  // ===========================================================================
+  // PRO TIER DETECTION
+  // ===========================================================================
+
+  /**
+   * Refresh Pro subscription status
+   */
+  async refreshProStatus() {
+    try {
+      if (window.stripeManager) {
+        this._isPro = await window.stripeManager.isPro();
+      } else {
+        this._isPro = false;
+      }
+      this._proChecked = true;
+    } catch (e) {
+      console.warn('🎤 Failed to check Pro status:', e);
+      this._isPro = false;
+    }
   }
 
   /**
-   * Initialize Speech-to-Text (Web Speech API)
+   * Check if user has Pro subscription
+   * @returns {boolean}
    */
-  initSTT() {
+  isPro() {
+    return this._isPro;
+  }
+
+  /**
+   * Get OpenAI API key from localStorage
+   * @returns {string|null}
+   */
+  getOpenAIKey() {
+    try {
+      return localStorage.getItem(OPENAI_KEY_STORAGE);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Check if OpenAI key is configured
+   * @returns {boolean}
+   */
+  hasOpenAIKey() {
+    return !!this.getOpenAIKey();
+  }
+
+  /**
+   * Check if Pro voice features should be used
+   * Requires: Pro subscription + OpenAI key configured
+   * @returns {boolean}
+   */
+  useProVoice() {
+    return this.isPro() && this.hasOpenAIKey();
+  }
+
+  // ===========================================================================
+  // SPEECH-TO-TEXT (STT)
+  // ===========================================================================
+
+  /**
+   * Initialize Web Speech API STT (free tier / fallback)
+   */
+  initWebSpeechSTT() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     this.recognition = new SpeechRecognition();
 
@@ -105,7 +210,7 @@ export class VoiceController {
     this.recognition.onstart = () => {
       this.isRecording = true;
       this.updateMicButtonState();
-      console.log('🎤 Recording started');
+      console.log('🎤 Web Speech recording started');
     };
 
     this.recognition.onresult = (event) => {
@@ -136,7 +241,6 @@ export class VoiceController {
         } else if (interimTranscript) {
           // Show interim (will be replaced)
           this.interimTranscript = interimTranscript;
-          // Update placeholder or show interim indicator
         }
       }
     };
@@ -145,11 +249,11 @@ export class VoiceController {
       this.isRecording = false;
       this.interimTranscript = '';
       this.updateMicButtonState();
-      console.log('🎤 Recording ended');
+      console.log('🎤 Web Speech recording ended');
     };
 
     this.recognition.onerror = (event) => {
-      console.error('🎤 Speech recognition error:', event.error);
+      console.error('🎤 Web Speech error:', event.error);
       this.isRecording = false;
       this.updateMicButtonState();
 
@@ -170,7 +274,6 @@ export class VoiceController {
           return;
       }
 
-      // Show error to user (emit event for UI to handle)
       window.dispatchEvent(new CustomEvent('voice-error', { detail: { message } }));
     };
   }
@@ -179,13 +282,6 @@ export class VoiceController {
    * Toggle recording state
    */
   toggleRecording() {
-    if (!this.sttSupported) {
-      window.dispatchEvent(new CustomEvent('voice-error', {
-        detail: { message: 'Voice input is not supported in this browser. Try Chrome or Safari.' }
-      }));
-      return;
-    }
-
     if (this.isRecording) {
       this.stopRecording();
     } else {
@@ -194,29 +290,25 @@ export class VoiceController {
   }
 
   /**
-   * Start recording
+   * Start recording - routes to Whisper or Web Speech based on Pro status
    */
-  startRecording() {
-    if (!this.recognition || this.isRecording) return;
+  async startRecording() {
+    if (this.isRecording) return;
 
     // Stop TTS if playing (user wants to speak)
     if (this.isSpeaking) {
       this.stopSpeaking();
     }
 
-    try {
-      this.recognition.start();
-    } catch (e) {
-      console.error('🎤 Failed to start recording:', e);
-      // May already be running - try to abort and restart
-      this.recognition.abort();
-      setTimeout(() => {
-        try {
-          this.recognition.start();
-        } catch (e2) {
-          console.error('🎤 Failed to restart recording:', e2);
-        }
-      }, 100);
+    // Route to appropriate STT method
+    if (this.useProVoice() && this.mediaRecorderSupported) {
+      await this.startWhisperRecording();
+    } else if (this.sttSupported) {
+      this.startWebSpeechRecording();
+    } else {
+      window.dispatchEvent(new CustomEvent('voice-error', {
+        detail: { message: 'Voice input is not supported in this browser. Try Chrome or Safari.' }
+      }));
     }
   }
 
@@ -224,8 +316,154 @@ export class VoiceController {
    * Stop recording
    */
   stopRecording() {
-    if (!this.recognition || !this.isRecording) return;
-    this.recognition.stop();
+    if (!this.isRecording) return;
+
+    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+      // Whisper recording - stop will trigger ondataavailable and onstop
+      this.mediaRecorder.stop();
+    } else if (this.recognition) {
+      // Web Speech recording
+      this.recognition.stop();
+    }
+  }
+
+  /**
+   * Start Web Speech API recording (free tier)
+   */
+  startWebSpeechRecording() {
+    if (!this.recognition) return;
+
+    try {
+      this.recognition.start();
+    } catch (e) {
+      console.error('🎤 Failed to start Web Speech:', e);
+      // May already be running - try to abort and restart
+      this.recognition.abort();
+      setTimeout(() => {
+        try {
+          this.recognition.start();
+        } catch (e2) {
+          console.error('🎤 Failed to restart Web Speech:', e2);
+        }
+      }, 100);
+    }
+  }
+
+  /**
+   * Start Whisper recording (Pro tier)
+   * Uses MediaRecorder to capture audio, then sends to Whisper API
+   */
+  async startWhisperRecording() {
+    try {
+      // Request microphone access
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      // Create MediaRecorder
+      this.mediaRecorder = new MediaRecorder(stream, {
+        mimeType: MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4'
+      });
+      this.audioChunks = [];
+
+      // Collect audio data
+      this.mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          this.audioChunks.push(event.data);
+        }
+      };
+
+      // Handle recording stop
+      this.mediaRecorder.onstop = async () => {
+        // Stop all tracks to release microphone
+        stream.getTracks().forEach(track => track.stop());
+
+        // Update state
+        this.isRecording = false;
+        this.isTranscribing = true;
+        this.updateMicButtonState();
+
+        // Transcribe with Whisper
+        await this.transcribeWithWhisper();
+      };
+
+      // Start recording
+      this.mediaRecorder.start();
+      this.isRecording = true;
+      this.updateMicButtonState();
+      console.log('🎤 Whisper recording started');
+
+    } catch (e) {
+      console.error('🎤 Failed to start Whisper recording:', e);
+
+      if (e.name === 'NotAllowedError') {
+        window.dispatchEvent(new CustomEvent('voice-error', {
+          detail: { message: 'Microphone access denied. Please allow microphone access.' }
+        }));
+      } else {
+        // Fallback to Web Speech
+        console.log('🎤 Falling back to Web Speech');
+        this.startWebSpeechRecording();
+      }
+    }
+  }
+
+  /**
+   * Transcribe audio with Whisper API
+   */
+  async transcribeWithWhisper() {
+    if (this.audioChunks.length === 0) {
+      this.isTranscribing = false;
+      this.updateMicButtonState();
+      return;
+    }
+
+    try {
+      // Create audio blob
+      const audioBlob = new Blob(this.audioChunks, {
+        type: this.mediaRecorder?.mimeType || 'audio/webm'
+      });
+
+      // Create form data
+      const formData = new FormData();
+      formData.append('file', audioBlob, 'recording.webm');
+      formData.append('apiKey', this.getOpenAIKey());
+
+      console.log('🎤 Sending to Whisper...', { size: audioBlob.size });
+
+      // Call Whisper edge function
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/voice-stt`, {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Transcription failed');
+      }
+
+      // Insert transcription into textarea
+      if (this.chatInput && data.text) {
+        const existing = this.chatInput.value.trim();
+        this.chatInput.value = existing
+          ? existing + ' ' + data.text
+          : data.text;
+
+        // Trigger input event for auto-resize
+        this.chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+
+      console.log('🎤 Whisper transcription complete:', data.text?.substring(0, 50) + '...');
+
+    } catch (e) {
+      console.error('🎤 Whisper transcription error:', e);
+      window.dispatchEvent(new CustomEvent('voice-error', {
+        detail: { message: e.message || 'Transcription failed. Please try again.' }
+      }));
+    } finally {
+      this.isTranscribing = false;
+      this.audioChunks = [];
+      this.updateMicButtonState();
+    }
   }
 
   /**
@@ -236,17 +474,21 @@ export class VoiceController {
 
     if (this.isRecording) {
       this.micButton.classList.add('recording');
+      this.micButton.classList.remove('transcribing');
       this.micButton.title = 'Stop recording';
+    } else if (this.isTranscribing) {
+      this.micButton.classList.remove('recording');
+      this.micButton.classList.add('transcribing');
+      this.micButton.title = 'Transcribing...';
     } else {
       this.micButton.classList.remove('recording');
-      this.micButton.title = 'Voice input';
+      this.micButton.classList.remove('transcribing');
+      this.micButton.title = this.useProVoice() ? 'Voice input (Pro)' : 'Voice input';
     }
   }
 
   /**
    * Update button visibility based on settings
-   * Claude iOS pattern: All buttons always visible (mic when voice enabled, send always)
-   * CSS Grid handles stacked layout on mobile for maximum textarea width
    */
   updateVisibility() {
     // Mic: visible when voice enabled
@@ -260,17 +502,17 @@ export class VoiceController {
     });
   }
 
-  // =========================================================================
+  // ===========================================================================
   // TEXT-TO-SPEECH (TTS)
-  // =========================================================================
+  // ===========================================================================
 
   /**
-   * Speak text using SpeechSynthesis
+   * Speak text - routes to OpenAI TTS or SpeechSynthesis based on Pro status
    * @param {string} text - Text to speak
    * @param {HTMLElement} [button] - Optional button to update state
    */
-  speak(text, button = null) {
-    if (!this.ttsSupported || !text) return;
+  async speak(text, button = null) {
+    if (!text) return;
 
     // Filter out [!wrap] blocks - don't read aloud
     const cleanText = this.filterWrapBlocks(text);
@@ -279,14 +521,26 @@ export class VoiceController {
     // Stop any current speech
     this.stopSpeaking();
 
+    // Route to appropriate TTS method
+    if (this.useProVoice()) {
+      await this.speakWithOpenAI(cleanText, button);
+    } else if (this.ttsSupported) {
+      this.speakWithSpeechSynthesis(cleanText, button);
+    }
+  }
+
+  /**
+   * Speak using SpeechSynthesis API (free tier)
+   */
+  speakWithSpeechSynthesis(text, button = null) {
     // Create utterance
-    const utterance = new SpeechSynthesisUtterance(cleanText);
+    const utterance = new SpeechSynthesisUtterance(text);
 
     // Apply settings
     utterance.rate = this.settings.speed || 1.0;
 
-    // Set voice if specified
-    if (this.settings.voiceURI) {
+    // Set voice if specified (and it's a system voice, not OpenAI)
+    if (this.settings.voiceURI && !this.isOpenAIVoice(this.settings.voiceURI)) {
       const voices = this.synth.getVoices();
       const voice = voices.find(v => v.voiceURI === this.settings.voiceURI);
       if (voice) {
@@ -316,7 +570,7 @@ export class VoiceController {
     };
 
     utterance.onerror = (event) => {
-      console.error('🔊 TTS error:', event.error);
+      console.error('🔊 SpeechSynthesis error:', event.error);
       this.isSpeaking = false;
       this.currentUtterance = null;
       if (button) {
@@ -330,12 +584,121 @@ export class VoiceController {
   }
 
   /**
+   * Speak using OpenAI TTS API (Pro tier)
+   */
+  async speakWithOpenAI(text, button = null) {
+    try {
+      // Determine voice (use setting if it's an OpenAI voice, otherwise default)
+      const voice = this.isOpenAIVoice(this.settings.voiceURI)
+        ? this.settings.voiceURI
+        : 'alloy';
+
+      // Update button state
+      if (button) {
+        button.classList.add('playing');
+        button.innerHTML = '⏸';
+        button.title = 'Loading...';
+      }
+      this.isSpeaking = true;
+
+      console.log('🔊 Calling OpenAI TTS...', { textLength: text.length, voice });
+
+      // Call TTS edge function
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/voice-tts`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          apiKey: this.getOpenAIKey(),
+          text: text.substring(0, 4096), // OpenAI limit
+          voice,
+          model: 'tts-1',
+          speed: this.settings.speed || 1.0
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'TTS failed');
+      }
+
+      // Get audio blob
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+
+      // Create and play audio
+      this.currentAudio = new Audio(audioUrl);
+
+      this.currentAudio.onended = () => {
+        this.isSpeaking = false;
+        this.currentAudio = null;
+        URL.revokeObjectURL(audioUrl);
+        if (button) {
+          button.classList.remove('playing');
+          button.innerHTML = '▶';
+          button.title = 'Play';
+        }
+      };
+
+      this.currentAudio.onerror = (e) => {
+        console.error('🔊 Audio playback error:', e);
+        this.isSpeaking = false;
+        this.currentAudio = null;
+        URL.revokeObjectURL(audioUrl);
+        if (button) {
+          button.classList.remove('playing');
+          button.innerHTML = '▶';
+        }
+      };
+
+      if (button) {
+        button.title = 'Pause';
+      }
+
+      await this.currentAudio.play();
+      console.log('🔊 OpenAI TTS playing');
+
+    } catch (e) {
+      console.error('🔊 OpenAI TTS error:', e);
+      this.isSpeaking = false;
+      this.currentAudio = null;
+
+      if (button) {
+        button.classList.remove('playing');
+        button.innerHTML = '▶';
+      }
+
+      // Fallback to SpeechSynthesis on error
+      console.log('🔊 Falling back to SpeechSynthesis');
+      this.speakWithSpeechSynthesis(text, button);
+    }
+  }
+
+  /**
+   * Check if a voiceURI is an OpenAI voice
+   * @param {string} voiceURI
+   * @returns {boolean}
+   */
+  isOpenAIVoice(voiceURI) {
+    return OPENAI_VOICES.some(v => v.id === voiceURI);
+  }
+
+  /**
    * Stop current speech
    */
   stopSpeaking() {
+    // Stop SpeechSynthesis
     if (this.synth) {
       this.synth.cancel();
     }
+
+    // Stop OpenAI TTS audio
+    if (this.currentAudio) {
+      this.currentAudio.pause();
+      this.currentAudio = null;
+    }
+
     this.isSpeaking = false;
     this.currentUtterance = null;
 
@@ -398,6 +761,24 @@ export class VoiceController {
     btn.title = 'Play';
     btn.style.display = this.settings.enabled ? 'inline-flex' : 'none';
     return btn;
+  }
+
+  /**
+   * Get available voices for the current tier
+   * Pro: OpenAI voices, Free: System voices
+   * @returns {Array} Array of voice options
+   */
+  getAvailableVoices() {
+    if (this.useProVoice()) {
+      return OPENAI_VOICES;
+    } else {
+      // Return system voices
+      const voices = this.synth?.getVoices() || [];
+      return voices.map(v => ({
+        id: v.voiceURI,
+        name: `${v.name} (${v.lang})`
+      }));
+    }
   }
 }
 
