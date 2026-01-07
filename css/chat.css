@@ -889,10 +889,7 @@
     display: none;
   }
 
-  /* Issue 3: Hide mic button on mobile - voice is power-user feature */
-  .chat-mic-btn {
-    display: none !important; /* Override inline style from JS */
-  }
+  /* Mic button: JS handles visibility based on voice setting - don't override */
 
   .chat-messages {
     padding: var(--space-4);

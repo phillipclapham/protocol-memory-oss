@@ -2278,6 +2278,13 @@ export class ChatUI {
       </button>
     `;
 
+    // "Copy conversation" option (moved from header button for mobile)
+    html += `
+      <button class="chat-history-item chat-history-item--copy" data-action="copy">
+        <span class="chat-history-item__title">📋 Copy conversation</span>
+      </button>
+    `;
+
     if (conversations.length === 0) {
       html += '<div class="chat-history-empty">No conversations yet</div>';
     } else {
@@ -2378,6 +2385,10 @@ export class ChatUI {
       case 'new':
         this.startNewConversation();
         this.updateHistoryButtonTitle('New chat');
+        break;
+
+      case 'copy':
+        this.copyConversation();
         break;
 
       case 'load':
