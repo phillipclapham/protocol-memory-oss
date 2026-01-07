@@ -290,7 +290,7 @@
 }
 
 .chat-header__provider {
-  flex: 1;
+  flex: 0 0 auto; /* Don't grow - size to content */
   min-width: 0; /* Allow shrinking */
 }
 
@@ -303,6 +303,7 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   min-width: 160px;
+  max-width: 200px; /* Issue 1: Prevent unbounded growth */
   height: 36px;
   transition: border-color var(--transition-fast);
 }
@@ -878,15 +879,19 @@
     padding: var(--space-1) var(--space-2);
   }
 
+  /* Issue 2: Hide New button on mobile - functionality available in History dropdown */
   .chat-new-btn {
-    padding: var(--space-2);
-    height: 32px;
-    min-width: 32px;
-    flex-shrink: 0; /* Don't shrink buttons */
+    display: none;
   }
 
-  .chat-new-btn__label {
+  /* Issue 2: Hide Copy All button on mobile - individual message copy exists */
+  .chat-copy-all-btn {
     display: none;
+  }
+
+  /* Issue 3: Hide mic button on mobile - voice is power-user feature */
+  .chat-mic-btn {
+    display: none !important; /* Override inline style from JS */
   }
 
   .chat-messages {
@@ -1372,8 +1377,9 @@
   border-radius: var(--radius-full);
   white-space: nowrap;
   overflow: hidden;
-  max-width: 180px;
-  flex-shrink: 0;
+  max-width: 280px; /* Issue 1: More room for conversation title */
+  flex: 1 1 auto; /* Issue 1: Can grow to fill available space */
+  min-width: 120px; /* Minimum readable width */
 }
 
 .chat-profile-badge__icon {
@@ -1478,7 +1484,7 @@
 
 @media (max-width: 768px) {
   .chat-profile-badge {
-    max-width: 100px;
+    max-width: 140px; /* More room now that New + Copy buttons hidden */
     padding: var(--space-1) var(--space-2);
     font-size: var(--text-xs);
   }
@@ -2294,15 +2300,9 @@
     font-size: 11px;
   }
 
+  /* Issue 2: Hide Copy All button on mobile - individual message copy exists */
   .chat-copy-all-btn {
-    width: 28px;
-    height: 28px;
-    flex-shrink: 0; /* D-Wrap-2: Prevent shrinking in header */
-    padding: var(--space-1);
-  }
-
-  .chat-copy-all-btn__icon {
-    font-size: 12px;
+    display: none;
   }
 }
 
