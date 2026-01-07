@@ -123,8 +123,9 @@ export class ChatManager {
           provider = new ClaudeProvider();
           break;
         case 'openai':
-          console.log('💬 OpenAI provider not implemented (Phase C)');
-          return null;
+          const { OpenAIProvider } = await import('../providers/openai-provider.js');
+          provider = new OpenAIProvider();
+          break;
         case 'gemini':
           console.log('💬 Gemini provider not implemented (Phase C)');
           return null;
@@ -232,9 +233,14 @@ export class ChatManager {
    */
   getAvailableProviders() {
     // Check which providers have keys configured
+    // Note: Different providers may use different storage key patterns
     const checkKey = (providerId) => {
-      const key = localStorage.getItem(`pm-api-key-${providerId}`);
-      return !!key;
+      // Special cases for providers with non-standard storage keys
+      if (providerId === 'openai') {
+        return !!localStorage.getItem('openai_api_key'); // Shared with Voice I/O
+      }
+      // Standard pattern for other providers
+      return !!localStorage.getItem(`pm-api-key-${providerId}`);
     };
 
     return [

@@ -1,7 +1,9 @@
 /**
  * ProviderBase - Abstract interface for AI providers
  *
- * Phase 6B-A: Skeleton only. Phase B implements actual API calls.
+ * Phase 6B-A: Initial skeleton
+ * Phase 6B-C: Added supportsTools() and sendMessageWithTools() for multi-provider tool support
+ *
  * Pattern: ES6 export + window global (matches auth.js)
  */
 
@@ -73,6 +75,14 @@ export class ProviderBase {
    * @returns {boolean}
    */
   supportsFileUpload() {
+    return false; // Override in providers that support it
+  }
+
+  /**
+   * Whether this provider supports tool/function calling
+   * @returns {boolean}
+   */
+  supportsTools() {
     return false; // Override in providers that support it
   }
 
@@ -163,10 +173,43 @@ export class ProviderBase {
    * @returns {Promise<{success: boolean, content?: string, error?: string, usage?: Object}>}
    */
   async sendMessage(params) {
-    console.log(`💬 [${this.getId()}] sendMessage() - Not implemented (Phase B)`, params);
+    console.log(`💬 [${this.getId()}] sendMessage() - Not implemented`, params);
     return {
       success: false,
-      error: 'Not implemented (Phase B)'
+      error: 'Not implemented'
+    };
+  }
+
+  /**
+   * Send a message with tool/function calling support
+   *
+   * Handles the complete tool loop:
+   * 1. Send message with tools available
+   * 2. If AI responds with tool calls, execute them
+   * 3. Send tool results back to AI
+   * 4. Repeat until AI responds without tool calls (or max iterations)
+   *
+   * @param {Object} params
+   * @param {string} params.model - Model ID to use
+   * @param {Array} params.messages - Conversation history
+   * @param {string} [params.systemPrompt] - System prompt
+   * @param {Array} [params.tools] - Tool definitions (provider-specific format)
+   * @param {function} [params.onChunk] - Callback for streaming text chunks
+   * @param {function} [params.onToolStatus] - Callback for tool execution status
+   * @param {AbortSignal} [params.signal] - Abort signal
+   * @returns {Promise<{success: boolean, content?: string, error?: string, usage?: Object}>}
+   */
+  async sendMessageWithTools(params) {
+    // Default: fall back to sendMessage if tools not supported
+    if (!this.supportsTools()) {
+      console.log(`💬 [${this.getId()}] Tools not supported, falling back to sendMessage`);
+      return this.sendMessage(params);
+    }
+
+    console.log(`💬 [${this.getId()}] sendMessageWithTools() - Not implemented`, params);
+    return {
+      success: false,
+      error: 'Tool support not implemented for this provider'
     };
   }
 

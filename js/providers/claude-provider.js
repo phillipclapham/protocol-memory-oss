@@ -72,6 +72,10 @@ export class ClaudeProvider extends ProviderBase {
     return true; // Claude supports images
   }
 
+  supportsTools() {
+    return true; // Claude supports function calling
+  }
+
   // =========================================================================
   // API Methods
   // =========================================================================
