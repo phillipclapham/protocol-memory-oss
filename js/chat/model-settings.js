@@ -1,13 +1,18 @@
 /**
- * ModelSettings - Manages AI provider parameters per profile
+ * ModelSettings - Manages AI provider parameters per profile AND per model
  *
  * Model Settings Session: Exposes temperature, max_tokens, thinking, effort, top_p
  *
- * Storage Architecture (Jan 6, 2026):
- * - localStorage: Immediate cache (fast, reliable local persistence)
- * - Supabase: Source of truth via protocol_memory.metadata.modelSettings
+ * Storage Architecture (Jan 7, 2026) - Per-Model Settings:
+ * - localStorage: pm-model-settings-{profileId}-{modelId}
+ * - Supabase: metadata.modelSettings.models[modelId]
  * - Debounced sync: 500ms (batches rapid slider changes)
- * - Migration: Local-wins-once (localStorage → cloud on first authenticated load)
+ * - Migration: Legacy profile-only settings become defaults for first model accessed
+ *
+ * Why per-model? Different models behave differently:
+ * - Temperature affects models differently
+ * - Thinking/effort only apply to certain models
+ * - Voice settings may vary (different "personality" per model)
  *
  * Phase C Ready (Dec 30, 2025):
  * - Provider detection from model ID (claude, openai, gemini, openrouter)
@@ -31,6 +36,9 @@ export class ModelSettings {
 
     // Currently active profile ID
     this.currentProfileId = null;
+
+    // Currently active model ID (for per-model settings)
+    this.currentModelId = null;
 
     // Storage manager reference for Supabase sync
     this.storageManager = null;
@@ -226,6 +234,9 @@ export class ModelSettings {
   /**
    * Sync current settings to storage manager for Supabase persistence
    * Called after debounce timer expires
+   *
+   * New structure (Jan 7, 2026):
+   * metadata.modelSettings.models[modelId] = { settings }
    */
   async syncToStorage() {
     if (!this.storageManager) {
@@ -244,22 +255,36 @@ export class ModelSettings {
         this.storageManager.data.metadata = {};
       }
 
-      // Copy current settings to metadata
-      this.storageManager.data.metadata.modelSettings = { ...this.settings };
+      // Ensure modelSettings.models structure exists
+      if (!this.storageManager.data.metadata.modelSettings) {
+        this.storageManager.data.metadata.modelSettings = {};
+      }
+      if (!this.storageManager.data.metadata.modelSettings.models) {
+        this.storageManager.data.metadata.modelSettings.models = {};
+      }
+
+      // Store settings under the current model ID
+      this.storageManager.data.metadata.modelSettings.models[this.currentModelId] = { ...this.settings };
 
       // Sync to legacyStorage as well (keeps references in sync)
       if (this.storageManager.legacyStorage?.data) {
         if (!this.storageManager.legacyStorage.data.metadata) {
           this.storageManager.legacyStorage.data.metadata = {};
         }
-        this.storageManager.legacyStorage.data.metadata.modelSettings = { ...this.settings };
+        if (!this.storageManager.legacyStorage.data.metadata.modelSettings) {
+          this.storageManager.legacyStorage.data.metadata.modelSettings = {};
+        }
+        if (!this.storageManager.legacyStorage.data.metadata.modelSettings.models) {
+          this.storageManager.legacyStorage.data.metadata.modelSettings.models = {};
+        }
+        this.storageManager.legacyStorage.data.metadata.modelSettings.models[this.currentModelId] = { ...this.settings };
       }
 
       // Trigger Supabase save
       const saved = await this.storageManager.save();
 
       if (saved) {
-        console.log('⚙️ Model settings synced to cloud');
+        console.log(`⚙️ Model settings synced to cloud for model=${this.currentModelId}`);
       } else {
         console.warn('⚙️ Model settings cloud sync failed');
       }
@@ -357,10 +382,14 @@ export class ModelSettings {
       elements.resetBtn.addEventListener('click', () => this.resetToDefaults());
     }
 
-    // Listen for model changes to show/hide effort section
+    // Listen for model changes to reload settings (per-model settings)
+    // Also updates effort visibility (Opus 4.5 only)
     const modelSelector = document.getElementById('chat-model-selector');
     if (modelSelector) {
       modelSelector.addEventListener('change', (e) => {
+        // Reload settings for the new model
+        this.loadCurrentProfile();
+        // Update effort visibility (Opus 4.5 only)
         this.updateEffortVisibility(e.target.value);
       });
     }
@@ -484,35 +513,69 @@ export class ModelSettings {
   }
 
   /**
-   * Load settings for the current profile
+   * Get the current model ID from the model selector
+   */
+  getCurrentModelId() {
+    const modelSelector = document.getElementById('chat-model-selector');
+    if (modelSelector?.value) {
+      return modelSelector.value;
+    }
+    // Fallback to default model
+    return 'claude-sonnet-4-20250514';
+  }
+
+  /**
+   * Load settings for the current profile and model
+   * Called on profile change, model change, or initialization
    */
   loadCurrentProfile() {
     const profileId = this.getCurrentProfileId();
+    const modelId = this.getCurrentModelId();
 
-    if (profileId !== this.currentProfileId) {
+    // Reload if either profile OR model changed
+    if (profileId !== this.currentProfileId || modelId !== this.currentModelId) {
+      const contextChanged = profileId !== this.currentProfileId ? 'profile' : 'model';
       this.currentProfileId = profileId;
+      this.currentModelId = modelId;
       this.loadSettings();
       this.updateUI();
+      console.log(`⚙️ Settings reloaded (${contextChanged} changed): profile=${profileId}, model=${modelId}`);
     }
   }
 
   /**
-   * Load settings for current profile
-   * Priority: Supabase (via storage manager) > localStorage (migration) > defaults
+   * Load settings for current profile + model
+   * Priority: Supabase (via storage manager) > localStorage > legacy localStorage > defaults
+   *
+   * Storage key structure (Jan 7, 2026):
+   * - localStorage: pm-model-settings-{profileId}-{modelId}
+   * - Legacy localStorage: pm-model-settings-{profileId} (migrated on first access)
+   * - Cloud: metadata.modelSettings.models[modelId]
+   * - Legacy cloud: metadata.modelSettings (flat, migrated on first access)
    */
   loadSettings() {
-    const localStorageKey = this.storagePrefix + this.currentProfileId;
+    const modelId = this.currentModelId;
+    const profileId = this.currentProfileId;
+
+    // New key includes modelId
+    const localStorageKey = `${this.storagePrefix}${profileId}-${modelId}`;
+    // Legacy key (profile-only, for migration)
+    const legacyLocalKey = `${this.storagePrefix}${profileId}`;
+
     let loadedFrom = 'defaults';
     let needsMigration = false;
 
-    // Step 1: Try to load from storage manager (Supabase source of truth)
-    if (this.storageManager?.data?.metadata?.modelSettings) {
-      const cloudSettings = this.storageManager.data.metadata.modelSettings;
+    // Step 1: Try to load from cloud (Supabase source of truth)
+    const cloudModels = this.storageManager?.data?.metadata?.modelSettings?.models;
+    const legacyCloudSettings = this.storageManager?.data?.metadata?.modelSettings;
+
+    if (cloudModels && cloudModels[modelId]) {
+      // New structure: per-model cloud settings
+      const cloudSettings = cloudModels[modelId];
       this.settings = { ...this.defaults, ...cloudSettings };
       loadedFrom = 'cloud';
 
-      // Check if defaults added new fields that weren't in cloud
-      // This handles schema evolution (new settings added to code)
+      // Check for schema evolution (new fields added to code)
       const defaultKeys = Object.keys(this.defaults);
       const cloudKeys = Object.keys(cloudSettings);
       const newKeys = defaultKeys.filter(k => !cloudKeys.includes(k));
@@ -521,22 +584,35 @@ export class ModelSettings {
         console.log(`⚙️ New settings detected (${newKeys.join(', ')}), will sync to cloud`);
       }
 
-      console.log(`⚙️ Loaded settings from cloud for profile ${this.currentProfileId}`);
+      console.log(`⚙️ Loaded settings from cloud for profile=${profileId}, model=${modelId}`);
+    } else if (legacyCloudSettings && !legacyCloudSettings.models && Object.keys(legacyCloudSettings).length > 0) {
+      // Legacy structure: flat cloud settings (no .models property)
+      // Migrate: use legacy settings as this model's settings
+      this.settings = { ...this.defaults, ...legacyCloudSettings };
+      loadedFrom = 'cloud-legacy';
+      needsMigration = true; // Will restructure to new format
+      console.log(`⚙️ Migrating legacy cloud settings to per-model structure`);
     } else {
-      // Step 2: Fall back to localStorage (migration path)
-      const stored = localStorage.getItem(localStorageKey);
+      // Step 2: Fall back to localStorage
+      let stored = localStorage.getItem(localStorageKey);
+
+      if (!stored) {
+        // Step 2b: Try legacy localStorage key (profile-only)
+        stored = localStorage.getItem(legacyLocalKey);
+        if (stored) {
+          console.log(`⚙️ Found legacy localStorage settings, will migrate`);
+        }
+      }
 
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
-          // Merge with defaults (in case new settings were added)
           this.settings = { ...this.defaults, ...parsed };
-          loadedFrom = 'localStorage';
+          loadedFrom = stored === localStorage.getItem(localStorageKey) ? 'localStorage' : 'localStorage-legacy';
 
-          // If we have localStorage data but no cloud data, flag for migration
+          // If authenticated, sync to cloud
           if (this.storageManager?.session) {
             needsMigration = true;
-            console.log(`⚙️ Local settings found, will migrate to cloud`);
           }
         } catch (e) {
           console.warn('⚙️ Failed to parse stored settings:', e);
@@ -548,13 +624,11 @@ export class ModelSettings {
       }
     }
 
-    console.log(`⚙️ Loaded settings for profile ${this.currentProfileId} (from ${loadedFrom}):`, this.settings);
+    console.log(`⚙️ Loaded settings for profile=${profileId}, model=${modelId} (from ${loadedFrom}):`, this.settings);
 
-    // Step 4: Migration - if we loaded from localStorage and user is authenticated,
-    // sync to cloud immediately (local-wins-once)
+    // Step 4: Migration - sync to cloud with new structure
     if (needsMigration) {
-      console.log(`⚙️ Migrating local settings to cloud for profile ${this.currentProfileId}`);
-      // Don't debounce migration - do it immediately
+      console.log(`⚙️ Migrating settings to new per-model structure`);
       this.syncToStorage();
     }
   }
@@ -565,14 +639,15 @@ export class ModelSettings {
    */
   saveSettings() {
     // Step 1: Save to localStorage immediately (fast, reliable local cache)
-    const key = this.storagePrefix + this.currentProfileId;
+    // New key includes modelId for per-model settings
+    const key = `${this.storagePrefix}${this.currentProfileId}-${this.currentModelId}`;
     localStorage.setItem(key, JSON.stringify(this.settings));
 
     // Step 2: Trigger debounced cloud sync
     // This batches rapid changes (e.g., slider drags) into single API call
     this.debouncedSync();
 
-    console.log(`⚙️ Saved settings for profile ${this.currentProfileId} (cloud sync pending)`);
+    console.log(`⚙️ Saved settings for profile=${this.currentProfileId}, model=${this.currentModelId} (cloud sync pending)`);
   }
 
   /**
