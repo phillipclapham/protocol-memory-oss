@@ -327,6 +327,7 @@ export class ChatManager {
    * Send a message in the current conversation
    * @param {string} content - User message content
    * @param {Object} [options] - Send options
+   * @param {File[]} [options.files] - File attachments
    * @param {function} [options.onChunk] - Callback for streaming chunks
    * @param {string} [options.model] - Override model for this message
    * @returns {Promise<{success: boolean, response?: string, error?: string, usage?: Object}>}
@@ -357,8 +358,21 @@ export class ChatManager {
       this.startConversation();
     }
 
+    // Build message content (File Support Session)
+    // If files are attached, build content array; otherwise use string
+    let messageContent;
+    const files = options.files || [];
+
+    if (files.length > 0) {
+      // Build content array with files and text
+      messageContent = await this.buildContentWithFiles(content, files);
+    } else {
+      // Simple text content
+      messageContent = content;
+    }
+
     // Add user message to history
-    const userMessage = { role: 'user', content };
+    const userMessage = { role: 'user', content: messageContent };
     this.messages.push(userMessage);
 
     // Get system prompt (cached for prompt caching efficiency)
@@ -1155,6 +1169,152 @@ export class ChatManager {
   }
 
   // =========================================================================
+  // File Processing (File Support Session)
+  // =========================================================================
+
+  /**
+   * Build content array with files for Claude API
+   * Converts files to appropriate format (base64 for images/PDFs, text for code)
+   * @param {string} textContent - Text content from user
+   * @param {File[]} files - Array of File objects
+   * @returns {Promise<Array>} - Content array for Claude API
+   */
+  async buildContentWithFiles(textContent, files) {
+    const contentArray = [];
+
+    // Process each file
+    for (const file of files) {
+      try {
+        const fileContent = await this.processFileForApi(file);
+        if (fileContent) {
+          contentArray.push(fileContent);
+        }
+      } catch (e) {
+        console.error(`💬 Failed to process file ${file.name}:`, e);
+        // Add error notice as text
+        contentArray.push({
+          type: 'text',
+          text: `[Failed to attach file: ${file.name}]`
+        });
+      }
+    }
+
+    // Add text content if present
+    if (textContent) {
+      contentArray.push({
+        type: 'text',
+        text: textContent
+      });
+    } else if (contentArray.length === 0) {
+      // Edge case: no files processed and no text
+      contentArray.push({
+        type: 'text',
+        text: 'Please analyze the attached files.'
+      });
+    }
+
+    console.log('💬 Built content array:', {
+      fileCount: files.length,
+      contentBlocks: contentArray.length,
+      types: contentArray.map(c => c.type)
+    });
+
+    return contentArray;
+  }
+
+  /**
+   * Process a single file for the Claude API
+   * @param {File} file
+   * @returns {Promise<Object>} - Content block for API
+   */
+  async processFileForApi(file) {
+    const type = file.type;
+    const ext = file.name.split('.').pop()?.toLowerCase();
+
+    // Image files
+    const imageTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (imageTypes.includes(type)) {
+      const base64 = await this.fileToBase64(file);
+      return {
+        type: 'image',
+        source: {
+          type: 'base64',
+          media_type: type,
+          data: base64
+        }
+      };
+    }
+
+    // PDF files
+    if (type === 'application/pdf') {
+      const base64 = await this.fileToBase64(file);
+      return {
+        type: 'document',
+        source: {
+          type: 'base64',
+          media_type: 'application/pdf',
+          data: base64
+        }
+      };
+    }
+
+    // Text/code files - read as text and include inline
+    const textExtensions = ['md', 'txt', 'js', 'ts', 'jsx', 'tsx', 'py', 'css', 'html', 'json', 'yaml', 'yml', 'xml', 'sh', 'sql', 'csv'];
+    if (textExtensions.includes(ext) || type.startsWith('text/') || type.includes('javascript') || type.includes('json')) {
+      const text = await this.fileToText(file);
+      // Format with filename header
+      return {
+        type: 'text',
+        text: `# File: ${file.name}\n\n\`\`\`${ext || ''}\n${text}\n\`\`\``
+      };
+    }
+
+    // Unknown type - try to read as text
+    console.warn(`💬 Unknown file type: ${type}, attempting text read`);
+    try {
+      const text = await this.fileToText(file);
+      return {
+        type: 'text',
+        text: `# File: ${file.name}\n\n${text}`
+      };
+    } catch (e) {
+      throw new Error(`Unsupported file type: ${type}`);
+    }
+  }
+
+  /**
+   * Convert File to base64 string (without data URL prefix)
+   * @param {File} file
+   * @returns {Promise<string>}
+   */
+  fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        // Remove data URL prefix (e.g., "data:image/png;base64,")
+        const base64 = reader.result.split(',')[1];
+        resolve(base64);
+      };
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /**
+   * Read File as text
+   * @param {File} file
+   * @returns {Promise<string>}
+   */
+  fileToText(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(file);
+    });
+  }
+
+  // =========================================================================
   // Utility Methods
   // =========================================================================
 
@@ -1209,4 +1369,4 @@ export class ChatManager {
 // Global access for compatibility
 window.ChatManager = ChatManager;
 
-console.log('💬 ChatManager module loaded (Phase 6B D-Wrap-3 - with pending wrap tracking)');
+console.log('💬 ChatManager module loaded (File Support Session - with file uploads)');

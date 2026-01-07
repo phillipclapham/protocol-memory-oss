@@ -68,6 +68,15 @@ export class ChatUI {
     // Tool status state (Tool Infrastructure Part C)
     this.toolStatusEl = null;           // Current tool status element inside bubble
 
+    // File support state (File Support Session)
+    this.fileInput = null;              // Hidden file input element
+    this.attachBtn = null;              // Attachment button
+    this.filePreviewsContainer = null;  // Container for file previews
+    this.imageModal = null;             // Image lightbox modal
+    this.imageModalImg = null;          // Image inside modal
+    this.imageModalClose = null;        // Modal close button
+    this.pendingFiles = [];             // Files waiting to be sent
+
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
@@ -98,7 +107,15 @@ export class ChatUI {
     // Tool status handler (Tool Infrastructure Part C)
     this.handleToolStatus = this.handleToolStatus.bind(this);
 
-    console.log('💬 ChatUI created (Tool Infrastructure Part C)');
+    // File support handlers (File Support Session)
+    this.handleAttachClick = this.handleAttachClick.bind(this);
+    this.handleFileSelect = this.handleFileSelect.bind(this);
+    this.handleDragOver = this.handleDragOver.bind(this);
+    this.handleDragLeave = this.handleDragLeave.bind(this);
+    this.handleDrop = this.handleDrop.bind(this);
+    this.handleImageModalClose = this.handleImageModalClose.bind(this);
+
+    console.log('💬 ChatUI created (File Support Session)');
   }
 
   // =========================================================================
@@ -157,6 +174,15 @@ export class ChatUI {
 
     // Copy conversation button (Phase 6B D-Wrap-2)
     this.copyAllBtn = document.getElementById('chat-copy-all-btn');
+
+    // File support elements (File Support Session)
+    this.fileInput = document.getElementById('chat-file-input');
+    this.attachBtn = document.getElementById('chat-attach-btn');
+    this.filePreviewsContainer = document.getElementById('chat-file-previews');
+    this.imageModal = document.getElementById('chat-image-modal');
+    this.imageModalImg = document.getElementById('chat-image-modal-img');
+    this.imageModalClose = document.getElementById('chat-image-modal-close');
+    this.inputWrapper = document.querySelector('.chat-input-wrapper');
 
     if (!this.container) {
       console.warn('💬 ChatUI: Container not found, chat may not be visible');
@@ -291,6 +317,35 @@ export class ChatUI {
     if (this.copyAllBtn) {
       this.copyAllBtn.addEventListener('click', () => this.copyConversation());
     }
+
+    // File support event listeners (File Support Session)
+    if (this.attachBtn) {
+      this.attachBtn.addEventListener('click', this.handleAttachClick);
+    }
+    if (this.fileInput) {
+      this.fileInput.addEventListener('change', this.handleFileSelect);
+    }
+    if (this.inputWrapper) {
+      this.inputWrapper.addEventListener('dragover', this.handleDragOver);
+      this.inputWrapper.addEventListener('dragleave', this.handleDragLeave);
+      this.inputWrapper.addEventListener('drop', this.handleDrop);
+    }
+    if (this.imageModalClose) {
+      this.imageModalClose.addEventListener('click', this.handleImageModalClose);
+    }
+    if (this.imageModal) {
+      // Close modal on backdrop click
+      const backdrop = this.imageModal.querySelector('.chat-image-modal__backdrop');
+      if (backdrop) {
+        backdrop.addEventListener('click', this.handleImageModalClose);
+      }
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.imageModal?.classList.contains('open')) {
+          this.handleImageModalClose();
+        }
+      });
+    }
   }
 
   // =========================================================================
@@ -302,11 +357,17 @@ export class ChatUI {
    */
   async handleSendClick() {
     const content = this.input?.value.trim();
-    if (!content || this.chatManager.isStreaming) {
+    const hasFiles = this.pendingFiles?.length > 0;
+
+    // Need either content or files
+    if ((!content && !hasFiles) || this.chatManager.isStreaming) {
       return;
     }
 
-    await this.sendMessage(content);
+    // Capture pending files before clearing
+    const filesToSend = hasFiles ? [...this.pendingFiles] : [];
+
+    await this.sendMessage(content || '', filesToSend);
   }
 
   /**
@@ -416,10 +477,11 @@ export class ChatUI {
   // =========================================================================
 
   /**
-   * Send a message
+   * Send a message with optional file attachments
    * @param {string} content - Message content
+   * @param {Array} [files] - Array of pending file objects { file, type, id }
    */
-  async sendMessage(content) {
+  async sendMessage(content, files = []) {
     // D-Wrap-5: Expand [!wrap] to quality-enhanced directive
     // Shows expanded text to user (teaches prompting), sends to AI
     if (content.trim().toLowerCase() === '[!wrap]') {
@@ -427,15 +489,16 @@ export class ChatUI {
       console.log('💬 [!wrap] expanded to quality-enhanced directive');
     }
 
-    // Clear input
+    // Clear input and pending files
     if (this.input) {
       this.input.value = '';
       this.updateSendButtonState();
       this.autoResizeInput();
     }
+    this.clearPendingFiles();
 
-    // Add user message to UI
-    this.addMessage('user', content);
+    // Add user message to UI (with file info for display)
+    this.addMessage('user', content, files);
 
     // Show typing indicator
     this.showTypingIndicator();
@@ -445,6 +508,7 @@ export class ChatUI {
 
     // Send to ChatManager with streaming and tool status callbacks
     const result = await this.chatManager.sendMessage(content, {
+      files: files.map(f => f.file), // Pass raw File objects to manager
       onChunk: (chunk) => this.handleStreamingChunk(chunk),
       onToolStatus: (status) => this.handleToolStatus(status)
     });
@@ -486,9 +550,10 @@ export class ChatUI {
    * Add a message to the UI
    * @param {'user' | 'assistant'} role
    * @param {string} content
+   * @param {Array} [files] - File attachments (for user messages)
    * @returns {HTMLElement} The message element
    */
-  addMessage(role, content) {
+  addMessage(role, content, files = []) {
     // Hide empty state
     if (this.emptyState) {
       this.emptyState.style.display = 'none';
@@ -501,12 +566,23 @@ export class ChatUI {
     const bubbleEl = document.createElement('div');
     bubbleEl.className = 'chat-message__bubble';
 
+    // Add file attachments for user messages (File Support Session)
+    if (role === 'user' && files.length > 0) {
+      const attachmentsEl = this.createFileAttachments(files);
+      bubbleEl.appendChild(attachmentsEl);
+    }
+
     if (role === 'assistant') {
       // Render markdown for assistant messages
       bubbleEl.innerHTML = this.renderMarkdown(content);
     } else {
       // Plain text for user messages (escape HTML)
-      bubbleEl.textContent = content;
+      // Only add text if there's content
+      if (content) {
+        const textEl = document.createElement('span');
+        textEl.textContent = content;
+        bubbleEl.appendChild(textEl);
+      }
     }
 
     messageEl.appendChild(bubbleEl);
@@ -521,6 +597,51 @@ export class ChatUI {
     this.scrollToBottom();
 
     return messageEl;
+  }
+
+  /**
+   * Create file attachments display for user messages (File Support Session)
+   * @param {Array} files - Array of { file, type, id }
+   * @returns {HTMLElement}
+   */
+  createFileAttachments(files) {
+    const container = document.createElement('div');
+    container.className = 'chat-file-attachments';
+
+    for (const { file, type } of files) {
+      const attachmentEl = document.createElement('div');
+      attachmentEl.className = `chat-file-attachment chat-file-attachment--${type}`;
+
+      if (type === 'image') {
+        // Create thumbnail for images
+        const img = document.createElement('img');
+        img.className = 'chat-file-thumbnail';
+        img.alt = file.name;
+        img.src = URL.createObjectURL(file);
+        // Click to open in modal
+        img.addEventListener('click', () => {
+          this.openImageModal(img.src);
+        });
+        attachmentEl.appendChild(img);
+      } else {
+        // Icon for non-image files
+        const icon = document.createElement('span');
+        icon.className = 'chat-file-icon';
+        icon.textContent = type === 'pdf' ? '📄' : '📝';
+        attachmentEl.appendChild(icon);
+      }
+
+      // File name
+      const nameEl = document.createElement('span');
+      nameEl.className = 'chat-file-name';
+      nameEl.textContent = file.name;
+      nameEl.title = file.name;
+      attachmentEl.appendChild(nameEl);
+
+      container.appendChild(attachmentEl);
+    }
+
+    return container;
   }
 
   /**
@@ -2376,14 +2497,16 @@ export class ChatUI {
   // =========================================================================
 
   /**
-   * Update send button state based on input
+   * Update send button state based on input and pending files
    */
   updateSendButtonState() {
     const hasContent = this.input?.value.trim().length > 0;
+    const hasFiles = this.pendingFiles?.length > 0;
     const isStreaming = this.chatManager?.isStreaming;
 
     if (this.sendBtn) {
-      this.sendBtn.disabled = !hasContent || isStreaming;
+      // Enable if has text OR files (and not streaming)
+      this.sendBtn.disabled = (!hasContent && !hasFiles) || isStreaming;
     }
   }
 
@@ -2427,6 +2550,324 @@ export class ChatUI {
   // =========================================================================
   // Cleanup
   // =========================================================================
+
+  // =========================================================================
+  // File Support (File Support Session)
+  // =========================================================================
+
+  // File limits (based on Claude API + Supabase edge function limits)
+  static FILE_LIMITS = {
+    MAX_IMAGE_SIZE: 5 * 1024 * 1024,        // 5 MB per image (Claude API limit)
+    MAX_PDF_SIZE: 10 * 1024 * 1024,         // 10 MB (Supabase edge function limit)
+    MAX_TEXT_SIZE: 1 * 1024 * 1024,         // 1 MB for text files
+    MAX_TOTAL_SIZE: 10 * 1024 * 1024,       // 10 MB total per request
+    SUPPORTED_IMAGES: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+    SUPPORTED_DOCUMENTS: ['application/pdf'],
+    SUPPORTED_TEXT: [
+      'text/plain', 'text/markdown', 'text/x-markdown',
+      'application/javascript', 'text/javascript',
+      'application/typescript', 'text/typescript',
+      'text/css', 'text/html', 'application/json',
+      'text/yaml', 'application/x-yaml',
+      'text/xml', 'application/xml',
+      'text/x-python', 'application/x-python-code',
+      'text/x-sh', 'application/x-sh',
+      'text/csv'
+    ]
+  };
+
+  /**
+   * Handle attachment button click - trigger file input
+   */
+  handleAttachClick() {
+    if (this.fileInput) {
+      this.fileInput.click();
+    }
+  }
+
+  /**
+   * Handle file selection from input
+   * @param {Event} e
+   */
+  handleFileSelect(e) {
+    const files = e.target.files;
+    if (files?.length > 0) {
+      this.processFiles(Array.from(files));
+    }
+    // Reset input so same file can be selected again
+    if (this.fileInput) {
+      this.fileInput.value = '';
+    }
+  }
+
+  /**
+   * Handle drag over input area
+   * @param {DragEvent} e
+   */
+  handleDragOver(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.inputWrapper?.classList.add('drag-over');
+  }
+
+  /**
+   * Handle drag leave input area
+   * @param {DragEvent} e
+   */
+  handleDragLeave(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.inputWrapper?.classList.remove('drag-over');
+  }
+
+  /**
+   * Handle file drop
+   * @param {DragEvent} e
+   */
+  handleDrop(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.inputWrapper?.classList.remove('drag-over');
+
+    const files = e.dataTransfer?.files;
+    if (files?.length > 0) {
+      this.processFiles(Array.from(files));
+    }
+  }
+
+  /**
+   * Process and validate files, add to pending
+   * @param {File[]} files
+   */
+  processFiles(files) {
+    const limits = ChatUI.FILE_LIMITS;
+
+    for (const file of files) {
+      const validation = this.validateFile(file);
+
+      if (!validation.valid) {
+        console.warn(`💬 File rejected: ${file.name} - ${validation.error}`);
+        this.addFilePreview(file, validation.error);
+        continue;
+      }
+
+      // Check total size
+      const currentTotal = this.pendingFiles.reduce((sum, f) => sum + f.file.size, 0);
+      if (currentTotal + file.size > limits.MAX_TOTAL_SIZE) {
+        console.warn(`💬 File rejected: ${file.name} - Would exceed 10 MB total`);
+        this.addFilePreview(file, 'Would exceed 10 MB total');
+        continue;
+      }
+
+      // Add to pending files
+      this.pendingFiles.push({
+        file,
+        type: this.getFileCategory(file),
+        id: `file-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+      });
+
+      // Add preview
+      this.addFilePreview(file);
+
+      console.log(`💬 File added: ${file.name} (${this.formatFileSize(file.size)})`);
+    }
+
+    this.updateSendButtonState();
+  }
+
+  /**
+   * Validate a single file
+   * @param {File} file
+   * @returns {{ valid: boolean, error?: string }}
+   */
+  validateFile(file) {
+    const limits = ChatUI.FILE_LIMITS;
+    const type = file.type;
+    const ext = file.name.split('.').pop()?.toLowerCase();
+
+    // Check if it's a supported type
+    const isImage = limits.SUPPORTED_IMAGES.includes(type);
+    const isPDF = limits.SUPPORTED_DOCUMENTS.includes(type);
+    const isText = limits.SUPPORTED_TEXT.includes(type) ||
+                   ['md', 'txt', 'js', 'ts', 'jsx', 'tsx', 'py', 'css', 'html', 'json', 'yaml', 'yml', 'xml', 'sh', 'sql', 'csv'].includes(ext);
+
+    if (!isImage && !isPDF && !isText) {
+      return { valid: false, error: 'Unsupported file type' };
+    }
+
+    // Check size limits
+    if (isImage && file.size > limits.MAX_IMAGE_SIZE) {
+      return { valid: false, error: `Images must be under ${this.formatFileSize(limits.MAX_IMAGE_SIZE)}` };
+    }
+    if (isPDF && file.size > limits.MAX_PDF_SIZE) {
+      return { valid: false, error: `PDFs must be under ${this.formatFileSize(limits.MAX_PDF_SIZE)}` };
+    }
+    if (isText && file.size > limits.MAX_TEXT_SIZE) {
+      return { valid: false, error: `Text files must be under ${this.formatFileSize(limits.MAX_TEXT_SIZE)}` };
+    }
+
+    return { valid: true };
+  }
+
+  /**
+   * Get file category (image, pdf, text)
+   * @param {File} file
+   * @returns {'image' | 'pdf' | 'text'}
+   */
+  getFileCategory(file) {
+    const limits = ChatUI.FILE_LIMITS;
+    if (limits.SUPPORTED_IMAGES.includes(file.type)) return 'image';
+    if (limits.SUPPORTED_DOCUMENTS.includes(file.type)) return 'pdf';
+    return 'text';
+  }
+
+  /**
+   * Add a file preview to the UI
+   * @param {File} file
+   * @param {string} [error] - Error message if invalid
+   */
+  addFilePreview(file, error = null) {
+    if (!this.filePreviewsContainer) return;
+
+    const pendingFile = this.pendingFiles.find(pf => pf.file === file);
+    const id = pendingFile?.id || `file-error-${Date.now()}`;
+    const category = this.getFileCategory(file);
+
+    const previewEl = document.createElement('div');
+    previewEl.className = `chat-file-preview${error ? ' chat-file-preview--error' : ''}`;
+    previewEl.dataset.fileId = id;
+
+    // Thumbnail or icon
+    if (category === 'image' && !error) {
+      const img = document.createElement('img');
+      img.className = 'chat-file-preview__thumbnail';
+      img.alt = file.name;
+      // Create object URL for thumbnail
+      img.src = URL.createObjectURL(file);
+      img.onload = () => URL.revokeObjectURL(img.src);
+      previewEl.appendChild(img);
+    } else {
+      const iconEl = document.createElement('div');
+      iconEl.className = 'chat-file-preview__icon';
+      iconEl.textContent = category === 'pdf' ? '📄' : category === 'image' ? '🖼️' : '📝';
+      previewEl.appendChild(iconEl);
+    }
+
+    // Info
+    const infoEl = document.createElement('div');
+    infoEl.className = 'chat-file-preview__info';
+
+    const nameEl = document.createElement('div');
+    nameEl.className = 'chat-file-preview__name';
+    nameEl.textContent = file.name;
+    nameEl.title = file.name;
+    infoEl.appendChild(nameEl);
+
+    if (error) {
+      const errorEl = document.createElement('div');
+      errorEl.className = 'chat-file-preview__error';
+      errorEl.textContent = error;
+      infoEl.appendChild(errorEl);
+    } else {
+      const sizeEl = document.createElement('div');
+      sizeEl.className = 'chat-file-preview__size';
+      sizeEl.textContent = this.formatFileSize(file.size);
+      infoEl.appendChild(sizeEl);
+    }
+
+    previewEl.appendChild(infoEl);
+
+    // Remove button
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'chat-file-preview__remove';
+    removeBtn.innerHTML = '×';
+    removeBtn.title = 'Remove file';
+    removeBtn.addEventListener('click', () => this.removeFile(id));
+    previewEl.appendChild(removeBtn);
+
+    this.filePreviewsContainer.appendChild(previewEl);
+
+    // Auto-remove error previews after 5 seconds
+    if (error) {
+      setTimeout(() => {
+        previewEl.remove();
+      }, 5000);
+    }
+  }
+
+  /**
+   * Remove a file from pending
+   * @param {string} fileId
+   */
+  removeFile(fileId) {
+    // Remove from pending files array
+    this.pendingFiles = this.pendingFiles.filter(pf => pf.id !== fileId);
+
+    // Remove preview from DOM
+    const previewEl = this.filePreviewsContainer?.querySelector(`[data-file-id="${fileId}"]`);
+    if (previewEl) {
+      previewEl.remove();
+    }
+
+    this.updateSendButtonState();
+    console.log(`💬 File removed: ${fileId}`);
+  }
+
+  /**
+   * Clear all pending files
+   */
+  clearPendingFiles() {
+    this.pendingFiles = [];
+    if (this.filePreviewsContainer) {
+      this.filePreviewsContainer.innerHTML = '';
+    }
+    this.updateSendButtonState();
+  }
+
+  /**
+   * Format file size for display
+   * @param {number} bytes
+   * @returns {string}
+   */
+  formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  /**
+   * Open image modal (lightbox)
+   * @param {string} src - Image source URL
+   */
+  openImageModal(src) {
+    if (this.imageModal && this.imageModalImg) {
+      this.imageModalImg.src = src;
+      this.imageModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  /**
+   * Close image modal
+   */
+  handleImageModalClose() {
+    if (this.imageModal) {
+      this.imageModal.classList.remove('open');
+      document.body.style.overflow = '';
+      // Clear src to free memory
+      if (this.imageModalImg) {
+        this.imageModalImg.src = '';
+      }
+    }
+  }
+
+  /**
+   * Check if there are pending files
+   * @returns {boolean}
+   */
+  hasPendingFiles() {
+    return this.pendingFiles.length > 0;
+  }
 
   /**
    * Clean up event listeners
@@ -2476,4 +2917,4 @@ export class ChatUI {
 // Global access for compatibility
 window.ChatUI = ChatUI;
 
-console.log('💬 ChatUI module loaded (Tool Infrastructure Part C - with tool status UI)');
+console.log('💬 ChatUI module loaded (File Support Session - with file uploads)');

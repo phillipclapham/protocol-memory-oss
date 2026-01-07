@@ -318,7 +318,22 @@
 
             <!-- Input Area -->
             <div class="chat-input-area" id="chat-input-area">
+              <!-- Hidden file input (File Support Session) -->
+              <input type="file"
+                id="chat-file-input"
+                class="chat-file-input"
+                multiple
+                accept="image/jpeg,image/png,image/gif,image/webp,.pdf,.md,.txt,.js,.ts,.jsx,.tsx,.py,.css,.html,.json,.yaml,.yml,.xml,.sh,.sql,.csv"
+                style="display: none;">
+
+              <!-- File preview container (shows selected files before send) -->
+              <div class="chat-file-previews" id="chat-file-previews"></div>
+
               <div class="chat-input-wrapper">
+                <!-- Attachment button -->
+                <button class="chat-attach-btn" id="chat-attach-btn" type="button" title="Attach files (images, PDFs, code)">
+                  <span class="chat-attach-btn__icon">📎</span>
+                </button>
                 <textarea
                   class="chat-input"
                   id="chat-input"
@@ -1973,6 +1988,15 @@ This action cannot be undone.</p>
           <button class="chat-wrap-preview-modal__cancel" id="wrap-preview-cancel">Cancel</button>
           <button class="chat-wrap-preview-modal__apply" id="wrap-preview-apply">Apply to Profile</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Chat Image Modal (File Support Session) -->
+    <div class="chat-image-modal" id="chat-image-modal">
+      <div class="chat-image-modal__backdrop"></div>
+      <div class="chat-image-modal__content">
+        <img src="" alt="Full size image" id="chat-image-modal-img">
+        <button class="chat-image-modal__close" id="chat-image-modal-close">&times;</button>
       </div>
     </div>
 
