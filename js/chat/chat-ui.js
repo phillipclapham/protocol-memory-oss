@@ -703,9 +703,11 @@ export class ChatUI {
       return;
     }
 
+    // BUG FIX (Jan 8, 2026): Handle array content from tool/file messages
     const text = messages.map(msg => {
       const role = msg.role === 'user' ? 'You' : 'Assistant';
-      return `${role}:\n${msg.content}`;
+      const displayContent = this.extractDisplayContent(msg.content);
+      return `${role}:\n${displayContent}`;
     }).join('\n\n---\n\n');
 
     await this.copyToClipboard(text);
@@ -1145,14 +1147,58 @@ export class ChatUI {
     this.clearMessages();
 
     // Render each message
+    // BUG FIX (Jan 8, 2026): Handle array content from tool/file messages
     messages.forEach(msg => {
-      this.addMessage(msg.role, msg.content);
+      const displayContent = this.extractDisplayContent(msg.content);
+      this.addMessage(msg.role, displayContent);
     });
 
     // Show/hide empty state
     if (messages.length > 0 && this.emptyState) {
       this.emptyState.style.display = 'none';
     }
+  }
+
+  /**
+   * Extract displayable text from message content
+   * Handles both string content and array content (from tool/file messages)
+   * BUG FIX (Jan 8, 2026)
+   * @param {string|Array} content - Message content
+   * @returns {string} - Text content for display
+   */
+  extractDisplayContent(content) {
+    if (!content) return '';
+
+    // String content - return as-is
+    if (typeof content === 'string') {
+      return content;
+    }
+
+    // Array content - extract text from content blocks
+    if (Array.isArray(content)) {
+      const textParts = [];
+
+      content.forEach(block => {
+        if (block.type === 'text' && block.text) {
+          textParts.push(block.text);
+        } else if (block.type === 'tool_use') {
+          // Show tool usage indicator
+          textParts.push(`[Using ${block.name}...]`);
+        } else if (block.type === 'tool_result') {
+          // Tool results are typically not shown to user
+          // They're intermediate messages in the conversation
+        } else if (block.type === 'image') {
+          textParts.push('[Image attached]');
+        } else if (block.type === 'document') {
+          textParts.push('[Document attached]');
+        }
+      });
+
+      return textParts.join('\n') || '[Attachment]';
+    }
+
+    // Fallback
+    return String(content);
   }
 
   // =========================================================================
@@ -1928,7 +1974,9 @@ export class ChatUI {
     for (let i = messages.length - 1; i >= 0; i--) {
       const msg = messages[i];
       if (msg.role === 'assistant') {
-        const wrapMatches = [...msg.content.matchAll(/\[!wrap\]([\s\S]*?)\[\/wrap\]/gi)];
+        // BUG FIX (Jan 8, 2026): Handle array content from tool messages
+        const textContent = this.extractDisplayContent(msg.content);
+        const wrapMatches = [...textContent.matchAll(/\[!wrap\]([\s\S]*?)\[\/wrap\]/gi)];
         if (wrapMatches.length > 0) {
           // Use last wrap in this message (handles AI refinement)
           wrapContent = wrapMatches[wrapMatches.length - 1][0];
@@ -2734,11 +2782,13 @@ export class ChatUI {
     const category = this.getFileCategory(file);
 
     const previewEl = document.createElement('div');
-    previewEl.className = `chat-file-preview${error ? ' chat-file-preview--error' : ''}`;
+    // Add --image modifier for image files (enables Claude.ai-style preview)
+    const isImage = category === 'image' && !error;
+    previewEl.className = `chat-file-preview${isImage ? ' chat-file-preview--image' : ''}${error ? ' chat-file-preview--error' : ''}`;
     previewEl.dataset.fileId = id;
 
     // Thumbnail or icon
-    if (category === 'image' && !error) {
+    if (isImage) {
       const img = document.createElement('img');
       img.className = 'chat-file-preview__thumbnail';
       img.alt = file.name;

@@ -744,12 +744,25 @@ export class ChatManager {
 
   /**
    * Generate conversation title from first user message
-   * @param {string} content - First message content
+   * @param {string|Array} content - First message content (string or content array)
    * @returns {string} - Title (first 50 chars)
    */
   generateTitle(content) {
     if (!content) return 'New conversation';
-    const cleaned = content.replace(/\s+/g, ' ').trim();
+
+    // Handle array content (files, tool results)
+    // Extract text from content blocks
+    let textContent = content;
+    if (Array.isArray(content)) {
+      // Find text blocks in content array
+      const textBlocks = content
+        .filter(block => block.type === 'text')
+        .map(block => block.text)
+        .join(' ');
+      textContent = textBlocks || 'Conversation with attachments';
+    }
+
+    const cleaned = textContent.replace(/\s+/g, ' ').trim();
     if (cleaned.length <= 50) return cleaned;
     return cleaned.substring(0, 47) + '...';
   }
@@ -857,10 +870,12 @@ export class ChatManager {
       // Insert all messages with sequence for reliable ordering
       // BUG FIX (Dec 28, 2025): Messages were loading out of order because
       // delete-and-reinsert gave all messages the same created_at timestamp
+      // BUG FIX (Jan 8, 2026): Serialize array content to JSON string
+      // Tool use and file messages have array content, TEXT column needs string
       const messagesToInsert = this.messages.map((msg, idx) => ({
         conversation_id: conversationId,
         role: msg.role,
-        content: msg.content,
+        content: Array.isArray(msg.content) ? JSON.stringify(msg.content) : msg.content,
         tokens_in: msg.tokensIn || 0,
         tokens_out: msg.tokensOut || 0,
         sequence: idx  // Explicit ordering - fixes out-of-order bug
@@ -925,9 +940,11 @@ export class ChatManager {
 
       // Update local state
       this.conversationId = conv.id;
+      // BUG FIX (Jan 8, 2026): Deserialize JSON content back to arrays
+      // Tool use and file messages were serialized as JSON strings on save
       this.messages = msgs.map(m => ({
         role: m.role,
-        content: m.content,
+        content: this.parseMessageContent(m.content),
         tokensIn: m.tokens_in,
         tokensOut: m.tokens_out
       }));
@@ -1319,6 +1336,33 @@ export class ChatManager {
   // =========================================================================
 
   /**
+   * Parse message content from database
+   * Deserializes JSON array strings back to arrays
+   * BUG FIX (Jan 8, 2026): Tool/file messages are stored as JSON strings
+   * @param {string} content - Content from database
+   * @returns {string|Array} - Parsed content
+   */
+  parseMessageContent(content) {
+    if (!content) return content;
+
+    // Check if content looks like a JSON array (starts with '[')
+    if (typeof content === 'string' && content.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(content);
+        // Verify it's actually an array of content blocks
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      } catch (e) {
+        // Not valid JSON, return as string
+        console.warn('💬 Failed to parse content as JSON:', e.message);
+      }
+    }
+
+    return content;
+  }
+
+  /**
    * Get current conversation messages
    * @returns {Array<{role: string, content: string}>}
    */
@@ -1369,4 +1413,4 @@ export class ChatManager {
 // Global access for compatibility
 window.ChatManager = ChatManager;
 
-console.log('💬 ChatManager module loaded (File Support Session - with file uploads)');
+console.log('💬 ChatManager module loaded (Bug Fix #4 - tool/file content serialization)');

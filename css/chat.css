@@ -2720,41 +2720,57 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
   display: none;
 }
 
-/* Individual file preview item */
+/* Individual file preview item - Claude.ai pattern
+ * Images: Just the image with overlay × (no card)
+ * Non-images: Minimal card with overlay ×
+ * Polish Session: Jan 8, 2026
+ */
 .chat-file-preview {
+  position: relative;
+  display: inline-block;
+}
+
+/* Image previews - Claude.ai style: just the image */
+.chat-file-preview--image {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.chat-file-preview--image .chat-file-preview__thumbnail {
+  display: block;
+  max-width: 160px;
+  max-height: 160px;
+  width: auto;
+  height: auto;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+}
+
+/* Hide info for image previews - image speaks for itself */
+.chat-file-preview--image .chat-file-preview__info {
+  display: none;
+}
+
+/* Non-image previews (PDF, code, etc.) - minimal card */
+.chat-file-preview:not(.chat-file-preview--image) {
   display: flex;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-3);
+  padding-right: var(--space-8);
   background: var(--bg-tertiary);
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-md);
-  max-width: 220px;
-  position: relative;
-  box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
-}
-
-.chat-file-preview:hover {
-  box-shadow: var(--shadow-md);
-  border-color: var(--text-muted);
-}
-
-.chat-file-preview__thumbnail {
-  width: 36px;
-  height: 36px;
-  object-fit: cover;
-  border-radius: var(--radius-base);
-  flex-shrink: 0;
+  max-width: 200px;
 }
 
 .chat-file-preview__icon {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   flex-shrink: 0;
   background: var(--bg-secondary);
   border-radius: var(--radius-base);
@@ -2782,25 +2798,40 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
   margin-top: 2px;
 }
 
-/* Remove button - hover-reveal on desktop, visible on mobile */
+/* Remove button - Claude.ai pattern: corner overlay, hover-reveal
+ * Subtle circular × in top-left corner
+ */
 .chat-file-preview__remove {
   position: absolute;
-  top: var(--space-2);
-  right: var(--space-2);
-  width: 22px;
-  height: 22px;
+  top: 6px;
+  left: 6px;
+  /* Force perfect circle - prevent flex/content stretching */
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  max-width: 20px;
+  max-height: 20px;
+  aspect-ratio: 1;
+  padding: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-primary);
-  border: var(--border-width) solid var(--border-color);
-  border-radius: var(--radius-base);
-  font-size: var(--text-sm);
-  font-weight: var(--font-medium);
-  color: var(--text-muted);
+  /* Perfect circle */
+  border-radius: 50%;
+  /* Semi-transparent dark - works on any image */
+  background: rgba(0, 0, 0, 0.6);
+  border: none;
+  /* Clean × */
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.9);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  /* Hover-reveal on desktop */
   opacity: 0;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
 }
 
 .chat-file-preview:hover .chat-file-preview__remove {
@@ -2808,8 +2839,23 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
 }
 
 .chat-file-preview__remove:hover {
-  background: rgba(220, 38, 38, 0.1);
-  border-color: var(--color-error, #dc2626);
+  background: rgba(0, 0, 0, 0.8);
+}
+
+/* Non-image cards: position × in top-right instead */
+.chat-file-preview:not(.chat-file-preview--image) .chat-file-preview__remove {
+  left: auto;
+  right: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.chat-file-preview:not(.chat-file-preview--image):hover .chat-file-preview__remove {
+  opacity: 1;
+}
+
+.chat-file-preview:not(.chat-file-preview--image) .chat-file-preview__remove:hover {
+  background: rgba(220, 38, 38, 0.15);
   color: var(--color-error, #dc2626);
 }
 
@@ -2991,14 +3037,16 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
     height: 28px;
   }
 
-  /* Always show delete button on touch devices (no hover) */
+  /* Touch devices: always show remove button (no hover), larger touch target */
   .chat-file-preview__remove {
-    opacity: 0.7;
-  }
-
-  .chat-file-preview:hover .chat-file-preview__remove,
-  .chat-file-preview__remove:active {
     opacity: 1;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    max-width: 24px;
+    max-height: 24px;
+    font-size: 14px;
   }
 
   .chat-file-attachment {
