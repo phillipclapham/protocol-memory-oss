@@ -45,6 +45,9 @@ export class ChatUI {
     this.streamingMessageEl = null;
     this.streamingContent = '';
     this.conversationsList = [];  // Cached conversations list
+    this.conversationsLimit = 20; // Conversations per page
+    this.conversationsOffset = 0; // Current pagination offset
+    this.hasMoreConversations = false; // Whether more conversations exist
     this.historyDropdownOpen = false;
 
     // Profile mismatch state (Phase 6B-B4)
@@ -2213,17 +2216,47 @@ export class ChatUI {
   // =========================================================================
 
   /**
-   * Load conversation history from database
+   * Load conversation history from database (resets pagination)
    */
   async loadConversationHistory() {
-    const result = await this.chatManager.listConversations(20);
+    // Reset pagination state
+    this.conversationsOffset = 0;
+    this.hasMoreConversations = false;
+
+    const result = await this.chatManager.listConversations(this.conversationsLimit, 0);
 
     if (result.success) {
       this.conversationsList = result.conversations || [];
+      // If we got exactly the limit, there might be more
+      this.hasMoreConversations = this.conversationsList.length === this.conversationsLimit;
+      this.conversationsOffset = this.conversationsList.length;
       this.renderHistoryDropdown();
-      console.log('💬 Loaded', this.conversationsList.length, 'conversations');
+      console.log('💬 Loaded', this.conversationsList.length, 'conversations, hasMore:', this.hasMoreConversations);
     } else {
       console.warn('💬 Failed to load conversation history:', result.error);
+    }
+  }
+
+  /**
+   * Load more conversations (pagination)
+   */
+  async loadMoreConversations() {
+    if (!this.hasMoreConversations) return;
+
+    const result = await this.chatManager.listConversations(
+      this.conversationsLimit,
+      this.conversationsOffset
+    );
+
+    if (result.success) {
+      const newConversations = result.conversations || [];
+      this.conversationsList = [...this.conversationsList, ...newConversations];
+      this.hasMoreConversations = newConversations.length === this.conversationsLimit;
+      this.conversationsOffset += newConversations.length;
+      this.renderHistoryModal(); // Re-render with new items
+      console.log('💬 Loaded more:', newConversations.length, 'total:', this.conversationsList.length);
+    } else {
+      console.warn('💬 Failed to load more conversations:', result.error);
     }
   }
 
@@ -2488,6 +2521,15 @@ export class ChatUI {
           </div>
         `;
       });
+
+      // Add "Load More" button if there are more conversations
+      if (this.hasMoreConversations) {
+        html += `
+          <button class="chat-history-modal__load-more">
+            Load more conversations
+          </button>
+        `;
+      }
     }
 
     this.historyModalList.innerHTML = html;
@@ -2511,6 +2553,12 @@ export class ChatUI {
         this.showDeleteConfirmation(id);
       });
     });
+
+    // Add load more handler
+    const loadMoreBtn = this.historyModalList.querySelector('.chat-history-modal__load-more');
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', () => this.loadMoreConversations());
+    }
   }
 
   /**

@@ -1269,6 +1269,31 @@
   margin: 0;
 }
 
+/* Load More button */
+.chat-history-modal__load-more {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  margin-top: var(--space-2);
+  background: transparent;
+  border: 1px dashed var(--border-color, rgba(128, 128, 128, 0.2));
+  border-radius: var(--radius-md);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chat-history-modal__load-more:hover {
+  background: var(--bg-subtle, rgba(128, 128, 128, 0.05));
+  border-color: var(--color-accent, #0ea5e9);
+  color: var(--color-accent, #0ea5e9);
+}
+
+.chat-history-modal__load-more:active {
+  transform: scale(0.98);
+}
+
 /* =========================================================================
    MOBILE RESPONSIVE - HISTORY
    ========================================================================= */

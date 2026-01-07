@@ -993,10 +993,11 @@ export class ChatManager {
 
   /**
    * List recent conversations for current profile
-   * @param {number} limit - Max conversations to return (default 10)
+   * @param {number} limit - Max conversations to return (default 20)
+   * @param {number} offset - Offset for pagination (default 0)
    * @returns {Promise<{success: boolean, conversations?: Array, error?: string}>}
    */
-  async listConversations(limit = 10) {
+  async listConversations(limit = 20, offset = 0) {
     const supabase = this.getSupabase();
     if (!supabase) {
       return { success: false, error: 'Database not available' };
@@ -1013,14 +1014,14 @@ export class ChatManager {
         .select('id, title, provider, model, created_at, updated_at, has_pending_wrap')
         .eq('profile_id', profileId)
         .order('updated_at', { ascending: false })
-        .limit(limit);
+        .range(offset, offset + limit - 1);
 
       if (error) {
         console.error('💬 Failed to list conversations:', error);
         return { success: false, error: error.message };
       }
 
-      console.log('💬 Listed conversations:', data?.length || 0);
+      console.log(`💬 Listed conversations: ${data?.length || 0} (offset: ${offset})`);
       return { success: true, conversations: data || [] };
 
     } catch (e) {
