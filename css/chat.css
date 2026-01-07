@@ -259,6 +259,14 @@
     padding: var(--space-2); /* 8px all sides */
   }
 
+  /* Chat-mode specific: taller chat to push action cards below fold
+     Action cards (Customize, Update Context) are secondary during active chatting.
+     Users can scroll down to access them when needed. */
+  .session-hero[data-hero-mode="chat"] .chat-container {
+    height: 78vh; /* Up from 60vh - pushes action cards below fold */
+    min-height: 450px; /* Ensure minimum usable height on small screens */
+  }
+
   /* Chat-mode specific: larger input for thumb typing */
   .session-hero[data-hero-mode="chat"] .chat-input {
     min-height: 44px; /* Apple's minimum touch target */
