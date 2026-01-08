@@ -127,8 +127,9 @@ export class ChatManager {
           provider = new OpenAIProvider();
           break;
         case 'gemini':
-          console.log('💬 Gemini provider not implemented (Phase C)');
-          return null;
+          const { GeminiProvider } = await import('../providers/gemini-provider.js');
+          provider = new GeminiProvider();
+          break;
         default:
           console.warn('💬 Unknown provider:', providerId);
           return null;

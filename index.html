@@ -1777,12 +1777,24 @@
               <p class="account-settings-hint">Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Enables Pro voice features (Whisper STT + OpenAI TTS).</p>
             </div>
 
-            <!-- Gemini API Key (Coming Soon) -->
-            <div class="api-key-row api-key-row--disabled">
+            <!-- Gemini API Key (Phase 6B-C3) -->
+            <div class="api-key-row" id="account-gemini-key-row">
               <div class="api-key-row__header">
                 <span class="api-key-row__label">Gemini (Google)</span>
-                <span class="api-key-row__status">Coming soon</span>
+                <span class="api-key-row__status" id="account-gemini-key-status">Not set</span>
               </div>
+              <div class="api-key-row__input">
+                <input
+                  type="password"
+                  id="account-gemini-key-input"
+                  class="form-control"
+                  placeholder="AIza..."
+                  autocomplete="off"
+                >
+                <button class="btn-secondary btn-small" id="account-gemini-key-toggle" title="Show/Hide">👁️</button>
+                <button class="btn-primary btn-small" id="account-gemini-key-save">Save</button>
+              </div>
+              <p class="account-settings-hint">Get your key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a></p>
             </div>
           </div>
 
@@ -2912,6 +2924,79 @@ This action cannot be undone.</p>
 
         // Initial status check
         updateOpenAIKeyStatus();
+
+        // =======================================================================
+        // GEMINI API KEY SETTINGS (Phase 6B-C3)
+        // =======================================================================
+
+        const GEMINI_KEY_STORAGE = 'pm-api-key-gemini';
+        const geminiKeyInput = document.getElementById('account-gemini-key-input');
+        const geminiKeyStatus = document.getElementById('account-gemini-key-status');
+        const geminiKeySave = document.getElementById('account-gemini-key-save');
+        const geminiKeyToggle = document.getElementById('account-gemini-key-toggle');
+
+        // Check if Gemini key exists and update status
+        function updateGeminiKeyStatus() {
+          if (!geminiKeyInput || !geminiKeyStatus) return;
+          const key = localStorage.getItem(GEMINI_KEY_STORAGE);
+          if (key) {
+            geminiKeyStatus.textContent = 'Configured';
+            geminiKeyStatus.classList.add('api-key-row__status--active');
+            // Show masked key in input
+            geminiKeyInput.placeholder = 'AIza***' + key.slice(-4);
+          } else {
+            geminiKeyStatus.textContent = 'Not set';
+            geminiKeyStatus.classList.remove('api-key-row__status--active');
+            geminiKeyInput.placeholder = 'AIza...';
+          }
+        }
+
+        // Save button handler
+        if (geminiKeySave) {
+          geminiKeySave.addEventListener('click', async () => {
+            const key = geminiKeyInput.value.trim();
+
+            if (!key) {
+              // Clear key
+              localStorage.removeItem(GEMINI_KEY_STORAGE);
+              updateGeminiKeyStatus();
+              geminiKeyInput.value = '';
+              return;
+            }
+
+            // Validate format (Gemini keys start with AIza)
+            if (!key.startsWith('AIza') || key.length < 30) {
+              alert('Invalid Gemini API key format. Keys should start with "AIza".');
+              return;
+            }
+
+            // Save key
+            localStorage.setItem(GEMINI_KEY_STORAGE, key);
+            updateGeminiKeyStatus();
+            geminiKeyInput.value = '';
+
+            console.log('🔧 Gemini API key saved from Account Settings');
+          });
+        }
+
+        // Toggle visibility handler
+        if (geminiKeyToggle) {
+          geminiKeyToggle.addEventListener('click', () => {
+            const key = localStorage.getItem(GEMINI_KEY_STORAGE);
+            if (geminiKeyInput.type === 'password') {
+              geminiKeyInput.type = 'text';
+              geminiKeyInput.value = key || '';
+              geminiKeyToggle.textContent = '🙈';
+            } else {
+              geminiKeyInput.type = 'password';
+              geminiKeyInput.value = '';
+              geminiKeyToggle.textContent = '👁️';
+            }
+          });
+        }
+
+        // Initial status check
+        updateGeminiKeyStatus();
 
         // =======================================================================
         // SETTINGS DROPDOWN SIGN OUT BUTTON
