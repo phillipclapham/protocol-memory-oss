@@ -794,10 +794,11 @@ export class OpenRouterProvider extends ProviderBase {
           }
         });
       } else if (block.type === 'document') {
-        // OpenAI doesn't support native PDF via vision API
+        // OpenRouter uses OpenAI-compatible format which has no document type
+        // Be honest - don't pretend we processed it
         transformed.push({
           type: 'text',
-          text: '[PDF document attached - OpenAI-compatible APIs do not support PDF. Please use Claude for PDF analysis.]'
+          text: '[PDF attached but not processed - This model does not support PDF documents. For PDF analysis, start a new conversation with Claude or Gemini.]'
         });
       } else {
         // Unknown block type

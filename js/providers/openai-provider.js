@@ -732,10 +732,10 @@ export class OpenAIProvider extends ProviderBase {
         });
       } else if (block.type === 'document') {
         // OpenAI doesn't support native PDF via vision API
-        // Add a text note that document was attached
+        // Be honest - don't pretend we processed it
         transformed.push({
           type: 'text',
-          text: '[PDF document attached - OpenAI vision API does not support PDF. Please use Claude for PDF analysis.]'
+          text: '[PDF attached but not processed - OpenAI models do not support PDF documents. For PDF analysis, start a new conversation with Claude.]'
         });
       } else {
         // Unknown block type - try to pass through or skip

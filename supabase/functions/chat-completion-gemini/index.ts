@@ -97,9 +97,17 @@ function convertToGeminiContents(messages: ChatRequest['messages']): GeminiConte
             };
           }
         }
-        // Handle documents (PDFs) - Gemini has limited PDF support
-        if (block.type === 'document') {
-          return { text: '[PDF document attached - Please use Claude for PDF analysis]' };
+        // Handle documents (PDFs) - Gemini supports PDF via inlineData
+        if (block.type === 'document' && block.source) {
+          const source = block.source as Record<string, unknown>;
+          if (source.type === 'base64') {
+            return {
+              inlineData: {
+                mimeType: source.media_type as string,  // application/pdf
+                data: source.data as string
+              }
+            };
+          }
         }
         // Unknown type - provide text description
         return { text: `[${block.type} content]` };
