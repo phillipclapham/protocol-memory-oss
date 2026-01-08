@@ -303,11 +303,27 @@ export class ChatManager {
     const allTools = toolRegistry.getForProvider(providerId);
 
     // Filter to only available tools
-    const availableTools = allTools.filter(tool => {
-      // Handle different provider formats
-      const toolName = tool.name || tool.function?.name;
-      return availableToolNames.includes(toolName);
-    });
+    // Handle different provider formats:
+    // - Claude: [{ name, description, input_schema }]
+    // - OpenAI/OpenRouter: [{ type: 'function', function: { name, ... } }]
+    // - Gemini: [{ functionDeclarations: [{ name, ... }] }]
+    let availableTools;
+
+    if (providerId === 'gemini' && allTools[0]?.functionDeclarations) {
+      // Gemini format: filter the functionDeclarations array inside
+      const filteredDeclarations = allTools[0].functionDeclarations.filter(
+        decl => availableToolNames.includes(decl.name)
+      );
+      availableTools = filteredDeclarations.length > 0
+        ? [{ functionDeclarations: filteredDeclarations }]
+        : [];
+    } else {
+      // Claude/OpenAI/OpenRouter formats
+      availableTools = allTools.filter(tool => {
+        const toolName = tool.name || tool.function?.name;
+        return availableToolNames.includes(toolName);
+      });
+    }
 
     console.log('💬 Tools available:', {
       providerId,

@@ -296,23 +296,23 @@
             <!-- API Key Input (shown when no key configured) -->
             <div class="chat-api-key-input" id="chat-api-key-input" style="display: none;">
               <div class="chat-api-key-input__content">
-                <label class="chat-api-key-input__label" for="chat-api-key-field">
-                  Enter your Claude API key to start chatting
+                <label class="chat-api-key-input__label" id="chat-api-key-label" for="chat-api-key-field">
+                  Enter your API key to start chatting
                 </label>
                 <div class="chat-api-key-input__row">
                   <input
                     type="password"
                     class="chat-api-key-input__field"
                     id="chat-api-key-field"
-                    placeholder="sk-ant-..."
+                    placeholder="..."
                     autocomplete="off"
                   >
                   <button class="chat-api-key-input__btn" id="chat-api-key-save">
                     Save Key
                   </button>
                 </div>
-                <p class="chat-api-key-input__hint">
-                  Get your key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>
+                <p class="chat-api-key-input__hint" id="chat-api-key-hint">
+                  Get your API key from your provider's console
                 </p>
               </div>
             </div>
@@ -1753,7 +1753,7 @@
             <!-- OpenAI API Key (Voice I/O B - Pro Tier) -->
             <div class="api-key-row" id="account-openai-key-row">
               <div class="api-key-row__header">
-                <span class="api-key-row__label">OpenAI (Whisper + TTS)</span>
+                <span class="api-key-row__label">OpenAI (ChatGPT + Voice)</span>
                 <span class="api-key-row__status" id="account-openai-key-status">Not set</span>
               </div>
               <div class="api-key-row__input">
@@ -1767,7 +1767,7 @@
                 <button class="btn-secondary btn-small" id="account-openai-key-toggle" title="Show/Hide">👁️</button>
                 <button class="btn-primary btn-small" id="account-openai-key-save">Save</button>
               </div>
-              <p class="account-settings-hint">Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Enables Pro voice features (Whisper STT + OpenAI TTS).</p>
+              <p class="account-settings-hint">Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Enables ChatGPT models + Pro voice (Whisper STT, OpenAI TTS).</p>
             </div>
 
             <!-- Gemini API Key (Phase 6B-C3) -->

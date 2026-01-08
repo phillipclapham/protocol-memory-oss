@@ -69,16 +69,27 @@ export class OpenRouterProvider extends ProviderBase {
         name: 'Devstral',
         description: 'Coding specialist by Mistral'
       },
+      // DeepSeek Family
+      {
+        id: 'deepseek/deepseek-v3.2',
+        name: 'DeepSeek V3.2',
+        description: 'GPT-5 class reasoning'
+      },
+      {
+        id: 'deepseek/deepseek-v3.2-speciale',
+        name: 'DeepSeek V3.2 Speciale',
+        description: 'High-compute reasoning variant'
+      },
+      {
+        id: 'deepseek/deepseek-chat',
+        name: 'DeepSeek V3',
+        description: 'Fast, efficient'
+      },
       // Other notable models
       {
         id: 'qwen/qwen-2.5-72b-instruct',
         name: 'Qwen 2.5 72B',
         description: 'Alibaba flagship'
-      },
-      {
-        id: 'deepseek/deepseek-chat',
-        name: 'DeepSeek Chat',
-        description: 'DeepSeek latest'
       },
       // Free tier options (for experimentation)
       {
@@ -713,10 +724,22 @@ export class OpenRouterProvider extends ProviderBase {
     // Add conversation messages
     if (messages && Array.isArray(messages)) {
       for (const msg of messages) {
-        formatted.push({
+        const formattedMsg = {
           role: msg.role,
           content: msg.content
-        });
+        };
+
+        // Preserve tool_calls for assistant messages (required for tool loop)
+        if (msg.tool_calls) {
+          formattedMsg.tool_calls = msg.tool_calls;
+        }
+
+        // Preserve tool_call_id for tool result messages
+        if (msg.tool_call_id) {
+          formattedMsg.tool_call_id = msg.tool_call_id;
+        }
+
+        formatted.push(formattedMsg);
       }
     }
 
@@ -776,9 +799,10 @@ export class OpenRouterProvider extends ProviderBase {
     const newMessages = [...messages];
 
     // Add assistant's response (contains tool_calls)
+    // Note: Use empty string instead of null for content - some API versions reject null
     newMessages.push({
       role: 'assistant',
-      content: assistantMessage.content || null,
+      content: assistantMessage.content || '',
       tool_calls: assistantMessage.tool_calls
     });
 

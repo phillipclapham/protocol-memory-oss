@@ -24,6 +24,34 @@ marked.setOptions({
   gfm: true,    // GitHub Flavored Markdown
 });
 
+// Provider info for dynamic API key input (Bug Fix #5)
+const PROVIDER_KEY_INFO = {
+  claude: {
+    name: 'Claude',
+    placeholder: 'sk-ant-...',
+    hint: 'Get your key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>',
+    prefix: 'sk-ant-'
+  },
+  openai: {
+    name: 'OpenAI',
+    placeholder: 'sk-...',
+    hint: 'Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>',
+    prefix: 'sk-'
+  },
+  gemini: {
+    name: 'Gemini',
+    placeholder: 'AIza...',
+    hint: 'Get your key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>',
+    prefix: 'AIza'
+  },
+  openrouter: {
+    name: 'OpenRouter',
+    placeholder: 'sk-or-...',
+    hint: 'Get your key at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai</a>',
+    prefix: 'sk-or-'
+  }
+};
+
 export class ChatUI {
   constructor(chatManager) {
     this.chatManager = chatManager;
@@ -144,6 +172,8 @@ export class ChatUI {
     this.apiKeyInput = document.getElementById('chat-api-key-input');
     this.apiKeyField = document.getElementById('chat-api-key-field');
     this.apiKeySaveBtn = document.getElementById('chat-api-key-save');
+    this.apiKeyLabel = document.getElementById('chat-api-key-label');
+    this.apiKeyHint = document.getElementById('chat-api-key-hint');
 
     // History elements (Phase 6B-B3)
     this.historyDropdown = document.getElementById('chat-history-dropdown');
@@ -874,9 +904,13 @@ export class ChatUI {
       return;
     }
 
-    // Validate key format
-    if (!key.startsWith('sk-ant-')) {
-      this.showApiKeyError('Invalid key format. Claude keys start with sk-ant-');
+    // Get provider info for current provider
+    const providerId = this.apiKeyProviderId || 'claude';
+    const info = PROVIDER_KEY_INFO[providerId] || PROVIDER_KEY_INFO.claude;
+
+    // Validate key format using provider's prefix
+    if (!key.startsWith(info.prefix)) {
+      this.showApiKeyError(`Invalid key format. ${info.name} keys start with ${info.prefix}`);
       return;
     }
 
@@ -888,7 +922,7 @@ export class ChatUI {
 
     try {
       // Load provider and validate key
-      const provider = await this.chatManager.loadProvider('claude');
+      const provider = await this.chatManager.loadProvider(providerId);
       if (!provider) {
         this.showApiKeyError('Failed to load provider');
         return;
@@ -901,7 +935,7 @@ export class ChatUI {
         provider.saveApiKey(key);
         this.hideApiKeyInput();
         this.showInputArea();
-        console.log('💬 API key saved successfully');
+        console.log(`💬 ${info.name} API key saved successfully`);
       } else {
         this.showApiKeyError(validation.error || 'Invalid API key');
       }
@@ -1533,24 +1567,46 @@ export class ChatUI {
    * Check if API key is configured and update UI accordingly
    */
   async checkApiKey() {
+    // Get stored provider preference (or default to claude)
+    const { provider: storedProviderId } = this.loadChatPreferences();
+    const providerId = storedProviderId || 'claude';
+
     // Load provider to check key
-    const provider = await this.chatManager.loadProvider('claude');
+    const provider = await this.chatManager.loadProvider(providerId);
     const hasKey = provider?.hasApiKey();
 
     if (hasKey) {
       this.hideApiKeyInput();
       this.showInputArea();
     } else {
-      this.showApiKeyInput();
+      this.showApiKeyInput(providerId);
       this.hideInputArea();
     }
   }
 
   /**
-   * Show API key input
+   * Show API key input for a specific provider
+   * @param {string} [providerId='claude'] - Provider ID (claude, openai, gemini, openrouter)
    */
-  showApiKeyInput() {
+  showApiKeyInput(providerId = 'claude') {
     if (this.apiKeyInput) {
+      // Get provider info (default to claude if unknown)
+      const info = PROVIDER_KEY_INFO[providerId] || PROVIDER_KEY_INFO.claude;
+
+      // Update dynamic elements
+      if (this.apiKeyLabel) {
+        this.apiKeyLabel.textContent = `Enter your ${info.name} API key to start chatting`;
+      }
+      if (this.apiKeyField) {
+        this.apiKeyField.placeholder = info.placeholder;
+      }
+      if (this.apiKeyHint) {
+        this.apiKeyHint.innerHTML = info.hint;
+      }
+
+      // Store current provider for save handler
+      this.apiKeyProviderId = providerId;
+
       this.apiKeyInput.style.display = 'block';
     }
   }
