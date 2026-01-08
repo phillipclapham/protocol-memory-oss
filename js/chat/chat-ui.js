@@ -85,6 +85,8 @@ export class ChatUI {
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
     this.handleModelChange = this.handleModelChange.bind(this);
+    this.handleModelSelectorClick = this.handleModelSelectorClick.bind(this);
+    this.handleModelPickerClose = this.handleModelPickerClose.bind(this);
     this.handleNewClick = this.handleNewClick.bind(this);
     this.handleApiKeySave = this.handleApiKeySave.bind(this);
     this.handleApiKeyKeydown = this.handleApiKeyKeydown.bind(this);
@@ -187,6 +189,12 @@ export class ChatUI {
     this.imageModalClose = document.getElementById('chat-image-modal-close');
     this.inputWrapper = document.querySelector('.chat-input-wrapper');
 
+    // Model picker modal elements (Phase 6B-C5)
+    this.modelSelectorName = document.getElementById('chat-model-selector-name');
+    this.modelPickerModal = document.getElementById('model-picker-modal');
+    this.modelPickerBody = document.getElementById('model-picker-body');
+    this.modelPickerClose = document.getElementById('model-picker-close');
+
     if (!this.container) {
       console.warn('💬 ChatUI: Container not found, chat may not be visible');
       return;
@@ -207,7 +215,89 @@ export class ChatUI {
     // Initial profile badge update (Phase 6B-B4)
     this.updateProfileBadge();
 
+    // Initialize provider with stored preferences (Phase 6B-C5)
+    // This ensures modal shows correct selection on first open
+    this.initializeChatPreferences();
+
     console.log('💬 ChatUI initialized');
+  }
+
+  /**
+   * Initialize chat with stored preferences
+   * Loads provider/model from localStorage (fast) with API key validation
+   * Falls back to Claude if stored provider lacks API key
+   */
+  async initializeChatPreferences() {
+    if (!this.chatManager) return;
+
+    // Load preferences (localStorage for fast init)
+    const { provider: storedProvider, model: storedModel } = this.loadChatPreferences();
+
+    // Validate stored provider has API key
+    const providers = this.chatManager.getAvailableProviders();
+    const providerInfo = providers.find(p => p.id === storedProvider);
+
+    let targetProvider = storedProvider;
+    let targetModel = storedModel;
+
+    // Fallback logic if stored provider lacks API key
+    if (!providerInfo?.hasKey) {
+      console.log(`💬 Stored provider ${storedProvider} has no API key, finding fallback...`);
+
+      // Find first provider with an API key
+      const fallbackProvider = providers.find(p => p.hasKey);
+      if (fallbackProvider) {
+        targetProvider = fallbackProvider.id;
+        // Use default model for fallback provider
+        targetModel = this.getDefaultModelForProvider(targetProvider);
+        console.log(`💬 Falling back to ${targetProvider} with model ${targetModel}`);
+      } else {
+        // No providers have keys - use Claude anyway (will prompt for key)
+        targetProvider = 'claude';
+        targetModel = 'claude-sonnet-4-5-20250929';
+        console.log('💬 No providers have API keys, defaulting to Claude');
+      }
+    }
+
+    // Validate model belongs to provider (in case of mismatch from old storage)
+    const validModels = this.getModelsForProvider(targetProvider);
+    const modelValid = validModels.some(m => m.id === targetModel);
+    if (!modelValid) {
+      targetModel = this.getDefaultModelForProvider(targetProvider);
+      console.log(`💬 Stored model invalid for ${targetProvider}, using default: ${targetModel}`);
+    }
+
+    // Initialize provider and model
+    try {
+      await this.chatManager.setProvider(targetProvider);
+      this.chatManager.setModel(targetModel);
+
+      // Update UI to reflect initialized state
+      const modelInfo = validModels.find(m => m.id === targetModel) ||
+                       this.getModelsForProvider(targetProvider).find(m => m.id === targetModel);
+      const displayName = modelInfo?.name || targetModel;
+      this.updateModelSelectorDisplay(targetModel, displayName);
+      this.modelSelector.dataset.model = targetModel;
+
+      console.log(`💬 Chat initialized with ${targetProvider}/${targetModel}`);
+    } catch (e) {
+      console.warn('💬 Failed to initialize chat preferences:', e);
+    }
+  }
+
+  /**
+   * Get default model for a provider
+   * @param {string} providerId - The provider ID
+   * @returns {string} The default model ID
+   */
+  getDefaultModelForProvider(providerId) {
+    const defaults = {
+      claude: 'claude-sonnet-4-5-20250929',
+      openai: 'gpt-4o',
+      gemini: 'gemini-2.5-flash',
+      openrouter: 'meta-llama/llama-4-maverick'
+    };
+    return defaults[providerId] || 'claude-sonnet-4-5-20250929';
   }
 
   /**
@@ -225,9 +315,22 @@ export class ChatUI {
       this.input.addEventListener('input', this.handleInputChange);
     }
 
-    // Model selector
+    // Model selector (opens modal - Phase 6B-C5)
     if (this.modelSelector) {
-      this.modelSelector.addEventListener('change', this.handleModelChange);
+      this.modelSelector.addEventListener('click', this.handleModelSelectorClick);
+    }
+
+    // Model picker modal (Phase 6B-C5)
+    if (this.modelPickerClose) {
+      this.modelPickerClose.addEventListener('click', this.handleModelPickerClose);
+    }
+    if (this.modelPickerModal) {
+      // Close on backdrop click
+      this.modelPickerModal.addEventListener('click', (e) => {
+        if (e.target === this.modelPickerModal) {
+          this.closeModelPickerModal();
+        }
+      });
     }
 
     // New conversation button
@@ -358,44 +461,347 @@ export class ChatUI {
   }
 
   /**
-   * Populate model selector dropdown from provider's available models
-   * Called when provider changes or on initial load
+   * Update model selector button with current model name
+   * Called when provider/model changes
    * @param {ProviderBase} provider - The provider instance
    */
   populateModelSelector(provider) {
-    if (!this.modelSelector || !provider) {
-      console.warn('💬 Cannot populate model selector: missing selector or provider');
+    if (!this.modelSelectorName || !provider) {
+      console.warn('💬 Cannot update model selector: missing element or provider');
       return;
     }
 
     const models = provider.getModels();
-    const providerName = provider.getName();
-    const defaultModel = provider.getDefaultModel();
+    const currentModel = this.chatManager?.getCurrentModel() || provider.getDefaultModel();
 
-    // Clear existing options
-    this.modelSelector.innerHTML = '';
+    // Find the current model's display name
+    const modelInfo = models.find(m => m.id === currentModel);
+    const displayName = modelInfo?.name || currentModel;
 
-    // Create optgroup for the provider
-    const optgroup = document.createElement('optgroup');
-    optgroup.label = providerName;
+    // Update button text and store model ID
+    this.modelSelectorName.textContent = displayName;
+    this.modelSelector.dataset.model = currentModel;
 
-    // Add model options
-    models.forEach(model => {
-      const option = document.createElement('option');
-      option.value = model.id;
-      option.textContent = model.name;
-      if (model.id === defaultModel) {
-        option.selected = true;
-      }
-      optgroup.appendChild(option);
+    // Store current provider for modal rendering
+    this.currentProvider = provider;
+
+    // Dispatch custom event so model-settings reloads for the new model
+    window.dispatchEvent(new CustomEvent('model-changed', {
+      detail: { modelId: currentModel, displayName }
+    }));
+
+    console.log(`💬 Model selector updated: ${displayName}`);
+  }
+
+  /**
+   * Update the model selector button text
+   * @param {string} modelId - The model ID
+   * @param {string} displayName - The display name
+   */
+  updateModelSelectorDisplay(modelId, displayName) {
+    if (this.modelSelectorName) {
+      this.modelSelectorName.textContent = displayName;
+    }
+  }
+
+  // =========================================================================
+  // Model Picker Modal (Phase 6B-C5)
+  // =========================================================================
+
+  /**
+   * Open the model picker modal
+   */
+  openModelPickerModal() {
+    this.renderModelPickerModal();
+    this.modelPickerModal?.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  /**
+   * Close the model picker modal
+   */
+  closeModelPickerModal() {
+    this.modelPickerModal?.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /**
+   * Render the model picker modal content
+   * Shows all providers with their models in accordion sections
+   */
+  renderModelPickerModal() {
+    if (!this.modelPickerBody || !this.chatManager) return;
+
+    const providers = this.chatManager.getAvailableProviders();
+    const currentModel = this.chatManager.getCurrentModel();
+    const currentProviderId = this.chatManager.currentProvider?.getId();
+
+    let html = '';
+
+    for (const providerInfo of providers) {
+      const { id, name, hasKey } = providerInfo;
+      const isCurrentProvider = id === currentProviderId;
+      const isExpanded = isCurrentProvider;
+
+      // Get models for this provider
+      const models = this.getModelsForProvider(id);
+
+      html += `
+        <div class="model-picker-section ${isExpanded ? 'expanded' : ''}" data-provider="${id}">
+          <button class="model-picker-section__header" type="button">
+            <div class="model-picker-section__info">
+              <span class="model-picker-section__name">${this.escapeHtml(name)}</span>
+              ${!hasKey ? `<span class="model-picker-section__status model-picker-section__status--warning">⚠️ No API key</span>` : ''}
+            </div>
+            <span class="model-picker-section__chevron">▼</span>
+          </button>
+          <div class="model-picker-section__body">
+            ${!hasKey ? `
+              <div class="model-picker-section__configure">
+                <span>⚠️</span>
+                <span>API key required.</span>
+                <a href="#" class="model-picker-section__configure-link" data-provider="${id}">Configure in Settings</a>
+              </div>
+            ` : ''}
+            ${models.map(model => {
+              const isSelected = model.id === currentModel;
+              return `
+                <button class="model-picker-item ${isSelected ? 'model-picker-item--selected' : ''}"
+                        data-model="${model.id}"
+                        data-provider="${id}"
+                        type="button"
+                        ${!hasKey ? 'disabled' : ''}>
+                  <div class="model-picker-item__radio"></div>
+                  <span class="model-picker-item__name">${this.escapeHtml(model.name)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    this.modelPickerBody.innerHTML = html;
+
+    // Add event listeners
+    this.setupModelPickerEventListeners();
+  }
+
+  /**
+   * Get models for a specific provider
+   * @param {string} providerId - The provider ID
+   * @returns {Array} - Array of model objects
+   */
+  getModelsForProvider(providerId) {
+    // Load provider and get its models
+    // For now, we'll use hardcoded lists based on what's in the provider files
+    const modelLists = {
+      claude: [
+        { id: 'claude-sonnet-4-5-20250929', name: 'Claude Sonnet 4.5' },
+        { id: 'claude-opus-4-5-20251101', name: 'Claude Opus 4.5' },
+        { id: 'claude-haiku-4-5-20251001', name: 'Claude Haiku 4.5' }
+      ],
+      openai: [
+        { id: 'gpt-5.2', name: 'GPT-5.2' },
+        { id: 'gpt-5-mini', name: 'GPT-5 Mini' },
+        { id: 'o3', name: 'o3' },
+        { id: 'o3-mini', name: 'o3 Mini' },
+        { id: 'gpt-4o', name: 'GPT-4o (Legacy)' }
+      ],
+      gemini: [
+        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
+        { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
+        { id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite' },
+        { id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash (Preview)' },
+        { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro (Preview)' },
+        { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash (Legacy)' }
+      ],
+      openrouter: [
+        { id: 'meta-llama/llama-4-maverick', name: 'Llama 4 Maverick' },
+        { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout' },
+        { id: 'meta-llama/llama-3.3-70b-instruct', name: 'Llama 3.3 70B' },
+        { id: 'deepseek/deepseek-chat', name: 'DeepSeek Chat' },
+        { id: 'deepseek/deepseek-coder', name: 'DeepSeek Coder' },
+        { id: 'mistralai/mistral-medium-3', name: 'Mistral Medium 3' },
+        { id: 'mistralai/mistral-small-3.1-24b-instruct', name: 'Mistral Small 3.1' },
+        { id: 'mistralai/devstral-small', name: 'Devstral' },
+        { id: 'qwen/qwen-2.5-72b-instruct', name: 'Qwen 2.5 72B' },
+        { id: 'meta-llama/llama-4-maverick:free', name: 'Llama 4 Maverick (Free)' },
+        { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B (Free)' }
+      ]
+    };
+
+    return modelLists[providerId] || [];
+  }
+
+  /**
+   * Setup event listeners for model picker modal content
+   */
+  setupModelPickerEventListeners() {
+    if (!this.modelPickerBody) return;
+
+    // Accordion toggle
+    this.modelPickerBody.querySelectorAll('.model-picker-section__header').forEach(header => {
+      header.addEventListener('click', () => {
+        const section = header.closest('.model-picker-section');
+        section.classList.toggle('expanded');
+      });
     });
 
-    this.modelSelector.appendChild(optgroup);
+    // Model selection
+    this.modelPickerBody.querySelectorAll('.model-picker-item:not([disabled])').forEach(item => {
+      item.addEventListener('click', () => {
+        const modelId = item.dataset.model;
+        const providerId = item.dataset.provider;
+        this.selectModel(providerId, modelId);
+      });
+    });
 
-    // Dispatch change event so model-settings reloads for the new model
-    this.modelSelector.dispatchEvent(new Event('change', { bubbles: true }));
+    // Configure link clicks
+    this.modelPickerBody.querySelectorAll('.model-picker-section__configure-link').forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        this.closeModelPickerModal();
+        // Open account settings modal
+        const accountSettingsModal = document.getElementById('account-settings-modal');
+        accountSettingsModal?.classList.add('visible');
+      });
+    });
+  }
 
-    console.log(`💬 Model selector populated with ${models.length} models from ${providerName}`);
+  /**
+   * Select a model from the picker
+   * @param {string} providerId - The provider ID
+   * @param {string} modelId - The model ID
+   */
+  async selectModel(providerId, modelId) {
+    if (!this.chatManager) return;
+
+    // Get model display name
+    const models = this.getModelsForProvider(providerId);
+    const modelInfo = models.find(m => m.id === modelId);
+    const displayName = modelInfo?.name || modelId;
+
+    // Close modal first
+    this.closeModelPickerModal();
+
+    // Switch provider if needed (this may trigger populateModelSelector with default)
+    const currentProviderId = this.chatManager.currentProvider?.getId();
+    if (providerId !== currentProviderId) {
+      await this.chatManager.setProvider(providerId);
+    }
+
+    // Set the model
+    this.chatManager.setModel(modelId);
+
+    // Update button display AFTER provider/model are set (to override any defaults)
+    this.updateModelSelectorDisplay(modelId, displayName);
+    this.modelSelector.dataset.model = modelId;
+
+    // Persist selection to localStorage (and trigger cloud sync)
+    this.saveChatPreferences(providerId, modelId);
+
+    // Dispatch custom event for model-settings
+    window.dispatchEvent(new CustomEvent('model-changed', {
+      detail: { modelId, displayName }
+    }));
+
+    console.log(`💬 Selected model: ${displayName} (${modelId}) from ${providerId}`);
+  }
+
+  // =========================================================================
+  // Chat Preferences Persistence (Phase 6B-C5)
+  // =========================================================================
+
+  /**
+   * Save chat preferences (provider + model) to localStorage and trigger cloud sync
+   * @param {string} providerId - The provider ID
+   * @param {string} modelId - The model ID
+   */
+  saveChatPreferences(providerId, modelId) {
+    // Save to localStorage for fast init on next page load
+    localStorage.setItem('pm-chat-provider', providerId);
+    localStorage.setItem('pm-chat-model', modelId);
+    console.log(`💬 Chat preferences saved: ${providerId}/${modelId}`);
+
+    // Trigger cloud sync if storage manager is available
+    this.syncChatPreferencesToCloud(providerId, modelId);
+  }
+
+  /**
+   * Load chat preferences from localStorage
+   * @returns {{provider: string, model: string}} The stored preferences or defaults
+   */
+  loadChatPreferences() {
+    const provider = localStorage.getItem('pm-chat-provider') || 'claude';
+    const model = localStorage.getItem('pm-chat-model') || 'claude-sonnet-4-5-20250929';
+    return { provider, model };
+  }
+
+  /**
+   * Sync chat preferences to cloud storage (per-profile)
+   * @param {string} providerId - The provider ID
+   * @param {string} modelId - The model ID
+   */
+  async syncChatPreferencesToCloud(providerId, modelId) {
+    // Get storage manager from window (set by app.js as ProtocolMemoryApp)
+    const storageManager = window.ProtocolMemoryApp?.storage;
+    if (!storageManager?.session) {
+      console.log('💬 No authenticated session - skipping cloud sync');
+      return;
+    }
+
+    try {
+      // Ensure metadata structure exists
+      if (!storageManager.data.metadata) {
+        storageManager.data.metadata = {};
+      }
+
+      // Store chat preferences
+      storageManager.data.metadata.chatPreferences = {
+        provider: providerId,
+        model: modelId,
+        updatedAt: new Date().toISOString()
+      };
+
+      // Trigger save to cloud
+      await storageManager.save();
+      console.log(`💬 Chat preferences synced to cloud: ${providerId}/${modelId}`);
+    } catch (e) {
+      console.warn('💬 Failed to sync chat preferences to cloud:', e);
+    }
+  }
+
+  /**
+   * Load chat preferences from cloud storage (per-profile)
+   * Called on profile change to sync preferences across devices
+   * @returns {{provider: string, model: string}|null} Cloud preferences or null if not found
+   */
+  loadChatPreferencesFromCloud() {
+    const storageManager = window.ProtocolMemoryApp?.storage;
+    if (!storageManager?.data?.metadata?.chatPreferences) {
+      return null;
+    }
+
+    const prefs = storageManager.data.metadata.chatPreferences;
+    return {
+      provider: prefs.provider,
+      model: prefs.model
+    };
+  }
+
+  /**
+   * Handle model selector button click - opens modal
+   */
+  handleModelSelectorClick() {
+    this.openModelPickerModal();
+  }
+
+  /**
+   * Handle model picker modal close button
+   */
+  handleModelPickerClose() {
+    this.closeModelPickerModal();
   }
 
   // =========================================================================
@@ -2460,31 +2866,33 @@ export class ChatUI {
       this.renderMessages();
       // Update button title
       this.updateHistoryButtonTitle(result.conversation.title || 'Untitled');
-      // Update model selector if different
-      // BUG FIX (Dec 29, 2025): Added logging and sync to diagnose model stickiness issues
+      // Update model selector if conversation has a model
+      // Phase 6B-C5: Updated for button-based model selector
       if (result.conversation.model && this.modelSelector) {
-        const previousValue = this.modelSelector.value;
-        this.modelSelector.value = result.conversation.model;
-        const newValue = this.modelSelector.value;
+        const modelId = result.conversation.model;
+        const providerId = this.chatManager.currentProvider?.getId() || 'claude';
 
-        // Check if the assignment actually worked
-        if (newValue !== result.conversation.model) {
-          console.warn('💬 Model selector assignment failed!', {
-            requested: result.conversation.model,
-            actual: newValue,
-            previous: previousValue,
-            availableOptions: Array.from(this.modelSelector.options).map(o => o.value)
-          });
-        } else {
-          console.log('💬 Model restored:', result.conversation.model);
-        }
+        // Get display name from provider's model list
+        const models = this.getModelsForProvider(providerId);
+        const modelInfo = models.find(m => m.id === modelId);
+        const displayName = modelInfo?.name || modelId;
+
+        // Update button display and data attribute
+        this.updateModelSelectorDisplay(modelId, displayName);
+        this.modelSelector.dataset.model = modelId;
 
         // Ensure ChatManager model is in sync with UI
-        // This catches any race conditions where setProvider reset the model
-        if (this.chatManager.currentModel !== result.conversation.model) {
-          console.log('💬 Syncing ChatManager model:', this.chatManager.currentModel, '→', result.conversation.model);
-          this.chatManager.currentModel = result.conversation.model;
+        if (this.chatManager.currentModel !== modelId) {
+          console.log('💬 Syncing ChatManager model:', this.chatManager.currentModel, '→', modelId);
+          this.chatManager.currentModel = modelId;
         }
+
+        // Dispatch model-changed event for model-settings
+        window.dispatchEvent(new CustomEvent('model-changed', {
+          detail: { modelId, displayName }
+        }));
+
+        console.log('💬 Model restored:', displayName);
       }
 
       // Update profile badge and check for mismatch (Phase 6B-B4)
@@ -3092,7 +3500,10 @@ export class ChatUI {
       this.input.removeEventListener('input', this.handleInputChange);
     }
     if (this.modelSelector) {
-      this.modelSelector.removeEventListener('change', this.handleModelChange);
+      this.modelSelector.removeEventListener('click', this.handleModelSelectorClick);
+    }
+    if (this.modelPickerClose) {
+      this.modelPickerClose.removeEventListener('click', this.handleModelPickerClose);
     }
     if (this.newBtn) {
       this.newBtn.removeEventListener('click', this.handleNewClick);

@@ -265,6 +265,14 @@ export class ChatManager {
   }
 
   /**
+   * Get the current model ID
+   * @returns {string|null} The current model ID
+   */
+  getCurrentModel() {
+    return this.currentModel;
+  }
+
+  /**
    * Get available tools formatted for current provider
    * Tools are only included if their required API keys are configured
    * @returns {Array|null} - Tools in provider-specific format, or null if no tools available

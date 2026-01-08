@@ -319,21 +319,27 @@
 }
 
 .chat-model-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-3);
   font-size: var(--text-sm);
+  font-family: inherit;
   color: var(--text-primary);
   background: var(--bg-secondary);
   border: var(--border-width) solid var(--border-color);
   border-radius: var(--radius-md);
   cursor: pointer;
-  min-width: 160px;
-  max-width: 200px; /* Issue 1: Prevent unbounded growth */
+  min-width: 140px;
+  max-width: 200px;
   height: 36px;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .chat-model-selector:hover {
   border-color: var(--text-muted);
+  background: var(--bg-hover);
 }
 
 .chat-model-selector:focus {
@@ -342,8 +348,16 @@
   box-shadow: 0 0 0 3px var(--accent-color-faint);
 }
 
-.chat-model-selector option:disabled {
+.chat-model-selector__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-model-selector__chevron {
+  font-size: var(--text-xs);
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .chat-new-btn {
@@ -1389,6 +1403,271 @@
 
   .chat-history-modal__item {
     padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* =========================================================================
+   MODEL PICKER MODAL (Phase 6B-C5)
+   Full provider + model selection interface
+   ========================================================================= */
+
+.model-picker-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  padding: var(--space-4);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition-base), visibility var(--transition-base);
+}
+
+.model-picker-modal.open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.model-picker-modal__content {
+  background: var(--bg-primary);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-width: 420px;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transform: scale(0.95);
+  transition: transform var(--transition-base);
+}
+
+.model-picker-modal.open .model-picker-modal__content {
+  transform: scale(1);
+}
+
+.model-picker-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.model-picker-modal__title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.model-picker-modal__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-base);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--text-lg);
+  transition: all var(--transition-fast);
+}
+
+.model-picker-modal__close:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.model-picker-modal__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-2) 0;
+}
+
+/* Provider Section (Accordion) */
+.model-picker-section {
+  border-bottom: var(--border-width) solid var(--border-color);
+}
+
+.model-picker-section:last-child {
+  border-bottom: none;
+}
+
+.model-picker-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: var(--space-3) var(--space-5);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  text-align: left;
+  font-family: inherit;
+}
+
+.model-picker-section__header:hover {
+  background: var(--bg-hover);
+}
+
+.model-picker-section__info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.model-picker-section__name {
+  font-size: var(--text-base);
+  font-weight: var(--font-semibold);
+  color: var(--text-primary);
+}
+
+.model-picker-section__status {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.model-picker-section__status--warning {
+  color: var(--color-warning, #f59e0b);
+}
+
+.model-picker-section__chevron {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  transition: transform var(--transition-fast);
+}
+
+.model-picker-section.expanded .model-picker-section__chevron {
+  transform: rotate(180deg);
+}
+
+/* Disabled provider styling */
+.model-picker-section--disabled .model-picker-section__header {
+  cursor: default;
+}
+
+.model-picker-section--disabled .model-picker-section__name {
+  color: var(--text-muted);
+}
+
+/* Model List (within accordion) */
+.model-picker-section__body {
+  display: none;
+  padding: 0 var(--space-5) var(--space-3) var(--space-5);
+}
+
+.model-picker-section.expanded .model-picker-section__body {
+  display: block;
+}
+
+/* Configure key message */
+.model-picker-section__configure {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--bg-tertiary);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.model-picker-section__configure-link {
+  color: var(--color-accent);
+  text-decoration: none;
+  font-weight: var(--font-medium);
+}
+
+.model-picker-section__configure-link:hover {
+  text-decoration: underline;
+}
+
+/* Model Item */
+.model-picker-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+  text-align: left;
+  font-family: inherit;
+}
+
+.model-picker-item:hover {
+  background: var(--bg-hover);
+}
+
+.model-picker-item--selected {
+  background: var(--accent-color-subtle, rgba(20, 184, 166, 0.1));
+}
+
+.model-picker-item--selected:hover {
+  background: var(--accent-color-subtle, rgba(20, 184, 166, 0.15));
+}
+
+.model-picker-item__radio {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+
+.model-picker-item--selected .model-picker-item__radio {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+.model-picker-item--selected .model-picker-item__radio::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: white;
+  border-radius: 50%;
+}
+
+.model-picker-item__name {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+/* Mobile responsive */
+@media (max-width: 768px) {
+  .model-picker-modal__content {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: var(--radius-lg);
+  }
+
+  .model-picker-modal__header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .model-picker-section__header {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .model-picker-section__body {
+    padding: 0 var(--space-4) var(--space-3) var(--space-4);
   }
 }
 

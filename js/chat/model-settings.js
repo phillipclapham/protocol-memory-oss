@@ -386,15 +386,16 @@ export class ModelSettings {
 
     // Listen for model changes to reload settings (per-model settings)
     // Also updates effort visibility (Opus 4.5 only)
-    const modelSelector = document.getElementById('chat-model-selector');
-    if (modelSelector) {
-      modelSelector.addEventListener('change', (e) => {
-        // Reload settings for the new model
-        this.loadCurrentProfile();
-        // Update effort visibility (Opus 4.5 only)
-        this.updateEffortVisibility(e.target.value);
-      });
-    }
+    // Phase 6B-C5: Changed from 'change' event on select to custom 'model-changed' event
+    window.addEventListener('model-changed', (e) => {
+      const { modelId } = e.detail;
+      // Update current model ID tracking
+      this.currentModelId = modelId;
+      // Reload settings for the new model
+      this.loadCurrentProfile();
+      // Update effort visibility (Opus 4.5 only)
+      this.updateEffortVisibility(modelId);
+    });
 
     // Listen for profile changes to reload settings
     // Phase C: Fixed event name and target (was pm:profilechange on document)
@@ -516,14 +517,20 @@ export class ModelSettings {
 
   /**
    * Get the current model ID from the model selector
+   * Phase 6B-C5: Uses data-model attribute instead of select value
    */
   getCurrentModelId() {
+    // First check if we have a tracked model ID (set by model-changed event)
+    if (this.currentModelId) {
+      return this.currentModelId;
+    }
+    // Fallback: read from model selector button's data attribute
     const modelSelector = document.getElementById('chat-model-selector');
-    if (modelSelector?.value) {
-      return modelSelector.value;
+    if (modelSelector?.dataset?.model) {
+      return modelSelector.dataset.model;
     }
     // Fallback to default model
-    return 'claude-sonnet-4-20250514';
+    return 'claude-sonnet-4-5-20250929';
   }
 
   /**
@@ -762,11 +769,11 @@ export class ModelSettings {
 
   /**
    * Update effort section visibility based on current model
+   * Phase 6B-C5: Uses data-model attribute instead of select value
    */
   updateEffortVisibility(model) {
     if (!model) {
-      const modelSelector = document.getElementById('chat-model-selector');
-      model = modelSelector?.value || '';
+      model = this.getCurrentModelId();
     }
 
     const isOpus45 = this.effortSupportedModels.includes(model);

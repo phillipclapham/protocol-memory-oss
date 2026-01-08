@@ -231,17 +231,10 @@
                   <span class="chat-profile-badge__text" id="chat-profile-badge-text">New chat</span>
                 </div>
                 <div class="chat-header__provider">
-                  <select class="chat-model-selector" id="chat-model-selector">
-                    <optgroup label="Claude">
-                      <option value="claude-sonnet-4-5-20250929" selected>Sonnet 4.5</option>
-                      <option value="claude-opus-4-5-20251101">Opus 4.5</option>
-                      <option value="claude-haiku-4-5-20251001">Haiku 4.5</option>
-                    </optgroup>
-                    <optgroup label="Coming Soon" disabled>
-                      <option value="chatgpt" disabled>ChatGPT</option>
-                      <option value="gemini" disabled>Gemini</option>
-                    </optgroup>
-                  </select>
+                  <button class="chat-model-selector" id="chat-model-selector" type="button" data-model="claude-sonnet-4-5-20250929">
+                    <span class="chat-model-selector__name" id="chat-model-selector-name">Sonnet 4.5</span>
+                    <span class="chat-model-selector__chevron">▼</span>
+                  </button>
                 </div>
               </div>
 
@@ -2134,6 +2127,19 @@ This action cannot be undone.</p>
       <div class="chat-image-modal__content">
         <img src="" alt="Full size image" id="chat-image-modal-img">
         <button class="chat-image-modal__close" id="chat-image-modal-close">&times;</button>
+      </div>
+    </div>
+
+    <!-- Model Picker Modal (Phase 6B-C5) -->
+    <div class="model-picker-modal" id="model-picker-modal">
+      <div class="model-picker-modal__content">
+        <div class="model-picker-modal__header">
+          <h3 class="model-picker-modal__title">Select Model</h3>
+          <button class="model-picker-modal__close" id="model-picker-close">&times;</button>
+        </div>
+        <div class="model-picker-modal__body" id="model-picker-body">
+          <!-- Populated dynamically by chat-ui.js -->
+        </div>
       </div>
     </div>
 
