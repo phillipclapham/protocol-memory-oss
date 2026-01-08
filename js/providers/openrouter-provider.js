@@ -35,72 +35,85 @@ export class OpenRouterProvider extends ProviderBase {
     // January 2026: Curated list of top models available via OpenRouter
     // OpenRouter offers 100+ models - this is a curated selection of the best
     // See: https://openrouter.ai/models
+    // Tool support notes: OpenRouter uses OpenAI-compatible API, most models support function calling
     return [
-      // Llama 4 Family (Meta, April 2025)
+      // Llama 4 Family (Meta, April 2025) - 10M context
       {
         id: 'meta-llama/llama-4-maverick',
         name: 'Llama 4 Maverick',
-        description: 'Meta flagship (400B MoE, 128 experts)'
+        description: 'Meta flagship (400B MoE, 10M context)',
+        supportsTools: true
       },
       {
         id: 'meta-llama/llama-4-scout',
         name: 'Llama 4 Scout',
-        description: 'Meta efficient (109B MoE, 16 experts)'
+        description: 'Meta efficient (109B MoE, 16 experts)',
+        supportsTools: true
       },
       // Llama 3.3 (proven, fast)
       {
         id: 'meta-llama/llama-3.3-70b-instruct',
         name: 'Llama 3.3 70B',
-        description: 'Proven, fast, multilingual'
+        description: 'Proven, fast, multilingual',
+        supportsTools: true
       },
-      // Mistral Family
+      // Mistral Family - strong function calling
       {
         id: 'mistralai/mistral-medium-3',
         name: 'Mistral Medium 3',
-        description: 'Mistral flagship enterprise'
+        description: 'Mistral flagship enterprise',
+        supportsTools: true
       },
       {
         id: 'mistralai/mistral-small-3.1-24b-instruct',
         name: 'Mistral Small 3.1',
-        description: 'Efficient 24B model'
+        description: 'Efficient 24B, function calling optimized',
+        supportsTools: true
       },
       {
         id: 'mistralai/devstral-small',
         name: 'Devstral',
-        description: 'Coding specialist by Mistral'
+        description: 'Agentic coding specialist (256K context)',
+        supportsTools: true
       },
-      // DeepSeek Family
+      // DeepSeek Family - excellent tool use
       {
         id: 'deepseek/deepseek-v3.2',
         name: 'DeepSeek V3.2',
-        description: 'GPT-5 class reasoning'
+        description: 'GPT-5 class reasoning, tool integration',
+        supportsTools: true
       },
       {
         id: 'deepseek/deepseek-v3.2-speciale',
         name: 'DeepSeek V3.2 Speciale',
-        description: 'High-compute reasoning variant'
+        description: 'High-compute, designed for tool use',
+        supportsTools: true
       },
       {
         id: 'deepseek/deepseek-chat',
         name: 'DeepSeek V3',
-        description: 'Fast, efficient'
+        description: 'Fast, efficient',
+        supportsTools: true
       },
       // Other notable models
       {
         id: 'qwen/qwen-2.5-72b-instruct',
         name: 'Qwen 2.5 72B',
-        description: 'Alibaba flagship'
+        description: 'Alibaba flagship',
+        supportsTools: true
       },
       // Free tier options (for experimentation)
       {
         id: 'meta-llama/llama-4-maverick:free',
         name: 'Llama 4 Maverick (Free)',
-        description: 'Free tier with rate limits'
+        description: 'Free tier with rate limits',
+        supportsTools: true
       },
       {
         id: 'mistralai/mistral-7b-instruct:free',
         name: 'Mistral 7B (Free)',
-        description: 'Free tier for testing'
+        description: 'Free tier for testing',
+        supportsTools: false  // Limited capability
       }
     ];
   }
@@ -726,7 +739,7 @@ export class OpenRouterProvider extends ProviderBase {
       for (const msg of messages) {
         const formattedMsg = {
           role: msg.role,
-          content: msg.content
+          content: this.transformContent(msg.content)
         };
 
         // Preserve tool_calls for assistant messages (required for tool loop)
@@ -744,6 +757,60 @@ export class OpenRouterProvider extends ProviderBase {
     }
 
     return formatted;
+  }
+
+  /**
+   * Transform message content from Claude format to OpenAI-compatible format
+   * (OpenRouter uses OpenAI-compatible API)
+   * @param {string|Array} content - Message content (string or Claude content array)
+   * @returns {string|Array} - OpenAI-compatible content
+   */
+  transformContent(content) {
+    // String content passes through unchanged
+    if (typeof content === 'string') {
+      return content;
+    }
+
+    // Not an array - pass through
+    if (!Array.isArray(content)) {
+      return content;
+    }
+
+    // Transform Claude content blocks to OpenAI format
+    const transformed = [];
+
+    for (const block of content) {
+      if (block.type === 'text') {
+        // Text blocks are the same format
+        transformed.push({ type: 'text', text: block.text });
+      } else if (block.type === 'image' && block.source?.type === 'base64') {
+        // Transform Claude image to OpenAI image_url
+        const mediaType = block.source.media_type;
+        const base64Data = block.source.data;
+        transformed.push({
+          type: 'image_url',
+          image_url: {
+            url: `data:${mediaType};base64,${base64Data}`
+          }
+        });
+      } else if (block.type === 'document') {
+        // OpenAI doesn't support native PDF via vision API
+        transformed.push({
+          type: 'text',
+          text: '[PDF document attached - OpenAI-compatible APIs do not support PDF. Please use Claude for PDF analysis.]'
+        });
+      } else {
+        // Unknown block type
+        console.warn('💬 [OpenRouter] Unknown content block type:', block.type);
+      }
+    }
+
+    // If only one text block, return as string for simpler API call
+    if (transformed.length === 1 && transformed[0].type === 'text') {
+      return transformed[0].text;
+    }
+
+    return transformed.length > 0 ? transformed : content;
   }
 
   // =========================================================================

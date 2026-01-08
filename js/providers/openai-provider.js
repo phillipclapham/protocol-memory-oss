@@ -676,7 +676,7 @@ export class OpenAIProvider extends ProviderBase {
       for (const msg of messages) {
         const formattedMsg = {
           role: msg.role,
-          content: msg.content
+          content: this.transformContent(msg.content)
         };
 
         // Preserve tool_calls for assistant messages (required for tool loop)
@@ -694,6 +694,61 @@ export class OpenAIProvider extends ProviderBase {
     }
 
     return formatted;
+  }
+
+  /**
+   * Transform message content from Claude format to OpenAI format
+   * Handles images, documents, and text content blocks
+   * @param {string|Array} content - Message content (string or Claude content array)
+   * @returns {string|Array} - OpenAI-compatible content
+   */
+  transformContent(content) {
+    // String content passes through unchanged
+    if (typeof content === 'string') {
+      return content;
+    }
+
+    // Not an array - pass through
+    if (!Array.isArray(content)) {
+      return content;
+    }
+
+    // Transform Claude content blocks to OpenAI format
+    const transformed = [];
+
+    for (const block of content) {
+      if (block.type === 'text') {
+        // Text blocks are the same format
+        transformed.push({ type: 'text', text: block.text });
+      } else if (block.type === 'image' && block.source?.type === 'base64') {
+        // Transform Claude image to OpenAI image_url
+        const mediaType = block.source.media_type;
+        const base64Data = block.source.data;
+        transformed.push({
+          type: 'image_url',
+          image_url: {
+            url: `data:${mediaType};base64,${base64Data}`
+          }
+        });
+      } else if (block.type === 'document') {
+        // OpenAI doesn't support native PDF via vision API
+        // Add a text note that document was attached
+        transformed.push({
+          type: 'text',
+          text: '[PDF document attached - OpenAI vision API does not support PDF. Please use Claude for PDF analysis.]'
+        });
+      } else {
+        // Unknown block type - try to pass through or skip
+        console.warn('💬 [OpenAI] Unknown content block type:', block.type);
+      }
+    }
+
+    // If only one text block, return as string for simpler API call
+    if (transformed.length === 1 && transformed[0].type === 'text') {
+      return transformed[0].text;
+    }
+
+    return transformed.length > 0 ? transformed : content;
   }
 
   // =========================================================================

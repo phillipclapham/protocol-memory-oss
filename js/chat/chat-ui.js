@@ -112,6 +112,7 @@ export class ChatUI {
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
     this.handleInputChange = this.handleInputChange.bind(this);
+    this.handleInputFocus = this.handleInputFocus.bind(this);
     this.handleModelChange = this.handleModelChange.bind(this);
     this.handleModelSelectorClick = this.handleModelSelectorClick.bind(this);
     this.handleModelPickerClose = this.handleModelPickerClose.bind(this);
@@ -279,7 +280,7 @@ export class ChatUI {
       if (fallbackProvider) {
         targetProvider = fallbackProvider.id;
         // Use default model for fallback provider
-        targetModel = this.getDefaultModelForProvider(targetProvider);
+        targetModel = await this.chatManager.getDefaultModelForProvider(targetProvider);
         console.log(`💬 Falling back to ${targetProvider} with model ${targetModel}`);
       } else {
         // No providers have keys - use Claude anyway (will prompt for key)
@@ -290,10 +291,10 @@ export class ChatUI {
     }
 
     // Validate model belongs to provider (in case of mismatch from old storage)
-    const validModels = this.getModelsForProvider(targetProvider);
+    const validModels = await this.chatManager.getModelsForProvider(targetProvider);
     const modelValid = validModels.some(m => m.id === targetModel);
     if (!modelValid) {
-      targetModel = this.getDefaultModelForProvider(targetProvider);
+      targetModel = await this.chatManager.getDefaultModelForProvider(targetProvider);
       console.log(`💬 Stored model invalid for ${targetProvider}, using default: ${targetModel}`);
     }
 
@@ -303,8 +304,7 @@ export class ChatUI {
       this.chatManager.setModel(targetModel);
 
       // Update UI to reflect initialized state
-      const modelInfo = validModels.find(m => m.id === targetModel) ||
-                       this.getModelsForProvider(targetProvider).find(m => m.id === targetModel);
+      const modelInfo = validModels.find(m => m.id === targetModel);
       const displayName = modelInfo?.name || targetModel;
       this.updateModelSelectorDisplay(targetModel, displayName);
       this.modelSelector.dataset.model = targetModel;
@@ -313,21 +313,6 @@ export class ChatUI {
     } catch (e) {
       console.warn('💬 Failed to initialize chat preferences:', e);
     }
-  }
-
-  /**
-   * Get default model for a provider
-   * @param {string} providerId - The provider ID
-   * @returns {string} The default model ID
-   */
-  getDefaultModelForProvider(providerId) {
-    const defaults = {
-      claude: 'claude-sonnet-4-5-20250929',
-      openai: 'gpt-4o',
-      gemini: 'gemini-2.5-flash',
-      openrouter: 'meta-llama/llama-4-maverick'
-    };
-    return defaults[providerId] || 'claude-sonnet-4-5-20250929';
   }
 
   /**
@@ -343,6 +328,10 @@ export class ChatUI {
     if (this.input) {
       this.input.addEventListener('keydown', this.handleInputKeydown);
       this.input.addEventListener('input', this.handleInputChange);
+
+      // iOS keyboard scroll fix: scroll input into view when keyboard appears
+      // Safari doesn't auto-scroll correctly when position:fixed elements exist
+      this.input.addEventListener('focus', this.handleInputFocus);
     }
 
     // Model selector (opens modal - Phase 6B-C5)
@@ -541,8 +530,8 @@ export class ChatUI {
   /**
    * Open the model picker modal
    */
-  openModelPickerModal() {
-    this.renderModelPickerModal();
+  async openModelPickerModal() {
+    await this.renderModelPickerModal();
     this.modelPickerModal?.classList.add('open');
     document.body.style.overflow = 'hidden';
   }
@@ -559,12 +548,20 @@ export class ChatUI {
    * Render the model picker modal content
    * Shows all providers with their models in accordion sections
    */
-  renderModelPickerModal() {
+  async renderModelPickerModal() {
     if (!this.modelPickerBody || !this.chatManager) return;
 
     const providers = this.chatManager.getAvailableProviders();
     const currentModel = this.chatManager.getCurrentModel();
     const currentProviderId = this.chatManager.currentProvider?.getId();
+
+    // Fetch all provider models in parallel for efficiency
+    const modelsByProvider = {};
+    await Promise.all(
+      providers.map(async ({ id }) => {
+        modelsByProvider[id] = await this.chatManager.getModelsForProvider(id);
+      })
+    );
 
     let html = '';
 
@@ -573,8 +570,8 @@ export class ChatUI {
       const isCurrentProvider = id === currentProviderId;
       const isExpanded = isCurrentProvider;
 
-      // Get models for this provider
-      const models = this.getModelsForProvider(id);
+      // Get models from pre-fetched map
+      const models = modelsByProvider[id] || [];
 
       html += `
         <div class="model-picker-section ${isExpanded ? 'expanded' : ''}" data-provider="${id}">
@@ -615,54 +612,6 @@ export class ChatUI {
 
     // Add event listeners
     this.setupModelPickerEventListeners();
-  }
-
-  /**
-   * Get models for a specific provider
-   * @param {string} providerId - The provider ID
-   * @returns {Array} - Array of model objects
-   */
-  getModelsForProvider(providerId) {
-    // Load provider and get its models
-    // For now, we'll use hardcoded lists based on what's in the provider files
-    const modelLists = {
-      claude: [
-        { id: 'claude-sonnet-4-5-20250929', name: 'Claude Sonnet 4.5' },
-        { id: 'claude-opus-4-5-20251101', name: 'Claude Opus 4.5' },
-        { id: 'claude-haiku-4-5-20251001', name: 'Claude Haiku 4.5' }
-      ],
-      openai: [
-        { id: 'gpt-5.2', name: 'GPT-5.2' },
-        { id: 'gpt-5-mini', name: 'GPT-5 Mini' },
-        { id: 'o3', name: 'o3' },
-        { id: 'o3-mini', name: 'o3 Mini' },
-        { id: 'gpt-4o', name: 'GPT-4o (Legacy)' }
-      ],
-      gemini: [
-        { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash' },
-        { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro' },
-        { id: 'gemini-2.5-flash-lite', name: 'Gemini 2.5 Flash Lite' },
-        { id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash (Preview)' },
-        { id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro (Preview)' },
-        { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash (Legacy)' }
-      ],
-      openrouter: [
-        { id: 'meta-llama/llama-4-maverick', name: 'Llama 4 Maverick' },
-        { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout' },
-        { id: 'meta-llama/llama-3.3-70b-instruct', name: 'Llama 3.3 70B' },
-        { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2' },
-        { id: 'deepseek/deepseek-v3.2-speciale', name: 'DeepSeek V3.2 Speciale' },
-        { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3' },
-        { id: 'mistralai/mistral-medium-3', name: 'Mistral Medium 3' },
-        { id: 'mistralai/mistral-small-3.1-24b-instruct', name: 'Mistral Small 3.1' },
-        { id: 'mistralai/devstral-small', name: 'Devstral' },
-        { id: 'qwen/qwen-2.5-72b-instruct', name: 'Qwen 2.5 72B' },
-        { id: 'meta-llama/llama-4-maverick:free', name: 'Llama 4 Maverick (Free)' },
-        { id: 'mistralai/mistral-7b-instruct:free', name: 'Mistral 7B (Free)' }
-      ]
-    };
-
-    return modelLists[providerId] || [];
   }
 
   /**
@@ -709,7 +658,7 @@ export class ChatUI {
     if (!this.chatManager) return;
 
     // Get model display name
-    const models = this.getModelsForProvider(providerId);
+    const models = await this.chatManager.getModelsForProvider(providerId);
     const modelInfo = models.find(m => m.id === modelId);
     const displayName = modelInfo?.name || modelId;
 
@@ -874,6 +823,26 @@ export class ChatUI {
   handleInputChange() {
     this.updateSendButtonState();
     this.autoResizeInput();
+  }
+
+  /**
+   * Handle input focus - iOS keyboard scroll fix
+   * Safari doesn't properly scroll inputs into view when keyboard appears
+   * This ensures the input stays visible above the keyboard
+   */
+  handleInputFocus() {
+    // Only apply on iOS/Safari (check for touch + Safari user agent)
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (!isIOS) return;
+
+    // Delay to let keyboard animation start
+    setTimeout(() => {
+      if (this.input) {
+        this.input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 300);
   }
 
   /**
@@ -2932,7 +2901,7 @@ export class ChatUI {
         const providerId = this.chatManager.currentProvider?.getId() || 'claude';
 
         // Get display name from provider's model list
-        const models = this.getModelsForProvider(providerId);
+        const models = await this.chatManager.getModelsForProvider(providerId);
         const modelInfo = models.find(m => m.id === modelId);
         const displayName = modelInfo?.name || modelId;
 

@@ -39,7 +39,12 @@ interface ChatRequest {
 // Gemini content format
 interface GeminiContent {
   role: 'user' | 'model';
-  parts: Array<{ text?: string; functionCall?: unknown; functionResponse?: unknown }>;
+  parts: Array<{
+    text?: string;
+    functionCall?: unknown;
+    functionResponse?: unknown;
+    inlineData?: { mimeType: string; data: string };
+  }>;
 }
 
 // Validate Gemini API key format
@@ -80,8 +85,23 @@ function convertToGeminiContents(messages: ChatRequest['messages']): GeminiConte
             }
           };
         }
-        // For other types (images, etc.), convert to text description for now
-        // Full multimodal support would require more complex handling
+        // Handle Claude-format images
+        if (block.type === 'image' && block.source) {
+          const source = block.source as Record<string, unknown>;
+          if (source.type === 'base64') {
+            return {
+              inlineData: {
+                mimeType: source.media_type as string,
+                data: source.data as string
+              }
+            };
+          }
+        }
+        // Handle documents (PDFs) - Gemini has limited PDF support
+        if (block.type === 'document') {
+          return { text: '[PDF document attached - Please use Claude for PDF analysis]' };
+        }
+        // Unknown type - provide text description
         return { text: `[${block.type} content]` };
       });
     } else {

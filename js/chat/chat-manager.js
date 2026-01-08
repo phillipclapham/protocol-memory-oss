@@ -265,6 +265,36 @@ export class ChatManager {
   }
 
   /**
+   * Get models for a specific provider
+   * Loads the provider if not already loaded
+   * @param {string} providerId - The provider ID
+   * @returns {Promise<Array>} Array of model objects with id, name, description
+   */
+  async getModelsForProvider(providerId) {
+    const provider = await this.loadProvider(providerId);
+    if (!provider) {
+      console.warn(`💬 Could not load provider ${providerId} for models`);
+      return [];
+    }
+    return provider.getModels();
+  }
+
+  /**
+   * Get default model for a specific provider
+   * Loads the provider if not already loaded
+   * @param {string} providerId - The provider ID
+   * @returns {Promise<string>} The default model ID
+   */
+  async getDefaultModelForProvider(providerId) {
+    const provider = await this.loadProvider(providerId);
+    if (!provider) {
+      console.warn(`💬 Could not load provider ${providerId} for default model`);
+      return 'claude-sonnet-4-5-20250929'; // Fallback to Claude default
+    }
+    return provider.getDefaultModel();
+  }
+
+  /**
    * Get the current model ID
    * @returns {string|null} The current model ID
    */
