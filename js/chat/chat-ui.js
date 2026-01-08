@@ -650,8 +650,9 @@ export class ChatUI {
         { id: 'meta-llama/llama-4-maverick', name: 'Llama 4 Maverick' },
         { id: 'meta-llama/llama-4-scout', name: 'Llama 4 Scout' },
         { id: 'meta-llama/llama-3.3-70b-instruct', name: 'Llama 3.3 70B' },
-        { id: 'deepseek/deepseek-chat', name: 'DeepSeek Chat' },
-        { id: 'deepseek/deepseek-coder', name: 'DeepSeek Coder' },
+        { id: 'deepseek/deepseek-v3.2', name: 'DeepSeek V3.2' },
+        { id: 'deepseek/deepseek-v3.2-speciale', name: 'DeepSeek V3.2 Speciale' },
+        { id: 'deepseek/deepseek-chat', name: 'DeepSeek V3' },
         { id: 'mistralai/mistral-medium-3', name: 'Mistral Medium 3' },
         { id: 'mistralai/mistral-small-3.1-24b-instruct', name: 'Mistral Small 3.1' },
         { id: 'mistralai/devstral-small', name: 'Devstral' },
@@ -2430,6 +2431,7 @@ export class ChatUI {
   openPreviewModal() {
     if (this.wrapPreviewModal) {
       this.wrapPreviewModal.classList.add('open');
+      this.wrapPreviewModal.setAttribute('aria-hidden', 'false');
       console.log('💾 Preview modal opened');
     }
   }
@@ -2440,6 +2442,7 @@ export class ChatUI {
   closePreviewModal() {
     if (this.wrapPreviewModal) {
       this.wrapPreviewModal.classList.remove('open');
+      this.wrapPreviewModal.setAttribute('aria-hidden', 'true');
       console.log('💾 Preview modal closed');
     }
   }
@@ -3091,6 +3094,7 @@ export class ChatUI {
     this.pendingDeleteId = conversationId;
     if (this.deleteConfirmModal) {
       this.deleteConfirmModal.classList.add('visible');
+      this.deleteConfirmModal.setAttribute('aria-hidden', 'false');
     }
   }
 
@@ -3101,6 +3105,7 @@ export class ChatUI {
     this.pendingDeleteId = null;
     if (this.deleteConfirmModal) {
       this.deleteConfirmModal.classList.remove('visible');
+      this.deleteConfirmModal.setAttribute('aria-hidden', 'true');
     }
   }
 
