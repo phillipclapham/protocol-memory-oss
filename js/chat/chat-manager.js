@@ -130,6 +130,10 @@ export class ChatManager {
           const { GeminiProvider } = await import('../providers/gemini-provider.js');
           provider = new GeminiProvider();
           break;
+        case 'openrouter':
+          const { OpenRouterProvider } = await import('../providers/openrouter-provider.js');
+          provider = new OpenRouterProvider();
+          break;
         default:
           console.warn('💬 Unknown provider:', providerId);
           return null;
@@ -245,6 +249,9 @@ export class ChatManager {
       if (providerId === 'openai') {
         return !!localStorage.getItem('openai_api_key'); // Shared with Voice I/O
       }
+      if (providerId === 'openrouter') {
+        return !!localStorage.getItem('openrouter_api_key');
+      }
       // Standard pattern for other providers
       return !!localStorage.getItem(`pm-api-key-${providerId}`);
     };
@@ -252,7 +259,8 @@ export class ChatManager {
     return [
       { id: 'claude', name: 'Claude', hasKey: checkKey('claude') },
       { id: 'openai', name: 'ChatGPT', hasKey: checkKey('openai') },
-      { id: 'gemini', name: 'Gemini', hasKey: checkKey('gemini') }
+      { id: 'gemini', name: 'Gemini', hasKey: checkKey('gemini') },
+      { id: 'openrouter', name: 'OpenRouter', hasKey: checkKey('openrouter') }
     ];
   }
 

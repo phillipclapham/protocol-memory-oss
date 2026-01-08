@@ -1796,6 +1796,26 @@
               </div>
               <p class="account-settings-hint">Get your key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a></p>
             </div>
+
+            <!-- OpenRouter API Key (Phase 6B-C4) -->
+            <div class="api-key-row" id="account-openrouter-key-row">
+              <div class="api-key-row__header">
+                <span class="api-key-row__label">OpenRouter (100+ Models)</span>
+                <span class="api-key-row__status" id="account-openrouter-key-status">Not set</span>
+              </div>
+              <div class="api-key-row__input">
+                <input
+                  type="password"
+                  id="account-openrouter-key-input"
+                  class="form-control"
+                  placeholder="sk-or-..."
+                  autocomplete="off"
+                >
+                <button class="btn-secondary btn-small" id="account-openrouter-key-toggle" title="Show/Hide">👁️</button>
+                <button class="btn-primary btn-small" id="account-openrouter-key-save">Save</button>
+              </div>
+              <p class="account-settings-hint">Get your key at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai</a>. Access Llama, Mistral, and 100+ models.</p>
+            </div>
           </div>
 
           <!-- Danger Zone -->
@@ -2997,6 +3017,79 @@ This action cannot be undone.</p>
 
         // Initial status check
         updateGeminiKeyStatus();
+
+        // =======================================================================
+        // OPENROUTER API KEY SETTINGS (Phase 6B-C4)
+        // =======================================================================
+
+        const OPENROUTER_KEY_STORAGE = 'openrouter_api_key';
+        const openrouterKeyInput = document.getElementById('account-openrouter-key-input');
+        const openrouterKeyStatus = document.getElementById('account-openrouter-key-status');
+        const openrouterKeySave = document.getElementById('account-openrouter-key-save');
+        const openrouterKeyToggle = document.getElementById('account-openrouter-key-toggle');
+
+        // Check if OpenRouter key exists and update status
+        function updateOpenRouterKeyStatus() {
+          if (!openrouterKeyInput || !openrouterKeyStatus) return;
+          const key = localStorage.getItem(OPENROUTER_KEY_STORAGE);
+          if (key) {
+            openrouterKeyStatus.textContent = 'Configured';
+            openrouterKeyStatus.classList.add('api-key-row__status--active');
+            // Show masked key in input
+            openrouterKeyInput.placeholder = 'sk-or-***' + key.slice(-4);
+          } else {
+            openrouterKeyStatus.textContent = 'Not set';
+            openrouterKeyStatus.classList.remove('api-key-row__status--active');
+            openrouterKeyInput.placeholder = 'sk-or-...';
+          }
+        }
+
+        // Save button handler
+        if (openrouterKeySave) {
+          openrouterKeySave.addEventListener('click', async () => {
+            const key = openrouterKeyInput.value.trim();
+
+            if (!key) {
+              // Clear key
+              localStorage.removeItem(OPENROUTER_KEY_STORAGE);
+              updateOpenRouterKeyStatus();
+              openrouterKeyInput.value = '';
+              return;
+            }
+
+            // Validate format (OpenRouter keys start with sk-or-)
+            if (!key.startsWith('sk-or-')) {
+              alert('Invalid OpenRouter API key format. Keys should start with "sk-or-".');
+              return;
+            }
+
+            // Save key
+            localStorage.setItem(OPENROUTER_KEY_STORAGE, key);
+            updateOpenRouterKeyStatus();
+            openrouterKeyInput.value = '';
+
+            console.log('🔧 OpenRouter API key saved from Account Settings');
+          });
+        }
+
+        // Toggle visibility handler
+        if (openrouterKeyToggle) {
+          openrouterKeyToggle.addEventListener('click', () => {
+            const key = localStorage.getItem(OPENROUTER_KEY_STORAGE);
+            if (openrouterKeyInput.type === 'password') {
+              openrouterKeyInput.type = 'text';
+              openrouterKeyInput.value = key || '';
+              openrouterKeyToggle.textContent = '🙈';
+            } else {
+              openrouterKeyInput.type = 'password';
+              openrouterKeyInput.value = '';
+              openrouterKeyToggle.textContent = '👁️';
+            }
+          });
+        }
+
+        // Initial status check
+        updateOpenRouterKeyStatus();
 
         // =======================================================================
         // SETTINGS DROPDOWN SIGN OUT BUTTON

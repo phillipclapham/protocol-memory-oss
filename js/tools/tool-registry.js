@@ -89,6 +89,9 @@ export class ToolRegistry {
         return this._formatForOpenAI(tools);
       case 'gemini':
         return this._formatForGemini(tools);
+      case 'openrouter':
+        // OpenRouter uses OpenAI-compatible format
+        return this._formatForOpenAI(tools);
       default:
         console.warn(`🔧 Unknown provider: ${providerId}, returning universal format`);
         return tools;

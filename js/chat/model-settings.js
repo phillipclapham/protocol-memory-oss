@@ -48,11 +48,13 @@ export class ModelSettings {
     this.syncDebounceMs = 500;
 
     // Provider detection patterns (Phase C ready)
+    // Note: OpenRouter models use namespace/model format (e.g., meta-llama/llama-4-maverick)
+    // which is unique - native providers don't use slashes in model IDs
     this.providerPatterns = {
       claude: /^claude-/,
       openai: /^gpt-|^o[1-4]|^chatgpt-/,
       gemini: /^gemini-/,
-      openrouter: /^openrouter\//
+      openrouter: /^[^/]+\/.+/  // Matches namespace/model format (e.g., meta-llama/llama-4-maverick)
     };
 
     // Provider-specific default settings (Phase C ready)
