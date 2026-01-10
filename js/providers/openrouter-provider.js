@@ -143,6 +143,77 @@ export class OpenRouterProvider extends ProviderBase {
   }
 
   // =========================================================================
+  // Settings Schema (Phase 6B-E: Provider-Specific Settings UI)
+  // =========================================================================
+
+  /**
+   * Get the settings schema for OpenRouter models.
+   * OpenRouter uses OpenAI-compatible format - provides generic settings
+   * that work across most models (passthrough to underlying providers).
+   * @param {string} modelId - The model ID
+   * @returns {Array} Array of setting definitions
+   */
+  static getSettingsSchema(modelId) {
+    // OpenRouter passes through to underlying providers
+    // Use generic OpenAI-compatible settings that work with most models
+    return [
+      {
+        id: 'temperature',
+        type: 'slider',
+        label: 'Temperature',
+        hint: 'Controls randomness (model-dependent range)',
+        min: 0,
+        max: 2,
+        step: 0.1,
+        default: 1.0
+      },
+      {
+        id: 'maxTokens',
+        type: 'slider',
+        label: 'Max Tokens',
+        hint: 'Maximum response length',
+        min: 256,
+        max: 128000,
+        step: 256,
+        default: 4096
+      },
+      {
+        id: 'topP',
+        type: 'slider',
+        label: 'Top P',
+        hint: 'Nucleus sampling',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        default: 1.0,
+        advanced: true
+      },
+      {
+        id: 'frequencyPenalty',
+        type: 'slider',
+        label: 'Frequency Penalty',
+        hint: 'May not be supported by all models',
+        min: -2,
+        max: 2,
+        step: 0.1,
+        default: 0,
+        advanced: true
+      },
+      {
+        id: 'presencePenalty',
+        type: 'slider',
+        label: 'Presence Penalty',
+        hint: 'May not be supported by all models',
+        min: -2,
+        max: 2,
+        step: 0.1,
+        default: 0,
+        advanced: true
+      }
+    ];
+  }
+
+  // =========================================================================
   // API Key Management
   // =========================================================================
 

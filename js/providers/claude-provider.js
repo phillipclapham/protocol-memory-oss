@@ -77,6 +77,94 @@ export class ClaudeProvider extends ProviderBase {
   }
 
   // =========================================================================
+  // Settings Schema (Phase 6B-E: Provider-Specific Settings UI)
+  // =========================================================================
+
+  /**
+   * Get the settings schema for Claude models.
+   * Claude-specific: Extended thinking, effort (Opus only), prompt caching.
+   * @param {string} modelId - The model ID
+   * @returns {Array} Array of setting definitions
+   */
+  static getSettingsSchema(modelId) {
+    const isOpus = modelId?.toLowerCase().includes('opus');
+
+    const schema = [
+      {
+        id: 'temperature',
+        type: 'slider',
+        label: 'Temperature',
+        hint: 'Controls randomness (0=focused, 1=creative)',
+        min: 0,
+        max: 1,
+        step: 0.1,
+        default: 1.0,
+        disabled: (s) => s.thinkingEnabled
+      },
+      {
+        id: 'maxTokens',
+        type: 'slider',
+        label: 'Max Tokens',
+        hint: 'Maximum response length',
+        min: 256,
+        max: 64000,
+        step: 256,
+        default: 4096
+      },
+      {
+        id: 'thinkingEnabled',
+        type: 'toggle',
+        label: 'Extended Thinking',
+        hint: 'Enable step-by-step reasoning (disables temperature)',
+        default: false
+      },
+      {
+        id: 'budgetTokens',
+        type: 'slider',
+        label: 'Thinking Budget',
+        hint: 'Max tokens for internal reasoning',
+        min: 1024,
+        max: 32000,
+        step: 1024,
+        default: 10000,
+        visible: (s) => s.thinkingEnabled
+      }
+    ];
+
+    // Add effort setting for Opus models only
+    if (isOpus) {
+      schema.push({
+        id: 'effort',
+        type: 'select',
+        label: 'Effort',
+        hint: 'How much compute to use (Opus only)',
+        options: [
+          { value: 'high', label: 'High (default)' },
+          { value: 'medium', label: 'Medium' },
+          { value: 'low', label: 'Low' }
+        ],
+        default: 'high'
+      });
+    }
+
+    // Add advanced settings
+    schema.push({
+      id: 'topP',
+      type: 'slider',
+      label: 'Top P',
+      hint: 'Nucleus sampling (alternative to temperature)',
+      min: 0.95,
+      max: 1.0,
+      step: 0.01,
+      default: 1.0,
+      advanced: true,
+      disabled: (s) => s.thinkingEnabled
+    });
+
+    return schema;
+  }
+
+  // =========================================================================
   // API Methods
   // =========================================================================
 

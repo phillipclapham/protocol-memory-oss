@@ -131,6 +131,148 @@ export class OpenAIProvider extends ProviderBase {
   }
 
   // =========================================================================
+  // Settings Schema (Phase 6B-E: Provider-Specific Settings UI)
+  // =========================================================================
+
+  /**
+   * Get the settings schema for OpenAI models.
+   * Varies by model family: o-series, GPT-5, or GPT-4o/legacy.
+   * @param {string} modelId - The model ID
+   * @returns {Array} Array of setting definitions
+   */
+  static getSettingsSchema(modelId) {
+    const isOSeries = /^o[1-4]/.test(modelId);
+    const isGPT5 = /^gpt-5/.test(modelId);
+
+    // o-series: reasoning models with minimal settings (no temperature)
+    if (isOSeries) {
+      return [
+        {
+          id: 'maxTokens',
+          type: 'slider',
+          label: 'Max Tokens',
+          hint: 'Maximum response length',
+          min: 256,
+          max: 128000,
+          step: 256,
+          default: 4096
+        },
+        {
+          id: 'reasoningEffort',
+          type: 'select',
+          label: 'Reasoning Effort',
+          hint: 'How deeply the model reasons',
+          options: [
+            { value: 'high', label: 'High' },
+            { value: 'medium', label: 'Medium (default)' },
+            { value: 'low', label: 'Low' }
+          ],
+          default: 'medium'
+        }
+      ];
+    }
+
+    // GPT-5 family: reasoning.effort (different from o-series), no temperature
+    if (isGPT5) {
+      return [
+        {
+          id: 'maxTokens',
+          type: 'slider',
+          label: 'Max Tokens',
+          hint: 'Maximum response length',
+          min: 256,
+          max: 128000,
+          step: 256,
+          default: 4096
+        },
+        {
+          id: 'reasoningEffort',
+          type: 'select',
+          label: 'Reasoning Effort',
+          hint: 'How deeply the model reasons before responding',
+          options: [
+            { value: 'xhigh', label: 'Extra High (GPT-5.2)' },
+            { value: 'high', label: 'High' },
+            { value: 'medium', label: 'Medium' },
+            { value: 'low', label: 'Low' },
+            { value: 'minimal', label: 'Minimal' },
+            { value: 'none', label: 'None (fastest)' }
+          ],
+          default: 'none'
+        },
+        {
+          id: 'verbosity',
+          type: 'select',
+          label: 'Verbosity',
+          hint: 'Output length preference',
+          options: [
+            { value: 'high', label: 'Verbose' },
+            { value: 'medium', label: 'Medium (default)' },
+            { value: 'low', label: 'Concise' }
+          ],
+          default: 'medium',
+          advanced: true
+        }
+      ];
+    }
+
+    // GPT-4o and legacy: standard parameters with temperature
+    return [
+      {
+        id: 'temperature',
+        type: 'slider',
+        label: 'Temperature',
+        hint: 'Controls randomness (0-2)',
+        min: 0,
+        max: 2,
+        step: 0.1,
+        default: 1.0
+      },
+      {
+        id: 'maxTokens',
+        type: 'slider',
+        label: 'Max Tokens',
+        hint: 'Maximum response length',
+        min: 256,
+        max: 128000,
+        step: 256,
+        default: 4096
+      },
+      {
+        id: 'frequencyPenalty',
+        type: 'slider',
+        label: 'Frequency Penalty',
+        hint: 'Penalize repeated tokens (-2 to 2)',
+        min: -2,
+        max: 2,
+        step: 0.1,
+        default: 0
+      },
+      {
+        id: 'presencePenalty',
+        type: 'slider',
+        label: 'Presence Penalty',
+        hint: 'Penalize tokens already used (-2 to 2)',
+        min: -2,
+        max: 2,
+        step: 0.1,
+        default: 0
+      },
+      {
+        id: 'topP',
+        type: 'slider',
+        label: 'Top P',
+        hint: 'Nucleus sampling',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        default: 1.0,
+        advanced: true
+      }
+    ];
+  }
+
+  // =========================================================================
   // API Methods
   // =========================================================================
 

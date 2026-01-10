@@ -93,6 +93,96 @@ export class GeminiProvider extends ProviderBase {
   }
 
   // =========================================================================
+  // Settings Schema (Phase 6B-E: Provider-Specific Settings UI)
+  // =========================================================================
+
+  /**
+   * Get the settings schema for Gemini models.
+   * Gemini 3 has thinkingLevel; Gemini 2.x has basic settings only.
+   * Note: Gemini 2.5 deprecates Summer 2026 - focus on Gemini 3.
+   * @param {string} modelId - The model ID
+   * @returns {Array} Array of setting definitions
+   */
+  static getSettingsSchema(modelId) {
+    const isGemini3 = /gemini-3/.test(modelId);
+    const isGemini3Pro = /gemini-3-pro/.test(modelId);
+
+    const schema = [
+      {
+        id: 'temperature',
+        type: 'slider',
+        label: 'Temperature',
+        hint: isGemini3 ? 'Keep at 1.0 for Gemini 3 (recommended)' : 'Controls randomness (0-2)',
+        min: 0,
+        max: 2,
+        step: 0.1,
+        default: 1.0
+      },
+      {
+        id: 'maxTokens',
+        type: 'slider',
+        label: 'Max Output Tokens',
+        hint: 'Maximum response length',
+        min: 256,
+        max: 65536,
+        step: 256,
+        default: 4096
+      },
+      {
+        id: 'topK',
+        type: 'slider',
+        label: 'Top K',
+        hint: 'Number of top tokens to consider',
+        min: 1,
+        max: 40,
+        step: 1,
+        default: 40
+      },
+      {
+        id: 'topP',
+        type: 'slider',
+        label: 'Top P',
+        hint: 'Cumulative probability threshold',
+        min: 0,
+        max: 1,
+        step: 0.01,
+        default: 0.95,
+        advanced: true
+      }
+    ];
+
+    // Gemini 3: Add thinkingLevel setting
+    if (isGemini3) {
+      // Gemini 3 Pro only supports low/high
+      // Gemini 3 Flash supports all four levels
+      const thinkingOptions = isGemini3Pro
+        ? [
+            { value: 'high', label: 'High (default)' },
+            { value: 'low', label: 'Low' }
+          ]
+        : [
+            { value: 'high', label: 'High (default)' },
+            { value: 'medium', label: 'Medium' },
+            { value: 'low', label: 'Low' },
+            { value: 'minimal', label: 'Minimal' }
+          ];
+
+      schema.push({
+        id: 'thinkingLevel',
+        type: 'select',
+        label: 'Thinking Level',
+        hint: 'Depth of reasoning before responding',
+        options: thinkingOptions,
+        default: 'high'
+      });
+    }
+    // Gemini 2.x: No thinking settings (deprecating Summer 2026)
+    // Users on 2.x get basic settings only; encourage upgrade to 3.x
+
+    return schema;
+  }
+
+  // =========================================================================
   // API Key Management
   // =========================================================================
 

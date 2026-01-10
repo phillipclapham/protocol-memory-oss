@@ -87,6 +87,59 @@ export class ProviderBase {
   }
 
   // =========================================================================
+  // Settings Schema (Phase 6B-E: Provider-Specific Settings UI)
+  // =========================================================================
+
+  /**
+   * Get the settings schema for this provider and model.
+   * Returns an array of setting definitions that the UI renders dynamically.
+   *
+   * Schema format:
+   * {
+   *   id: string,           // Storage key (e.g., 'temperature')
+   *   type: 'slider' | 'toggle' | 'select',
+   *   label: string,        // Display label
+   *   hint?: string,        // Tooltip/help text
+   *   min?: number,         // For sliders
+   *   max?: number,
+   *   step?: number,
+   *   default: any,
+   *   options?: Array<{ value: string, label: string }>,  // For selects
+   *   visible?: (settings, modelId) => boolean,           // Conditional rendering
+   *   disabled?: (settings, modelId) => boolean,          // Conditional disabled
+   *   advanced?: boolean,   // Put in collapsible "Advanced" section
+   * }
+   *
+   * @param {string} modelId - The model ID to get schema for
+   * @returns {Array} Array of setting definitions
+   */
+  static getSettingsSchema(modelId) {
+    // Default: minimal settings for unknown providers
+    return [
+      {
+        id: 'temperature',
+        type: 'slider',
+        label: 'Temperature',
+        hint: 'Controls randomness (0=focused, 1=creative)',
+        min: 0,
+        max: 1,
+        step: 0.1,
+        default: 1.0
+      },
+      {
+        id: 'maxTokens',
+        type: 'slider',
+        label: 'Max Tokens',
+        hint: 'Maximum response length',
+        min: 256,
+        max: 4096,
+        step: 256,
+        default: 4096
+      }
+    ];
+  }
+
+  // =========================================================================
   // API Key Management (localStorage)
   // =========================================================================
 
