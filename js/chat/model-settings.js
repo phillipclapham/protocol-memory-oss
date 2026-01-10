@@ -622,6 +622,10 @@ export class ModelSettings {
 
           // Re-evaluate conditionals (other settings may depend on this)
           this.evaluateConditionals();
+
+          // Enforce Claude thinking constraints (budget vs max_tokens)
+          this.enforceThinkingConstraints(setting.id);
+
           this.saveSettings();
         });
       } else if (setting.type === 'toggle') {
@@ -630,6 +634,10 @@ export class ModelSettings {
 
           // Re-evaluate conditionals
           this.evaluateConditionals();
+
+          // Enforce Claude thinking constraints when thinkingEnabled changes
+          this.enforceThinkingConstraints(setting.id);
+
           this.saveSettings();
         });
       } else if (setting.type === 'select') {
@@ -641,6 +649,63 @@ export class ModelSettings {
           this.saveSettings();
         });
       }
+    }
+  }
+
+  /**
+   * Enforce Claude-specific constraint: max_tokens > thinking.budget_tokens
+   * Called after budgetTokens or maxTokens changes, or when thinking is enabled.
+   * Auto-adjusts to satisfy constraint (Option A from Session 10c).
+   *
+   * @param {string} changedSettingId - Which setting was just changed (for smart adjustment)
+   */
+  enforceThinkingConstraints(changedSettingId = null) {
+    // Only relevant for Claude with thinking enabled
+    if (this.currentProvider !== 'claude' || !this.settings.thinkingEnabled) return;
+
+    const budget = this.settings.budgetTokens;
+    const max = this.settings.maxTokens;
+
+    // Claude API requires: max_tokens > thinking.budget_tokens
+    if (budget >= max) {
+      if (changedSettingId === 'maxTokens') {
+        // User lowered maxTokens → lower budget to fit (respect user intent)
+        const newBudget = Math.max(1024, max - 256);
+        this.settings.budgetTokens = newBudget;
+        this.updateSliderUI('budgetTokens', newBudget);
+        console.log(`⚙️ Auto-adjusted budgetTokens: ${budget} → ${newBudget} (maxTokens lowered to ${max})`);
+      } else {
+        // User raised budget OR enabled thinking → bump maxTokens
+        const newMax = budget + 256;
+
+        if (newMax <= 64000) {
+          this.settings.maxTokens = newMax;
+          this.updateSliderUI('maxTokens', newMax);
+          console.log(`⚙️ Auto-adjusted maxTokens: ${max} → ${newMax} (budget: ${budget})`);
+        } else {
+          // Edge case: budget too high for maxTokens to accommodate
+          const newBudget = Math.max(1024, max - 256);
+          this.settings.budgetTokens = newBudget;
+          this.updateSliderUI('budgetTokens', newBudget);
+          console.log(`⚙️ Auto-adjusted budgetTokens: ${budget} → ${newBudget} (maxTokens at limit)`);
+        }
+      }
+    }
+  }
+
+  /**
+   * Update a slider's UI value and display text
+   * @param {string} settingId - The setting ID (e.g., 'maxTokens')
+   * @param {number} value - The new value
+   */
+  updateSliderUI(settingId, value) {
+    const slider = document.getElementById(`setting-${settingId}`);
+    const valueEl = document.getElementById(`value-${settingId}`);
+
+    if (slider) slider.value = value;
+    if (valueEl) {
+      // Format for display (these IDs use locale formatting)
+      valueEl.textContent = value.toLocaleString();
     }
   }
 
