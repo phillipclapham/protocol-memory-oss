@@ -1,7 +1,11 @@
 /**
  * ModelSettings - Manages AI provider parameters per profile AND per model
  *
- * Model Settings Session: Exposes temperature, max_tokens, thinking, effort, top_p
+ * Phase 6B-E (Jan 10, 2026): Dynamic Schema-Based UI Rendering
+ * - Each provider declares getSettingsSchema(modelId)
+ * - UI rendered dynamically based on current provider/model
+ * - Handles conditional visibility/disabled states
+ * - AI Name and Voice sections remain static (not provider-specific)
  *
  * Storage Architecture (Jan 10, 2026 - FIXED):
  * - localStorage: pm-model-settings-{profileId}-{modelId}
@@ -18,20 +22,23 @@
  * - Personal profile: low effort, fast responses
  * - Voice settings may vary (different "personality" per model per profile)
  *
- * Phase C Ready (Dec 30, 2025):
- * - Provider detection from model ID (claude, openai, gemini, openrouter)
- * - Universal defaults (temp, max_tokens, topP) shared across providers
- * - Provider-specific defaults (thinking/effort for Claude, penalties for OpenAI, topK for Gemini)
- * - getDefaultsForProvider() returns combined defaults for any provider
- *
- * API Parameter Notes (Claude, verified Dec 30, 2025):
- * - temperature: 0-1, default 1.0, NOT compatible with thinking
- * - top_p: 0.95-1.0, NOT compatible with temperature (use one or the other)
- * - max_tokens: 1-64000, required
- * - thinking: { type: "enabled", budget_tokens: N } where N >= 1024
- * - effort: Opus 4.5 only, requires beta header "effort-2025-11-24"
- *           Structure: output_config: { effort: "high"|"medium"|"low" }
+ * API Parameter Notes (varies by provider - see provider schemas for details)
  */
+
+// Import provider classes for schema access
+import { ClaudeProvider } from '../providers/claude-provider.js';
+import { OpenAIProvider } from '../providers/openai-provider.js';
+import { GeminiProvider } from '../providers/gemini-provider.js';
+import { OpenRouterProvider } from '../providers/openrouter-provider.js';
+import { ProviderBase } from '../providers/provider-base.js';
+
+// Map provider ID to class for schema lookup
+const PROVIDER_CLASSES = {
+  claude: ClaudeProvider,
+  openai: OpenAIProvider,
+  gemini: GeminiProvider,
+  openrouter: OpenRouterProvider
+};
 
 export class ModelSettings {
   constructor() {
@@ -44,6 +51,12 @@ export class ModelSettings {
     // Currently active model ID (for per-model settings)
     this.currentModelId = null;
 
+    // Currently active provider ID (for schema lookup)
+    this.currentProvider = 'claude';
+
+    // Current schema (cached for UI updates)
+    this.currentSchema = [];
+
     // Storage manager reference for Supabase sync
     this.storageManager = null;
 
@@ -51,7 +64,7 @@ export class ModelSettings {
     this.syncTimer = null;
     this.syncDebounceMs = 500;
 
-    // Provider detection patterns (Phase C ready)
+    // Provider detection patterns
     // Note: OpenRouter models use namespace/model format (e.g., meta-llama/llama-4-maverick)
     // which is unique - native providers don't use slashes in model IDs
     this.providerPatterns = {
@@ -149,45 +162,26 @@ export class ModelSettings {
   /**
    * Initialize UI bindings
    * Called after DOM is ready
+   *
+   * Phase 6B-E: Static elements cached once, dynamic elements rendered on demand
    */
   init() {
-    // Cache DOM elements
+    // Cache STATIC DOM elements (not provider-specific)
     this.elements = {
-      // Drawer
+      // Drawer structure
       drawer: document.getElementById('model-settings-drawer'),
       openBtn: document.getElementById('chat-settings-btn'),
 
-      // AI Name
+      // AI Name (static - all providers use this)
       aiNameInput: document.getElementById('ai-name-input'),
 
-      // Temperature
-      temperatureField: document.getElementById('temperature-field'),
-      temperatureSlider: document.getElementById('temperature-slider'),
-      temperatureValue: document.getElementById('temperature-value'),
+      // Provider settings container (dynamic content rendered here)
+      providerSettingsContainer: document.getElementById('provider-settings-container'),
 
-      // Max Tokens
-      maxTokensSlider: document.getElementById('max-tokens-slider'),
-      maxTokensValue: document.getElementById('max-tokens-value'),
-
-      // Thinking
-      thinkingToggle: document.getElementById('thinking-toggle'),
-      budgetTokensField: document.getElementById('budget-tokens-field'),
-      budgetTokensSlider: document.getElementById('budget-tokens-slider'),
-      budgetTokensValue: document.getElementById('budget-tokens-value'),
-
-      // Effort
-      effortSection: document.getElementById('effort-section'),
-      effortSelect: document.getElementById('effort-select'),
-
-      // Top P
-      topPField: document.getElementById('top-p-field'),
-      topPSlider: document.getElementById('top-p-slider'),
-      topPValue: document.getElementById('top-p-value'),
-
-      // Reset
+      // Reset button (static)
       resetBtn: document.getElementById('model-settings-reset'),
 
-      // Voice (Voice I/O A session)
+      // Voice settings (static - not provider-specific)
       voiceEnabledToggle: document.getElementById('voice-enabled-toggle'),
       voiceAutoPlayField: document.getElementById('voice-autoplay-field'),
       voiceAutoPlayToggle: document.getElementById('voice-autoplay-toggle'),
@@ -204,13 +198,13 @@ export class ModelSettings {
       ttsQualitySelect: document.getElementById('tts-quality-select')
     };
 
-    // Bind event handlers
-    this.bindEvents();
+    // Bind static event handlers (AI Name, Voice, Reset, global events)
+    this.bindStaticEvents();
 
-    // Load settings for current profile
+    // Load settings and render provider-specific UI
     this.loadCurrentProfile();
 
-    console.log('⚙️ ModelSettings UI initialized');
+    console.log('⚙️ ModelSettings UI initialized (dynamic schema rendering)');
   }
 
   /**
@@ -300,9 +294,10 @@ export class ModelSettings {
   }
 
   /**
-   * Bind event handlers for all form elements
+   * Bind event handlers for STATIC elements (not provider-specific)
+   * Phase 6B-E: Split from bindEvents() - dynamic events bound after render
    */
-  bindEvents() {
+  bindStaticEvents() {
     const { elements } = this;
 
     // Open drawer button
@@ -310,7 +305,7 @@ export class ModelSettings {
       elements.openBtn.addEventListener('click', () => this.openDrawer());
     }
 
-    // AI Name
+    // AI Name (static - all providers use this)
     if (elements.aiNameInput) {
       elements.aiNameInput.addEventListener('input', (e) => {
         this.settings.aiName = e.target.value;
@@ -318,91 +313,27 @@ export class ModelSettings {
       });
     }
 
-    // Temperature slider
-    if (elements.temperatureSlider) {
-      elements.temperatureSlider.addEventListener('input', (e) => {
-        const value = parseFloat(e.target.value);
-        this.settings.temperature = value;
-        if (elements.temperatureValue) {
-          elements.temperatureValue.textContent = value.toFixed(1);
-        }
-        this.saveSettings();
-      });
-    }
-
-    // Max Tokens slider
-    if (elements.maxTokensSlider) {
-      elements.maxTokensSlider.addEventListener('input', (e) => {
-        const value = parseInt(e.target.value, 10);
-        this.settings.maxTokens = value;
-        if (elements.maxTokensValue) {
-          elements.maxTokensValue.textContent = value.toLocaleString();
-        }
-        this.saveSettings();
-      });
-    }
-
-    // Thinking toggle
-    if (elements.thinkingToggle) {
-      elements.thinkingToggle.addEventListener('change', (e) => {
-        this.settings.thinkingEnabled = e.target.checked;
-        this.updateThinkingUI();
-        this.saveSettings();
-      });
-    }
-
-    // Budget tokens slider
-    if (elements.budgetTokensSlider) {
-      elements.budgetTokensSlider.addEventListener('input', (e) => {
-        const value = parseInt(e.target.value, 10);
-        this.settings.budgetTokens = value;
-        if (elements.budgetTokensValue) {
-          elements.budgetTokensValue.textContent = value.toLocaleString();
-        }
-        this.saveSettings();
-      });
-    }
-
-    // Effort select
-    if (elements.effortSelect) {
-      elements.effortSelect.addEventListener('change', (e) => {
-        this.settings.effort = e.target.value;
-        this.saveSettings();
-      });
-    }
-
-    // Top P slider
-    if (elements.topPSlider) {
-      elements.topPSlider.addEventListener('input', (e) => {
-        const value = parseFloat(e.target.value);
-        this.settings.topP = value;
-        if (elements.topPValue) {
-          elements.topPValue.textContent = value.toFixed(2);
-        }
-        this.saveSettings();
-      });
-    }
-
-    // Reset button
+    // Reset button (static)
     if (elements.resetBtn) {
       elements.resetBtn.addEventListener('click', () => this.resetToDefaults());
     }
 
-    // Listen for model changes to reload settings (per-model settings)
-    // Also updates effort visibility (Opus 4.5 only)
-    // Phase 6B-C5: Changed from 'change' event on select to custom 'model-changed' event
-    window.addEventListener('model-changed', (e) => {
-      const { modelId } = e.detail;
-      // Update current model ID tracking
-      this.currentModelId = modelId;
-      // Reload settings for the new model
+    // Listen for model changes - triggers re-render with new schema
+    // NOTE: Don't update tracking vars here - let loadCurrentProfile() detect changes
+    window.addEventListener('model-changed', () => {
+      // loadCurrentProfile() will detect model/provider changes via getCurrentModelId()
       this.loadCurrentProfile();
-      // Update effort visibility (Opus 4.5 only)
-      this.updateEffortVisibility(modelId);
+    });
+
+    // Listen for provider changes (explicit provider switch)
+    window.addEventListener('provider-changed', (e) => {
+      const { providerId } = e.detail;
+      this.currentProvider = providerId;
+      // Model will be updated separately, but trigger re-render
+      this.renderProviderSettings();
     });
 
     // Listen for profile changes to reload settings
-    // Phase C: Fixed event name and target (was pm:profilechange on document)
     window.addEventListener('profile-changed', () => {
       this.loadCurrentProfile();
     });
@@ -413,8 +344,6 @@ export class ModelSettings {
         this.settings.voiceEnabled = e.target.checked;
         this.updateVoiceUI();
         this.saveSettings();
-        // Emit event for voice controller to show/hide buttons
-        // Key names must match voice-controller's internal settings (enabled, not voiceEnabled)
         window.dispatchEvent(new CustomEvent('voice-settings-changed', {
           detail: { enabled: this.settings.voiceEnabled }
         }));
@@ -474,12 +403,273 @@ export class ModelSettings {
       elements.ttsQualitySelect.addEventListener('change', (e) => {
         this.settings.ttsQuality = e.target.value;
         this.saveSettings();
-        // Re-populate voice selection since available voices change with quality
         this.populateVoiceSelection();
         window.dispatchEvent(new CustomEvent('voice-settings-changed', {
           detail: { ttsQuality: this.settings.ttsQuality }
         }));
       });
+    }
+  }
+
+  // =========================================================================
+  // Dynamic Schema-Based Rendering (Phase 6B-E)
+  // =========================================================================
+
+  /**
+   * Get settings schema for current provider and model
+   * @returns {Array} Array of setting definitions
+   */
+  getProviderSchema() {
+    const ProviderClass = PROVIDER_CLASSES[this.currentProvider] || ProviderBase;
+    return ProviderClass.getSettingsSchema(this.currentModelId);
+  }
+
+  /**
+   * Render provider-specific settings from schema
+   * Called on init and when provider/model changes
+   */
+  renderProviderSettings() {
+    const container = this.elements.providerSettingsContainer;
+    if (!container) {
+      console.warn('⚙️ Provider settings container not found');
+      return;
+    }
+
+    // Get schema for current provider/model
+    this.currentSchema = this.getProviderSchema();
+
+    // Separate regular and advanced settings
+    const regularSettings = this.currentSchema.filter(s => !s.advanced);
+    const advancedSettings = this.currentSchema.filter(s => s.advanced);
+
+    // Build HTML
+    let html = '';
+
+    // Regular settings section
+    if (regularSettings.length > 0) {
+      html += '<div class="model-settings__section">';
+      html += '<h3 class="model-settings__section-title">Model Parameters</h3>';
+
+      for (const setting of regularSettings) {
+        html += this.renderSetting(setting);
+      }
+
+      html += '</div>';
+    }
+
+    // Advanced settings section (collapsible)
+    if (advancedSettings.length > 0) {
+      html += '<details class="model-settings__advanced">';
+      html += '<summary class="model-settings__advanced-toggle">';
+      html += '<span class="model-settings__advanced-icon">&#9662;</span>';
+      html += 'Advanced Parameters';
+      html += '</summary>';
+
+      for (const setting of advancedSettings) {
+        html += this.renderSetting(setting);
+      }
+
+      html += '</details>';
+    }
+
+    // Update container
+    container.innerHTML = html;
+
+    // Bind events to dynamic elements
+    this.bindDynamicEvents();
+
+    // Update visibility/disabled states based on current settings
+    this.evaluateConditionals();
+
+    console.log(`⚙️ Rendered ${this.currentSchema.length} settings for ${this.currentProvider}/${this.currentModelId}`);
+  }
+
+  /**
+   * Render a single setting based on its type
+   * @param {Object} setting - Setting definition from schema
+   * @returns {string} HTML string
+   */
+  renderSetting(setting) {
+    switch (setting.type) {
+      case 'slider':
+        return this.renderSlider(setting);
+      case 'toggle':
+        return this.renderToggle(setting);
+      case 'select':
+        return this.renderSelect(setting);
+      default:
+        console.warn(`⚙️ Unknown setting type: ${setting.type}`);
+        return '';
+    }
+  }
+
+  /**
+   * Render a slider setting
+   * @param {Object} setting - Slider setting definition
+   * @returns {string} HTML string
+   */
+  renderSlider(setting) {
+    const value = this.settings[setting.id] ?? setting.default;
+    const displayValue = this.formatSliderValue(setting, value);
+
+    return `
+      <div class="model-settings__field" id="field-${setting.id}" data-setting-id="${setting.id}">
+        <label class="model-settings__label" for="setting-${setting.id}">
+          ${setting.label}
+          <span class="model-settings__value" id="value-${setting.id}">${displayValue}</span>
+        </label>
+        ${setting.hint ? `<p class="model-settings__hint">${setting.hint}</p>` : ''}
+        <input
+          type="range"
+          class="model-settings__slider"
+          id="setting-${setting.id}"
+          min="${setting.min}"
+          max="${setting.max}"
+          step="${setting.step}"
+          value="${value}"
+        >
+        <div class="model-settings__slider-labels">
+          <span>${this.formatSliderValue(setting, setting.min)}</span>
+          <span>${this.formatSliderValue(setting, setting.max)}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  /**
+   * Render a toggle setting
+   * @param {Object} setting - Toggle setting definition
+   * @returns {string} HTML string
+   */
+  renderToggle(setting) {
+    const checked = this.settings[setting.id] ?? setting.default;
+
+    return `
+      <div class="model-settings__field" id="field-${setting.id}" data-setting-id="${setting.id}">
+        <label class="model-settings__toggle-label">
+          <input
+            type="checkbox"
+            class="model-settings__toggle"
+            id="setting-${setting.id}"
+            ${checked ? 'checked' : ''}
+          >
+          <span class="model-settings__toggle-text">${setting.label}</span>
+        </label>
+        ${setting.hint ? `<p class="model-settings__hint">${setting.hint}</p>` : ''}
+      </div>
+    `;
+  }
+
+  /**
+   * Render a select setting
+   * @param {Object} setting - Select setting definition
+   * @returns {string} HTML string
+   */
+  renderSelect(setting) {
+    const value = this.settings[setting.id] ?? setting.default;
+    const optionsHtml = setting.options.map(opt =>
+      `<option value="${opt.value}" ${opt.value === value ? 'selected' : ''}>${opt.label}</option>`
+    ).join('');
+
+    return `
+      <div class="model-settings__field" id="field-${setting.id}" data-setting-id="${setting.id}">
+        <label class="model-settings__label" for="setting-${setting.id}">${setting.label}</label>
+        ${setting.hint ? `<p class="model-settings__hint">${setting.hint}</p>` : ''}
+        <select class="model-settings__select" id="setting-${setting.id}">
+          ${optionsHtml}
+        </select>
+      </div>
+    `;
+  }
+
+  /**
+   * Format slider value for display
+   * @param {Object} setting - Setting definition
+   * @param {number} value - Current value
+   * @returns {string} Formatted value
+   */
+  formatSliderValue(setting, value) {
+    // Determine decimal places from step
+    const stepStr = String(setting.step);
+    const decimals = stepStr.includes('.') ? stepStr.split('.')[1].length : 0;
+
+    // Format based on setting ID or magnitude
+    if (setting.id === 'maxTokens' || setting.id === 'budgetTokens') {
+      return value.toLocaleString();
+    }
+    return value.toFixed(decimals);
+  }
+
+  /**
+   * Bind event handlers to dynamically rendered elements
+   * Called after renderProviderSettings()
+   */
+  bindDynamicEvents() {
+    for (const setting of this.currentSchema) {
+      const element = document.getElementById(`setting-${setting.id}`);
+      if (!element) continue;
+
+      if (setting.type === 'slider') {
+        element.addEventListener('input', (e) => {
+          const value = parseFloat(e.target.value);
+          this.settings[setting.id] = value;
+
+          // Update display value
+          const valueEl = document.getElementById(`value-${setting.id}`);
+          if (valueEl) {
+            valueEl.textContent = this.formatSliderValue(setting, value);
+          }
+
+          // Re-evaluate conditionals (other settings may depend on this)
+          this.evaluateConditionals();
+          this.saveSettings();
+        });
+      } else if (setting.type === 'toggle') {
+        element.addEventListener('change', (e) => {
+          this.settings[setting.id] = e.target.checked;
+
+          // Re-evaluate conditionals
+          this.evaluateConditionals();
+          this.saveSettings();
+        });
+      } else if (setting.type === 'select') {
+        element.addEventListener('change', (e) => {
+          this.settings[setting.id] = e.target.value;
+
+          // Re-evaluate conditionals
+          this.evaluateConditionals();
+          this.saveSettings();
+        });
+      }
+    }
+  }
+
+  /**
+   * Evaluate conditional visibility and disabled states
+   * Called after render and after any setting change
+   */
+  evaluateConditionals() {
+    for (const setting of this.currentSchema) {
+      const fieldEl = document.getElementById(`field-${setting.id}`);
+      const inputEl = document.getElementById(`setting-${setting.id}`);
+      if (!fieldEl) continue;
+
+      // Handle visibility
+      if (typeof setting.visible === 'function') {
+        const isVisible = setting.visible(this.settings, this.currentModelId);
+        fieldEl.style.display = isVisible ? '' : 'none';
+      }
+
+      // Handle disabled state
+      if (typeof setting.disabled === 'function' && inputEl) {
+        const isDisabled = setting.disabled(this.settings, this.currentModelId);
+        inputEl.disabled = isDisabled;
+        if (isDisabled) {
+          fieldEl.classList.add('model-settings__field--disabled');
+        } else {
+          fieldEl.classList.remove('model-settings__field--disabled');
+        }
+      }
     }
   }
 
@@ -521,38 +711,56 @@ export class ModelSettings {
 
   /**
    * Get the current model ID from the model selector
-   * Phase 6B-C5: Uses data-model attribute instead of select value
+   * Phase 6B-E: Always read from DOM (source of truth) for accurate model detection
    */
   getCurrentModelId() {
-    // First check if we have a tracked model ID (set by model-changed event)
-    if (this.currentModelId) {
-      return this.currentModelId;
-    }
-    // Fallback: read from model selector button's data attribute
+    // Read from model selector button's data attribute (source of truth)
     const modelSelector = document.getElementById('chat-model-selector');
     if (modelSelector?.dataset?.model) {
       return modelSelector.dataset.model;
     }
-    // Fallback to default model
+    // Fallback to tracked model ID if DOM not ready
+    if (this.currentModelId) {
+      return this.currentModelId;
+    }
+    // Final fallback to default model
     return 'claude-sonnet-4-5-20250929';
   }
 
   /**
    * Load settings for the current profile and model
    * Called on profile change, model change, or initialization
+   *
+   * Phase 6B-E: Also detects provider and triggers dynamic re-render
    */
   loadCurrentProfile() {
     const profileId = this.getCurrentProfileId();
     const modelId = this.getCurrentModelId();
 
-    // Reload if either profile OR model changed
-    if (profileId !== this.currentProfileId || modelId !== this.currentModelId) {
-      const contextChanged = profileId !== this.currentProfileId ? 'profile' : 'model';
-      this.currentProfileId = profileId;
-      this.currentModelId = modelId;
+    // Detect provider from model ID
+    const provider = this.detectProvider(modelId);
+
+    // Check what changed
+    const profileChanged = profileId !== this.currentProfileId;
+    const modelChanged = modelId !== this.currentModelId;
+    const providerChanged = provider !== this.currentProvider;
+
+    // Update tracking state
+    this.currentProfileId = profileId;
+    this.currentModelId = modelId;
+    this.currentProvider = provider;
+
+    // Reload if anything changed (or on first load when all are null/default)
+    if (profileChanged || modelChanged || providerChanged || !this.currentSchema.length) {
       this.loadSettings();
       this.updateUI();
-      console.log(`⚙️ Settings reloaded (${contextChanged} changed): profile=${profileId}, model=${modelId}`);
+
+      const changes = [];
+      if (profileChanged) changes.push('profile');
+      if (modelChanged) changes.push('model');
+      if (providerChanged) changes.push('provider');
+
+      console.log(`⚙️ Settings reloaded (${changes.join(', ')} changed): provider=${provider}, profile=${profileId}, model=${modelId}`);
     }
   }
 
@@ -688,56 +896,18 @@ export class ModelSettings {
 
   /**
    * Update all UI elements to reflect current settings
+   *
+   * Phase 6B-E: Split into static (AI Name, Voice) and dynamic (provider settings)
    */
   updateUI() {
     const { elements, settings } = this;
 
-    // AI Name
+    // Static: AI Name (all providers)
     if (elements.aiNameInput) {
       elements.aiNameInput.value = settings.aiName || '';
     }
 
-    // Temperature
-    if (elements.temperatureSlider) {
-      elements.temperatureSlider.value = settings.temperature;
-    }
-    if (elements.temperatureValue) {
-      elements.temperatureValue.textContent = settings.temperature.toFixed(1);
-    }
-
-    // Max Tokens
-    if (elements.maxTokensSlider) {
-      elements.maxTokensSlider.value = settings.maxTokens;
-    }
-    if (elements.maxTokensValue) {
-      elements.maxTokensValue.textContent = settings.maxTokens.toLocaleString();
-    }
-
-    // Thinking
-    if (elements.thinkingToggle) {
-      elements.thinkingToggle.checked = settings.thinkingEnabled;
-    }
-    if (elements.budgetTokensSlider) {
-      elements.budgetTokensSlider.value = settings.budgetTokens;
-    }
-    if (elements.budgetTokensValue) {
-      elements.budgetTokensValue.textContent = settings.budgetTokens.toLocaleString();
-    }
-
-    // Effort
-    if (elements.effortSelect) {
-      elements.effortSelect.value = settings.effort;
-    }
-
-    // Top P
-    if (elements.topPSlider) {
-      elements.topPSlider.value = settings.topP;
-    }
-    if (elements.topPValue) {
-      elements.topPValue.textContent = settings.topP.toFixed(2);
-    }
-
-    // Voice settings (Voice I/O A session)
+    // Static: Voice settings
     if (elements.voiceEnabledToggle) {
       elements.voiceEnabledToggle.checked = settings.voiceEnabled;
     }
@@ -750,9 +920,8 @@ export class ModelSettings {
     if (elements.voiceSpeedValue) {
       elements.voiceSpeedValue.textContent = settings.voiceSpeed.toFixed(1) + 'x';
     }
-    // Voice selection populated separately (needs speechSynthesis.getVoices())
 
-    // Voice quality settings (Voice I/O B - Pro tier)
+    // Static: Voice quality settings (Voice I/O B - Pro tier)
     if (elements.sttQualitySelect) {
       elements.sttQualitySelect.value = settings.sttQuality || 'premium';
     }
@@ -760,54 +929,11 @@ export class ModelSettings {
       elements.ttsQualitySelect.value = settings.ttsQuality || 'premium';
     }
 
-    // Update conditional visibility
-    this.updateThinkingUI();
-    this.updateEffortVisibility();
+    // Static: Voice visibility
     this.updateVoiceUI();
-  }
 
-  /**
-   * Update UI based on thinking toggle state
-   * When thinking is enabled:
-   * - Show budget tokens field
-   * - Disable temperature slider (not compatible)
-   */
-  updateThinkingUI() {
-    const { elements, settings } = this;
-
-    // Show/hide budget tokens
-    if (elements.budgetTokensField) {
-      elements.budgetTokensField.style.display = settings.thinkingEnabled ? 'block' : 'none';
-    }
-
-    // Disable temperature when thinking is enabled
-    if (elements.temperatureField) {
-      if (settings.thinkingEnabled) {
-        elements.temperatureField.classList.add('model-settings__field--disabled');
-      } else {
-        elements.temperatureField.classList.remove('model-settings__field--disabled');
-      }
-    }
-
-    if (elements.temperatureSlider) {
-      elements.temperatureSlider.disabled = settings.thinkingEnabled;
-    }
-  }
-
-  /**
-   * Update effort section visibility based on current model
-   * Phase 6B-C5: Uses data-model attribute instead of select value
-   */
-  updateEffortVisibility(model) {
-    if (!model) {
-      model = this.getCurrentModelId();
-    }
-
-    const isOpus45 = this.effortSupportedModels.includes(model);
-
-    if (this.elements.effortSection) {
-      this.elements.effortSection.style.display = isOpus45 ? 'block' : 'none';
-    }
+    // Dynamic: Render provider-specific settings from schema
+    this.renderProviderSettings();
   }
 
   /**
