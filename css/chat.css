@@ -2960,7 +2960,7 @@ input[type="checkbox"].model-settings__toggle:focus-visible {
 }
 
 .model-settings__advanced[open] .model-settings__advanced-icon {
-  transform: rotate(180deg);
+  transform: rotate(90deg);
 }
 
 .model-settings__advanced[open] .model-settings__advanced-toggle {

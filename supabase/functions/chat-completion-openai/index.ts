@@ -25,6 +25,9 @@ interface ChatRequest {
   top_p?: number;
   frequency_penalty?: number;
   presence_penalty?: number;
+  // GPT-5/o-series reasoning parameters
+  reasoning_effort?: 'xhigh' | 'high' | 'medium' | 'low' | 'minimal' | 'none';
+  verbosity?: 'high' | 'medium' | 'low';
   // Tool support
   tools?: Array<{
     type: 'function';
@@ -122,6 +125,17 @@ serve(async (req) => {
     // Add presence_penalty if specified
     if (body.presence_penalty !== undefined) {
       openaiRequest.presence_penalty = body.presence_penalty;
+    }
+
+    // Add reasoning_effort if specified (GPT-5/o-series)
+    // OpenAI API uses 'reasoning.effort' for GPT-5 models
+    if (body.reasoning_effort !== undefined) {
+      openaiRequest.reasoning = { effort: body.reasoning_effort };
+    }
+
+    // Add verbosity if specified (GPT-5 only)
+    if (body.verbosity !== undefined) {
+      openaiRequest.verbosity = body.verbosity;
     }
 
     // Add tools if provided

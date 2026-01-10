@@ -386,6 +386,14 @@ export class OpenAIProvider extends ProviderBase {
       requestBody.presence_penalty = apiSettings.presencePenalty;
     }
 
+    // GPT-5/o-series reasoning parameters
+    if (apiSettings.reasoningEffort) {
+      requestBody.reasoning_effort = apiSettings.reasoningEffort;
+    }
+    if (apiSettings.verbosity) {
+      requestBody.verbosity = apiSettings.verbosity;
+    }
+
     console.log('💬 [OpenAI] Sending message:', {
       model,
       messageCount: formattedMessages.length,
@@ -545,8 +553,30 @@ export class OpenAIProvider extends ProviderBase {
           max_tokens: apiSettings.max_tokens || 4096,
         };
 
+        // Add temperature if set
         if (apiSettings.temperature !== undefined) {
           requestBody.temperature = apiSettings.temperature;
+        }
+
+        // Add top_p if set
+        if (apiSettings.top_p !== undefined) {
+          requestBody.top_p = apiSettings.top_p;
+        }
+
+        // OpenAI-specific parameters
+        if (apiSettings.frequencyPenalty !== undefined) {
+          requestBody.frequency_penalty = apiSettings.frequencyPenalty;
+        }
+        if (apiSettings.presencePenalty !== undefined) {
+          requestBody.presence_penalty = apiSettings.presencePenalty;
+        }
+
+        // GPT-5/o-series reasoning parameters
+        if (apiSettings.reasoningEffort) {
+          requestBody.reasoning_effort = apiSettings.reasoningEffort;
+        }
+        if (apiSettings.verbosity) {
+          requestBody.verbosity = apiSettings.verbosity;
         }
 
         // Force tool use on first iteration

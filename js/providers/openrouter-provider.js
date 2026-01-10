@@ -542,6 +542,11 @@ export class OpenRouterProvider extends ProviderBase {
           requestBody.temperature = apiSettings.temperature;
         }
 
+        // Add top_p if set
+        if (apiSettings.top_p !== undefined) {
+          requestBody.top_p = apiSettings.top_p;
+        }
+
         // Let the model decide when to use tools
         if (iterations === 1 && tools.length > 0) {
           requestBody.tool_choice = 'auto';

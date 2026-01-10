@@ -461,7 +461,7 @@ export class ModelSettings {
     if (advancedSettings.length > 0) {
       html += '<details class="model-settings__advanced">';
       html += '<summary class="model-settings__advanced-toggle">';
-      html += '<span class="model-settings__advanced-icon">&#9662;</span>';
+      html += '<span class="model-settings__advanced-icon">&#9656;</span>';
       html += 'Advanced Parameters';
       html += '</summary>';
 
@@ -1115,21 +1115,28 @@ export class ModelSettings {
    * Reset all settings to defaults
    */
   resetToDefaults() {
-    this.settings = { ...this.defaults };
+    // Use provider-specific defaults (not just Claude defaults)
+    this.settings = {
+      ...this.getDefaultsForProvider(this.currentProvider),
+      ...this.voiceDefaults
+    };
     this.saveSettings();
     this.updateUI();
-    console.log('⚙️ Settings reset to defaults');
+    console.log(`⚙️ Settings reset to ${this.currentProvider} defaults`);
   }
 
   /**
-   * Get settings formatted for the Claude API
-   * Called by claude-provider.js before making API requests
+   * Get settings formatted for the current provider's API
+   * Called by all providers before making API requests
    *
    * @param {string} model - Current model ID
    * @returns {Object} API-ready settings object
    */
   getApiSettings(model) {
     const { settings } = this;
+    const provider = this.currentProvider;
+
+    // Universal settings (all providers)
     const apiSettings = {
       max_tokens: settings.maxTokens
     };
@@ -1139,6 +1146,46 @@ export class ModelSettings {
       apiSettings.aiName = settings.aiName;
     }
 
+    // Provider-specific settings
+    switch (provider) {
+      case 'claude':
+        this._addClaudeSettings(apiSettings, settings, model);
+        break;
+      case 'openai':
+        this._addOpenAISettings(apiSettings, settings, model);
+        break;
+      case 'gemini':
+        this._addGeminiSettings(apiSettings, settings);
+        break;
+      case 'openrouter':
+        this._addOpenRouterSettings(apiSettings, settings);
+        break;
+      default:
+        // Unknown provider: just add universal temperature/topP
+        this._addUniversalSamplingSettings(apiSettings, settings);
+    }
+
+    return apiSettings;
+  }
+
+  /**
+   * Add universal temperature/topP settings
+   * @private
+   */
+  _addUniversalSamplingSettings(apiSettings, settings) {
+    if (settings.temperature !== undefined && settings.temperature !== 1.0) {
+      apiSettings.temperature = settings.temperature;
+    }
+    if (settings.topP !== undefined && settings.topP !== 1.0 && settings.temperature === 1.0) {
+      apiSettings.top_p = settings.topP;
+    }
+  }
+
+  /**
+   * Add Claude-specific API settings
+   * @private
+   */
+  _addClaudeSettings(apiSettings, settings, model) {
     // Extended thinking
     if (settings.thinkingEnabled) {
       apiSettings.thinking = {
@@ -1147,26 +1194,61 @@ export class ModelSettings {
       };
       // Temperature and top_p are NOT compatible with thinking
     } else {
-      // Only add temperature if it differs from default
-      if (settings.temperature !== 1.0) {
-        apiSettings.temperature = settings.temperature;
-      }
-
-      // Only add top_p if it differs from default AND temperature is default
-      // (can't use both together)
-      if (settings.topP !== 1.0 && settings.temperature === 1.0) {
-        apiSettings.top_p = settings.topP;
-      }
+      this._addUniversalSamplingSettings(apiSettings, settings);
     }
 
     // Effort (Opus 4.5 only)
-    // Always include for Opus to ensure beta header is added by edge function
-    // Previous "only if not default" optimization broke the feature entirely
     if (this.effortSupportedModels.includes(model) && settings.effort) {
       apiSettings.effort = settings.effort;
     }
+  }
 
-    return apiSettings;
+  /**
+   * Add OpenAI-specific API settings
+   * @private
+   */
+  _addOpenAISettings(apiSettings, settings, model) {
+    const isOSeries = /^o[1-4]/.test(model);
+    const isGPT5 = /^gpt-5/.test(model);
+
+    // o-series and GPT-5: reasoning models, no temperature
+    if (isOSeries || isGPT5) {
+      if (settings.reasoningEffort) {
+        apiSettings.reasoningEffort = settings.reasoningEffort;
+      }
+      if (isGPT5 && settings.verbosity) {
+        apiSettings.verbosity = settings.verbosity;
+      }
+    } else {
+      // GPT-4o and legacy: standard sampling + penalty parameters
+      this._addUniversalSamplingSettings(apiSettings, settings);
+      if (settings.frequencyPenalty !== undefined && settings.frequencyPenalty !== 0) {
+        apiSettings.frequencyPenalty = settings.frequencyPenalty;
+      }
+      if (settings.presencePenalty !== undefined && settings.presencePenalty !== 0) {
+        apiSettings.presencePenalty = settings.presencePenalty;
+      }
+    }
+  }
+
+  /**
+   * Add Gemini-specific API settings
+   * @private
+   */
+  _addGeminiSettings(apiSettings, settings) {
+    this._addUniversalSamplingSettings(apiSettings, settings);
+    if (settings.topK !== undefined && settings.topK !== 40) {
+      apiSettings.topK = settings.topK;
+    }
+  }
+
+  /**
+   * Add OpenRouter-specific API settings (OpenAI-compatible format)
+   * @private
+   */
+  _addOpenRouterSettings(apiSettings, settings) {
+    // OpenRouter uses OpenAI-compatible format
+    this._addUniversalSamplingSettings(apiSettings, settings);
   }
 
   /**

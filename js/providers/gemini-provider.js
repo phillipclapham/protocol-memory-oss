@@ -473,6 +473,16 @@ export class GeminiProvider extends ProviderBase {
           requestBody.temperature = apiSettings.temperature;
         }
 
+        // Add top_p if set
+        if (apiSettings.top_p !== undefined) {
+          requestBody.top_p = apiSettings.top_p;
+        }
+
+        // Gemini-specific: topK
+        if (apiSettings.topK !== undefined) {
+          requestBody.top_k = apiSettings.topK;
+        }
+
         console.log(`💬 [Gemini] Tool loop iteration ${iterations}:`, {
           messageCount: currentMessages.length
         });
