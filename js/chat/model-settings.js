@@ -3,16 +3,20 @@
  *
  * Model Settings Session: Exposes temperature, max_tokens, thinking, effort, top_p
  *
- * Storage Architecture (Jan 7, 2026) - Per-Model Settings:
+ * Storage Architecture (Jan 10, 2026 - FIXED):
  * - localStorage: pm-model-settings-{profileId}-{modelId}
- * - Supabase: metadata.modelSettings.models[modelId]
+ * - Supabase: metadata.modelSettings[`${profileId}-${modelId}`] (composite key)
  * - Debounced sync: 500ms (batches rapid slider changes)
- * - Migration: Legacy profile-only settings become defaults for first model accessed
  *
- * Why per-model? Different models behave differently:
- * - Temperature affects models differently
- * - Thinking/effort only apply to certain models
- * - Voice settings may vary (different "personality" per model)
+ * Bug Fix (Jan 10, 2026):
+ * - OLD structure used models[modelId] which was profile-blind (same model = same settings across profiles)
+ * - NEW structure uses composite key `${profileId}-${modelId}` for full isolation
+ * - Migration handles: OLD (models[modelId]) → NEW, LEGACY (flat) → NEW
+ *
+ * Why per-profile+model? Different profiles may want different settings for same model:
+ * - Work profile: high effort, thinking enabled
+ * - Personal profile: low effort, fast responses
+ * - Voice settings may vary (different "personality" per model per profile)
  *
  * Phase C Ready (Dec 30, 2025):
  * - Provider detection from model ID (claude, openai, gemini, openrouter)
@@ -237,8 +241,11 @@ export class ModelSettings {
    * Sync current settings to storage manager for Supabase persistence
    * Called after debounce timer expires
    *
-   * New structure (Jan 7, 2026):
-   * metadata.modelSettings.models[modelId] = { settings }
+   * Storage structure (Jan 10, 2026 - FIXED):
+   * metadata.modelSettings[`${profileId}-${modelId}`] = { settings }
+   *
+   * Previous bug: Used models[modelId] which was profile-blind.
+   * Fix: Composite key ensures profile+model isolation.
    */
   async syncToStorage() {
     if (!this.storageManager) {
@@ -257,16 +264,16 @@ export class ModelSettings {
         this.storageManager.data.metadata = {};
       }
 
-      // Ensure modelSettings.models structure exists
+      // Ensure modelSettings structure exists (flat, no .models nesting)
       if (!this.storageManager.data.metadata.modelSettings) {
         this.storageManager.data.metadata.modelSettings = {};
       }
-      if (!this.storageManager.data.metadata.modelSettings.models) {
-        this.storageManager.data.metadata.modelSettings.models = {};
-      }
 
-      // Store settings under the current model ID
-      this.storageManager.data.metadata.modelSettings.models[this.currentModelId] = { ...this.settings };
+      // Composite key: profile+model for full isolation
+      const compositeKey = `${this.currentProfileId}-${this.currentModelId}`;
+
+      // Store settings under composite key
+      this.storageManager.data.metadata.modelSettings[compositeKey] = { ...this.settings };
 
       // Sync to legacyStorage as well (keeps references in sync)
       if (this.storageManager.legacyStorage?.data) {
@@ -276,17 +283,14 @@ export class ModelSettings {
         if (!this.storageManager.legacyStorage.data.metadata.modelSettings) {
           this.storageManager.legacyStorage.data.metadata.modelSettings = {};
         }
-        if (!this.storageManager.legacyStorage.data.metadata.modelSettings.models) {
-          this.storageManager.legacyStorage.data.metadata.modelSettings.models = {};
-        }
-        this.storageManager.legacyStorage.data.metadata.modelSettings.models[this.currentModelId] = { ...this.settings };
+        this.storageManager.legacyStorage.data.metadata.modelSettings[compositeKey] = { ...this.settings };
       }
 
       // Trigger Supabase save
       const saved = await this.storageManager.save();
 
       if (saved) {
-        console.log(`⚙️ Model settings synced to cloud for model=${this.currentModelId}`);
+        console.log(`⚙️ Model settings synced to cloud: ${compositeKey}`);
       } else {
         console.warn('⚙️ Model settings cloud sync failed');
       }
@@ -556,53 +560,67 @@ export class ModelSettings {
    * Load settings for current profile + model
    * Priority: Supabase (via storage manager) > localStorage > legacy localStorage > defaults
    *
-   * Storage key structure (Jan 7, 2026):
+   * Storage key structure (Jan 10, 2026 - FIXED):
    * - localStorage: pm-model-settings-{profileId}-{modelId}
    * - Legacy localStorage: pm-model-settings-{profileId} (migrated on first access)
-   * - Cloud: metadata.modelSettings.models[modelId]
-   * - Legacy cloud: metadata.modelSettings (flat, migrated on first access)
+   * - Cloud NEW: metadata.modelSettings[`${profileId}-${modelId}`] (composite key)
+   * - Cloud OLD: metadata.modelSettings.models[modelId] (migrate to new)
+   * - Cloud LEGACY: flat metadata.modelSettings (migrate to new)
    */
   loadSettings() {
     const modelId = this.currentModelId;
     const profileId = this.currentProfileId;
 
-    // New key includes modelId
+    // Composite key for new structure
+    const compositeKey = `${profileId}-${modelId}`;
+    // localStorage keys
     const localStorageKey = `${this.storagePrefix}${profileId}-${modelId}`;
-    // Legacy key (profile-only, for migration)
     const legacyLocalKey = `${this.storagePrefix}${profileId}`;
 
     let loadedFrom = 'defaults';
     let needsMigration = false;
 
     // Step 1: Try to load from cloud (Supabase source of truth)
-    const cloudModels = this.storageManager?.data?.metadata?.modelSettings?.models;
-    const legacyCloudSettings = this.storageManager?.data?.metadata?.modelSettings;
+    const cloudSettings = this.storageManager?.data?.metadata?.modelSettings;
 
-    if (cloudModels && cloudModels[modelId]) {
-      // New structure: per-model cloud settings
-      const cloudSettings = cloudModels[modelId];
-      this.settings = { ...this.defaults, ...cloudSettings };
-      loadedFrom = 'cloud';
+    if (cloudSettings) {
+      // Step 1a: Check NEW structure (composite key)
+      if (cloudSettings[compositeKey]) {
+        const settings = cloudSettings[compositeKey];
+        this.settings = { ...this.defaults, ...settings };
+        loadedFrom = 'cloud';
 
-      // Check for schema evolution (new fields added to code)
-      const defaultKeys = Object.keys(this.defaults);
-      const cloudKeys = Object.keys(cloudSettings);
-      const newKeys = defaultKeys.filter(k => !cloudKeys.includes(k));
-      if (newKeys.length > 0 && this.storageManager?.session) {
-        needsMigration = true;
-        console.log(`⚙️ New settings detected (${newKeys.join(', ')}), will sync to cloud`);
+        // Check for schema evolution (new fields added to code)
+        const defaultKeys = Object.keys(this.defaults);
+        const cloudKeys = Object.keys(settings);
+        const newKeys = defaultKeys.filter(k => !cloudKeys.includes(k));
+        if (newKeys.length > 0 && this.storageManager?.session) {
+          needsMigration = true;
+          console.log(`⚙️ New settings detected (${newKeys.join(', ')}), will sync to cloud`);
+        }
+
+        console.log(`⚙️ Loaded settings from cloud: ${compositeKey}`);
       }
+      // Step 1b: Check OLD structure (models[modelId]) - MIGRATE
+      else if (cloudSettings.models && cloudSettings.models[modelId]) {
+        const settings = cloudSettings.models[modelId];
+        this.settings = { ...this.defaults, ...settings };
+        loadedFrom = 'cloud-old';
+        needsMigration = true; // Will migrate to composite key structure
+        console.log(`⚙️ Migrating OLD cloud structure (models[${modelId}]) to composite key`);
+      }
+      // Step 1c: Check LEGACY structure (flat settings) - MIGRATE
+      else if (!cloudSettings.models && this.hasSettingsProperties(cloudSettings)) {
+        // Flat structure with actual settings (not just structure keys)
+        this.settings = { ...this.defaults, ...cloudSettings };
+        loadedFrom = 'cloud-legacy';
+        needsMigration = true;
+        console.log(`⚙️ Migrating LEGACY flat cloud settings to composite key`);
+      }
+    }
 
-      console.log(`⚙️ Loaded settings from cloud for profile=${profileId}, model=${modelId}`);
-    } else if (legacyCloudSettings && !legacyCloudSettings.models && Object.keys(legacyCloudSettings).length > 0) {
-      // Legacy structure: flat cloud settings (no .models property)
-      // Migrate: use legacy settings as this model's settings
-      this.settings = { ...this.defaults, ...legacyCloudSettings };
-      loadedFrom = 'cloud-legacy';
-      needsMigration = true; // Will restructure to new format
-      console.log(`⚙️ Migrating legacy cloud settings to per-model structure`);
-    } else {
-      // Step 2: Fall back to localStorage
+    // Step 2: Fall back to localStorage if no cloud data found
+    if (loadedFrom === 'defaults') {
       let stored = localStorage.getItem(localStorageKey);
 
       if (!stored) {
@@ -633,13 +651,22 @@ export class ModelSettings {
       }
     }
 
-    console.log(`⚙️ Loaded settings for profile=${profileId}, model=${modelId} (from ${loadedFrom}):`, this.settings);
+    console.log(`⚙️ Loaded settings for ${compositeKey} (from ${loadedFrom}):`, this.settings);
 
-    // Step 4: Migration - sync to cloud with new structure
+    // Step 4: Migration - sync to cloud with new composite key structure
     if (needsMigration) {
-      console.log(`⚙️ Migrating settings to new per-model structure`);
+      console.log(`⚙️ Migrating settings to composite key structure`);
       this.syncToStorage();
     }
+  }
+
+  /**
+   * Helper: Check if an object has actual settings properties (not just structure)
+   * Used to detect legacy flat settings vs empty/structure-only objects
+   */
+  hasSettingsProperties(obj) {
+    const settingsKeys = ['temperature', 'maxTokens', 'thinkingEnabled', 'voiceEnabled', 'aiName'];
+    return settingsKeys.some(key => key in obj);
   }
 
   /**
