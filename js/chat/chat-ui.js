@@ -2700,6 +2700,11 @@ export class ChatUI {
    * Load conversation history from database (resets pagination)
    */
   async loadConversationHistory() {
+    // Early return if no profile yet (prevents race condition on init)
+    if (!this.chatManager.getCurrentProfileId()) {
+      return;
+    }
+
     // Reset pagination state
     this.conversationsOffset = 0;
     this.hasMoreConversations = false;

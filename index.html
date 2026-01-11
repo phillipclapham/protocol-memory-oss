@@ -299,7 +299,7 @@
                 <label class="chat-api-key-input__label" id="chat-api-key-label" for="chat-api-key-field">
                   Enter your API key to start chatting
                 </label>
-                <div class="chat-api-key-input__row">
+                <form class="chat-api-key-input__row" autocomplete="off" onsubmit="return false;">
                   <input
                     type="password"
                     class="chat-api-key-input__field"
@@ -307,10 +307,10 @@
                     placeholder="..."
                     autocomplete="off"
                   >
-                  <button class="chat-api-key-input__btn" id="chat-api-key-save">
+                  <button type="button" class="chat-api-key-input__btn" id="chat-api-key-save">
                     Save Key
                   </button>
-                </div>
+                </form>
                 <p class="chat-api-key-input__hint" id="chat-api-key-hint">
                   Get your API key from your provider's console
                 </p>
@@ -757,7 +757,7 @@
                   <label class="field-label">What to share publicly:</label>
 
                   <label class="checkbox-label visibility-toggle">
-                    <input type="checkbox" class="public-visibility" data-visibility="show_current_state" />
+                    <input type="checkbox" class="public-visibility" id="visibility-show-current-state" data-visibility="show_current_state" />
                     <div class="checkbox-content">
                       <span class="checkbox-title">Show Current State</span>
                       <small class="checkbox-hint">Energy, focus, location, availability</small>
@@ -765,7 +765,7 @@
                   </label>
 
                   <label class="checkbox-label visibility-toggle">
-                    <input type="checkbox" class="public-visibility" data-visibility="show_about" />
+                    <input type="checkbox" class="public-visibility" id="visibility-show-about" data-visibility="show_about" />
                     <div class="checkbox-content">
                       <span class="checkbox-title">Show About Me</span>
                       <small class="checkbox-hint">Name, role, tagline, bio, philosophy</small>
@@ -773,7 +773,7 @@
                   </label>
 
                   <label class="checkbox-label visibility-toggle">
-                    <input type="checkbox" class="public-visibility" data-visibility="show_seeds" />
+                    <input type="checkbox" class="public-visibility" id="visibility-show-seeds" data-visibility="show_seeds" />
                     <div class="checkbox-content">
                       <span class="checkbox-title">Show Active Projects</span>
                       <small class="checkbox-hint">Your conversation seeds</small>
@@ -781,7 +781,7 @@
                   </label>
 
                   <label class="checkbox-label visibility-toggle">
-                    <input type="checkbox" class="public-visibility" data-visibility="show_contexts" />
+                    <input type="checkbox" class="public-visibility" id="visibility-show-contexts" data-visibility="show_contexts" />
                     <div class="checkbox-content">
                       <span class="checkbox-title">Show Expertise Areas</span>
                       <small class="checkbox-hint">Your context snippets</small>
@@ -1419,13 +1419,13 @@
               <input type="text" id="profile-name-input" placeholder="Enter profile name">
             </div>
             <div class="form-group">
-              <label for="profile-color">Color</label>
+              <label class="field-label">Color</label>
               <div class="color-picker" id="color-picker">
                 <!-- Color options will be populated dynamically -->
               </div>
             </div>
             <div class="form-group">
-              <label for="profile-icon">Icon</label>
+              <label class="field-label">Icon</label>
               <div class="icon-picker" id="icon-picker">
                 <!-- Icon options will be populated dynamically -->
               </div>
@@ -1586,7 +1586,7 @@
                 <span class="api-key-row__label">Claude (Anthropic)</span>
                 <span class="api-key-row__status" id="account-claude-key-status">Not set</span>
               </div>
-              <div class="api-key-row__input">
+              <form class="api-key-row__input" autocomplete="off" onsubmit="return false;">
                 <input
                   type="password"
                   id="account-claude-key-input"
@@ -1594,9 +1594,9 @@
                   placeholder="sk-ant-..."
                   autocomplete="off"
                 >
-                <button class="btn-secondary btn-small" id="account-claude-key-toggle" title="Show/Hide">👁️</button>
-                <button class="btn-primary btn-small" id="account-claude-key-save">Save</button>
-              </div>
+                <button type="button" class="btn-secondary btn-small" id="account-claude-key-toggle" title="Show/Hide">👁️</button>
+                <button type="button" class="btn-primary btn-small" id="account-claude-key-save">Save</button>
+              </form>
               <p class="account-settings-hint">Get your key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a></p>
             </div>
 
@@ -1606,7 +1606,7 @@
                 <span class="api-key-row__label">Tavily (Web Search)</span>
                 <span class="api-key-row__status" id="account-tavily-key-status">Not set</span>
               </div>
-              <div class="api-key-row__input">
+              <form class="api-key-row__input" autocomplete="off" onsubmit="return false;">
                 <input
                   type="password"
                   id="account-tavily-key-input"
@@ -1614,9 +1614,9 @@
                   placeholder="tvly-..."
                   autocomplete="off"
                 >
-                <button class="btn-secondary btn-small" id="account-tavily-key-toggle" title="Show/Hide">👁️</button>
-                <button class="btn-primary btn-small" id="account-tavily-key-save">Save</button>
-              </div>
+                <button type="button" class="btn-secondary btn-small" id="account-tavily-key-toggle" title="Show/Hide">👁️</button>
+                <button type="button" class="btn-primary btn-small" id="account-tavily-key-save">Save</button>
+              </form>
               <p class="account-settings-hint">Get your key at <a href="https://tavily.com" target="_blank" rel="noopener">tavily.com</a> (1000 free searches/month)</p>
             </div>
 
@@ -1626,7 +1626,7 @@
                 <span class="api-key-row__label">OpenAI (ChatGPT + Voice)</span>
                 <span class="api-key-row__status" id="account-openai-key-status">Not set</span>
               </div>
-              <div class="api-key-row__input">
+              <form class="api-key-row__input" autocomplete="off" onsubmit="return false;">
                 <input
                   type="password"
                   id="account-openai-key-input"
@@ -1634,9 +1634,9 @@
                   placeholder="sk-..."
                   autocomplete="off"
                 >
-                <button class="btn-secondary btn-small" id="account-openai-key-toggle" title="Show/Hide">👁️</button>
-                <button class="btn-primary btn-small" id="account-openai-key-save">Save</button>
-              </div>
+                <button type="button" class="btn-secondary btn-small" id="account-openai-key-toggle" title="Show/Hide">👁️</button>
+                <button type="button" class="btn-primary btn-small" id="account-openai-key-save">Save</button>
+              </form>
               <p class="account-settings-hint">Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>. Enables ChatGPT models + Pro voice (Whisper STT, OpenAI TTS).</p>
             </div>
 
@@ -1646,7 +1646,7 @@
                 <span class="api-key-row__label">Gemini (Google)</span>
                 <span class="api-key-row__status" id="account-gemini-key-status">Not set</span>
               </div>
-              <div class="api-key-row__input">
+              <form class="api-key-row__input" autocomplete="off" onsubmit="return false;">
                 <input
                   type="password"
                   id="account-gemini-key-input"
@@ -1654,9 +1654,9 @@
                   placeholder="AIza..."
                   autocomplete="off"
                 >
-                <button class="btn-secondary btn-small" id="account-gemini-key-toggle" title="Show/Hide">👁️</button>
-                <button class="btn-primary btn-small" id="account-gemini-key-save">Save</button>
-              </div>
+                <button type="button" class="btn-secondary btn-small" id="account-gemini-key-toggle" title="Show/Hide">👁️</button>
+                <button type="button" class="btn-primary btn-small" id="account-gemini-key-save">Save</button>
+              </form>
               <p class="account-settings-hint">Get your key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a></p>
             </div>
 
@@ -1666,7 +1666,7 @@
                 <span class="api-key-row__label">OpenRouter (100+ Models)</span>
                 <span class="api-key-row__status" id="account-openrouter-key-status">Not set</span>
               </div>
-              <div class="api-key-row__input">
+              <form class="api-key-row__input" autocomplete="off" onsubmit="return false;">
                 <input
                   type="password"
                   id="account-openrouter-key-input"
@@ -1674,9 +1674,9 @@
                   placeholder="sk-or-..."
                   autocomplete="off"
                 >
-                <button class="btn-secondary btn-small" id="account-openrouter-key-toggle" title="Show/Hide">👁️</button>
-                <button class="btn-primary btn-small" id="account-openrouter-key-save">Save</button>
-              </div>
+                <button type="button" class="btn-secondary btn-small" id="account-openrouter-key-toggle" title="Show/Hide">👁️</button>
+                <button type="button" class="btn-primary btn-small" id="account-openrouter-key-save">Save</button>
+              </form>
               <p class="account-settings-hint">Get your key at <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai</a>. Access Llama, Mistral, and 100+ models.</p>
             </div>
           </div>
