@@ -844,6 +844,21 @@
             <button class="filter-pill" data-filter="questions">Questions <span class="count">0</span></button>
             <button class="filter-pill" data-filter="thoughts">Thoughts <span class="count">0</span></button>
             <button class="filter-pill" data-filter="blocked">Blocked <span class="count">0</span></button>
+
+            <!-- Tag filter dropdown -->
+            <div class="tag-filter-container">
+              <button type="button" class="tag-filter-btn" id="tag-filter-btn">
+                <span class="tag-filter-label">Tags</span>
+                <span class="tag-filter-count" id="tag-filter-count"></span>
+                <span class="tag-filter-arrow">▼</span>
+              </button>
+              <div class="tag-filter-dropdown" id="tag-filter-dropdown">
+                <div class="tag-filter-list" id="tag-filter-list">
+                  <!-- Tags populated dynamically -->
+                </div>
+                <button type="button" class="tag-filter-clear" id="tag-filter-clear">Clear</button>
+              </div>
+            </div>
           </div>
 
           <!-- Seeds list -->
@@ -1915,7 +1930,10 @@
 
           <div class="form-group">
             <label>Tags (comma separated)</label>
-            <input type="text" id="seed-tags" placeholder="e.g., urgent, project-x, bug">
+            <input type="text" id="seed-tags" placeholder="e.g., urgent, project-x, bug" list="tag-suggestions">
+            <datalist id="tag-suggestions">
+              <!-- Populated dynamically by ConversationSeedsUI.populateTagSuggestions() -->
+            </datalist>
           </div>
 
           <!-- Notes field - Phase 6B D-Wrap-2 -->

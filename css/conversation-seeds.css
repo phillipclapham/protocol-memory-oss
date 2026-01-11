@@ -450,6 +450,155 @@ body.dark-mode .seed-item:hover {
     background: var(--bg-tertiary);
 }
 
+/* Tag Filter Dropdown (Session 12) */
+.tag-filter-container {
+    position: relative;
+    display: inline-block;
+    margin-left: var(--space-2);
+}
+
+.tag-filter-btn {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 6px 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text-secondary);
+    transition: var(--transition-all-normal);
+}
+
+.tag-filter-btn:hover {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--text-on-accent);
+}
+
+.tag-filter-btn.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--text-on-accent);
+}
+
+.tag-filter-count:not(:empty) {
+    background: rgba(255, 255, 255, 0.2);
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.tag-filter-arrow {
+    font-size: 0.7em;
+    opacity: 0.7;
+}
+
+.tag-filter-dropdown {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    margin-top: var(--space-1);
+    min-width: 200px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    z-index: 100;
+}
+
+.tag-filter-dropdown.open {
+    display: block;
+}
+
+.tag-filter-list {
+    padding: var(--space-2);
+}
+
+.tag-filter-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: background 0.15s ease;
+}
+
+.tag-filter-item:hover {
+    background: var(--bg-hover);
+}
+
+.tag-filter-item input[type="checkbox"] {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.tag-filter-item .tag-name {
+    flex: 1;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.tag-filter-item .tag-count {
+    opacity: 0.6;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.tag-filter-empty {
+    padding: var(--space-4);
+    text-align: center;
+    color: var(--text-tertiary);
+    font-size: 13px;
+}
+
+.tag-filter-clear {
+    display: block;
+    width: 100%;
+    padding: var(--space-3);
+    border: none;
+    border-top: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 13px;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tag-filter-clear:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* Dark mode for tag filter */
+body.dark-mode .tag-filter-btn {
+    background: var(--bg-tertiary);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .tag-filter-btn.active {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: white;
+}
+
+body.dark-mode .tag-filter-dropdown {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}
+
+body.dark-mode .tag-filter-item:hover {
+    background: var(--bg-tertiary);
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .seeds-quick-add {

@@ -5,6 +5,7 @@ class ConversationSeedsUI {
     constructor() {
         this.seedsManager = null; // Will be set by app.js
         this.currentFilter = 'all';
+        this.selectedTags = new Set(); // Session 12: Tag filter state
         this.editingSeedId = null;
         this.initialize();
     }
@@ -34,13 +35,21 @@ class ConversationSeedsUI {
             seedNotes: document.getElementById('seed-notes'),           // Phase 6B D-Wrap-2
             seedNotesLabel: document.getElementById('seed-notes-label'), // Phase 6B D-Wrap-2
             saveBtn: document.getElementById('seed-save'),
-            cancelBtn: document.getElementById('seed-cancel')
+            cancelBtn: document.getElementById('seed-cancel'),
+
+            // Session 12: Tag filter elements
+            tagFilterBtn: document.getElementById('tag-filter-btn'),
+            tagFilterDropdown: document.getElementById('tag-filter-dropdown'),
+            tagFilterList: document.getElementById('tag-filter-list'),
+            tagFilterCount: document.getElementById('tag-filter-count'),
+            tagFilterClear: document.getElementById('tag-filter-clear')
         };
 
         // Only set up if elements exist (we're in Seeds tab)
         if (this.elements.list) {
             this.setupEventListeners();
             this.setupModalListeners();
+            this.setupTagFilterListeners(); // Session 12: Tag filter
             this.loadSeeds();
         }
 
@@ -60,6 +69,9 @@ class ConversationSeedsUI {
             if (window.ProtocolMemoryApp?.seedsManager) {
                 window.ProtocolMemoryApp.seedsManager.clearCache();
             }
+            // Session 12: Clear tag filter on profile change
+            this.selectedTags.clear();
+            this.updateTagFilterButton();
             // Clear current seeds display and reload from new profile
             this.loadSeeds();
             this.updateCounts();
@@ -159,6 +171,109 @@ class ConversationSeedsUI {
         }
     }
 
+    // Session 12: Tag filter dropdown listeners
+    setupTagFilterListeners() {
+        // Toggle dropdown on button click
+        this.elements.tagFilterBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            this.toggleTagDropdown();
+        });
+
+        // Clear button
+        this.elements.tagFilterClear?.addEventListener('click', () => {
+            this.clearTagFilter();
+        });
+
+        // Close on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.tag-filter-container')) {
+                this.closeTagDropdown();
+            }
+        });
+    }
+
+    toggleTagDropdown() {
+        const isOpen = this.elements.tagFilterDropdown?.classList.contains('open');
+        if (isOpen) {
+            this.closeTagDropdown();
+        } else {
+            this.openTagDropdown();
+        }
+    }
+
+    openTagDropdown() {
+        this.populateTagFilter();
+        this.elements.tagFilterDropdown?.classList.add('open');
+    }
+
+    closeTagDropdown() {
+        this.elements.tagFilterDropdown?.classList.remove('open');
+    }
+
+    populateTagFilter() {
+        if (!this.elements.tagFilterList || !this.seedsManager) return;
+
+        const tags = this.seedsManager.getAllTags();
+
+        if (tags.length === 0) {
+            this.elements.tagFilterList.innerHTML = '<div class="tag-filter-empty">No tags yet</div>';
+            return;
+        }
+
+        this.elements.tagFilterList.innerHTML = tags.map(({ tag, count }) => `
+            <label class="tag-filter-item">
+                <input type="checkbox" value="${this.escapeAttr(tag)}" ${this.selectedTags.has(tag) ? 'checked' : ''}>
+                <span class="tag-name">#${this.escapeHtml(tag)}</span>
+                <span class="tag-count">${count}</span>
+            </label>
+        `).join('');
+
+        // Add change listeners to checkboxes
+        this.elements.tagFilterList.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    this.selectedTags.add(e.target.value);
+                } else {
+                    this.selectedTags.delete(e.target.value);
+                }
+                this.updateTagFilterButton();
+                this.renderSeeds();
+            });
+        });
+    }
+
+    updateTagFilterButton() {
+        const count = this.selectedTags.size;
+        if (this.elements.tagFilterCount) {
+            this.elements.tagFilterCount.textContent = count > 0 ? count : '';
+        }
+        if (this.elements.tagFilterBtn) {
+            if (count > 0) {
+                this.elements.tagFilterBtn.classList.add('active');
+            } else {
+                this.elements.tagFilterBtn.classList.remove('active');
+            }
+        }
+    }
+
+    clearTagFilter() {
+        this.selectedTags.clear();
+        this.updateTagFilterButton();
+        this.renderSeeds();
+        this.closeTagDropdown();
+    }
+
+    // Session 12: Populate datalist with existing tags for autocomplete
+    populateTagSuggestions() {
+        const datalist = document.getElementById('tag-suggestions');
+        if (!datalist || !this.seedsManager) return;
+
+        const tags = this.seedsManager.getAllTags();
+        datalist.innerHTML = tags.map(({ tag }) =>
+            `<option value="${this.escapeAttr(tag)}">`
+        ).join('');
+    }
+
     setupTabChangeListener() {
         // Listen for when Seeds tab is shown
         const seedsTab = document.getElementById('tab-seeds');
@@ -206,6 +321,9 @@ class ConversationSeedsUI {
         // Update notes placeholder based on status (Phase 6B D-Wrap-2)
         this.updateNotesPlaceholder('active');
 
+        // Session 12: Populate tag suggestions
+        this.populateTagSuggestions();
+
         this.elements.modal.classList.add('visible');
         this.elements.seedText.focus();
     }
@@ -243,6 +361,9 @@ class ConversationSeedsUI {
 
         // Update notes placeholder based on status (Phase 6B D-Wrap-2)
         this.updateNotesPlaceholder(seed.status);
+
+        // Session 12: Populate tag suggestions
+        this.populateTagSuggestions();
 
         this.elements.modal.classList.add('visible');
         this.elements.seedText.focus();
@@ -425,13 +546,20 @@ class ConversationSeedsUI {
 
         let seeds = this.seedsManager.getAllSeeds();
 
-        // Apply filter
+        // Apply type/status filter
         if (this.currentFilter !== 'all') {
             if (this.currentFilter === 'blocked') {
                 seeds = seeds.filter(s => s.status === 'blocked');
             } else {
                 seeds = seeds.filter(s => s.type === this.currentFilter.slice(0, -1)); // Remove 's' from plurals
             }
+        }
+
+        // Session 12: Apply tag filter (OR logic - match ANY selected tag)
+        if (this.selectedTags.size > 0) {
+            seeds = seeds.filter(s =>
+                s.tags && s.tags.some(tag => this.selectedTags.has(tag))
+            );
         }
 
         if (seeds.length === 0) {

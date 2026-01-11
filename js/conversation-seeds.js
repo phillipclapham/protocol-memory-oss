@@ -304,6 +304,25 @@ class ConversationSeedsManager {
         return seeds;
     }
 
+    // Get all unique tags across all seeds (for autocomplete and filter UI)
+    // Returns sorted by count (most used first), then alphabetically
+    getAllTags() {
+        const seeds = this.getAllSeeds();
+        const tagCounts = new Map();
+
+        seeds.forEach(seed => {
+            if (seed.tags && Array.isArray(seed.tags)) {
+                seed.tags.forEach(tag => {
+                    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+                });
+            }
+        });
+
+        return Array.from(tagCounts.entries())
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+            .map(([tag, count]) => ({ tag, count }));
+    }
+
     // Get seeds by type
     getSeedsByType(type) {
         const seeds = this.getAllSeeds();
@@ -396,32 +415,36 @@ class ConversationSeedsManager {
             grouped.actions.forEach(seed => {
                 const prefix = seed.priority === 'high' ? '🔴' : seed.priority === 'low' ? '🔵' : '⚪';
                 const energy = seed.energy ? ` [${seed.energy.toUpperCase()}]` : '';
+                const tags = seed.tags?.length > 0 ? ` [${seed.tags.map(t => '#' + t).join(' ')}]` : '';
                 const notes = seed.notes ? ` — ${seed.notes}` : '';
-                formatted.push(`- ${prefix} ${seed.text}${energy}${notes}`);
+                formatted.push(`- ${prefix} ${seed.text}${energy}${tags}${notes}`);
             });
         }
 
         if (grouped.questions.length > 0) {
             formatted.push('\n**Open Questions:**');
             grouped.questions.forEach(seed => {
+                const tags = seed.tags?.length > 0 ? ` [${seed.tags.map(t => '#' + t).join(' ')}]` : '';
                 const notes = seed.notes ? ` — ${seed.notes}` : '';
-                formatted.push(`- ❓ ${seed.text}${notes}`);
+                formatted.push(`- ❓ ${seed.text}${tags}${notes}`);
             });
         }
 
         if (grouped.thoughts.length > 0) {
             formatted.push('\n**Thoughts & Notes:**');
             grouped.thoughts.forEach(seed => {
+                const tags = seed.tags?.length > 0 ? ` [${seed.tags.map(t => '#' + t).join(' ')}]` : '';
                 const notes = seed.notes ? ` — ${seed.notes}` : '';
-                formatted.push(`- 💭 ${seed.text}${notes}`);
+                formatted.push(`- 💭 ${seed.text}${tags}${notes}`);
             });
         }
 
         if (grouped.blocked.length > 0) {
             formatted.push('\n**Blocked Items:**');
             grouped.blocked.forEach(seed => {
+                const tags = seed.tags?.length > 0 ? ` [${seed.tags.map(t => '#' + t).join(' ')}]` : '';
                 const notes = seed.notes ? ` — ${seed.notes}` : '';
-                formatted.push(`- 🚫 ${seed.text}${notes}`);
+                formatted.push(`- 🚫 ${seed.text}${tags}${notes}`);
             });
         }
 
