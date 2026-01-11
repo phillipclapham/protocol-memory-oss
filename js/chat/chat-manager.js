@@ -1472,6 +1472,142 @@ export class ChatManager {
   }
 
   // =========================================================================
+  // Message Editing (Session 11)
+  // =========================================================================
+
+  /**
+   * Edit a user message and remove all subsequent messages
+   * One timeline - editing creates a new branch point
+   * @param {number} messageIndex - Index of the message to edit
+   * @param {string} newContent - New content for the message
+   * @returns {boolean} - Success
+   */
+  editMessage(messageIndex, newContent) {
+    if (messageIndex < 0 || messageIndex >= this.messages.length) {
+      console.error('✏️ Invalid message index:', messageIndex);
+      return false;
+    }
+
+    const message = this.messages[messageIndex];
+    if (message.role !== 'user') {
+      console.error('✏️ Can only edit user messages');
+      return false;
+    }
+
+    console.log('✏️ Editing message at index:', messageIndex);
+    console.log('✏️ Removing', this.messages.length - messageIndex - 1, 'subsequent messages');
+
+    // Update the message content
+    this.messages[messageIndex].content = newContent;
+
+    // Remove all messages after the edited one
+    this.messages = this.messages.slice(0, messageIndex + 1);
+
+    console.log('✏️ Messages after edit:', this.messages.length);
+
+    return true;
+  }
+
+  /**
+   * Regenerate AI response after editing a message
+   * Uses the last user message to get a fresh response
+   * @param {Object} options
+   * @param {function} [options.onChunk] - Streaming callback
+   * @param {function} [options.onToolStatus] - Tool status callback
+   * @returns {Promise<{success: boolean, content?: string, error?: string}>}
+   */
+  async regenerateFromEdit(options = {}) {
+    const { onChunk, onToolStatus } = options;
+
+    // Get the last message (should be the edited user message)
+    const lastMessage = this.messages[this.messages.length - 1];
+    if (!lastMessage || lastMessage.role !== 'user') {
+      console.error('✏️ Last message is not a user message');
+      return { success: false, error: 'No user message to regenerate from' };
+    }
+
+    const userContent = lastMessage.content;
+    console.log('✏️ Regenerating response for:', userContent.substring(0, 50) + '...');
+
+    // Ensure provider is ready
+    if (!this.currentProvider) {
+      await this.setProvider('claude');
+    }
+
+    // Get tools if available
+    const tools = this.getAvailableTools();
+    const hasTools = tools && tools.length > 0;
+
+    // Build conversation context (all messages except the last user message - we'll add it back with proper formatting)
+    const conversationHistory = this.messages.slice(0, -1);
+
+    // Get system prompt (same as sendMessage flow)
+    const systemPrompt = await this.getContextPrompt();
+
+    // Prepare for response
+    this.isStreaming = true;
+    this.abortController = new AbortController();
+
+    try {
+      let result;
+
+      if (hasTools && this.currentProvider.supportsTools()) {
+        // Use tool-enabled path
+        result = await this.currentProvider.sendMessageWithTools({
+          model: this.currentModel,
+          messages: [...conversationHistory, { role: 'user', content: userContent }],
+          systemPrompt,
+          tools,
+          onChunk,
+          onToolStatus,
+          signal: this.abortController.signal
+        });
+      } else {
+        // Standard path
+        result = await this.currentProvider.sendMessage({
+          model: this.currentModel,
+          messages: [...conversationHistory, { role: 'user', content: userContent }],
+          systemPrompt,
+          onChunk,
+          signal: this.abortController.signal
+        });
+      }
+
+      this.isStreaming = false;
+      this.abortController = null;
+
+      if (result.success && result.content) {
+        // Add assistant response to messages
+        this.messages.push({
+          role: 'assistant',
+          content: result.content,
+          tokensIn: result.usage?.input_tokens || 0,
+          tokensOut: result.usage?.output_tokens || 0
+        });
+
+        // Save conversation
+        await this.saveConversation();
+
+        console.log('✏️ Response regenerated successfully');
+        return result;
+      } else {
+        return result;
+      }
+
+    } catch (e) {
+      this.isStreaming = false;
+      this.abortController = null;
+
+      if (e.name === 'AbortError') {
+        return { success: false, error: 'Request cancelled', aborted: true };
+      }
+
+      console.error('✏️ Regeneration error:', e);
+      return { success: false, error: e.message || 'Failed to regenerate' };
+    }
+  }
+
+  // =========================================================================
   // Cleanup
   // =========================================================================
 

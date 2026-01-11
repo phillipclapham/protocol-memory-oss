@@ -108,6 +108,10 @@ export class ChatUI {
     this.imageModalClose = null;        // Modal close button
     this.pendingFiles = [];             // Files waiting to be sent
 
+    // Message editing state (Session 11)
+    this.editingMessageIndex = -1;      // Index of message being edited (-1 = none)
+    this.editingOriginalContent = '';   // Original content before editing
+
     // Bind methods for event handlers
     this.handleSendClick = this.handleSendClick.bind(this);
     this.handleInputKeydown = this.handleInputKeydown.bind(this);
@@ -149,7 +153,13 @@ export class ChatUI {
     this.handleDrop = this.handleDrop.bind(this);
     this.handleImageModalClose = this.handleImageModalClose.bind(this);
 
-    console.log('💬 ChatUI created (File Support Session)');
+    // Message editing handlers (Session 11)
+    this.handleEditClick = this.handleEditClick.bind(this);
+    this.handleEditSubmit = this.handleEditSubmit.bind(this);
+    this.handleEditCancel = this.handleEditCancel.bind(this);
+    this.handleEditKeydown = this.handleEditKeydown.bind(this);
+
+    console.log('💬 ChatUI created (Session 11 - Message Editing)');
   }
 
   // =========================================================================
@@ -958,7 +968,9 @@ export class ChatUI {
     this.clearPendingFiles();
 
     // Add user message to UI (with file info for display)
-    this.addMessage('user', content, files);
+    // Session 11: Track message index (will be messages.length after sendMessage adds it)
+    const userMessageIndex = this.chatManager.messages.length;
+    this.addMessage('user', content, files, userMessageIndex);
 
     // Show typing indicator
     this.showTypingIndicator();
@@ -1011,9 +1023,10 @@ export class ChatUI {
    * @param {'user' | 'assistant'} role
    * @param {string} content
    * @param {Array} [files] - File attachments (for user messages)
+   * @param {number} [messageIndex=-1] - Index in conversation for editing (Session 11)
    * @returns {HTMLElement} The message element
    */
-  addMessage(role, content, files = []) {
+  addMessage(role, content, files = [], messageIndex = -1) {
     // Hide empty state
     if (this.emptyState) {
       this.emptyState.style.display = 'none';
@@ -1022,6 +1035,11 @@ export class ChatUI {
     // Create message element
     const messageEl = document.createElement('div');
     messageEl.className = `chat-message chat-message--${role}`;
+
+    // Store message index for editing (Session 11)
+    if (messageIndex >= 0) {
+      messageEl.dataset.messageIndex = messageIndex;
+    }
 
     const bubbleEl = document.createElement('div');
     bubbleEl.className = 'chat-message__bubble';
@@ -1040,6 +1058,7 @@ export class ChatUI {
       // Only add text if there's content
       if (content) {
         const textEl = document.createElement('span');
+        textEl.className = 'chat-message__text';
         textEl.textContent = content;
         bubbleEl.appendChild(textEl);
       }
@@ -1047,9 +1066,10 @@ export class ChatUI {
 
     messageEl.appendChild(bubbleEl);
 
-    // Add message actions (Voice I/O A - play for assistant, copy for all)
+    // Add message actions (Voice I/O A - play for assistant, copy for all, edit for user)
     const isAssistant = role === 'assistant';
-    const actionsEl = this.createMessageActions(content, isAssistant);
+    const isUser = role === 'user';
+    const actionsEl = this.createMessageActions(content, isAssistant, isUser ? messageIndex : -1);
     messageEl.appendChild(actionsEl);
 
     this.messagesContainer?.appendChild(messageEl);
@@ -1106,15 +1126,22 @@ export class ChatUI {
   }
 
   /**
-   * Create message actions container with copy and optionally play buttons
-   * (Voice I/O A session - refactored from D-Wrap-2)
+   * Create message actions container with copy, play, and edit buttons
+   * (Session 11 - added edit button for user messages)
    * @param {string} content - The raw text content
    * @param {boolean} isAssistant - Whether this is an assistant message (adds play button)
+   * @param {number} [messageIndex=-1] - Message index for edit button (user messages only)
    * @returns {HTMLElement} The actions container element
    */
-  createMessageActions(content, isAssistant = false) {
+  createMessageActions(content, isAssistant = false, messageIndex = -1) {
     const container = document.createElement('div');
     container.className = 'chat-message__actions';
+
+    // Edit button (user messages only, Session 11)
+    if (!isAssistant && messageIndex >= 0) {
+      const editBtn = this.createEditButton(messageIndex);
+      container.appendChild(editBtn);
+    }
 
     // Play button (assistant messages only, Voice I/O A)
     if (isAssistant) {
@@ -1176,6 +1203,26 @@ export class ChatUI {
         btn.innerHTML = '📋';
         btn.classList.remove('copied');
       }, 2000);
+    });
+
+    return btn;
+  }
+
+  /**
+   * Create an edit button for user messages (Session 11)
+   * @param {number} messageIndex - Index of the message in conversation
+   * @returns {HTMLElement} The edit button element
+   */
+  createEditButton(messageIndex) {
+    const btn = document.createElement('button');
+    btn.className = 'chat-message__edit';
+    btn.title = 'Edit';
+    btn.innerHTML = '✏️';
+    btn.dataset.messageIndex = messageIndex;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.handleEditClick(messageIndex);
     });
 
     return btn;
@@ -1683,11 +1730,11 @@ export class ChatUI {
     // Clear existing
     this.clearMessages();
 
-    // Render each message
+    // Render each message with index for editing (Session 11)
     // BUG FIX (Jan 8, 2026): Handle array content from tool/file messages
-    messages.forEach(msg => {
+    messages.forEach((msg, index) => {
       const displayContent = this.extractDisplayContent(msg.content);
-      this.addMessage(msg.role, displayContent);
+      this.addMessage(msg.role, displayContent, [], index);
     });
 
     // Show/hide empty state
@@ -1736,6 +1783,232 @@ export class ChatUI {
 
     // Fallback
     return String(content);
+  }
+
+  // =========================================================================
+  // Message Editing (Session 11)
+  // =========================================================================
+
+  /**
+   * Handle edit button click - enter edit mode for a message
+   * @param {number} messageIndex - Index of the message to edit
+   */
+  handleEditClick(messageIndex) {
+    // Don't allow editing while streaming
+    if (this.chatManager.isStreaming) {
+      console.log('✏️ Cannot edit while streaming');
+      return;
+    }
+
+    // Don't allow editing if already editing another message
+    if (this.editingMessageIndex >= 0) {
+      console.log('✏️ Already editing a message');
+      return;
+    }
+
+    const messages = this.chatManager.getMessages();
+    const message = messages[messageIndex];
+
+    if (!message || message.role !== 'user') {
+      console.warn('✏️ Cannot edit non-user message');
+      return;
+    }
+
+    console.log('✏️ Entering edit mode for message:', messageIndex);
+    this.editingMessageIndex = messageIndex;
+    this.editingOriginalContent = this.extractDisplayContent(message.content);
+
+    // Find the message element
+    const messageEl = this.messagesContainer?.querySelector(
+      `[data-message-index="${messageIndex}"]`
+    );
+    if (!messageEl) {
+      console.warn('✏️ Message element not found');
+      return;
+    }
+
+    // Add editing class
+    messageEl.classList.add('chat-message--editing');
+
+    // Replace bubble content with textarea
+    const bubbleEl = messageEl.querySelector('.chat-message__bubble');
+    if (bubbleEl) {
+      // Find the text element and replace it
+      const textEl = bubbleEl.querySelector('.chat-message__text');
+      if (textEl) {
+        // Create edit container
+        const editContainer = document.createElement('div');
+        editContainer.className = 'chat-message__edit-container';
+
+        // Create textarea
+        const textarea = document.createElement('textarea');
+        textarea.className = 'chat-message__edit-textarea';
+        textarea.value = this.editingOriginalContent;
+        textarea.rows = Math.max(3, this.editingOriginalContent.split('\n').length);
+        textarea.addEventListener('keydown', this.handleEditKeydown);
+
+        // Create button container
+        const btnContainer = document.createElement('div');
+        btnContainer.className = 'chat-message__edit-buttons';
+
+        // Cancel button
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'chat-message__edit-cancel';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.addEventListener('click', this.handleEditCancel);
+
+        // Submit button
+        const submitBtn = document.createElement('button');
+        submitBtn.className = 'chat-message__edit-submit';
+        submitBtn.textContent = 'Save & Regenerate';
+        submitBtn.addEventListener('click', this.handleEditSubmit);
+
+        btnContainer.appendChild(cancelBtn);
+        btnContainer.appendChild(submitBtn);
+        editContainer.appendChild(textarea);
+        editContainer.appendChild(btnContainer);
+
+        // Replace text element
+        textEl.replaceWith(editContainer);
+
+        // Focus textarea
+        setTimeout(() => textarea.focus(), 0);
+      }
+    }
+
+    // Hide the edit button while editing
+    const editBtn = messageEl.querySelector('.chat-message__edit');
+    if (editBtn) {
+      editBtn.style.display = 'none';
+    }
+  }
+
+  /**
+   * Handle keyboard events in edit textarea
+   * @param {KeyboardEvent} e
+   */
+  handleEditKeydown(e) {
+    // Escape - cancel editing
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      this.handleEditCancel();
+      return;
+    }
+
+    // Cmd/Ctrl + Enter - submit edit
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+      e.preventDefault();
+      this.handleEditSubmit();
+      return;
+    }
+  }
+
+  /**
+   * Cancel editing and restore original content
+   */
+  handleEditCancel() {
+    if (this.editingMessageIndex < 0) {
+      return;
+    }
+
+    console.log('✏️ Canceling edit');
+
+    // Find the message element
+    const messageEl = this.messagesContainer?.querySelector(
+      `[data-message-index="${this.editingMessageIndex}"]`
+    );
+
+    if (messageEl) {
+      // Remove editing class
+      messageEl.classList.remove('chat-message--editing');
+
+      // Replace edit container with original text
+      const editContainer = messageEl.querySelector('.chat-message__edit-container');
+      if (editContainer) {
+        const textEl = document.createElement('span');
+        textEl.className = 'chat-message__text';
+        textEl.textContent = this.editingOriginalContent;
+        editContainer.replaceWith(textEl);
+      }
+
+      // Show the edit button again
+      const editBtn = messageEl.querySelector('.chat-message__edit');
+      if (editBtn) {
+        editBtn.style.display = '';
+      }
+    }
+
+    // Reset edit state
+    this.editingMessageIndex = -1;
+    this.editingOriginalContent = '';
+  }
+
+  /**
+   * Submit the edit - update message, clear subsequent, regenerate response
+   */
+  async handleEditSubmit() {
+    if (this.editingMessageIndex < 0) {
+      return;
+    }
+
+    // Get the new content from textarea
+    const messageEl = this.messagesContainer?.querySelector(
+      `[data-message-index="${this.editingMessageIndex}"]`
+    );
+    const textarea = messageEl?.querySelector('.chat-message__edit-textarea');
+    const newContent = textarea?.value?.trim();
+
+    if (!newContent) {
+      console.warn('✏️ Cannot submit empty message');
+      return;
+    }
+
+    console.log('✏️ Submitting edit for message:', this.editingMessageIndex);
+
+    const editedIndex = this.editingMessageIndex;
+
+    // Reset edit state before async operations
+    this.editingMessageIndex = -1;
+    this.editingOriginalContent = '';
+
+    // Update message in ChatManager and clear subsequent messages
+    const success = this.chatManager.editMessage(editedIndex, newContent);
+    if (!success) {
+      console.error('✏️ Failed to edit message in ChatManager');
+      return;
+    }
+
+    // Re-render all messages (subsequent are now gone)
+    this.renderMessages();
+
+    // Show typing indicator
+    this.showTypingIndicator();
+
+    // Regenerate: send the edited message to get a new AI response
+    const result = await this.chatManager.regenerateFromEdit({
+      onChunk: (chunk) => this.handleStreamingChunk(chunk),
+      onToolStatus: (status) => this.handleToolStatus(status)
+    });
+
+    // Remove typing indicator
+    this.hideTypingIndicator();
+
+    if (result.success) {
+      // Finalize the streaming message with markdown
+      this.finalizeStreamingMessage();
+
+      // Update profile badge
+      this.updateProfileBadge();
+
+      // Refresh history list
+      this.loadConversationHistory();
+
+      console.log('✏️ Edit complete, response regenerated');
+    } else {
+      if (!result.aborted) {
+        this.showError(result.error || 'Failed to regenerate response');
+      }
+    }
   }
 
   // =========================================================================

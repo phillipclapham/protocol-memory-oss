@@ -2589,6 +2589,128 @@
   color: var(--color-accent, #0ea5e9);
 }
 
+/* Edit button (Session 11) */
+.chat-message__edit {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  color: var(--text-secondary);
+}
+
+.chat-message__edit:hover {
+  background: var(--bg-hover);
+  border-color: var(--text-muted);
+  color: var(--text-primary);
+}
+
+/* =========================================================================
+   MESSAGE EDITING (Session 11)
+   Inline edit mode for user messages
+   ========================================================================= */
+
+/* Editing state - add visual emphasis */
+.chat-message--editing {
+  z-index: 10;
+}
+
+.chat-message--editing .chat-message__bubble {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 59, 130, 246), 0.2);
+}
+
+/* Edit container */
+.chat-message__edit-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+/* Edit textarea */
+.chat-message__edit-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: var(--space-3);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-base);
+  resize: vertical;
+  transition: border-color var(--transition-fast);
+}
+
+.chat-message__edit-textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb, 59, 130, 246), 0.15);
+}
+
+/* Edit buttons container */
+.chat-message__edit-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Cancel button */
+.chat-message__edit-cancel {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chat-message__edit-cancel:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+/* Submit button */
+.chat-message__edit-submit {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--text-on-accent);
+  background: var(--accent-color);
+  border: 1px solid transparent;
+  border-radius: var(--radius-base);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chat-message__edit-submit:hover {
+  filter: brightness(1.1);
+}
+
+/* Mobile adjustments for edit mode UI */
+@media (max-width: 768px) {
+  .chat-message__edit-buttons {
+    flex-direction: column-reverse;
+  }
+
+  .chat-message__edit-cancel,
+  .chat-message__edit-submit {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* =========================================================================
    COPY ALL BUTTON (Phase 6B D-Wrap-2)
    Button to copy entire conversation
@@ -2630,7 +2752,8 @@
   }
 
   .chat-message__copy,
-  .chat-message__play {
+  .chat-message__play,
+  .chat-message__edit {
     width: 24px;
     height: 24px;
     font-size: 11px;
