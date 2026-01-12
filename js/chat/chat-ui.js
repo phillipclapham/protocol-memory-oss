@@ -3261,7 +3261,7 @@ export class ChatUI {
   }
 
   /**
-   * Render the full history modal
+   * Render the full history modal with date-grouped sections
    */
   renderHistoryModal() {
     if (!this.historyModalList) return;
@@ -3279,19 +3279,41 @@ export class ChatUI {
         </div>
       `;
     } else {
-      conversations.forEach(conv => {
-        const isActive = conv.id === currentConvId;
-        const dateStr = this.formatDate(conv.updated_at);
-        html += `
-          <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''}"
-               data-id="${conv.id}">
-            <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}</span>
-            <div class="chat-history-modal__item-meta">
-              <span class="chat-history-modal__item-date">${dateStr}</span>
-              <button class="chat-history-modal__item-delete" data-id="${conv.id}" title="Delete">🗑️</button>
+      // Group conversations by date bucket
+      const groups = this.groupConversationsByDate(conversations);
+
+      // Bucket display labels and render order
+      const bucketConfig = [
+        { key: 'today', label: 'Today' },
+        { key: 'yesterday', label: 'Yesterday' },
+        { key: 'previous7Days', label: 'Previous 7 Days' },
+        { key: 'previous30Days', label: 'Previous 30 Days' },
+        { key: 'older', label: 'Older' }
+      ];
+
+      // Render each non-empty group
+      bucketConfig.forEach(({ key, label }) => {
+        const items = groups[key];
+        if (items.length === 0) return; // Skip empty groups
+
+        // Group header
+        html += `<div class="chat-history-modal__group-header">${label}</div>`;
+
+        // Group items
+        items.forEach(conv => {
+          const isActive = conv.id === currentConvId;
+          const dateStr = this.formatDate(conv.updated_at);
+          html += `
+            <div class="chat-history-modal__item ${isActive ? 'chat-history-modal__item--active' : ''}"
+                 data-id="${conv.id}">
+              <span class="chat-history-modal__item-title">${this.escapeHtml(conv.title || 'Untitled')}</span>
+              <div class="chat-history-modal__item-meta">
+                <span class="chat-history-modal__item-date">${dateStr}</span>
+                <button class="chat-history-modal__item-delete" data-id="${conv.id}" title="Delete">🗑️</button>
+              </div>
             </div>
-          </div>
-        `;
+          `;
+        });
       });
 
       // Add "Load More" button if there are more conversations
@@ -3415,6 +3437,53 @@ export class ChatUI {
   formatDate(dateStr) {
     const date = new Date(dateStr);
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  /**
+   * Get date bucket for grouping conversations
+   * Uses calendar day comparison (not hour-based) for accuracy at day boundaries
+   * @param {string} dateStr - ISO date string
+   * @returns {'today'|'yesterday'|'previous7Days'|'previous30Days'|'older'}
+   */
+  getDateBucket(dateStr) {
+    const date = new Date(dateStr);
+    const now = new Date();
+
+    // Normalize to start of day (midnight) in local timezone
+    const dateDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    // Calculate difference in days (Math.round handles DST edge cases)
+    const diffMs = todayStart - dateDay;
+    const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+
+    if (diffDays === 0) return 'today';
+    if (diffDays === 1) return 'yesterday';
+    if (diffDays <= 7) return 'previous7Days';
+    if (diffDays <= 30) return 'previous30Days';
+    return 'older';
+  }
+
+  /**
+   * Group conversations by date bucket
+   * @param {Array} conversations - Array of conversation objects with updated_at
+   * @returns {Object} - { today: [], yesterday: [], previous7Days: [], previous30Days: [], older: [] }
+   */
+  groupConversationsByDate(conversations) {
+    const groups = {
+      today: [],
+      yesterday: [],
+      previous7Days: [],
+      previous30Days: [],
+      older: []
+    };
+
+    conversations.forEach(conv => {
+      const bucket = this.getDateBucket(conv.updated_at);
+      groups[bucket].push(conv);
+    });
+
+    return groups;
   }
 
   // =========================================================================

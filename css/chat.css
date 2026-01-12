@@ -1327,6 +1327,28 @@
   color: var(--color-error, #dc2626);
 }
 
+/* Date group headers */
+.chat-history-modal__group-header {
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-xs);
+  font-weight: var(--font-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.1));
+}
+
+/* First group header doesn't need top margin */
+.chat-history-modal__group-header:first-child {
+  margin-top: 0;
+}
+
+/* Subsequent group headers get spacing from previous section */
+.chat-history-modal__item + .chat-history-modal__group-header {
+  margin-top: var(--space-2);
+}
+
 /* Empty state in modal */
 .chat-history-modal__empty {
   padding: var(--space-8) var(--space-4);
