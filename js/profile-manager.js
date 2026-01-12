@@ -434,13 +434,13 @@ class ProfileManager {
                     window.Analytics.trackSignup();
                 }
 
-                // Show cognitive toolkit prompt for new users after a brief delay
+                // Show onboarding wizard for new users after a brief delay
                 // (Let the UI settle before showing the modal)
                 setTimeout(() => {
-                    if (window.ProtocolMemoryApp?.showCognitiveToolkitPrompt) {
-                        window.ProtocolMemoryApp.showCognitiveToolkitPrompt(defaultProfile.id);
+                    if (window.OnboardingWizard) {
+                        window.OnboardingWizard.show(defaultProfile.id);
                     }
-                }, 800);
+                }, 500);
 
                 // If we had demo data, migrate it to the Personal profile
                 if (demoData && this.storageManager) {

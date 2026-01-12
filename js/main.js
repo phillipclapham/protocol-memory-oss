@@ -10,6 +10,7 @@ import './theme-manager.js';
 // Modals
 import './confirmation-modal.js';
 import './welcome-modal.js';
+import './onboarding-wizard.js';
 import './help-modal.js';
 import './sign-in-modal.js';
 
