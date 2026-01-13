@@ -426,6 +426,300 @@ body.dark-mode .onboarding-back-btn:hover {
     background: rgba(255, 255, 255, 0.15);
 }
 
+/* ==================== Textarea (Step 6) ==================== */
+
+.onboarding-textarea {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    font-size: var(--text-base);
+    font-family: "Plus Jakarta Sans", sans-serif;
+    background: var(--bg-primary);
+    border: var(--border-width) solid var(--border-light);
+    border-radius: var(--radius-lg);
+    color: var(--text-primary);
+    transition: var(--transition-all-normal);
+    resize: vertical;
+    min-height: 100px;
+    line-height: var(--line-relaxed);
+}
+
+.onboarding-textarea:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.onboarding-textarea::placeholder {
+    color: var(--text-tertiary);
+}
+
+body.dark-mode .onboarding-textarea {
+    background: var(--bg-tertiary);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .onboarding-textarea:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+}
+
+/* ==================== Decision Step (Add More?) ==================== */
+
+.onboarding-step-decision {
+    text-align: center;
+}
+
+.onboarding-step-decision .onboarding-hint {
+    margin-top: 0;
+    margin-bottom: 1rem;
+}
+
+.onboarding-decision-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.onboarding-decision-btn {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--bg-primary);
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-xl);
+    cursor: pointer;
+    transition: var(--transition-all-normal);
+    text-align: left;
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.onboarding-decision-btn:hover {
+    border-color: var(--color-accent);
+    background: var(--bg-tertiary);
+}
+
+.onboarding-decision-yes:hover {
+    border-color: var(--color-accent);
+    background: rgba(99, 102, 241, 0.08);
+}
+
+.onboarding-decision-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-tertiary);
+    border-radius: var(--radius-lg);
+}
+
+.onboarding-decision-label {
+    font-size: var(--text-base);
+    font-weight: var(--font-semibold);
+    color: var(--text-primary);
+}
+
+.onboarding-decision-desc {
+    font-size: var(--text-sm);
+    color: var(--text-tertiary);
+    margin-top: 0.125rem;
+}
+
+body.dark-mode .onboarding-decision-btn {
+    background: var(--bg-tertiary);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .onboarding-decision-btn:hover {
+    border-color: var(--color-accent);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+body.dark-mode .onboarding-decision-icon {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ==================== AI Polish Step ==================== */
+
+.onboarding-step-polish {
+    text-align: center;
+}
+
+.onboarding-step-polish .onboarding-hint {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+}
+
+.onboarding-polish-preview {
+    display: flex;
+    align-items: stretch;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    text-align: left;
+}
+
+.onboarding-polish-before,
+.onboarding-polish-after {
+    flex: 1;
+    padding: 1rem;
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: var(--border-width) solid var(--border-light);
+}
+
+.onboarding-polish-label {
+    font-size: var(--text-xs);
+    font-weight: var(--font-semibold);
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.5rem;
+}
+
+.onboarding-polish-content {
+    font-size: var(--text-sm);
+    color: var(--text-secondary);
+    line-height: var(--line-relaxed);
+    font-style: italic;
+}
+
+.onboarding-polish-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--text-tertiary);
+    flex-shrink: 0;
+}
+
+.onboarding-polish-after {
+    border-color: var(--color-accent);
+    background: rgba(99, 102, 241, 0.04);
+}
+
+.onboarding-polish-after .onboarding-polish-label {
+    color: var(--color-accent);
+}
+
+.onboarding-polish-after .onboarding-polish-content {
+    color: var(--text-primary);
+}
+
+body.dark-mode .onboarding-polish-before,
+body.dark-mode .onboarding-polish-after {
+    background: var(--bg-tertiary);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+body.dark-mode .onboarding-polish-after {
+    border-color: var(--color-accent);
+    background: rgba(99, 102, 241, 0.1);
+}
+
+/* Polish Buttons */
+
+.onboarding-polish-buttons {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: center;
+}
+
+.onboarding-polish-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1.5rem;
+    border-radius: var(--radius-lg);
+    font-size: 15px;
+    font-weight: var(--font-semibold);
+    cursor: pointer;
+    transition: var(--transition-all-normal);
+    border: none;
+    font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.onboarding-polish-yes {
+    background: linear-gradient(135deg, var(--color-accent) 0%, #7c3aed 100%);
+    color: var(--text-on-accent);
+}
+
+.onboarding-polish-yes:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--color-accent-hover) 0%, #6d28d9 100%);
+}
+
+.onboarding-polish-no {
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+}
+
+.onboarding-polish-no:hover {
+    background: var(--border-light);
+}
+
+.onboarding-polish-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+body.dark-mode .onboarding-polish-no {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+body.dark-mode .onboarding-polish-no:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.onboarding-polish-icon {
+    font-size: 1rem;
+}
+
+/* Polish Loading State */
+
+.onboarding-polish-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+}
+
+.onboarding-polish-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--border-light);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: onboarding-spin 0.8s linear infinite;
+}
+
+@keyframes onboarding-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Polish Error State */
+
+.onboarding-polish-error {
+    padding: 0.75rem 1rem;
+    margin-top: 1rem;
+    background: rgba(239, 68, 68, 0.1);
+    border-radius: var(--radius-lg);
+    color: var(--color-red-500);
+    font-size: var(--text-sm);
+}
+
+body.dark-mode .onboarding-polish-error {
+    background: rgba(239, 68, 68, 0.15);
+}
+
 /* ==================== Mobile Responsive ==================== */
 
 @media (max-width: 640px) {
@@ -472,5 +766,23 @@ body.dark-mode .onboarding-back-btn:hover {
 
     .onboarding-footer {
         padding: 1rem 1.5rem 1.25rem;
+    }
+
+    /* Polish preview stacks vertically on mobile */
+    .onboarding-polish-preview {
+        flex-direction: column;
+    }
+
+    .onboarding-polish-arrow {
+        transform: rotate(90deg);
+        padding: 0.25rem 0;
+    }
+
+    .onboarding-polish-buttons {
+        flex-direction: column;
+    }
+
+    .onboarding-polish-btn {
+        width: 100%;
     }
 }

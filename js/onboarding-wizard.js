@@ -4,6 +4,9 @@
  * Session 13a: Core wizard (Steps 1-4), live preview, skip functionality
  */
 
+// Supabase config for edge function calls
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVyZnV4aWZ4cGh0cXNya3VvaWZuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgwNTY5NzUsImV4cCI6MjA3MzYzMjk3NX0.i_OioOUbgn6BN-38-ps26siSY4_iRH6Ac3boAHywPng';
+
 class OnboardingWizard {
     constructor() {
         this.overlay = null;
@@ -17,8 +20,16 @@ class OnboardingWizard {
             displayName: '',
             currentRole: '',
             voice: '',
-            challengeLevel: ''
+            challengeLevel: '',
+            // Optional depth (Steps 5-6)
+            currentFocus: '',
+            philosophy: ''
         };
+
+        // Track whether user chose to add optional depth
+        this.includeOptionalDepth = false;
+        // Track whether AI polish was applied
+        this.wasPolished = false;
 
         // Voice options - map display to field value
         this.voiceOptions = [
@@ -122,8 +133,12 @@ class OnboardingWizard {
             displayName: '',
             currentRole: '',
             voice: '',
-            challengeLevel: ''
+            challengeLevel: '',
+            currentFocus: '',
+            philosophy: ''
         };
+        this.includeOptionalDepth = false;
+        this.wasPolished = false;
 
         // Show overlay
         this.overlay.style.display = 'flex';
@@ -188,8 +203,22 @@ class OnboardingWizard {
     renderStep() {
         const contentEl = this.modal.querySelector('.onboarding-content');
         const stepCurrentEl = this.modal.querySelector('#onboarding-step-current');
+        const progressEl = this.modal.querySelector('.onboarding-progress');
 
-        stepCurrentEl.textContent = this.currentStep;
+        // Update progress indicator based on step type
+        if (typeof this.currentStep === 'number') {
+            // For core steps (1-4), show as-is
+            // For optional steps (5-6), show correctly when includeOptionalDepth is true
+            const displayStep = this.currentStep;
+            const totalDisplay = this.includeOptionalDepth ? 6 : 4;
+            stepCurrentEl.textContent = displayStep;
+            progressEl.querySelector('.onboarding-progress-text').innerHTML =
+                `Step <span id="onboarding-step-current">${displayStep}</span> of ${totalDisplay}`;
+            progressEl.style.display = '';
+        } else {
+            // Hide progress for decision/polish screens
+            progressEl.style.display = 'none';
+        }
 
         switch (this.currentStep) {
             case 1:
@@ -207,6 +236,22 @@ class OnboardingWizard {
             case 4:
                 contentEl.innerHTML = this.renderStep4();
                 this.setupStep4Handlers();
+                break;
+            case 'decision':
+                contentEl.innerHTML = this.renderDecisionStep();
+                this.setupDecisionHandlers();
+                break;
+            case 5:
+                contentEl.innerHTML = this.renderStep5();
+                this.setupStep5Handlers();
+                break;
+            case 6:
+                contentEl.innerHTML = this.renderStep6();
+                this.setupStep6Handlers();
+                break;
+            case 'polish':
+                contentEl.innerHTML = this.renderPolishStep();
+                this.setupPolishHandlers();
                 break;
         }
     }
@@ -390,7 +435,7 @@ class OnboardingWizard {
                 </div>
                 <div class="onboarding-nav">
                     <button class="onboarding-back-btn" id="step4-back">Back</button>
-                    <button class="onboarding-next-btn onboarding-complete-btn" id="step4-complete" ${this.answers.challengeLevel ? '' : 'disabled'}>Complete Setup</button>
+                    <button class="onboarding-next-btn" id="step4-next" ${this.answers.challengeLevel ? '' : 'disabled'}>Continue</button>
                 </div>
             </div>
         `;
@@ -398,7 +443,7 @@ class OnboardingWizard {
 
     setupStep4Handlers() {
         const options = this.modal.querySelectorAll('.onboarding-option');
-        const completeBtn = this.modal.querySelector('#step4-complete');
+        const nextBtn = this.modal.querySelector('#step4-next');
         const backBtn = this.modal.querySelector('#step4-back');
 
         options.forEach(opt => {
@@ -408,12 +453,280 @@ class OnboardingWizard {
 
                 this.answers.challengeLevel = opt.dataset.value;
                 this.updatePreview();
-                completeBtn.disabled = false;
+                nextBtn.disabled = false;
             });
         });
 
-        completeBtn.addEventListener('click', () => this.complete());
+        // Go to decision step instead of completing
+        nextBtn.addEventListener('click', () => {
+            this.currentStep = 'decision';
+            this.renderStep();
+        });
         backBtn.addEventListener('click', () => this.prevStep());
+    }
+
+    // ==================== Decision Step (Add More?) ====================
+
+    renderDecisionStep() {
+        return `
+            <div class="onboarding-step onboarding-step-decision">
+                <div class="onboarding-question">Want to add more detail?</div>
+                <div class="onboarding-hint">Two quick questions about your current focus and principles. Helps AI understand you better.</div>
+                <div class="onboarding-decision-buttons">
+                    <button class="onboarding-decision-btn onboarding-decision-yes" id="decision-yes">
+                        <span class="onboarding-decision-icon">✨</span>
+                        <span class="onboarding-decision-label">Yes, add more</span>
+                        <span class="onboarding-decision-desc">~30 more seconds</span>
+                    </button>
+                    <button class="onboarding-decision-btn onboarding-decision-no" id="decision-no">
+                        <span class="onboarding-decision-icon">→</span>
+                        <span class="onboarding-decision-label">No, finish setup</span>
+                        <span class="onboarding-decision-desc">Use what I have</span>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    setupDecisionHandlers() {
+        const yesBtn = this.modal.querySelector('#decision-yes');
+        const noBtn = this.modal.querySelector('#decision-no');
+
+        yesBtn.addEventListener('click', () => {
+            this.includeOptionalDepth = true;
+            this.currentStep = 5;
+            this.renderStep();
+        });
+
+        noBtn.addEventListener('click', () => {
+            this.includeOptionalDepth = false;
+            this.currentStep = 'polish';
+            this.renderStep();
+        });
+    }
+
+    // ==================== STEP 5: Current Focus ====================
+
+    renderStep5() {
+        return `
+            <div class="onboarding-step">
+                <div class="onboarding-question">What are you working on right now?</div>
+                <div class="onboarding-hint">Your main project, goal, or area of focus</div>
+                <div class="onboarding-input-wrapper">
+                    <input
+                        type="text"
+                        id="onboarding-focus"
+                        class="onboarding-input"
+                        placeholder="e.g., Building a SaaS app, Learning Spanish, Job hunting..."
+                        value="${this.escapeHtml(this.answers.currentFocus)}"
+                        autocomplete="off"
+                        autofocus
+                    >
+                </div>
+                <div class="onboarding-nav">
+                    <button class="onboarding-back-btn" id="step5-back">Back</button>
+                    <button class="onboarding-next-btn" id="step5-next">Next</button>
+                </div>
+            </div>
+        `;
+    }
+
+    setupStep5Handlers() {
+        const input = this.modal.querySelector('#onboarding-focus');
+        const nextBtn = this.modal.querySelector('#step5-next');
+        const backBtn = this.modal.querySelector('#step5-back');
+
+        input.addEventListener('input', () => {
+            this.answers.currentFocus = input.value.trim();
+            this.updatePreview();
+        });
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                this.currentStep = 6;
+                this.renderStep();
+            }
+        });
+
+        // Step 5 is optional - allow proceeding even if empty
+        nextBtn.addEventListener('click', () => {
+            this.currentStep = 6;
+            this.renderStep();
+        });
+
+        backBtn.addEventListener('click', () => {
+            this.currentStep = 'decision';
+            this.renderStep();
+        });
+    }
+
+    // ==================== STEP 6: Philosophy ====================
+
+    renderStep6() {
+        return `
+            <div class="onboarding-step">
+                <div class="onboarding-question">Any guiding principles for your work?</div>
+                <div class="onboarding-hint">Values, mantras, or rules you live by (optional)</div>
+                <div class="onboarding-input-wrapper">
+                    <textarea
+                        id="onboarding-philosophy"
+                        class="onboarding-textarea"
+                        placeholder="e.g., Move fast and break things&#10;Quality over quantity&#10;First principles thinking"
+                        rows="4"
+                    >${this.escapeHtml(this.answers.philosophy)}</textarea>
+                </div>
+                <div class="onboarding-nav">
+                    <button class="onboarding-back-btn" id="step6-back">Back</button>
+                    <button class="onboarding-next-btn" id="step6-next">Continue</button>
+                </div>
+            </div>
+        `;
+    }
+
+    setupStep6Handlers() {
+        const textarea = this.modal.querySelector('#onboarding-philosophy');
+        const nextBtn = this.modal.querySelector('#step6-next');
+        const backBtn = this.modal.querySelector('#step6-back');
+
+        textarea.addEventListener('input', () => {
+            this.answers.philosophy = textarea.value.trim();
+            this.updatePreview();
+        });
+
+        // Step 6 is optional - allow proceeding even if empty
+        nextBtn.addEventListener('click', () => {
+            this.currentStep = 'polish';
+            this.renderStep();
+        });
+
+        backBtn.addEventListener('click', () => {
+            this.currentStep = 5;
+            this.renderStep();
+        });
+    }
+
+    // ==================== AI Polish Step ====================
+
+    renderPolishStep() {
+        // Show different example based on what data we have
+        const beforeExample = this.answers.currentRole || 'developer building AI tools';
+        const afterExample = this.answers.currentRole
+            ? `${this.answers.currentRole}. ${this.answers.currentFocus ? `Currently focused on ${this.answers.currentFocus.toLowerCase()}.` : ''} Values clear communication and thoughtful collaboration.`
+            : 'Software developer specializing in AI tooling. Values clear architecture and user-centric design. Currently focused on building tools that enhance human-AI collaboration.';
+
+        return `
+            <div class="onboarding-step onboarding-step-polish">
+                <div class="onboarding-question">Want AI to polish your protocol?</div>
+                <div class="onboarding-hint">We'll expand your answers into richer descriptions. Takes about 10 seconds.</div>
+
+                <div class="onboarding-polish-preview">
+                    <div class="onboarding-polish-before">
+                        <div class="onboarding-polish-label">Your answers:</div>
+                        <div class="onboarding-polish-content">"${this.escapeHtml(beforeExample)}"</div>
+                    </div>
+                    <div class="onboarding-polish-arrow">→</div>
+                    <div class="onboarding-polish-after">
+                        <div class="onboarding-polish-label">After polish:</div>
+                        <div class="onboarding-polish-content">"${this.escapeHtml(afterExample)}"</div>
+                    </div>
+                </div>
+
+                <div class="onboarding-polish-buttons">
+                    <button class="onboarding-polish-btn onboarding-polish-yes" id="polish-yes">
+                        <span class="onboarding-polish-icon">✨</span>
+                        Yes, polish it
+                    </button>
+                    <button class="onboarding-polish-btn onboarding-polish-no" id="polish-no">
+                        No, use as-is
+                    </button>
+                </div>
+
+                <div class="onboarding-polish-loading" id="polish-loading" style="display: none;">
+                    <div class="onboarding-polish-spinner"></div>
+                    <span>Polishing your protocol...</span>
+                </div>
+
+                <div class="onboarding-polish-error" id="polish-error" style="display: none;">
+                    <span>Couldn't polish right now. Using your original answers.</span>
+                </div>
+            </div>
+        `;
+    }
+
+    setupPolishHandlers() {
+        const yesBtn = this.modal.querySelector('#polish-yes');
+        const noBtn = this.modal.querySelector('#polish-no');
+
+        yesBtn.addEventListener('click', () => this.polishWithAI());
+        noBtn.addEventListener('click', () => this.complete());
+    }
+
+    /**
+     * Call AI to polish the user's answers
+     */
+    async polishWithAI() {
+        const yesBtn = this.modal.querySelector('#polish-yes');
+        const noBtn = this.modal.querySelector('#polish-no');
+        const loadingEl = this.modal.querySelector('#polish-loading');
+        const errorEl = this.modal.querySelector('#polish-error');
+
+        // Show loading state
+        yesBtn.disabled = true;
+        noBtn.disabled = true;
+        loadingEl.style.display = 'flex';
+        errorEl.style.display = 'none';
+
+        try {
+            const response = await fetch('https://urfuxifxphtqsrkuoifn.supabase.co/functions/v1/onboarding-refine', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                },
+                body: JSON.stringify({
+                    displayName: this.answers.displayName,
+                    currentRole: this.answers.currentRole,
+                    voice: this.answers.voice,
+                    challengeLevel: this.answers.challengeLevel,
+                    currentFocus: this.answers.currentFocus || '',
+                    philosophy: this.answers.philosophy || ''
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+
+            const polished = await response.json();
+
+            // Apply polished data to answers
+            if (polished.identity) {
+                this.answers.polishedIdentity = polished.identity;
+            }
+            if (polished.currentFocus) {
+                this.answers.polishedFocus = polished.currentFocus;
+            }
+            if (polished.philosophy) {
+                this.answers.polishedPhilosophy = polished.philosophy;
+            }
+
+            this.wasPolished = true;
+            this.complete();
+
+        } catch (err) {
+            console.error('AI polish failed:', err);
+
+            // Show error, re-enable buttons for fallback
+            loadingEl.style.display = 'none';
+            errorEl.style.display = 'block';
+            yesBtn.disabled = false;
+            noBtn.disabled = false;
+
+            // After showing error briefly, allow user to proceed without polish
+            setTimeout(() => {
+                this.complete();
+            }, 2000);
+        }
     }
 
     // ==================== Navigation ====================
@@ -531,15 +844,28 @@ class OnboardingWizard {
      * Build protocol data object from wizard answers
      */
     buildProtocolData() {
-        const { displayName, currentRole, voice, challengeLevel } = this.answers;
+        const {
+            displayName, currentRole, voice, challengeLevel,
+            currentFocus, philosophy,
+            polishedIdentity, polishedFocus, polishedPhilosophy
+        } = this.answers;
 
-        // Build identity string from name + role
-        const identityParts = [];
-        if (displayName) identityParts.push(displayName);
-        if (currentRole) identityParts.push(currentRole);
-        const identityString = identityParts.join(', ');
+        // Use polished versions if available, otherwise build from raw answers
+        let identityString;
+        if (polishedIdentity) {
+            identityString = polishedIdentity;
+        } else {
+            // Build identity string from name + role
+            const identityParts = [];
+            if (displayName) identityParts.push(displayName);
+            if (currentRole) identityParts.push(currentRole);
+            identityString = identityParts.join(', ');
+        }
 
-        return {
+        const finalFocus = polishedFocus || currentFocus || '';
+        const finalPhilosophy = polishedPhilosophy || philosophy || '';
+
+        const data = {
             base: {
                 identity: {
                     displayName: displayName,
@@ -556,6 +882,16 @@ class OnboardingWizard {
                 }
             }
         };
+
+        // Add optional depth fields if provided
+        if (finalFocus) {
+            data.base.identity.currentFocus = finalFocus;
+        }
+        if (finalPhilosophy) {
+            data.base.identity.philosophy = finalPhilosophy;
+        }
+
+        return data;
     }
 
     // ==================== Utilities ====================
