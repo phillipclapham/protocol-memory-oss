@@ -184,15 +184,9 @@ export class GeminiProvider extends ProviderBase {
 
   // =========================================================================
   // API Key Management
+  // Note: Storage now handled by ApiKeyManager (Session 13c)
+  // Legacy 'pm-api-key-gemini' is migrated to user-scoped storage on auth
   // =========================================================================
-
-  /**
-   * Storage key for Gemini API key
-   * @returns {string}
-   */
-  getStorageKey() {
-    return 'pm-api-key-gemini';
-  }
 
   // =========================================================================
   // API Methods

@@ -2633,9 +2633,9 @@ This action cannot be undone.</p>
 
         // =======================================================================
         // CHAT API KEY SETTINGS - Account Modal (Phase 6B-B3)
+        // Session 13c: Updated to use ApiKeyManager for user-scoped storage
         // =======================================================================
 
-        const CLAUDE_KEY_STORAGE = 'pm-api-key-claude';
         const claudeKeyInput = document.getElementById('account-claude-key-input');
         const claudeKeyStatus = document.getElementById('account-claude-key-status');
         const claudeKeySave = document.getElementById('account-claude-key-save');
@@ -2644,7 +2644,7 @@ This action cannot be undone.</p>
         // Check if Claude key exists and update status
         function updateClaudeKeyStatus() {
           if (!claudeKeyInput || !claudeKeyStatus) return;
-          const key = localStorage.getItem(CLAUDE_KEY_STORAGE);
+          const key = window.ApiKeyManager?.getKey('claude');
           if (key) {
             claudeKeyStatus.textContent = 'Configured';
             claudeKeyStatus.classList.add('api-key-row__status--active');
@@ -2664,7 +2664,7 @@ This action cannot be undone.</p>
 
             if (!key) {
               // Clear key
-              localStorage.removeItem(CLAUDE_KEY_STORAGE);
+              window.ApiKeyManager?.setKey('claude', null);
               updateClaudeKeyStatus();
               claudeKeyInput.value = '';
               // Update chat UI
@@ -2679,7 +2679,7 @@ This action cannot be undone.</p>
             }
 
             // Save key
-            localStorage.setItem(CLAUDE_KEY_STORAGE, key);
+            window.ApiKeyManager?.setKey('claude', key);
             updateClaudeKeyStatus();
             claudeKeyInput.value = '';
 
@@ -2696,7 +2696,7 @@ This action cannot be undone.</p>
         // Toggle visibility handler
         if (claudeKeyToggle) {
           claudeKeyToggle.addEventListener('click', () => {
-            const key = localStorage.getItem(CLAUDE_KEY_STORAGE);
+            const key = window.ApiKeyManager?.getKey('claude');
             if (claudeKeyInput.type === 'password') {
               claudeKeyInput.type = 'text';
               claudeKeyInput.value = key || '';
@@ -2714,9 +2714,9 @@ This action cannot be undone.</p>
 
         // =======================================================================
         // TAVILY API KEY SETTINGS (Tool Infrastructure Part C)
+        // Session 13c: Updated to use ApiKeyManager for user-scoped storage
         // =======================================================================
 
-        const TAVILY_KEY_STORAGE = 'tavily_api_key';
         const tavilyKeyInput = document.getElementById('account-tavily-key-input');
         const tavilyKeyStatus = document.getElementById('account-tavily-key-status');
         const tavilyKeySave = document.getElementById('account-tavily-key-save');
@@ -2725,7 +2725,7 @@ This action cannot be undone.</p>
         // Check if Tavily key exists and update status
         function updateTavilyKeyStatus() {
           if (!tavilyKeyInput || !tavilyKeyStatus) return;
-          const key = localStorage.getItem(TAVILY_KEY_STORAGE);
+          const key = window.ApiKeyManager?.getKey('tavily');
           if (key) {
             tavilyKeyStatus.textContent = 'Configured';
             tavilyKeyStatus.classList.add('api-key-row__status--active');
@@ -2745,7 +2745,7 @@ This action cannot be undone.</p>
 
             if (!key) {
               // Clear key
-              localStorage.removeItem(TAVILY_KEY_STORAGE);
+              window.ApiKeyManager?.setKey('tavily', null);
               updateTavilyKeyStatus();
               tavilyKeyInput.value = '';
               return;
@@ -2758,7 +2758,7 @@ This action cannot be undone.</p>
             }
 
             // Save key
-            localStorage.setItem(TAVILY_KEY_STORAGE, key);
+            window.ApiKeyManager?.setKey('tavily', key);
             updateTavilyKeyStatus();
             tavilyKeyInput.value = '';
 
@@ -2769,7 +2769,7 @@ This action cannot be undone.</p>
         // Toggle visibility handler
         if (tavilyKeyToggle) {
           tavilyKeyToggle.addEventListener('click', () => {
-            const key = localStorage.getItem(TAVILY_KEY_STORAGE);
+            const key = window.ApiKeyManager?.getKey('tavily');
             if (tavilyKeyInput.type === 'password') {
               tavilyKeyInput.type = 'text';
               tavilyKeyInput.value = key || '';
@@ -2787,9 +2787,9 @@ This action cannot be undone.</p>
 
         // =======================================================================
         // OPENAI API KEY SETTINGS (Voice I/O B - Pro Tier)
+        // Session 13c: Updated to use ApiKeyManager for user-scoped storage
         // =======================================================================
 
-        const OPENAI_KEY_STORAGE = 'openai_api_key';
         const openaiKeyInput = document.getElementById('account-openai-key-input');
         const openaiKeyStatus = document.getElementById('account-openai-key-status');
         const openaiKeySave = document.getElementById('account-openai-key-save');
@@ -2798,7 +2798,7 @@ This action cannot be undone.</p>
         // Check if OpenAI key exists and update status
         function updateOpenAIKeyStatus() {
           if (!openaiKeyInput || !openaiKeyStatus) return;
-          const key = localStorage.getItem(OPENAI_KEY_STORAGE);
+          const key = window.ApiKeyManager?.getKey('openai');
           if (key) {
             openaiKeyStatus.textContent = 'Configured';
             openaiKeyStatus.classList.add('api-key-row__status--active');
@@ -2818,7 +2818,7 @@ This action cannot be undone.</p>
 
             if (!key) {
               // Clear key
-              localStorage.removeItem(OPENAI_KEY_STORAGE);
+              window.ApiKeyManager?.setKey('openai', null);
               updateOpenAIKeyStatus();
               openaiKeyInput.value = '';
               return;
@@ -2831,7 +2831,7 @@ This action cannot be undone.</p>
             }
 
             // Save key
-            localStorage.setItem(OPENAI_KEY_STORAGE, key);
+            window.ApiKeyManager?.setKey('openai', key);
             updateOpenAIKeyStatus();
             openaiKeyInput.value = '';
 
@@ -2842,7 +2842,7 @@ This action cannot be undone.</p>
         // Toggle visibility handler
         if (openaiKeyToggle) {
           openaiKeyToggle.addEventListener('click', () => {
-            const key = localStorage.getItem(OPENAI_KEY_STORAGE);
+            const key = window.ApiKeyManager?.getKey('openai');
             if (openaiKeyInput.type === 'password') {
               openaiKeyInput.type = 'text';
               openaiKeyInput.value = key || '';
@@ -2860,9 +2860,9 @@ This action cannot be undone.</p>
 
         // =======================================================================
         // GEMINI API KEY SETTINGS (Phase 6B-C3)
+        // Session 13c: Updated to use ApiKeyManager for user-scoped storage
         // =======================================================================
 
-        const GEMINI_KEY_STORAGE = 'pm-api-key-gemini';
         const geminiKeyInput = document.getElementById('account-gemini-key-input');
         const geminiKeyStatus = document.getElementById('account-gemini-key-status');
         const geminiKeySave = document.getElementById('account-gemini-key-save');
@@ -2871,7 +2871,7 @@ This action cannot be undone.</p>
         // Check if Gemini key exists and update status
         function updateGeminiKeyStatus() {
           if (!geminiKeyInput || !geminiKeyStatus) return;
-          const key = localStorage.getItem(GEMINI_KEY_STORAGE);
+          const key = window.ApiKeyManager?.getKey('gemini');
           if (key) {
             geminiKeyStatus.textContent = 'Configured';
             geminiKeyStatus.classList.add('api-key-row__status--active');
@@ -2891,7 +2891,7 @@ This action cannot be undone.</p>
 
             if (!key) {
               // Clear key
-              localStorage.removeItem(GEMINI_KEY_STORAGE);
+              window.ApiKeyManager?.setKey('gemini', null);
               updateGeminiKeyStatus();
               geminiKeyInput.value = '';
               return;
@@ -2904,7 +2904,7 @@ This action cannot be undone.</p>
             }
 
             // Save key
-            localStorage.setItem(GEMINI_KEY_STORAGE, key);
+            window.ApiKeyManager?.setKey('gemini', key);
             updateGeminiKeyStatus();
             geminiKeyInput.value = '';
 
@@ -2915,7 +2915,7 @@ This action cannot be undone.</p>
         // Toggle visibility handler
         if (geminiKeyToggle) {
           geminiKeyToggle.addEventListener('click', () => {
-            const key = localStorage.getItem(GEMINI_KEY_STORAGE);
+            const key = window.ApiKeyManager?.getKey('gemini');
             if (geminiKeyInput.type === 'password') {
               geminiKeyInput.type = 'text';
               geminiKeyInput.value = key || '';
@@ -2933,9 +2933,9 @@ This action cannot be undone.</p>
 
         // =======================================================================
         // OPENROUTER API KEY SETTINGS (Phase 6B-C4)
+        // Session 13c: Updated to use ApiKeyManager for user-scoped storage
         // =======================================================================
 
-        const OPENROUTER_KEY_STORAGE = 'openrouter_api_key';
         const openrouterKeyInput = document.getElementById('account-openrouter-key-input');
         const openrouterKeyStatus = document.getElementById('account-openrouter-key-status');
         const openrouterKeySave = document.getElementById('account-openrouter-key-save');
@@ -2944,7 +2944,7 @@ This action cannot be undone.</p>
         // Check if OpenRouter key exists and update status
         function updateOpenRouterKeyStatus() {
           if (!openrouterKeyInput || !openrouterKeyStatus) return;
-          const key = localStorage.getItem(OPENROUTER_KEY_STORAGE);
+          const key = window.ApiKeyManager?.getKey('openrouter');
           if (key) {
             openrouterKeyStatus.textContent = 'Configured';
             openrouterKeyStatus.classList.add('api-key-row__status--active');
@@ -2964,7 +2964,7 @@ This action cannot be undone.</p>
 
             if (!key) {
               // Clear key
-              localStorage.removeItem(OPENROUTER_KEY_STORAGE);
+              window.ApiKeyManager?.setKey('openrouter', null);
               updateOpenRouterKeyStatus();
               openrouterKeyInput.value = '';
               return;
@@ -2977,7 +2977,7 @@ This action cannot be undone.</p>
             }
 
             // Save key
-            localStorage.setItem(OPENROUTER_KEY_STORAGE, key);
+            window.ApiKeyManager?.setKey('openrouter', key);
             updateOpenRouterKeyStatus();
             openrouterKeyInput.value = '';
 
@@ -2988,7 +2988,7 @@ This action cannot be undone.</p>
         // Toggle visibility handler
         if (openrouterKeyToggle) {
           openrouterKeyToggle.addEventListener('click', () => {
-            const key = localStorage.getItem(OPENROUTER_KEY_STORAGE);
+            const key = window.ApiKeyManager?.getKey('openrouter');
             if (openrouterKeyInput.type === 'password') {
               openrouterKeyInput.type = 'text';
               openrouterKeyInput.value = key || '';

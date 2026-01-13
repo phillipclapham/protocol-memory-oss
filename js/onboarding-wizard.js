@@ -48,6 +48,7 @@ class OnboardingWizard {
 
         this.createModal();
         this.setupEventListeners();
+        this.initCompletionModalListener();
     }
 
     createModal() {
@@ -947,6 +948,221 @@ class OnboardingWizard {
     shouldShow() {
         return !localStorage.getItem('onboarding_completed') &&
                !localStorage.getItem('onboarding_skipped');
+    }
+
+    // ==================== Completion Modal (Session 13c) ====================
+
+    /**
+     * Initialize completion modal listener
+     * Called once on wizard creation to listen for cognitive toolkit close
+     */
+    initCompletionModalListener() {
+        // Track pending completion (set when onboarding completes)
+        this.pendingCompletionProfileId = null;
+
+        // When onboarding completes, mark pending
+        window.addEventListener('onboarding-completed', (e) => {
+            const { profileId } = e.detail || {};
+            if (profileId) {
+                this.pendingCompletionProfileId = profileId;
+                console.log('🎓 Completion modal: Pending for profile', profileId);
+            }
+        });
+
+        // When cognitive toolkit closes, show completion modal if pending
+        window.addEventListener('cognitive-toolkit-closed', () => {
+            if (this.pendingCompletionProfileId) {
+                const profileId = this.pendingCompletionProfileId;
+                this.pendingCompletionProfileId = null; // Clear pending
+
+                // Check if already shown for this profile
+                const shownKey = `pm_completion_shown_${profileId}`;
+                if (localStorage.getItem(shownKey)) {
+                    console.log('🎓 Completion modal: Already shown for profile', profileId);
+                    return;
+                }
+
+                // Show after brief delay (let toolkit modal fully close)
+                setTimeout(() => {
+                    this.showCompletionModal(profileId);
+                }, 300);
+            }
+        });
+    }
+
+    /**
+     * Show the completion modal ("Your Protocol is Ready")
+     * @param {string} profileId - The profile ID
+     */
+    showCompletionModal(profileId) {
+        // Mark as shown for this profile
+        localStorage.setItem(`pm_completion_shown_${profileId}`, 'true');
+
+        // Get protocol data for preview
+        const data = window.ProtocolMemory?.data;
+        const identity = data?.base?.identity?.identity || '';
+        const challenge = data?.base?.identity?.currentChallenge ||
+                         data?.base?.thinking_style?.challengeLevel || '';
+
+        // Get token count from prompt engine
+        let tokenCount = 0;
+        try {
+            const protocol = window.ProtocolMemoryApp?.promptEngine?.generate() || '';
+            // Rough token estimate: ~4 chars per token
+            tokenCount = Math.round(protocol.length / 4);
+        } catch (e) {
+            tokenCount = 0;
+        }
+
+        // Truncate identity for preview
+        const identityPreview = identity.length > 150
+            ? identity.substring(0, 147) + '...'
+            : identity;
+
+        // Challenge level display mapping
+        const challengeLabels = {
+            'supportive': 'Supportive collaboration',
+            'balanced': 'Balanced challenge',
+            'adversarial': 'Rigorous push-back'
+        };
+        const challengeDisplay = challengeLabels[challenge] || challenge;
+
+        // Create modal
+        const overlay = document.createElement('div');
+        overlay.className = 'completion-overlay';
+        overlay.innerHTML = `
+            <div class="completion-modal">
+                <div class="completion-header">
+                    <span class="completion-icon">✨</span>
+                    <h2>Your Protocol is Ready</h2>
+                </div>
+
+                <div class="completion-preview">
+                    ${identityPreview ? `
+                    <div class="completion-preview-field">
+                        <span class="completion-preview-label">Identity:</span>
+                        <span class="completion-preview-value">"${this.escapeHtml(identityPreview)}"</span>
+                    </div>
+                    ` : ''}
+                    ${challengeDisplay ? `
+                    <div class="completion-preview-field">
+                        <span class="completion-preview-label">Style:</span>
+                        <span class="completion-preview-value">${this.escapeHtml(challengeDisplay)}</span>
+                    </div>
+                    ` : ''}
+                    ${tokenCount > 0 ? `
+                    <div class="completion-preview-stats">
+                        ${tokenCount.toLocaleString()} tokens of context about you
+                    </div>
+                    ` : ''}
+                </div>
+
+                <div class="completion-cards">
+                    <div class="completion-card">
+                        <div class="completion-card-icon">📤</div>
+                        <h3>Use Anywhere</h3>
+                        <p>Copy your protocol and paste it into Claude, ChatGPT, Gemini - any AI.</p>
+                        <button class="btn-primary completion-copy">Copy Protocol</button>
+                    </div>
+
+                    <div class="completion-card">
+                        <div class="completion-card-icon">💬</div>
+                        <h3>Chat Here</h3>
+                        <p>Your protocol is already loaded. Start a conversation.</p>
+                        <button class="btn-primary completion-chat">Start Chatting</button>
+                    </div>
+                </div>
+
+                <button class="completion-close" aria-label="Close">&times;</button>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+
+        // Event handlers
+        const copyBtn = overlay.querySelector('.completion-copy');
+        const chatBtn = overlay.querySelector('.completion-chat');
+        const closeBtn = overlay.querySelector('.completion-close');
+
+        // Copy Protocol - copies and shows toast, modal stays open
+        copyBtn.onclick = async () => {
+            try {
+                const protocol = window.ProtocolMemoryApp?.promptEngine?.generate() || '';
+                await navigator.clipboard.writeText(protocol);
+
+                // Visual feedback
+                copyBtn.textContent = 'Copied!';
+                copyBtn.disabled = true;
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Protocol';
+                    copyBtn.disabled = false;
+                }, 2000);
+
+                // Toast
+                if (window.ProtocolMemoryApp?.showToast) {
+                    window.ProtocolMemoryApp.showToast('Copied! Paste into any AI to use your protocol.', 3000);
+                }
+
+                // Analytics
+                if (window.Analytics) {
+                    window.Analytics.track('completion_modal_copy');
+                }
+            } catch (e) {
+                console.error('Failed to copy:', e);
+                if (window.ProtocolMemoryApp?.showToast) {
+                    window.ProtocolMemoryApp.showToast('Failed to copy. Please try again.', 3000);
+                }
+            }
+        };
+
+        // Start Chatting - closes modal, switches to chat mode, focuses input
+        chatBtn.onclick = () => {
+            overlay.remove();
+
+            // Switch to chat mode
+            const chatToggle = document.querySelector('[data-mode="chat"]');
+            if (chatToggle) {
+                chatToggle.click();
+            }
+
+            // Focus chat input after mode switch
+            setTimeout(() => {
+                const chatInput = document.querySelector('.chat-input__textarea');
+                if (chatInput) {
+                    chatInput.focus();
+                }
+            }, 100);
+
+            // Analytics
+            if (window.Analytics) {
+                window.Analytics.track('completion_modal_chat');
+            }
+        };
+
+        // Close button
+        closeBtn.onclick = () => {
+            overlay.remove();
+            if (window.Analytics) {
+                window.Analytics.track('completion_modal_closed');
+            }
+        };
+
+        // Close on background click
+        overlay.onclick = (e) => {
+            if (e.target === overlay) {
+                overlay.remove();
+                if (window.Analytics) {
+                    window.Analytics.track('completion_modal_dismissed');
+                }
+            }
+        };
+
+        // Analytics
+        if (window.Analytics) {
+            window.Analytics.track('completion_modal_shown');
+        }
+
+        console.log('🎓 Completion modal: Shown for profile', profileId);
     }
 }
 

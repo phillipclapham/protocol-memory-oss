@@ -37,6 +37,9 @@ import './context-ui.js';
 // Authentication (loaded last, conditionally)
 import './auth.js';
 
+// Session 13c: API key manager (user-scoped key storage)
+import './api-key-manager.js';
+
 // Phase 6B: Chat system
 import './providers/provider-base.js';
 // Tool Infrastructure (must load before chat-manager)

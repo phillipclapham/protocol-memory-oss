@@ -91,14 +91,8 @@ export class OpenAIProvider extends ProviderBase {
   // API Key Management (override for compatibility with existing voice key)
   // =========================================================================
 
-  /**
-   * Storage key for OpenAI API key
-   * Uses existing 'openai_api_key' for compatibility with Voice I/O settings
-   * @returns {string}
-   */
-  getStorageKey() {
-    return 'openai_api_key'; // Shared with Voice I/O B
-  }
+  // Note: API key storage now handled by ApiKeyManager (Session 13c)
+  // Legacy 'openai_api_key' is migrated to user-scoped storage on auth
 
   /**
    * Check if a model supports streaming (o-series reasoning models don't)

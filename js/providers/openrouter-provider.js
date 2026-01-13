@@ -215,15 +215,9 @@ export class OpenRouterProvider extends ProviderBase {
 
   // =========================================================================
   // API Key Management
+  // Note: Storage now handled by ApiKeyManager (Session 13c)
+  // Legacy 'openrouter_api_key' is migrated to user-scoped storage on auth
   // =========================================================================
-
-  /**
-   * Storage key for OpenRouter API key
-   * @returns {string}
-   */
-  getStorageKey() {
-    return 'openrouter_api_key';
-  }
 
   /**
    * Check if a model supports streaming (most do, but some may not)

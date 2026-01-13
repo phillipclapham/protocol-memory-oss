@@ -144,20 +144,18 @@ export class ProviderBase {
   // =========================================================================
 
   /**
-   * Storage key for this provider's API key
-   * @returns {string}
-   */
-  getStorageKey() {
-    return `pm-api-key-${this.getId()}`;
-  }
-
-  /**
-   * Load API key from localStorage
+   * Load API key from user-scoped storage (Session 13c)
+   * Uses ApiKeyManager for security - keys are scoped to user ID
    * @returns {string|null}
    */
   loadApiKey() {
+    // Use ApiKeyManager if available (preferred)
+    if (window.ApiKeyManager) {
+      return window.ApiKeyManager.getKey(this.getId());
+    }
+    // Fallback to legacy storage (during initialization)
     try {
-      return localStorage.getItem(this.getStorageKey());
+      return localStorage.getItem(`pm-api-key-${this.getId()}`);
     } catch (e) {
       console.error(`Failed to load API key for ${this.getId()}:`, e);
       return null;
@@ -165,13 +163,19 @@ export class ProviderBase {
   }
 
   /**
-   * Save API key to localStorage
+   * Save API key to user-scoped storage (Session 13c)
    * @param {string} key - The API key to save
    */
   saveApiKey(key) {
+    // Use ApiKeyManager if available (preferred)
+    if (window.ApiKeyManager) {
+      window.ApiKeyManager.setKey(this.getId(), key);
+      return;
+    }
+    // Fallback to legacy storage
     try {
       if (key) {
-        localStorage.setItem(this.getStorageKey(), key);
+        localStorage.setItem(`pm-api-key-${this.getId()}`, key);
         console.log(`💬 API key saved for ${this.getId()}`);
       } else {
         this.removeApiKey();
@@ -182,11 +186,15 @@ export class ProviderBase {
   }
 
   /**
-   * Remove API key from localStorage
+   * Remove API key from storage
    */
   removeApiKey() {
+    if (window.ApiKeyManager) {
+      window.ApiKeyManager.removeKey(this.getId());
+      return;
+    }
     try {
-      localStorage.removeItem(this.getStorageKey());
+      localStorage.removeItem(`pm-api-key-${this.getId()}`);
       console.log(`💬 API key removed for ${this.getId()}`);
     } catch (e) {
       console.error(`Failed to remove API key for ${this.getId()}:`, e);

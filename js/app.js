@@ -171,6 +171,13 @@ class App {
                         setTimeout(() => {
                             window.location.reload();
                         }, 100);
+                    } else {
+                        // Session 13c: Re-authentication while app running (e.g., session expired)
+                        // Set user ID and migrate any legacy keys
+                        if (window.ApiKeyManager && session?.user?.id) {
+                            window.ApiKeyManager.setUserId(session.user.id);
+                            window.ApiKeyManager.migrateKeys();
+                        }
                     }
                 }
             });
@@ -196,6 +203,12 @@ class App {
             // User is authenticated - continue with initialization
             console.log('✅ Session validated, initializing app...');
             this.updateStatus('Initializing...');
+
+            // Session 13c: Set user ID on ApiKeyManager and migrate legacy keys
+            if (window.ApiKeyManager && session.user?.id) {
+                window.ApiKeyManager.setUserId(session.user.id);
+                window.ApiKeyManager.migrateKeys();
+            }
 
         } catch (error) {
             console.error('❌ Auth initialization failed:', error);
@@ -2869,7 +2882,8 @@ protocolmemory.com`);
         ).length;
 
         if (existingCount === 4) {
-            // Already has full toolkit
+            // Already has full toolkit - still dispatch event so completion modal can show
+            window.dispatchEvent(new CustomEvent('cognitive-toolkit-closed', { detail: { action: 'already_complete' } }));
             return;
         }
 
@@ -2914,6 +2928,7 @@ protocolmemory.com`);
 
             await window.contextUI?.addCognitiveToolkit();
             modal.remove();
+            window.dispatchEvent(new CustomEvent('cognitive-toolkit-closed', { detail: { action: 'accepted' } }));
 
             // Track analytics
             if (window.Analytics) {
@@ -2923,6 +2938,7 @@ protocolmemory.com`);
 
         modal.querySelector('.toolkit-browse').onclick = () => {
             modal.remove();
+            window.dispatchEvent(new CustomEvent('cognitive-toolkit-closed', { detail: { action: 'browse' } }));
             window.contextUI?.showTemplateLibrary();
 
             // Track analytics
@@ -2933,6 +2949,7 @@ protocolmemory.com`);
 
         modal.querySelector('.toolkit-skip').onclick = () => {
             modal.remove();
+            window.dispatchEvent(new CustomEvent('cognitive-toolkit-closed', { detail: { action: 'skipped' } }));
 
             // Track analytics
             if (window.Analytics) {
@@ -2944,6 +2961,7 @@ protocolmemory.com`);
         modal.onclick = (e) => {
             if (e.target === modal) {
                 modal.remove();
+                window.dispatchEvent(new CustomEvent('cognitive-toolkit-closed', { detail: { action: 'dismissed' } }));
                 if (window.Analytics) {
                     window.Analytics.track('toolkit_prompt_dismissed');
                 }

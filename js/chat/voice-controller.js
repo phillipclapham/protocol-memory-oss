@@ -18,7 +18,7 @@
  */
 
 // Constants
-const OPENAI_KEY_STORAGE = 'openai_api_key';
+// Session 13c: OpenAI key now handled by ApiKeyManager for user-scoped storage
 const SUPABASE_URL = 'https://urfuxifxphtqsrkuoifn.supabase.co';
 
 // OpenAI TTS voices
@@ -167,15 +167,11 @@ export class VoiceController {
   }
 
   /**
-   * Get OpenAI API key from localStorage
+   * Get OpenAI API key from user-scoped storage (Session 13c)
    * @returns {string|null}
    */
   getOpenAIKey() {
-    try {
-      return localStorage.getItem(OPENAI_KEY_STORAGE);
-    } catch (e) {
-      return null;
-    }
+    return window.ApiKeyManager?.getKey('openai') || null;
   }
 
   /**

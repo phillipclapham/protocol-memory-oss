@@ -243,17 +243,9 @@ export class ChatManager {
    */
   getAvailableProviders() {
     // Check which providers have keys configured
-    // Note: Different providers may use different storage key patterns
+    // Session 13c: Use ApiKeyManager for user-scoped key storage
     const checkKey = (providerId) => {
-      // Special cases for providers with non-standard storage keys
-      if (providerId === 'openai') {
-        return !!localStorage.getItem('openai_api_key'); // Shared with Voice I/O
-      }
-      if (providerId === 'openrouter') {
-        return !!localStorage.getItem('openrouter_api_key');
-      }
-      // Standard pattern for other providers
-      return !!localStorage.getItem(`pm-api-key-${providerId}`);
+      return window.ApiKeyManager?.hasKey(providerId) || false;
     };
 
     return [

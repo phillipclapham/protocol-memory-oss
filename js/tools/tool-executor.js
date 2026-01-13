@@ -15,8 +15,7 @@ const TOOL_ENDPOINTS = {
   'fetch_url': `${SUPABASE_URL}/functions/v1/tool-fetch-url`
 };
 
-// localStorage keys for BYOK
-const KEY_TAVILY = 'tavily_api_key';
+// Session 13c: BYOK keys now handled by ApiKeyManager for user-scoped storage
 
 export class ToolExecutor {
   constructor() {
@@ -108,45 +107,26 @@ export class ToolExecutor {
   // ===========================================================================
 
   /**
-   * Get Tavily API key from localStorage
+   * Get Tavily API key from user-scoped storage (Session 13c)
    * @returns {string|null}
    */
   getTavilyKey() {
-    try {
-      return localStorage.getItem(KEY_TAVILY);
-    } catch (e) {
-      console.error('🔧 Failed to get Tavily key:', e);
-      return null;
-    }
+    return window.ApiKeyManager?.getKey('tavily') || null;
   }
 
   /**
-   * Set Tavily API key in localStorage
+   * Set Tavily API key in user-scoped storage (Session 13c)
    * @param {string} key - The API key
    */
   setTavilyKey(key) {
-    try {
-      if (key) {
-        localStorage.setItem(KEY_TAVILY, key);
-        console.log('🔧 Tavily API key saved');
-      } else {
-        this.removeTavilyKey();
-      }
-    } catch (e) {
-      console.error('🔧 Failed to save Tavily key:', e);
-    }
+    window.ApiKeyManager?.setKey('tavily', key);
   }
 
   /**
-   * Remove Tavily API key from localStorage
+   * Remove Tavily API key from storage
    */
   removeTavilyKey() {
-    try {
-      localStorage.removeItem(KEY_TAVILY);
-      console.log('🔧 Tavily API key removed');
-    } catch (e) {
-      console.error('🔧 Failed to remove Tavily key:', e);
-    }
+    window.ApiKeyManager?.removeKey('tavily');
   }
 
   /**
