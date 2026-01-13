@@ -5303,17 +5303,14 @@ class ProfileCreationModal {
                 this.app.updateStatus(`Duplicated profile: ${profile.name}`);
                 this.close();
                 // Don't show cognitive toolkit prompt for duplicated profiles (they already have data)
+                // Also: onboarding wizard won't show because profile has identity data from copy
             } else {
                 // Note: Profiles are created empty - content must come from the user
                 // This is by design: generic template text isn't useful to the AI
                 this.app.updateStatus(`Created profile: ${profile.name}`);
                 this.close();
-
-                // Show cognitive toolkit prompt after a brief delay
-                // (Let the UI settle before showing another modal)
-                setTimeout(() => {
-                    this.app.showCognitiveToolkitPrompt(profile.id);
-                }, 500);
+                // Cognitive toolkit prompt is now triggered by onboarding wizard
+                // (on complete or skip) to ensure proper modal sequencing
             }
 
         } catch (error) {

@@ -832,3 +832,12 @@ body.dark-mode .api-key-display-modal {
 body.dark-mode .api-key-display-modal code {
   color: rgba(255, 255, 255, 0.7);
 }
+
+/* ==========================================================================
+   COGNITIVE TOOLKIT PROMPT (Session 13a-cont)
+   Raised z-index to ensure visibility above other modals
+   ========================================================================== */
+
+#cognitive-toolkit-prompt {
+  z-index: 10002; /* Same as welcome-modal, above base modal-overlay (10000) */
+}

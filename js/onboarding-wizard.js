@@ -161,17 +161,22 @@ class OnboardingWizard {
      * Skip the wizard - user chose to do this later
      */
     skip() {
-        // Mark as skipped
-        localStorage.setItem('onboarding_skipped', 'true');
+        // Mark as skipped FOR THIS PROFILE (not global)
+        if (this.profileId) {
+            localStorage.setItem(`onboarding_skipped_${this.profileId}`, 'true');
+            console.log(`🎓 Onboarding skipped for profile: ${this.profileId}`);
+        }
 
         this.close();
 
-        // Show welcome modal as fallback education
-        if (window.welcomeModal && typeof window.welcomeModal.show === 'function') {
-            setTimeout(() => {
-                window.welcomeModal.show();
-            }, 300);
-        }
+        // Show cognitive toolkit prompt (user still needs to see this for every new profile)
+        // The toolkit has its own check for whether tools already exist
+        const profileId = this.profileId;
+        setTimeout(() => {
+            if (window.ProtocolMemoryApp?.showCognitiveToolkitPrompt) {
+                window.ProtocolMemoryApp.showCognitiveToolkitPrompt(profileId);
+            }
+        }, 300);
 
         // Dispatch event for analytics/smart defaults
         window.dispatchEvent(new CustomEvent('onboarding-skipped'));
@@ -487,12 +492,29 @@ class OnboardingWizard {
             window.ProtocolMemoryApp.storage.save();
         }
 
-        // Mark onboarding as completed (not skipped)
-        localStorage.setItem('onboarding_completed', 'true');
+        // Mark welcome modal as seen (prevents collision - user already saw onboarding)
+        localStorage.setItem('protocol_memory_welcome_seen', 'true');
+
+        // Clean up per-profile skip flag (user changed their mind and completed)
+        if (this.profileId) {
+            localStorage.removeItem(`onboarding_skipped_${this.profileId}`);
+        }
+
+        // Clean up legacy global flags (no longer needed - data presence is the check)
+        localStorage.removeItem('onboarding_completed');
         localStorage.removeItem('onboarding_skipped');
 
         // Close wizard
         this.close();
+
+        // Show cognitive toolkit prompt (required for every new profile)
+        // The toolkit has its own check for whether tools already exist
+        const profileId = this.profileId;
+        setTimeout(() => {
+            if (window.ProtocolMemoryApp?.showCognitiveToolkitPrompt) {
+                window.ProtocolMemoryApp.showCognitiveToolkitPrompt(profileId);
+            }
+        }, 300);
 
         // Dispatch completion event (for Session 13c smart defaults)
         window.dispatchEvent(new CustomEvent('onboarding-completed', {
@@ -545,13 +567,48 @@ class OnboardingWizard {
         return div.innerHTML;
     }
 
-    // ==================== Static Methods ====================
+    // ==================== Check Methods ====================
 
     /**
-     * Check if onboarding should be shown
-     * True for new profiles that haven't completed or skipped
+     * Check if onboarding should be shown for a specific profile
+     * Returns true if profile is empty and user hasn't skipped for this profile
+     * @param {string} profileId - The profile ID to check
      */
-    static shouldShow() {
+    shouldShowForProfile(profileId) {
+        // Safety check - need a profile ID
+        if (!profileId) return false;
+
+        // Don't show if profile already has meaningful IDENTITY data
+        // Only check identity fields - thinking_style has default values that would
+        // always be truthy ("professional_clarity", "balanced"), making hasData always true
+        const data = window.ProtocolMemory?.data;
+        const hasIdentityData = !!(
+            data?.base?.identity?.displayName?.trim() ||
+            data?.base?.identity?.currentRole?.trim() ||
+            data?.base?.identity?.identity?.trim()
+        );
+
+        if (hasIdentityData) {
+            console.log('🎓 Onboarding: Profile has identity data, skipping wizard');
+            return false;
+        }
+
+        // Don't show if user already skipped for this specific profile
+        const skipped = localStorage.getItem(`onboarding_skipped_${profileId}`);
+        if (skipped) {
+            console.log('🎓 Onboarding: User skipped for this profile');
+            return false;
+        }
+
+        console.log('🎓 Onboarding: Empty profile, showing wizard');
+        return true;
+    }
+
+    /**
+     * @deprecated Use shouldShowForProfile(profileId) instead
+     * Legacy check - kept for backwards compatibility
+     */
+    shouldShow() {
         return !localStorage.getItem('onboarding_completed') &&
                !localStorage.getItem('onboarding_skipped');
     }

@@ -2268,6 +2268,24 @@ This action cannot be undone.</p>
           }
         });
 
+        // Session 13a-cont: Update UI after onboarding wizard completes
+        // Wizard populates identity data, so we need to:
+        // 1. Show the "Update Context" card (user now has data to update)
+        // 2. Set hero state to ready (profile is no longer empty)
+        // 3. Auto-generate the prompt
+        window.addEventListener('onboarding-completed', () => {
+          console.log('Onboarding completed, updating UI');
+
+          // Show "Update Context" card - user now has profile data
+          const updateCard = document.getElementById('open-update-drawer');
+          if (updateCard) {
+            updateCard.style.display = '';
+          }
+
+          // Trigger prompt generation to update hero state and populate prompt
+          document.getElementById('generate-prompt')?.click();
+        });
+
         // =======================================================================
         // DRAWER SYSTEM
         // =======================================================================

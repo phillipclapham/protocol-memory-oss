@@ -365,6 +365,16 @@ class ProfileManager {
                 tokenInfo.className = 'token-info';
             }
 
+            // Check if onboarding wizard should show for this profile
+            // Triggers for new/empty profiles, respects per-profile skip flags
+            setTimeout(() => {
+                if (window.OnboardingWizard &&
+                    typeof window.OnboardingWizard.shouldShowForProfile === 'function' &&
+                    window.OnboardingWizard.shouldShowForProfile(profileId)) {
+                    window.OnboardingWizard.show(profileId);
+                }
+            }, 500);
+
             return targetProfile;
         } catch (error) {
             console.error('🔄 Identity shift malfunction:', error);
@@ -434,13 +444,8 @@ class ProfileManager {
                     window.Analytics.trackSignup();
                 }
 
-                // Show onboarding wizard for new users after a brief delay
-                // (Let the UI settle before showing the modal)
-                setTimeout(() => {
-                    if (window.OnboardingWizard) {
-                        window.OnboardingWizard.show(defaultProfile.id);
-                    }
-                }, 500);
+                // Onboarding wizard will be triggered by switchProfile() above
+                // (handles all cases: first-time users, new profiles for existing users)
 
                 // If we had demo data, migrate it to the Personal profile
                 if (demoData && this.storageManager) {
