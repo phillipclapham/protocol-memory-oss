@@ -123,12 +123,53 @@ class HelpModal {
                         <summary><strong>Seeds</strong> — Your Active Work</summary>
                         <div class="help-details-content">
                             <p>Seeds are tasks, questions, and thoughts that appear in your AI context. They're how AI knows what you're working on.</p>
+
+                            <p><strong>Three types:</strong></p>
                             <ul>
-                                <li><code>!</code> prefix = Urgent/high priority</li>
-                                <li><code>?</code> prefix = Question or exploration</li>
-                                <li><code>#h</code> <code>#m</code> <code>#l</code> = Energy required (high/medium/low)</li>
+                                <li>🔴 <strong>Action</strong> — Tasks to do. Created with <code>!</code> prefix.</li>
+                                <li>❓ <strong>Question</strong> — Open explorations. Created with <code>?</code> prefix.</li>
+                                <li>💭 <strong>Thought</strong> — Ideas to hold. No prefix needed.</li>
                             </ul>
-                            <p><strong>AI manages your seeds:</strong> When you <code>[!wrap]</code>, AI can create new seeds, mark completed ones done, and update priority/status/energy of existing seeds.</p>
+
+                            <p><strong>Organization:</strong></p>
+                            <ul>
+                                <li><strong>Energy levels</strong> — <code>#h</code> <code>#m</code> <code>#l</code> for high/medium/low energy required</li>
+                                <li><strong>Tags</strong> — Use <code>#hashtags</code> to organize and filter seeds</li>
+                                <li><strong>Notes</strong> — Add context in the notes field. "Why this matters," dependencies, success criteria.</li>
+                            </ul>
+
+                            <p><strong>AI management:</strong> When you <code>[!wrap]</code>, AI can:</p>
+                            <ul>
+                                <li>Create new seeds from your conversation</li>
+                                <li>Mark completed items done (auto-archive after 7 days)</li>
+                                <li>Update priority, status, and energy</li>
+                                <li>Add notes with context from your discussion</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="help-details">
+                        <summary><strong>Living Profile</strong> — Your Protocol Grows Automatically</summary>
+                        <div class="help-details-content">
+                            <p>Your profile isn't static. Every <code>[!wrap]</code> updates it with insights from your conversation.</p>
+
+                            <p><strong>What updates automatically:</strong></p>
+                            <ul>
+                                <li><strong>AI Observations</strong> — What AI has learned about how you think and work</li>
+                                <li><strong>Recent Work</strong> — Trajectory of your collaboration over time</li>
+                                <li><strong>Principles</strong> — Integrated wisdom from working together</li>
+                                <li><strong>Seeds</strong> — New tasks, completed items, updated priorities</li>
+                            </ul>
+
+                            <p>No manual maintenance required. Tomorrow's AI conversation knows what today's AI learned.</p>
+
+                            <p><strong>Profile History</strong> (Settings → Profile History):</p>
+                            <ul>
+                                <li>View previous versions of your profile</li>
+                                <li>Restore any snapshot with one click</li>
+                                <li>Trust enables experimentation — undo any AI changes you don't like</li>
+                            </ul>
+                            <p>Your relationship has a history. Explore it. Restore it. Never lose earned wisdom.</p>
                         </div>
                     </details>
 
@@ -169,19 +210,6 @@ class HelpModal {
                                 <li><strong>Command:</strong> Activate on-demand with <code>[!commandname]</code></li>
                             </ul>
                             <p>10 built-in templates available. Create your own—or ask AI to create contexts for you (it will only do so when you explicitly request).</p>
-                        </div>
-                    </details>
-
-                    <details class="help-details">
-                        <summary><strong>Relationship Memory</strong> — How AI Learns About You</summary>
-                        <div class="help-details-content">
-                            <p>This is the magic. When you <code>[!wrap]</code>, AI updates:</p>
-                            <ul>
-                                <li><strong>Observations</strong> — What AI has learned about how you think and work</li>
-                                <li><strong>Recent Work</strong> — Trajectory of your collaboration</li>
-                                <li><strong>Principles</strong> — Integrated wisdom from working together</li>
-                            </ul>
-                            <p>These persist across sessions. Tomorrow's AI conversation knows what today's AI learned.</p>
                         </div>
                     </details>
 
