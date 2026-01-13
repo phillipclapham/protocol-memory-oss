@@ -189,15 +189,15 @@ class HelpModal {
                     <details class="help-details">
                         <summary><strong>Cognitive Toolkit</strong> — Intensify Your Thinking</summary>
                         <div class="help-details-content">
-                            <p>Four integrated commands that extend your baseline:</p>
+                            <p>Five thinking modes that shape AI's approach:</p>
                             <ul>
-                                <li><code>[!creative]</code> — Lateral thinking, pattern breaking, wild "what if" scenarios</li>
+                                <li><code>[!quick]</code> — Fast, surface-level response. When you just need the answer.</li>
                                 <li><code>[!deeper]</code> — Multi-pass analysis, maximum depth examination</li>
+                                <li><code>[!creative]</code> — Lateral thinking, pattern breaking, wild "what if" scenarios</li>
                                 <li><code>[!breakthrough]</code> — Innovation synthesis when incremental won't cut it</li>
                                 <li><code>[!audit]</code> — Systematic evaluation with evidence and recommendations</li>
                             </ul>
-                            <p><strong>Stack them:</strong> <code>[!audit] [!creative]</code> runs both protocols together.</p>
-                            <p>Add these from the Contexts tab → Template Library → Cognitive Toolkit section.</p>
+                            <p><strong>Stack them:</strong> <code>[!deeper] [!creative]</code> runs both protocols together. Useful when you're stuck.</p>
                         </div>
                     </details>
 
@@ -258,11 +258,13 @@ class HelpModal {
                 <section class="help-section help-tips-section">
                     <h3>Pro Tips</h3>
                     <ul class="help-tips-list">
+                        <li><strong>Use Anywhere</strong> proves portability. <strong>Chat Here</strong> provides convenience. Use both.</li>
                         <li>Use <code>[!wrap]</code> <strong>consistently</strong> — this is how continuity works</li>
-                        <li>Update <strong>Current State</strong> before conversations — AI adapts to your energy</li>
-                        <li>Keep <strong>Seeds</strong> fresh — completed items auto-archive after 7 days</li>
-                        <li>Create <strong>command contexts</strong> for workflows you repeat often</li>
-                        <li><strong>Refine your wraps</strong> — Ask AI to re-wrap with more detail if context is missing or over-compressed. Try: "Include more from earlier sessions" or "Don't compress [topic]"</li>
+                        <li>Add <strong>notes to seeds</strong> — "why this matters" carries forward to future sessions</li>
+                        <li>Try <code>[!deeper] [!creative]</code> when stuck — stacking modes is powerful</li>
+                        <li>Ask AI to <strong>re-wrap with more detail</strong> if context is missing</li>
+                        <li>Update <strong>energy level</strong> before conversations — AI adapts to your capacity</li>
+                        <li><strong>Profile History</strong> means you can experiment — undo any time</li>
                     </ul>
                 </section>
             </div>
