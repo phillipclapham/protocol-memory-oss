@@ -31,15 +31,15 @@ class HelpModal {
                 <section class="help-core-loop">
                     <div class="help-core-header">
                         <h3>The Continuity Loop</h3>
-                        <p class="help-core-tagline">This is the magic. Your AI actually learns and remembers.</p>
+                        <p class="help-core-tagline">Your context is portable. Build once, use everywhere.</p>
                     </div>
 
                     <div class="help-loop-steps">
                         <div class="help-loop-step">
                             <div class="help-loop-number">1</div>
                             <div class="help-loop-content">
-                                <strong>Copy & Paste</strong>
-                                <span>Hit "Copy Context" → paste into any AI (Claude, ChatGPT, Gemini)</span>
+                                <strong>Use Anywhere</strong>
+                                <span>Copy your protocol → paste into Claude, ChatGPT, Gemini, or any AI</span>
                             </div>
                         </div>
                         <div class="help-loop-arrow">→</div>
@@ -47,7 +47,7 @@ class HelpModal {
                             <div class="help-loop-number">2</div>
                             <div class="help-loop-content">
                                 <strong>Have Your Conversation</strong>
-                                <span>Work, create, explore. AI knows your context from word one.</span>
+                                <span>Work, create, explore. AI knows what you're working on from word one.</span>
                             </div>
                         </div>
                         <div class="help-loop-arrow">→</div>
@@ -55,43 +55,32 @@ class HelpModal {
                             <div class="help-loop-number">3</div>
                             <div class="help-loop-content">
                                 <strong>Close the Loop</strong>
-                                <span>Tell AI <code>[!wrap]</code> → click "Update Context" → your profile grows</span>
+                                <span>Tell AI <code>[!wrap]</code> → click "Update Context" → continuity grows</span>
                             </div>
                         </div>
                     </div>
 
                     <div class="help-loop-result">
-                        <p><strong>What happens:</strong> AI creates and updates tasks, records what you worked on, and deepens its observations about you. It can even create new contexts when you ask. Next conversation picks up exactly where you left off—on any AI, any device.</p>
+                        <p><strong>What happens:</strong> AI creates tasks, updates seeds, records recent work, and deepens observations about how you think. It can even create new contexts when you ask. Next conversation picks up exactly where you left off—on any AI, any device.</p>
                     </div>
                 </section>
 
-                <!-- TIER 2: YOUR CONTEXT - Tab overview -->
+                <!-- TIER 2: TWO MODES - Core differentiator -->
                 <section class="help-section help-context-overview">
-                    <h3>Your Context <span class="help-section-hint">(Click "Customize" to access)</span></h3>
+                    <h3>Two Ways to Use Protocol Memory</h3>
 
-                    <div class="help-modes-grid">
+                    <div class="help-modes-grid help-modes-two-col">
                         <div class="help-mode-card">
-                            <div class="help-mode-header">📝 CONFIGURE</div>
-                            <ul>
-                                <li><strong>Identity</strong> — Who you are, role, philosophy</li>
-                                <li><strong>Thinking Style</strong> — 8 cognitive modes (or custom)</li>
-                                <li><strong>Settings</strong> — AI platform, public profile, custom instructions</li>
-                            </ul>
+                            <div class="help-mode-header">🌐 Use Anywhere</div>
+                            <p>Copy your complete protocol and paste into any AI—Claude, ChatGPT, Gemini, or any AI that accepts text.</p>
+                            <p><strong>Your context is portable.</strong></p>
+                            <p class="help-mode-hint">Perfect for: Using your favorite AI interface, proving PM doesn't lock you in</p>
                         </div>
                         <div class="help-mode-card">
-                            <div class="help-mode-header">⚡ OPERATE</div>
-                            <ul>
-                                <li><strong>Seeds</strong> — Tasks and notes AI sees</li>
-                                <li><strong>Commands</strong> — Cognitive toolkit: [!creative], [!deeper], [!breakthrough], [!audit]</li>
-                                <li><strong>Contexts</strong> — Reusable prompt modules</li>
-                            </ul>
-                        </div>
-                        <div class="help-mode-card">
-                            <div class="help-mode-header">🤝 RELATE</div>
-                            <ul>
-                                <li><strong>Current State</strong> — Energy, location, focus</li>
-                                <li><strong>Relationship</strong> — AI's learned observations about you</li>
-                            </ul>
+                            <div class="help-mode-header">💬 Chat Here</div>
+                            <p>Native chat with your protocol already loaded. Voice input/output, web search, file uploads, conversation history.</p>
+                            <p><strong>Everything built in.</strong></p>
+                            <p class="help-mode-hint">Perfect for: Integrated experience, voice conversations, web research</p>
                         </div>
                     </div>
                 </section>
@@ -99,6 +88,49 @@ class HelpModal {
                 <!-- TIER 3: DEEP DIVES - Expandable for details -->
                 <section class="help-section help-deep-dives">
                     <h3>Deep Dives</h3>
+
+                    <details class="help-details">
+                        <summary><strong>How [!wrap] Works</strong> — The Update System</summary>
+                        <div class="help-details-content">
+                            <p>When you tell AI <code>[!wrap]</code>, it creates a structured summary that Protocol Memory parses and applies to your profile. This is how continuity works.</p>
+
+                            <p><strong>Two types of wraps:</strong></p>
+                            <ul>
+                                <li><strong>Full wrap</strong> — Comprehensive session summary. Use at session end or when requested. AI rewrites relationship fields fresh.</li>
+                                <li><strong>Delta wrap</strong> — Quick targeted update. "Just mark X done" or "update my energy." Only changed fields included.</li>
+                            </ul>
+
+                            <p><strong>What AI can update:</strong></p>
+                            <ul>
+                                <li><strong>Seeds</strong> — Create new tasks/questions/thoughts, mark complete, update status</li>
+                                <li><strong>Energy</strong> — Update your current energy level</li>
+                                <li><strong>AI Observations</strong> — What AI has learned about how you work</li>
+                                <li><strong>Recent Work</strong> — Trajectory of your collaboration</li>
+                                <li><strong>Principles</strong> — Integrated wisdom from working together</li>
+                                <li><strong>Contexts</strong> — Create new contexts when you explicitly request</li>
+                            </ul>
+
+                            <p><strong>Refining wraps:</strong> Wraps are refinable, not final. Ask AI to:</p>
+                            <ul>
+                                <li>"Re-wrap with more detail in Recent Work"</li>
+                                <li>"Include more from earlier in our conversation"</li>
+                                <li>"Don't compress [topic] — keep that detail"</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="help-details">
+                        <summary><strong>Seeds</strong> — Your Active Work</summary>
+                        <div class="help-details-content">
+                            <p>Seeds are tasks, questions, and thoughts that appear in your AI context. They're how AI knows what you're working on.</p>
+                            <ul>
+                                <li><code>!</code> prefix = Urgent/high priority</li>
+                                <li><code>?</code> prefix = Question or exploration</li>
+                                <li><code>#h</code> <code>#m</code> <code>#l</code> = Energy required (high/medium/low)</li>
+                            </ul>
+                            <p><strong>AI manages your seeds:</strong> When you <code>[!wrap]</code>, AI can create new seeds, mark completed ones done, and update priority/status/energy of existing seeds.</p>
+                        </div>
+                    </details>
 
                     <details class="help-details">
                         <summary><strong>Cognitive Baseline</strong> — Your Built-in Analytical Framework</summary>
@@ -125,19 +157,6 @@ class HelpModal {
                             </ul>
                             <p><strong>Stack them:</strong> <code>[!audit] [!creative]</code> runs both protocols together.</p>
                             <p>Add these from the Contexts tab → Template Library → Cognitive Toolkit section.</p>
-                        </div>
-                    </details>
-
-                    <details class="help-details">
-                        <summary><strong>Seeds</strong> — Your Active Work</summary>
-                        <div class="help-details-content">
-                            <p>Seeds are tasks, questions, and thoughts that appear in your AI context. They're how AI knows what you're working on.</p>
-                            <ul>
-                                <li><code>!</code> prefix = Urgent/high priority</li>
-                                <li><code>?</code> prefix = Question or exploration</li>
-                                <li><code>#h</code> <code>#m</code> <code>#l</code> = Energy required (high/medium/low)</li>
-                            </ul>
-                            <p><strong>AI manages your seeds:</strong> When you <code>[!wrap]</code>, AI can create new seeds, mark completed ones done, and update priority/status/energy of existing seeds.</p>
                         </div>
                     </details>
 
