@@ -48,7 +48,7 @@ class UpgradeModal {
                         <span class="plan-price">$9.99<span class="plan-period">/mo</span></span>
                     </button>
                     <button class="upgrade-plan upgrade-plan-annual recommended" id="upgrade-annual">
-                        <span class="plan-badge">Save $20</span>
+                        <span class="plan-badge">2 months free</span>
                         <span class="plan-name">Annual</span>
                         <span class="plan-price">$99<span class="plan-period">/yr</span></span>
                     </button>

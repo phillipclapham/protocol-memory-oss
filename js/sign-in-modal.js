@@ -31,10 +31,10 @@ class SignInModal {
         // Scroll for: Benefits, Pro callout (supporting content)
         this.modal.innerHTML = `
             <div class="sign-in-header">
-                <h3 class="sign-in-title">✨ AI That Remembers You</h3>
+                <h3 class="sign-in-title">✨ Your Context, Portable Anywhere</h3>
             </div>
             <div class="sign-in-body">
-                <p class="sign-in-hook">One memory that works across <strong>every</strong> AI—Claude, ChatGPT, Gemini, anything. Portable, persistent, yours.</p>
+                <p class="sign-in-hook">One context that works across <strong>every</strong> AI—Claude, ChatGPT, Gemini, anything. Portable, persistent, yours.</p>
 
                 <!-- ACTION FIRST: Form at top for mobile conversion -->
                 <div class="sign-in-form">
@@ -70,9 +70,9 @@ class SignInModal {
                     <div class="sign-in-benefits">
                         <p class="sign-in-benefits-title"><strong>Free Forever:</strong></p>
                         <ul class="sign-in-benefits-list">
-                            <li class="sign-in-benefit-item">Works with ANY AI (Claude, GPT, Gemini, local models)</li>
-                            <li class="sign-in-benefit-item">Same conversation, any device, any browser</li>
-                            <li class="sign-in-benefit-item">You control what's in your context</li>
+                            <li class="sign-in-benefit-item">Works with Claude, ChatGPT, Gemini—even local models</li>
+                            <li class="sign-in-benefit-item">Same context, any device</li>
+                            <li class="sign-in-benefit-item">You own your data. Export anytime.</li>
                         </ul>
                     </div>
 
