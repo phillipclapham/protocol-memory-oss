@@ -50,3 +50,9 @@ supabase/.temp
 # Local Development
 local-test.html
 dev-notes.md
+
+# Project Memory (private dev notes)
+project_memory/
+
+# Claude Code settings
+.claude/
