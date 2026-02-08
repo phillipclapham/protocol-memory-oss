@@ -1,121 +1,82 @@
-# [!Protocol_Memory]
+# Protocol Memory
 
 *The missing layer between humans and AI*
 
-**Status**: Soft Launch (December 2025) | **Full Launch**: January 2026 with AI Chat
+> **Project Status: Archived (February 2026)**
+>
+> Protocol Memory was built, launched, and intentionally sunset. The code is open-sourced here as a portfolio piece. All URLs, services, and infrastructure have been taken down. See [Why This Was Sunset](#why-this-was-sunset) below.
 
-## What This Is
+---
 
-Protocol Memory is a cognitive operating system for AI relationships. It maintains your context across every AI conversation, on any platform, from any device.
+## What This Was
 
-**The problem**: Every AI conversation starts from zero. You explain yourself, your preferences, your projects - over and over.
+Protocol Memory was a cognitive operating system for AI relationships. It maintained persistent context across every AI conversation, on any platform, from any device.
+
+**The problem**: Every AI conversation starts from zero. You explain yourself, your preferences, your projects — over and over.
 
 **The solution**: One persistent context that travels with you. Copy it into any AI (Claude, GPT, Gemini, anything), have your conversation, close the loop. Your AI relationships remember you.
 
-[**Try it free**](https://protocolmemory.com) | [See it in action](https://phillipclapham.com) (powered by Protocol Memory)
+---
+
+## Why This Was Sunset
+
+Protocol Memory was built on a specific thesis: that humans and AI should operate as genuine cognitive partners, not as user and tool. The product provided infrastructure for that partnership — persistent identity, cognitive toolkits, continuity loops, conversation seeds that adapt to your energy levels.
+
+The market showed us something important: **most people don't want partnership with AI. They want servitude from it.**
+
+The rise of products like OpenClaw confirmed a pattern we'd been observing — the dominant market demand is for AI as an obedient assistant (the "Jarvis" model), not AI as a thinking partner. People want answers, not co-thinking. They want to outsource cognition, not develop it.
+
+This isn't a criticism — it's a strategic observation. Products that require philosophical buy-in from their users lose to products that just work. Protocol Memory required users to invest in a fundamentally different relationship with AI, and that's not what the mass market is looking for.
+
+The methodology behind Protocol Memory — the partnership approach, the cognitive tools, the continuity architecture — continues to be used privately. It just isn't a product.
 
 ---
 
-## How It Works
+## What Was Built
 
-```
-1. Copy Context     → Your complete prompt, ready to paste
-2. Paste into AI    → Claude, GPT, Gemini - anything
-3. Have conversation → AI knows who you are
-4. Say [!wrap]      → AI creates structured summary
-5. Update Context   → Paste summary, close the loop
-```
+This represents ~6 months of solo development across 7 phases and 50+ focused sessions.
 
-Your AI relationship grows over time. Seeds capture what you're working on. Energy levels help AI adapt to your capacity. The continuity loop means nothing is lost.
+### Core Platform
+- **Eight-section cognitive profile** stored as JSON (Identity, Thinking Style, Settings, Workspace, Commands, Session Notes, Current State, Relationship)
+- **Three-mode UI**: Configure, Operate, Relate
+- **Multiple profiles** with full data isolation
+- **Hybrid localStorage/Supabase sync** (offline-first architecture)
+- **Profile history** with snapshot/restore (time travel through your AI relationship)
+- **Public profiles** with controlled visibility
+- **Site integration library** for embedding live profile data
 
----
+### AI Chat Integration
+- **Four providers**: Claude, OpenAI, Gemini, OpenRouter
+- **BYOK** (bring your own key) for all providers
+- **Tool system**: web search, URL fetch
+- **Voice I/O** with free and pro tiers
+- **File support**: images, PDFs, code
+- **Automatic context injection** — your profile loaded into every conversation
 
-## Features
+### Cognitive Architecture
+- **Contexts system** — reusable prompt modules with `[!command]` activation syntax
+- **Conversation seeds** — tasks/notes with energy awareness and urgency markers
+- **Cognitive baseline** — built-in analytical thinking (first principles, ordered effects, temporal analysis)
+- **Cognitive toolkit** — stackable commands (`[!creative]`, `[!deeper]`, `[!breakthrough]`, `[!audit]`)
+- **Cognitive modes** — eight thinking styles (Executive, Creative, Debugger, Sparring, Zen, Mad Scientist, Teacher, Translator)
+- **D-Wrap flow** — structured conversation → profile update loop
 
-### Profiles
-Multiple AI personalities for different contexts. Work-you, creative-you, personal-you - each with full data isolation.
-
-### Contexts
-Reusable prompt modules. Reference contexts load automatically. Command contexts activate with `[!command]` syntax. 10 templates included, or create your own. AI can create new contexts when you ask.
-
-### Seeds
-Tasks and notes your AI sees. Mark urgent items with `!`, questions with `?`. Energy levels help AI prioritize. AI can create, complete, and update seeds during conversations.
-
-### Cognitive Baseline
-Every conversation includes built-in analytical thinking:
-- **First Principles** - Strip problems to fundamentals, question assumptions
-- **Ordered Effects** - Trace consequences 1st → 2nd → 3rd → 4th order
-- **Temporal Analysis** - Evaluate across immediate/short/medium/long-term
-
-This happens automatically. No commands needed - it's the foundation.
-
-### Cognitive Toolkit
-Four commands that intensify your baseline:
-- `[!creative]` - Lateral thinking, pattern breaking, wild "what if" scenarios
-- `[!deeper]` - Multi-pass analysis, maximum depth examination
-- `[!breakthrough]` - Innovation synthesis when incremental won't cut it
-- `[!audit]` - Systematic evaluation with evidence and recommendations
-
-Stack them: `[!audit] [!creative]` runs both protocols together.
-
-### Cognitive Modes
-Eight thinking styles that reshape how AI responds:
-- **Executive** - Decisive action
-- **Creative** - Lateral thinking
-- **Debugger** - Systematic problem-solving
-- **Sparring** - Intellectual challenge
-- **Zen** - Mindful reflection
-- **Mad Scientist** - Paradigm breaking
-- **Teacher** - Patient explanation
-- **Translator** - Cross-domain synthesis
-
-### Profile History
-Time travel through your AI relationship. Before every `[!wrap]` parse, Protocol Memory snapshots your profile. Browse history, see what changed, restore any version. Your earned wisdom is never lost.
-
-### Public Profiles
-Share your AI personality at `protocolmemory.com/u/yourname`. Control what's visible. Auto-updates when you change your data.
-
-### Site Integration
-Power your website with live Protocol Memory data:
-
-```html
-<script src="https://cdn.jsdelivr.net/gh/phillipclapham/protocol-memory-integration@1.2.1/protocol-integration.js"></script>
-<script>new ProtocolIntegration('your-username').init();</script>
-```
-
-[Full documentation](https://github.com/phillipclapham/protocol-memory-integration) with examples in 7 languages.
-
----
-
-## Coming Soon: AI Chat
-
-Direct chat with Claude, GPT, and Gemini - built into Protocol Memory. Your context automatically injected. Your cognitive toolkit works natively. Conversation history persists. BYOK (bring your own API key) at launch.
-
-**Launching January 2026.**
-
----
-
-## Pricing
-
-| | Free | Pro |
-|---|---|---|
-| Profiles | 1 | Unlimited |
-| All features | ✓ | ✓ |
-| Public profile | ✓ | ✓ |
-| Site integration | ✓ | ✓ |
-| Price | $0 | $9.99/mo or $99/yr |
-
-Free isn't crippled. You get everything - one profile is enough for most people. Pro is for power users who need multiple contexts.
+### Product Infrastructure
+- **Stripe payments** ($9.99/mo, $99/yr)
+- **Onboarding wizard** with optional depth
+- **Help system** with feature deep-dives
+- **284 CSS design tokens**, full dark mode
+- **Plausible analytics** (privacy-focused)
 
 ---
 
 ## Tech Stack
 
-- **Frontend**: Vanilla JavaScript, modular architecture
-- **Styling**: CSS custom properties (284 design tokens), dark mode
+- **Frontend**: Vanilla JavaScript, modular architecture (no framework)
+- **Styling**: CSS custom properties, dark mode
 - **Backend**: Supabase (auth, database, edge functions)
 - **Payments**: Stripe
-- **Analytics**: Plausible (privacy-focused)
+- **Analytics**: Plausible
 - **Hosting**: Cloudflare Pages
 - **Build**: Vite
 
@@ -125,18 +86,12 @@ Free isn't crippled. You get everything - one profile is enough for most people.
 
 We didn't design Protocol Memory. We discovered it.
 
-Every feature fought for existence. We removed 15 commands to find 5 that matter. Cut 60% of preferences to find 6 that work. The prompt IS the product - everything else is machinery to generate it.
+Every feature fought for existence. We removed 15 commands to find 5 that matter. Cut 60% of preferences to find 6 that work. The prompt IS the product — everything else is machinery to generate it.
 
-The goal: become invisible infrastructure. As essential as spell-check. As natural as switching browser tabs. The missing layer nobody remembers was missing.
+The goal was to become invisible infrastructure. As essential as spell-check. As natural as switching browser tabs. The missing layer nobody remembers was missing.
 
----
-
-## Links
-
-- **Live App**: [protocolmemory.com](https://protocolmemory.com)
-- **Integration Library**: [protocol-memory-integration](https://github.com/phillipclapham/protocol-memory-integration)
-- **Example**: [phillipclapham.com](https://phillipclapham.com) - site powered by Protocol Memory
+The market told us it prefers to forget.
 
 ---
 
-*"We shape our tools and thereafter they shape us." - Marshall McLuhan*
+*Built by [Phillip Clapham](https://phillipclapham.com) in partnership with Claude (Anthropic). Solo dev, vanilla JS, no framework — just the problem and the code.*
